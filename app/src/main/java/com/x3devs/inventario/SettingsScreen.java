@@ -1,0 +1,492 @@
+package com.x3devs.inventario;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.DialogInterface;
+import android.content.Intent;
+import android.database.Cursor;
+import android.net.Uri;
+import android.text.InputFilter;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.Switch;
+import android.widget.TextView;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStreamWriter;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+
+/* JADX INFO: loaded from: classes.dex */
+public class SettingsScreen extends MainActivity.BaseScreen {
+    private EditText fBusiness;
+    private EditText fCurrency;
+    private EditText fMin;
+    private Switch fNegative;
+
+    public SettingsScreen(Activity activity) {
+        super(activity);
+    }
+
+    @Override // com.x3devs.inventario.MainActivity.BaseScreen
+    public void refresh() {
+        removeAllViews();
+        final MainActivity mainActivityActivity = activity();
+        Db db = Db.get(mainActivityActivity);
+        ScrollView scrollView = new ScrollView(mainActivityActivity);
+        scrollView.setFillViewport(true);
+        scrollView.setClipToPadding(false);
+        LinearLayout linearLayoutColumn = Ui.column(mainActivityActivity);
+        linearLayoutColumn.setPadding(Ui.dp(mainActivityActivity, 2.0f), Ui.dp(mainActivityActivity, 2.0f), Ui.dp(mainActivityActivity, 2.0f), Ui.dp(mainActivityActivity, 28.0f));
+        linearLayoutColumn.addView(Ui.title(mainActivityActivity, "Ajustes"));
+        linearLayoutColumn.addView(Ui.tv(mainActivityActivity, "Configura tu negocio y tus datos", 12.0f, Ui.DIM, false), top(mainActivityActivity, 2));
+        linearLayoutColumn.addView(Ui.section(mainActivityActivity, "Negocio"), top(mainActivityActivity, 22));
+        LinearLayout linearLayoutCard = Ui.card(mainActivityActivity);
+        this.fBusiness = Ui.input(mainActivityActivity, "Nombre del negocio", db.business());
+        EditText editTextInput = Ui.input(mainActivityActivity, "Símbolo (ej: $, S/, EUR)", db.currency());
+        this.fCurrency = editTextInput;
+        editTextInput.setFilters(new InputFilter[]{new InputFilter.LengthFilter(4)});
+        this.fBusiness.setContentDescription("campo_negocio");
+        this.fCurrency.setContentDescription("campo_moneda");
+        field(linearLayoutCard, "Nombre", this.fBusiness);
+        field(linearLayoutCard, "Moneda", this.fCurrency);
+        linearLayoutColumn.addView(linearLayoutCard, top(mainActivityActivity, 8));
+        linearLayoutColumn.addView(Ui.section(mainActivityActivity, "Inventario"), top(mainActivityActivity, 22));
+        LinearLayout linearLayoutCard2 = Ui.card(mainActivityActivity);
+        EditText editTextNumber = Ui.number(mainActivityActivity, "5", Ui.qty(db.defaultMinStock()));
+        this.fMin = editTextNumber;
+        editTextNumber.setContentDescription("campo_minimo_default");
+        field(linearLayoutCard2, "Stock mínimo por defecto", this.fMin);
+        linearLayoutCard2.addView(Ui.tv(mainActivityActivity, "Se usa cuando un producto tiene mínimo 0.", 11.0f, Ui.DIM, false), top(mainActivityActivity, 4));
+        View viewDivider = Ui.divider(mainActivityActivity);
+        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(-1, Ui.dp(mainActivityActivity, 1.0f));
+        layoutParams.topMargin = Ui.dp(mainActivityActivity, 14.0f);
+        linearLayoutCard2.addView(viewDivider, layoutParams);
+        LinearLayout linearLayoutRow = Ui.row(mainActivityActivity);
+        LinearLayout linearLayoutColumn2 = Ui.column(mainActivityActivity);
+        linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, "Permitir vender sin stock", 14.0f, -1, false));
+        linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, "El stock puede quedar en negativo.", 11.0f, Ui.DIM, false), top(mainActivityActivity, 2));
+        linearLayoutRow.addView(linearLayoutColumn2, new LinearLayout.LayoutParams(0, -2, 1.0f));
+        Switch r4 = new Switch(mainActivityActivity);
+        this.fNegative = r4;
+        r4.setChecked(db.allowNegative());
+        linearLayoutRow.addView(this.fNegative);
+        LinearLayout.LayoutParams layoutParams2 = new LinearLayout.LayoutParams(-1, -2);
+        layoutParams2.topMargin = Ui.dp(mainActivityActivity, 12.0f);
+        linearLayoutCard2.addView(linearLayoutRow, layoutParams2);
+        TextView textViewButton = Ui.button(mainActivityActivity, "Gestionar categorías (" + db.categoryCount() + ")", false, 46.0f);
+        textViewButton.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SettingsScreen.1
+            @Override // android.view.View.OnClickListener
+            public void onClick(View view) {
+                SettingsScreen settingsScreen = SettingsScreen.this;
+                settingsScreen.manageCategories(settingsScreen.activity());
+            }
+        });
+        linearLayoutCard2.addView(textViewButton, top(mainActivityActivity, 14));
+        linearLayoutColumn.addView(linearLayoutCard2, top(mainActivityActivity, 8));
+        linearLayoutColumn.addView(Ui.section(mainActivityActivity, "Datos"), top(mainActivityActivity, 26));
+        LinearLayout linearLayoutCard3 = Ui.card(mainActivityActivity);
+        LinearLayout linearLayoutRow2 = Ui.row(mainActivityActivity);
+        linearLayoutRow2.addView(miniStat("Productos", String.valueOf(db.productCount())), weight(mainActivityActivity, 1.0f, 0, 5));
+        linearLayoutRow2.addView(miniStat("Ventas", String.valueOf(db.saleCount())), weight(mainActivityActivity, 1.0f, 5, 0));
+        linearLayoutCard3.addView(linearLayoutRow2);
+        View viewDivider2 = Ui.divider(mainActivityActivity);
+        LinearLayout.LayoutParams layoutParams3 = new LinearLayout.LayoutParams(-1, Ui.dp(mainActivityActivity, 1.0f));
+        layoutParams3.topMargin = Ui.dp(mainActivityActivity, 13.0f);
+        linearLayoutCard3.addView(viewDivider2, layoutParams3);
+        TextView textViewButton2 = Ui.button(mainActivityActivity, "Exportar CSV", false, 46.0f);
+        textViewButton2.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SettingsScreen.2
+            @Override // android.view.View.OnClickListener
+            public void onClick(View view) {
+                SettingsScreen.this.exportCsv(mainActivityActivity);
+            }
+        });
+        linearLayoutCard3.addView(textViewButton2, top(mainActivityActivity, 13));
+        TextView textViewButton3 = Ui.button(mainActivityActivity, "Importar CSV", false, 46.0f);
+        textViewButton3.setContentDescription("importar_csv");
+        textViewButton3.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SettingsScreen.3
+            @Override // android.view.View.OnClickListener
+            public void onClick(View view) {
+                SettingsScreen.this.pickCsv(mainActivityActivity);
+            }
+        });
+        linearLayoutCard3.addView(textViewButton3, top(mainActivityActivity, 8));
+        TextView textViewButton4 = Ui.button(mainActivityActivity, "Borrar todos los datos", false, 46.0f);
+        textViewButton4.setTextColor(Ui.RED);
+        textViewButton4.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SettingsScreen.4
+            @Override // android.view.View.OnClickListener
+            public void onClick(View view) {
+                SettingsScreen.this.confirmWipe(mainActivityActivity);
+            }
+        });
+        linearLayoutCard3.addView(textViewButton4, top(mainActivityActivity, 8));
+        linearLayoutColumn.addView(linearLayoutCard3, top(mainActivityActivity, 8));
+        linearLayoutColumn.addView(Ui.section(mainActivityActivity, "Acerca de"), top(mainActivityActivity, 26));
+        LinearLayout linearLayoutCard4 = Ui.card(mainActivityActivity);
+        LinearLayout linearLayoutRow3 = Ui.row(mainActivityActivity);
+        linearLayoutRow3.addView(Ui.icon(mainActivityActivity, R.drawable.ic_box, Ui.ACCENT, 26.0f));
+        LinearLayout linearLayoutColumn3 = Ui.column(mainActivityActivity);
+        linearLayoutColumn3.addView(Ui.tv(mainActivityActivity, "Inventario " + License.version(mainActivityActivity), 16.0f, -1, true));
+        linearLayoutColumn3.addView(Ui.tv(mainActivityActivity, License.COPYRIGHT, 11.0f, Ui.DIM, false), top(mainActivityActivity, 3));
+        LinearLayout.LayoutParams layoutParams4 = new LinearLayout.LayoutParams(0, -2, 1.0f);
+        layoutParams4.leftMargin = Ui.dp(mainActivityActivity, 12.0f);
+        linearLayoutRow3.addView(linearLayoutColumn3, layoutParams4);
+        linearLayoutCard4.addView(linearLayoutRow3);
+        TextView textViewButton5 = Ui.button(mainActivityActivity, "Ver acuerdo de licencia", false, 46.0f);
+        textViewButton5.setContentDescription("ver_licencia");
+        textViewButton5.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SettingsScreen.5
+            @Override // android.view.View.OnClickListener
+            public void onClick(View view) {
+                License.show(SettingsScreen.this.activity(), false);
+            }
+        });
+        linearLayoutCard4.addView(textViewButton5, top(mainActivityActivity, 13));
+        linearLayoutCard4.addView(Ui.tv(mainActivityActivity, "Producto registrado a nombre de x3devs. El uso de esta aplicación implica la aceptación del acuerdo de licencia.", 10.0f, Ui.DIM, false), top(mainActivityActivity, 10));
+        linearLayoutColumn.addView(linearLayoutCard4, top(mainActivityActivity, 8));
+        scrollView.addView(linearLayoutColumn);
+        addView(scrollView, new LinearLayout.LayoutParams(-1, 0, 1.0f));
+        addView(Ui.divider(mainActivityActivity), new LinearLayout.LayoutParams(-1, Ui.dp(mainActivityActivity, 1.0f)));
+        LinearLayout linearLayoutRow4 = Ui.row(mainActivityActivity);
+        linearLayoutRow4.setPadding(0, Ui.dp(mainActivityActivity, 9.0f), 0, Ui.dp(mainActivityActivity, 10.0f));
+        TextView textViewButton6 = Ui.button(mainActivityActivity, "Guardar ajustes", true, 50.0f);
+        textViewButton6.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SettingsScreen.6
+            @Override // android.view.View.OnClickListener
+            public void onClick(View view) {
+                SettingsScreen.this.saveSettings(mainActivityActivity);
+            }
+        });
+        linearLayoutRow4.addView(textViewButton6, new LinearLayout.LayoutParams(-1, -2));
+        addView(linearLayoutRow4);
+    }
+
+    private View miniStat(String str, String str2) {
+        MainActivity mainActivityActivity = activity();
+        LinearLayout linearLayoutColumn = Ui.column(mainActivityActivity);
+        linearLayoutColumn.setGravity(17);
+        linearLayoutColumn.setBackground(Ui.bg(mainActivityActivity, Ui.CARD2, 12.0f));
+        linearLayoutColumn.setPadding(0, Ui.dp(mainActivityActivity, 10.0f), 0, Ui.dp(mainActivityActivity, 10.0f));
+        TextView textViewTv = Ui.tv(mainActivityActivity, str2, 20.0f, -1, true);
+        textViewTv.setGravity(17);
+        linearLayoutColumn.addView(textViewTv);
+        TextView textViewTv2 = Ui.tv(mainActivityActivity, str, 10.0f, Ui.DIM, true);
+        textViewTv2.setGravity(17);
+        linearLayoutColumn.addView(textViewTv2, top(mainActivityActivity, 2));
+        return linearLayoutColumn;
+    }
+
+    /* JADX INFO: Access modifiers changed from: private */
+    public void manageCategories(final Activity activity) {
+        List<Db.Category> listCategories = Db.get(activity).categories();
+        LinearLayout linearLayoutColumn = Ui.column(activity);
+        linearLayoutColumn.setPadding(Ui.dp(activity, 20.0f), Ui.dp(activity, 4.0f), Ui.dp(activity, 20.0f), Ui.dp(activity, 4.0f));
+        if (listCategories.isEmpty()) {
+            linearLayoutColumn.addView(Ui.tv(activity, "Aún no hay categorías.", 13.0f, Ui.DIM, false));
+            linearLayoutColumn.addView(Ui.tv(activity, "Crea una aquí o escribiendo la categoría al guardar un producto.", 11.0f, Ui.DIM, false), top(activity, 4));
+        }
+        for (final Db.Category category : listCategories) {
+            LinearLayout linearLayoutRow = Ui.row(activity);
+            linearLayoutRow.setBackground(Ui.rippleOutline(activity, Ui.CARD2, Ui.HAIR, 12.0f, 587202559));
+            linearLayoutRow.setPadding(Ui.dp(activity, 12.0f), Ui.dp(activity, 11.0f), Ui.dp(activity, 12.0f), Ui.dp(activity, 11.0f));
+            LinearLayout linearLayoutColumn2 = Ui.column(activity);
+            linearLayoutColumn2.addView(Ui.tv(activity, category.name, 14.0f, -1, true));
+            linearLayoutColumn2.addView(Ui.tv(activity, "costo " + Ui.money(activity, category.cost) + "  -  precio " + Ui.money(activity, category.price), 10.0f, Ui.DIM, false), top(activity, 2));
+            linearLayoutRow.addView(linearLayoutColumn2, new LinearLayout.LayoutParams(0, -2, 1.0f));
+            linearLayoutRow.addView(Ui.tv(activity, ">", 14.0f, Ui.DIM, true));
+            linearLayoutRow.setClickable(true);
+            linearLayoutRow.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SettingsScreen.7
+                @Override // android.view.View.OnClickListener
+                public void onClick(View view) {
+                    SettingsScreen.this.categoryDialog(activity, category.id);
+                }
+            });
+            linearLayoutColumn.addView(linearLayoutRow, top(activity, 7));
+        }
+        ScrollView scrollView = new ScrollView(activity);
+        scrollView.addView(linearLayoutColumn);
+        new AlertDialog.Builder(activity).setTitle("Categorias").setView(scrollView).setPositiveButton("Nueva", new DialogInterface.OnClickListener() { // from class: com.x3devs.inventario.SettingsScreen.8
+            @Override // android.content.DialogInterface.OnClickListener
+            public void onClick(DialogInterface dialogInterface, int i) {
+                SettingsScreen.this.categoryDialog(activity, 0L);
+            }
+        }).setNegativeButton("Cerrar", (DialogInterface.OnClickListener) null).show();
+    }
+
+    /* JADX INFO: Access modifiers changed from: private */
+    public void categoryDialog(Activity activity, long j) {
+        Db db = Db.get(activity);
+        Db.Category categoryCategoryById = j > 0 ? db.categoryById(j) : null;
+        boolean z = categoryCategoryById == null;
+        if (z) {
+            categoryCategoryById = new Db.Category();
+        }
+        Db.Category category = categoryCategoryById;
+        LinearLayout linearLayoutColumn = Ui.column(activity);
+        linearLayoutColumn.setPadding(Ui.dp(activity, 20.0f), Ui.dp(activity, 4.0f), Ui.dp(activity, 20.0f), 0);
+        EditText editTextInput = Ui.input(activity, "Ej: Bebidas", z ? "" : category.name);
+        EditText editTextNumber = Ui.number(activity, "0.00", z ? "" : Ui.num(category.cost));
+        EditText editTextNumber2 = Ui.number(activity, "0.00", z ? "" : Ui.num(category.price));
+        editTextInput.setContentDescription("campo_cat_nombre");
+        editTextNumber.setContentDescription("campo_cat_costo");
+        editTextNumber2.setContentDescription("campo_cat_precio");
+        field(linearLayoutColumn, "Nombre de la categoría", editTextInput);
+        LinearLayout linearLayoutRow = Ui.row(activity);
+        LinearLayout linearLayoutColumn2 = Ui.column(activity);
+        linearLayoutColumn2.addView(Ui.tv(activity, "Costo unitario", 11.0f, Ui.DIM, false), top(activity, 12));
+        linearLayoutColumn2.addView(editTextNumber, top(activity, 5));
+        linearLayoutRow.addView(linearLayoutColumn2, new LinearLayout.LayoutParams(0, -2, 1.0f));
+        LinearLayout linearLayoutColumn3 = Ui.column(activity);
+        linearLayoutColumn3.addView(Ui.tv(activity, "Precio de venta", 11.0f, Ui.DIM, false), top(activity, 12));
+        linearLayoutColumn3.addView(editTextNumber2, top(activity, 5));
+        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(0, -2, 1.0f);
+        layoutParams.leftMargin = Ui.dp(activity, 10.0f);
+        linearLayoutRow.addView(linearLayoutColumn3, layoutParams);
+        linearLayoutColumn.addView(linearLayoutRow);
+        linearLayoutColumn.addView(Ui.tv(activity, "Al guardar, los productos de esta categoría toman estos precios (el stock no cambia).", 10.0f, Ui.DIM, false), top(activity, 10));
+        ScrollView scrollView = new ScrollView(activity);
+        scrollView.addView(linearLayoutColumn);
+        AlertDialog.Builder negativeButton = new AlertDialog.Builder(activity).setTitle(z ? "Nueva categoria" : "Editar categoria").setView(scrollView).setPositiveButton("Guardar", (DialogInterface.OnClickListener) null).setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null);
+        if (!z) {
+            negativeButton.setNeutralButton("Eliminar", (DialogInterface.OnClickListener) null);
+        }
+        AlertDialog alertDialogCreate = negativeButton.create();
+        alertDialogCreate.setOnShowListener(new AnonymousClass9(alertDialogCreate, editTextInput, activity, category, editTextNumber, editTextNumber2, z, db));
+        alertDialogCreate.show();
+    }
+
+    /* JADX INFO: renamed from: com.x3devs.inventario.SettingsScreen$9, reason: invalid class name */
+    class AnonymousClass9 implements DialogInterface.OnShowListener {
+        final /* synthetic */ Activity val$a;
+        final /* synthetic */ Db.Category val$c;
+        final /* synthetic */ Db val$db;
+        final /* synthetic */ AlertDialog val$dialog;
+        final /* synthetic */ EditText val$fCost;
+        final /* synthetic */ EditText val$fName;
+        final /* synthetic */ EditText val$fPrice;
+        final /* synthetic */ boolean val$isNew;
+
+        AnonymousClass9(AlertDialog alertDialog, EditText editText, Activity activity, Db.Category category, EditText editText2, EditText editText3, boolean z, Db db) {
+            this.val$dialog = alertDialog;
+            this.val$fName = editText;
+            this.val$a = activity;
+            this.val$c = category;
+            this.val$fCost = editText2;
+            this.val$fPrice = editText3;
+            this.val$isNew = z;
+            this.val$db = db;
+        }
+
+        @Override // android.content.DialogInterface.OnShowListener
+        public void onShow(DialogInterface dialogInterface) {
+            this.val$dialog.getButton(-1).setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SettingsScreen.9.1
+                @Override // android.view.View.OnClickListener
+                public void onClick(View view) {
+                    String strTrim = AnonymousClass9.this.val$fName.getText().toString().trim();
+                    if (strTrim.isEmpty()) {
+                        Ui.toast(AnonymousClass9.this.val$a, "Escribe un nombre");
+                        return;
+                    }
+                    AnonymousClass9.this.val$c.name = strTrim;
+                    AnonymousClass9.this.val$c.cost = Math.max(0.0d, Ui.parse(AnonymousClass9.this.val$fCost.getText().toString()));
+                    AnonymousClass9.this.val$c.price = Math.max(0.0d, Ui.parse(AnonymousClass9.this.val$fPrice.getText().toString()));
+                    if (AnonymousClass9.this.val$isNew) {
+                        AnonymousClass9.this.val$db.insertCategory(AnonymousClass9.this.val$c);
+                    } else {
+                        AnonymousClass9.this.val$db.updateCategory(AnonymousClass9.this.val$c);
+                    }
+                    AnonymousClass9.this.val$dialog.dismiss();
+                    Ui.toast(AnonymousClass9.this.val$a, AnonymousClass9.this.val$isNew ? "Categoria creada" : "Categoria actualizada");
+                    SettingsScreen.this.activity().refreshAll();
+                }
+            });
+            Button button = this.val$dialog.getButton(-3);
+            if (button != null) {
+                button.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SettingsScreen.9.2
+                    @Override // android.view.View.OnClickListener
+                    public void onClick(View view) {
+                        new AlertDialog.Builder(AnonymousClass9.this.val$a).setTitle("Eliminar categoría").setMessage("Los productos de \"" + AnonymousClass9.this.val$c.name + "\" se conservan, pero quedan sin categoría.").setPositiveButton("Eliminar", new DialogInterface.OnClickListener() { // from class: com.x3devs.inventario.SettingsScreen.9.2.1
+                            @Override // android.content.DialogInterface.OnClickListener
+                            public void onClick(DialogInterface dialogInterface2, int i) {
+                                AnonymousClass9.this.val$db.deleteCategory(AnonymousClass9.this.val$c.id);
+                                AnonymousClass9.this.val$dialog.dismiss();
+                                SettingsScreen.this.activity().refreshAll();
+                            }
+                        }).setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null).show();
+                    }
+                });
+            }
+        }
+    }
+
+    /* JADX INFO: Access modifiers changed from: private */
+    public void saveSettings(Activity activity) {
+        Db db = Db.get(activity);
+        String strTrim = this.fBusiness.getText().toString().trim();
+        String strTrim2 = this.fCurrency.getText().toString().trim();
+        double d = Ui.parse(this.fMin.getText().toString());
+        if (strTrim.isEmpty()) {
+            strTrim = "Mi negocio";
+        }
+        db.setBusiness(strTrim);
+        db.setCurrency(strTrim2);
+        db.setDefaultMinStock(Math.max(0.0d, d));
+        db.setAllowNegative(this.fNegative.isChecked());
+        Ui.toast(activity, "Ajustes guardados");
+        activity().refreshAll();
+    }
+
+    /* JADX INFO: Access modifiers changed from: private */
+    public void pickCsv(Activity activity) {
+        Intent intent = new Intent("android.intent.action.GET_CONTENT");
+        intent.addCategory("android.intent.category.OPENABLE");
+        intent.setType("*/*");
+        try {
+            activity.startActivityForResult(Intent.createChooser(intent, "Elegir archivo CSV"), MainActivity.REQ_IMPORT_CSV);
+        } catch (Exception e) {
+            Ui.toast(activity, "No hay un explorador de archivos disponible");
+        }
+    }
+
+    /* JADX WARN: Code duplicated, block: B:13:0x002d  */
+    public void onCsvPicked(final Uri uri) {
+        final MainActivity mainActivityActivity = activity();
+        String name = null;
+        Cursor cursor = null;
+        try {
+            cursor = mainActivityActivity.getContentResolver().query(uri, new String[]{"_display_name"}, null, null, null);
+            if (cursor != null && cursor.moveToFirst()) {
+                name = cursor.getString(0);
+            }
+        } catch (Exception e) {
+            name = null;
+        } finally {
+            if (cursor != null) {
+                cursor.close();
+            }
+        }
+        if (name == null || name.length() == 0) {
+            name = uri.getLastPathSegment();
+            if (name != null && name.indexOf('/') >= 0) {
+                name = name.substring(name.lastIndexOf('/') + 1);
+            }
+        }
+        final String fileName = name;
+        new AlertDialog.Builder(mainActivityActivity).setTitle("Importar CSV").setMessage((fileName == null ? "" : "Archivo: " + fileName + "\n\n") + "Reemplazar: borra los productos, ventas, clientes y deudas actuales y restaura el archivo.\n\nAgregar: conserva lo actual y añade lo nuevo. Los productos con el mismo nombre no se duplican.").setPositiveButton("Reemplazar", new DialogInterface.OnClickListener() { // from class: com.x3devs.inventario.SettingsScreen.11
+            @Override // android.content.DialogInterface.OnClickListener
+            public void onClick(DialogInterface dialogInterface, int i) {
+                SettingsScreen.this.doImport(mainActivityActivity, uri, true);
+            }
+        }).setNeutralButton("Agregar", new DialogInterface.OnClickListener() { // from class: com.x3devs.inventario.SettingsScreen.10
+            @Override // android.content.DialogInterface.OnClickListener
+            public void onClick(DialogInterface dialogInterface, int i) {
+                SettingsScreen.this.doImport(mainActivityActivity, uri, false);
+            }
+        }).setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null).show();
+    }
+
+    /* JADX INFO: Access modifiers changed from: private */
+    public void doImport(Activity activity, Uri uri, boolean z) {
+        try {
+            CsvImport.Result resultImportFrom = CsvImport.importFrom(activity, uri, z);
+            activity().refreshAll();
+            String str = (z ? "Datos reemplazados." : "Datos agregados.") + "\n\nProductos: " + resultImportFrom.products + "\nVentas: " + resultImportFrom.sales + "\nCategorías: " + resultImportFrom.categories + "\nClientes: " + resultImportFrom.customers + "\nDeudas: " + resultImportFrom.debts;
+            if (resultImportFrom.skipped > 0) {
+                str = str + "\n\nFilas omitidas: " + resultImportFrom.skipped;
+            }
+            new AlertDialog.Builder(activity).setTitle("Importación completada").setMessage(str).setPositiveButton("Aceptar", (DialogInterface.OnClickListener) null).show();
+        } catch (Exception e) {
+            new AlertDialog.Builder(activity).setTitle("No se pudo importar").setMessage(e.getMessage() == null ? "El archivo no es válido." : e.getMessage()).setPositiveButton("Cerrar", (DialogInterface.OnClickListener) null).show();
+        }
+    }
+
+    /* JADX INFO: Access modifiers changed from: private */
+    public void exportCsv(Activity activity) {
+        try {
+            Db db = Db.get(activity);
+            File externalFilesDir = activity.getExternalFilesDir(null);
+            if (externalFilesDir == null) {
+                externalFilesDir = activity.getFilesDir();
+            }
+            File file = new File(externalFilesDir, "inventario_" + new SimpleDateFormat("yyyyMMdd_HHmm", Locale.US).format(new Date()) + ".csv");
+            OutputStreamWriter outputStreamWriter = new OutputStreamWriter(new FileOutputStream(file), "UTF-8");
+            outputStreamWriter.write(65279);
+            outputStreamWriter.write("Producto,Categoría,Costo,Precio,Stock,Mínimo\n");
+            for (Db.Product product : db.products(null, false)) {
+                outputStreamWriter.write(csv(product.name) + "," + csv(product.category) + "," + Ui.csvNum(product.cost) + "," + Ui.csvNum(product.price) + "," + Ui.csvNum(product.stock) + "," + Ui.csvNum(product.minStock) + "\n");
+            }
+            outputStreamWriter.write("\nFecha,Producto,Cantidad,PrecioUnitario,CostoUnitario,Total,Ganancia\n");
+            for (Db.Sale sale : db.allSales()) {
+                outputStreamWriter.write(sale.date + "," + csv(sale.productName) + "," + Ui.csvNum(sale.qty) + "," + Ui.csvNum(sale.unitPrice) + "," + Ui.csvNum(sale.unitCost) + "," + Ui.csvNum(sale.total) + "," + Ui.csvNum(sale.profit) + "\n");
+            }
+            outputStreamWriter.write("\nCliente,Teléfono,Nota\n");
+            for (Db.Customer customer : db.customers()) {
+                outputStreamWriter.write(csv(customer.name) + "," + csv(customer.phone) + "," + csv(customer.note) + "\n");
+            }
+            outputStreamWriter.write("\nFecha,Cliente,Monto,Abonado,Vence,Nota\n");
+            for (Db.Debt debt : db.debts(false)) {
+                outputStreamWriter.write(debt.date + "," + csv(debt.customerName) + "," + Ui.csvNum(debt.amount) + "," + Ui.csvNum(debt.paid) + "," + csv(debt.dueDate) + "," + csv(debt.note) + "\n");
+            }
+            outputStreamWriter.close();
+            final String absolutePath = file.getAbsolutePath();
+            new AlertDialog.Builder(activity).setTitle("CSV exportado").setMessage(absolutePath).setPositiveButton("Copiar ruta", new DialogInterface.OnClickListener() { // from class: com.x3devs.inventario.SettingsScreen.12
+                @Override // android.content.DialogInterface.OnClickListener
+                public void onClick(DialogInterface dialogInterface, int i) {
+                    ClipboardManager clipboardManager = (ClipboardManager) SettingsScreen.this.activity().getSystemService("clipboard");
+                    if (clipboardManager != null) {
+                        clipboardManager.setPrimaryClip(ClipData.newPlainText("ruta", absolutePath));
+                        Ui.toast(SettingsScreen.this.activity(), "Ruta copiada");
+                    }
+                }
+            }).setNegativeButton("Cerrar", (DialogInterface.OnClickListener) null).show();
+        } catch (Exception e) {
+            Ui.toast(activity, "Error al exportar: " + e.getMessage());
+        }
+    }
+
+    /* JADX INFO: Access modifiers changed from: private */
+    public void confirmWipe(final Activity activity) {
+        new AlertDialog.Builder(activity).setTitle("Borrar todos los datos").setMessage("Se eliminarán todos los productos, ventas, clientes y deudas. Esta acción no se puede deshacer.").setPositiveButton("Borrar todo", new DialogInterface.OnClickListener() { // from class: com.x3devs.inventario.SettingsScreen.13
+            @Override // android.content.DialogInterface.OnClickListener
+            public void onClick(DialogInterface dialogInterface, int i) {
+                Db.get(activity).clearAll();
+                Ui.toast(activity, "Datos borrados");
+                SettingsScreen.this.activity().refreshAll();
+            }
+        }).setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null).show();
+    }
+
+    private void field(LinearLayout linearLayout, String str, View view) {
+        MainActivity mainActivityActivity = activity();
+        linearLayout.addView(Ui.tv(mainActivityActivity, str, 11.0f, Ui.DIM, false), top(mainActivityActivity, 12));
+        linearLayout.addView(view, top(mainActivityActivity, 5));
+    }
+
+    private static String csv(String str) {
+        if (str == null) {
+            return "";
+        }
+        String strReplace = str.replace("\"", "\"\"");
+        if (strReplace.contains(",") || strReplace.contains("\"") || strReplace.contains("\n")) {
+            return "\"" + strReplace + "\"";
+        }
+        return strReplace;
+    }
+
+    private LinearLayout.LayoutParams weight(Activity activity, float f, int i, int i2) {
+        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(0, -2, f);
+        layoutParams.setMargins(Ui.dp(activity, i), 0, Ui.dp(activity, i2), 0);
+        return layoutParams;
+    }
+
+    private LinearLayout.LayoutParams top(Activity activity, int i) {
+        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(-1, -2);
+        layoutParams.topMargin = Ui.dp(activity, i);
+        return layoutParams;
+    }
+}

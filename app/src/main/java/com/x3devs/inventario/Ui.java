@@ -1,0 +1,263 @@
+package com.x3devs.inventario;
+
+import android.content.Context;
+import android.content.res.ColorStateList;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
+import android.util.TypedValue;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.EditText;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
+import java.text.SimpleDateFormat;
+import java.util.Locale;
+
+/* JADX INFO: loaded from: classes.dex */
+public final class Ui {
+    public static final int ACCENT = -12877066;
+    public static final int AMBER = -680437;
+    public static final int BG = -15855338;
+    public static final int CARD = -15262426;
+    public static final int CARD2 = -14669772;
+    public static final int DIM = -7695194;
+    public static final int GREEN = -14498466;
+    public static final int HAIR = 536870911;
+    public static final int LINE = -14011584;
+    public static final int RED = -1096636;
+    public static final int TEXT = -1;
+    private static final DecimalFormat FMT = new DecimalFormat("#,##0.##", new DecimalFormatSymbols(Locale.US));
+    private static final DecimalFormat CSV_FMT = new DecimalFormat("0.##", new DecimalFormatSymbols(Locale.US));
+
+    private Ui() {
+    }
+
+    public static int dp(Context context, float f) {
+        return Math.round(TypedValue.applyDimension(1, f, context.getResources().getDisplayMetrics()));
+    }
+
+    public static String num(double d) {
+        String str;
+        DecimalFormat decimalFormat = FMT;
+        synchronized (decimalFormat) {
+            str = decimalFormat.format(d);
+        }
+        return str;
+    }
+
+    public static String money(Context context, double d) {
+        String strCurrency = Db.get(context).currency();
+        StringBuilder sb = new StringBuilder();
+        if (strCurrency == null) {
+            strCurrency = "";
+        }
+        return sb.append(strCurrency).append(num(d)).toString();
+    }
+
+    public static String csvNum(double d) {
+        String str;
+        DecimalFormat decimalFormat = CSV_FMT;
+        synchronized (decimalFormat) {
+            str = decimalFormat.format(d);
+        }
+        return str;
+    }
+
+    public static GradientDrawable bg(Context context, int i, float f) {
+        GradientDrawable gradientDrawable = new GradientDrawable();
+        gradientDrawable.setColor(i);
+        gradientDrawable.setCornerRadius(dp(context, f));
+        return gradientDrawable;
+    }
+
+    public static GradientDrawable gradient(Context context, int i, int i2, float f) {
+        GradientDrawable gradientDrawable = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{i, i2});
+        gradientDrawable.setCornerRadius(dp(context, f));
+        return gradientDrawable;
+    }
+
+    public static GradientDrawable stroke(Context context, int i, int i2, float f, float f2) {
+        GradientDrawable gradientDrawableBg = bg(context, i, f);
+        gradientDrawableBg.setStroke(dp(context, f2), i2);
+        return gradientDrawableBg;
+    }
+
+    public static RippleDrawable ripple(Context context, int i, float f, int i2) {
+        return new RippleDrawable(ColorStateList.valueOf(i2), bg(context, i, f), null);
+    }
+
+    public static RippleDrawable rippleOutline(Context context, int i, int i2, float f, int i3) {
+        return new RippleDrawable(ColorStateList.valueOf(i3), stroke(context, i, i2, f, 1.0f), null);
+    }
+
+    public static void pad(View view, Context context, float f, float f2, float f3, float f4) {
+        view.setPadding(dp(context, f), dp(context, f2), dp(context, f3), dp(context, f4));
+    }
+
+    public static TextView tv(Context context, String str, float f, int i, boolean z) {
+        TextView textView = new TextView(context);
+        textView.setText(str);
+        textView.setTextSize(2, f);
+        textView.setTextColor(i);
+        textView.setTypeface(Typeface.create(z ? "sans-serif-medium" : "sans-serif", 0));
+        return textView;
+    }
+
+    public static TextView title(Context context, String str) {
+        return tv(context, str, 24.0f, -1, true);
+    }
+
+    public static TextView section(Context context, String str) {
+        TextView textViewTv = tv(context, str.toUpperCase(Locale.US), 11.0f, DIM, true);
+        textViewTv.setLetterSpacing(0.16f);
+        return textViewTv;
+    }
+
+    public static LinearLayout column(Context context) {
+        LinearLayout linearLayout = new LinearLayout(context);
+        linearLayout.setOrientation(1);
+        return linearLayout;
+    }
+
+    public static LinearLayout row(Context context) {
+        LinearLayout linearLayout = new LinearLayout(context);
+        linearLayout.setOrientation(0);
+        linearLayout.setGravity(16);
+        return linearLayout;
+    }
+
+    public static LinearLayout card(Context context) {
+        LinearLayout linearLayoutColumn = column(context);
+        linearLayoutColumn.setBackground(stroke(context, CARD, HAIR, 18.0f, 1.0f));
+        pad(linearLayoutColumn, context, 16.0f, 14.0f, 16.0f, 14.0f);
+        return linearLayoutColumn;
+    }
+
+    public static View divider(Context context) {
+        View view = new View(context);
+        view.setBackgroundColor(LINE);
+        return view;
+    }
+
+    public static ImageView icon(Context context, int i, int i2, float f) {
+        ImageView imageView = new ImageView(context);
+        imageView.setImageResource(i);
+        imageView.setColorFilter(i2);
+        imageView.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        imageView.setLayoutParams(new LinearLayout.LayoutParams(dp(context, f), dp(context, f)));
+        return imageView;
+    }
+
+    public static TextView pill(Context context, String str, int i) {
+        TextView textViewTv = tv(context, str, 11.0f, i, true);
+        textViewTv.setBackground(bg(context, (i & 16777215) | 570425344, 10.0f));
+        pad(textViewTv, context, 9.0f, 4.0f, 9.0f, 4.0f);
+        return textViewTv;
+    }
+
+    public static TextView button(Context context, String str, boolean z, float f) {
+        TextView textViewTv = tv(context, str, 15.0f, -1, true);
+        textViewTv.setGravity(17);
+        textViewTv.setBackground(ripple(context, z ? ACCENT : CARD2, 14.0f, z ? 1157627903 : 587202559));
+        textViewTv.setClickable(true);
+        textViewTv.setFocusable(true);
+        textViewTv.setMinHeight(dp(context, f));
+        return textViewTv;
+    }
+
+    public static EditText input(Context context, String str, String str2) {
+        EditText editText = new EditText(context);
+        editText.setHint(str);
+        if (str2 == null) {
+            str2 = "";
+        }
+        editText.setText(str2);
+        editText.setTextSize(2, 15.0f);
+        editText.setTextColor(-1);
+        editText.setHintTextColor(DIM);
+        editText.setBackground(bg(context, CARD2, 12.0f));
+        pad(editText, context, 14.0f, 10.0f, 14.0f, 10.0f);
+        editText.setSingleLine(true);
+        return editText;
+    }
+
+    public static EditText number(Context context, String str, String str2) {
+        EditText editTextInput = input(context, str, str2);
+        editTextInput.setInputType(8194);
+        return editTextInput;
+    }
+
+    public static LinearLayout.LayoutParams lp(int i, int i2) {
+        return new LinearLayout.LayoutParams(i, i2);
+    }
+
+    public static LinearLayout.LayoutParams lp(int i, int i2, float f) {
+        return new LinearLayout.LayoutParams(i, i2, f);
+    }
+
+    public static void margin(View view, Context context, float f, float f2, float f3, float f4) {
+        ViewGroup.LayoutParams layoutParams = view.getLayoutParams();
+        if (layoutParams instanceof LinearLayout.LayoutParams) {
+            ((LinearLayout.LayoutParams) layoutParams).setMargins(dp(context, f), dp(context, f2), dp(context, f3), dp(context, f4));
+        }
+    }
+
+    public static void toast(Context context, String str) {
+        Toast.makeText(context, str, 0).show();
+    }
+
+    public static double parse(String str) {
+        if (str == null) {
+            return 0.0d;
+        }
+        String strReplace = str.trim().replace(",", ".");
+        if (strReplace.isEmpty()) {
+            return 0.0d;
+        }
+        try {
+            return Double.parseDouble(strReplace);
+        } catch (Exception e) {
+            return 0.0d;
+        }
+    }
+
+    public static String qty(double d) {
+        return d == Math.rint(d) ? String.valueOf((long) d) : num(d);
+    }
+
+    public static boolean validDate(String str) {
+        if (str == null || !str.trim().matches("\\d{4}-\\d{2}-\\d{2}")) {
+            return false;
+        }
+        try {
+            SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+            simpleDateFormat.setLenient(false);
+            simpleDateFormat.parse(str.trim());
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    public static String prettyShortDate(String str) {
+        if (str == null || str.trim().isEmpty()) {
+            return "";
+        }
+        if (str.equals(Db.today())) {
+            return "Hoy";
+        }
+        if (str.equals(Db.shiftDate(Db.today(), -1))) {
+            return "Ayer";
+        }
+        try {
+            return new SimpleDateFormat("d MMM yyyy", new Locale("es", "ES")).format(new SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(str));
+        } catch (Exception e) {
+            return str;
+        }
+    }
+}

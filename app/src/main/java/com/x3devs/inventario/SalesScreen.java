@@ -1,0 +1,1247 @@
+package com.x3devs.inventario;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.DialogInterface;
+import android.graphics.PorterDuff;
+import android.graphics.drawable.Drawable;
+import android.text.Editable;
+import android.text.TextUtils;
+import android.text.TextWatcher;
+import android.view.View;
+import android.widget.EditText;
+import android.widget.HorizontalScrollView;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+/* JADX INFO: loaded from: classes.dex */
+public class SalesScreen extends MainActivity.BaseScreen {
+    private static final int MODE_CART = 1;
+    private static final int MODE_LIST = 0;
+    private final HashMap<Long, TextView> badges;
+    private int calMonth;
+    private int calYear;
+    private final List<CartLine> cart;
+    private LinearLayout cartBox;
+    private String cartQuery;
+    private String date;
+    private LinearLayout gridBox;
+    private TextView mCheckout;
+    private TextView mCount;
+    private TextView mTotal;
+    private int mode;
+    private String payment;
+    private boolean showCalendar;
+
+    private static class CartLine {
+        double price;
+        Db.Product product;
+        double qty;
+
+        private CartLine() {
+            this.qty = 1.0d;
+            this.price = 0.0d;
+        }
+    }
+
+    public SalesScreen(Activity activity) {
+        super(activity);
+        this.date = Db.today();
+        this.mode = 0;
+        this.showCalendar = true;
+        this.cart = new ArrayList();
+        this.cartQuery = "";
+        this.payment = "efectivo";
+        this.badges = new HashMap<>();
+        Calendar calendar = Calendar.getInstance();
+        this.calYear = calendar.get(MODE_CART);
+        this.calMonth = calendar.get(2);
+    }
+
+    public void openList() {
+        this.mode = 0;
+    }
+
+    public boolean handleBack() {
+        if (this.mode != MODE_CART) {
+            return false;
+        }
+        this.mode = 0;
+        refresh();
+        return true;
+    }
+
+    public void openCart() {
+        this.mode = MODE_CART;
+    }
+
+    public void openCartWith(long j) {
+        this.mode = MODE_CART;
+        Db.Product product = Db.get(getContext()).product(j);
+        if (product != null) {
+            addLine(product);
+        }
+    }
+
+    @Override // com.x3devs.inventario.MainActivity.BaseScreen
+    public void refresh() {
+        removeAllViews();
+        this.cartBox = null;
+        this.gridBox = null;
+        this.mTotal = null;
+        this.mCount = null;
+        this.mCheckout = null;
+        this.badges.clear();
+        if (this.mode == MODE_CART) {
+            buildCart();
+        } else {
+            buildList();
+        }
+    }
+
+    private void buildList() {
+        MainActivity mainActivityActivity = activity();
+        Db db = Db.get(mainActivityActivity);
+        ScrollView scrollView = new ScrollView(mainActivityActivity);
+        scrollView.setFillViewport(true);
+        scrollView.setClipToPadding(false);
+        LinearLayout linearLayoutColumn = Ui.column(mainActivityActivity);
+        linearLayoutColumn.setPadding(Ui.dp(mainActivityActivity, 2.0f), Ui.dp(mainActivityActivity, 2.0f), Ui.dp(mainActivityActivity, 2.0f), Ui.dp(mainActivityActivity, 24.0f));
+        LinearLayout linearLayoutRow = Ui.row(mainActivityActivity);
+        LinearLayout linearLayoutColumn2 = Ui.column(mainActivityActivity);
+        linearLayoutColumn2.addView(Ui.title(mainActivityActivity, "Ventas"));
+        linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, "Historial y registro de ventas", 12.0f, Ui.DIM, false));
+        linearLayoutRow.addView(linearLayoutColumn2, new LinearLayout.LayoutParams(0, -2, 1.0f));
+        if (!this.date.equals(Db.today())) {
+            TextView textViewButton = Ui.button(mainActivityActivity, "Hoy", false, 38.0f);
+            textViewButton.setPadding(Ui.dp(mainActivityActivity, 14.0f), 0, Ui.dp(mainActivityActivity, 14.0f), 0);
+            textViewButton.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SalesScreen.1
+                @Override // android.view.View.OnClickListener
+                public void onClick(View view) {
+                    SalesScreen.this.date = Db.today();
+                    SalesScreen.this.syncCalendarToDate();
+                    SalesScreen.this.refresh();
+                }
+            });
+            linearLayoutRow.addView(textViewButton);
+        }
+        linearLayoutColumn.addView(linearLayoutRow);
+        linearLayoutColumn.addView(calendarCard(), marginTop(mainActivityActivity, 12));
+        linearLayoutColumn.addView(Ui.tv(mainActivityActivity, dateText(), 12.0f, Ui.DIM, false), marginTop(mainActivityActivity, 12));
+        double[] dArr = db.totalsForDate(this.date);
+        List<Db.SaleGroup> listSaleGroupsForDate = db.saleGroupsForDate(this.date);
+        LinearLayout linearLayoutCard = Ui.card(mainActivityActivity);
+        linearLayoutCard.setOrientation(0);
+        linearLayoutCard.addView(stat("Ingresos", Ui.money(mainActivityActivity, dArr[MODE_CART]), -1), weight(mainActivityActivity, 1.0f));
+        linearLayoutCard.addView(stat("Ganancia", Ui.money(mainActivityActivity, dArr[2]), Ui.GREEN), weight(mainActivityActivity, 1.0f));
+        linearLayoutCard.addView(stat("Recuperado", Ui.money(mainActivityActivity, dArr[4]), Ui.AMBER), weight(mainActivityActivity, 1.0f));
+        linearLayoutCard.addView(stat("Ventas", String.valueOf(listSaleGroupsForDate.size()), Ui.ACCENT), weight(mainActivityActivity, 1.0f));
+        linearLayoutColumn.addView(linearLayoutCard, marginTop(mainActivityActivity, 8));
+        TextView textViewButton2 = Ui.button(mainActivityActivity, "+  Nueva venta", true, 50.0f);
+        textViewButton2.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SalesScreen.2
+            @Override // android.view.View.OnClickListener
+            public void onClick(View view) {
+                SalesScreen.this.mode = SalesScreen.MODE_CART;
+                SalesScreen.this.refresh();
+            }
+        });
+        linearLayoutColumn.addView(textViewButton2, marginTop(mainActivityActivity, 10));
+        linearLayoutColumn.addView(Ui.section(mainActivityActivity, "Ventas del día"), marginTop(mainActivityActivity, 18));
+        if (!listSaleGroupsForDate.isEmpty()) {
+            linearLayoutColumn.addView(Ui.tv(mainActivityActivity, "Toca una venta para ver el detalle; mantén pulsada para eliminarla.", 10.0f, Ui.DIM, false), marginTop(mainActivityActivity, 4));
+        }
+        if (listSaleGroupsForDate.isEmpty()) {
+            LinearLayout linearLayoutCard2 = Ui.card(mainActivityActivity);
+            linearLayoutCard2.addView(Ui.tv(mainActivityActivity, "Sin ventas este día", 14.0f, Ui.DIM, true));
+            linearLayoutCard2.addView(Ui.tv(mainActivityActivity, "Elige otro día en el calendario o registra una nueva venta.", 11.0f, Ui.DIM, false), marginTop(mainActivityActivity, 3));
+            linearLayoutColumn.addView(linearLayoutCard2, marginTop(mainActivityActivity, 8));
+        } else {
+            Iterator<Db.SaleGroup> it = listSaleGroupsForDate.iterator();
+            while (it.hasNext()) {
+                linearLayoutColumn.addView(groupCard(it.next()), marginTop(mainActivityActivity, 8));
+            }
+        }
+        scrollView.addView(linearLayoutColumn);
+        addView(scrollView, new LinearLayout.LayoutParams(-1, -1));
+    }
+
+    private View groupCard(final Db.SaleGroup saleGroup) {
+        MainActivity mainActivityActivity = activity();
+        LinearLayout linearLayoutColumn = Ui.column(mainActivityActivity);
+        linearLayoutColumn.setBackground(Ui.rippleOutline(mainActivityActivity, Ui.CARD, Ui.HAIR, 14.0f, 352321535));
+        linearLayoutColumn.setPadding(Ui.dp(mainActivityActivity, 14.0f), Ui.dp(mainActivityActivity, 11.0f), Ui.dp(mainActivityActivity, 14.0f), Ui.dp(mainActivityActivity, 11.0f));
+        LinearLayout linearLayoutRow = Ui.row(mainActivityActivity);
+        LinearLayout linearLayoutColumn2 = Ui.column(mainActivityActivity);
+        String strTimeText = timeText(saleGroup.createdAt);
+        if (strTimeText.length() == 0) {
+            strTimeText = "Venta";
+        }
+        boolean z = true;
+        linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, strTimeText, 14.0f, -1, true));
+        linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, saleGroup.lines.size() + (saleGroup.lines.size() == MODE_CART ? " producto" : " productos") + "  -  " + Ui.qty(saleGroup.units()) + " unidades", 10.0f, Ui.DIM, false), marginTop(mainActivityActivity, 2));
+        linearLayoutRow.addView(linearLayoutColumn2, new LinearLayout.LayoutParams(0, -2, 1.0f));
+        LinearLayout linearLayoutColumn3 = Ui.column(mainActivityActivity);
+        linearLayoutColumn3.setGravity(8388613);
+        linearLayoutColumn3.addView(Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, saleGroup.total), 16.0f, -1, true));
+        boolean zEquals = "fiado".equals(saleGroup.payment);
+        int i = 3;
+        linearLayoutColumn3.addView(Ui.pill(mainActivityActivity, zEquals ? "FIADO" : "EFECTIVO", zEquals ? Ui.AMBER : Ui.GREEN), marginTop(mainActivityActivity, 3));
+        linearLayoutRow.addView(linearLayoutColumn3);
+        linearLayoutColumn.addView(linearLayoutRow);
+        int i2 = 0;
+        for (Db.Sale sale : saleGroup.lines) {
+            if (i2 >= i) {
+                break;
+            }
+            LinearLayout linearLayoutRow2 = Ui.row(mainActivityActivity);
+            linearLayoutRow2.setPadding(0, Ui.dp(mainActivityActivity, 4.0f), 0, 0);
+            TextView textViewTv = Ui.tv(mainActivityActivity, Ui.qty(sale.qty) + " x " + sale.productName, 11.0f, -3550754, false);
+            textViewTv.setSingleLine(z);
+            textViewTv.setEllipsize(TextUtils.TruncateAt.END);
+            linearLayoutRow2.addView(textViewTv, new LinearLayout.LayoutParams(0, -2, 1.0f));
+            linearLayoutRow2.addView(Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, sale.total), 11.0f, Ui.DIM, false));
+            linearLayoutColumn.addView(linearLayoutRow2);
+            i2 += MODE_CART;
+            z = true;
+            i = 3;
+        }
+        if (saleGroup.lines.size() > i2) {
+            linearLayoutColumn.addView(Ui.tv(mainActivityActivity, "y " + (saleGroup.lines.size() - i2) + " más...", 10.0f, Ui.DIM, false), marginTop(mainActivityActivity, 4));
+        }
+        LinearLayout linearLayoutRow3 = Ui.row(mainActivityActivity);
+        linearLayoutRow3.setPadding(0, Ui.dp(mainActivityActivity, 6.0f), 0, 0);
+        linearLayoutRow3.addView(Ui.tv(mainActivityActivity, "Ganancia " + (saleGroup.profit >= 0.0d ? "+" : "") + Ui.money(mainActivityActivity, saleGroup.profit), 10.0f, saleGroup.profit >= 0.0d ? Ui.GREEN : Ui.RED, true), new LinearLayout.LayoutParams(0, -2, 1.0f));
+        linearLayoutRow3.addView(Ui.tv(mainActivityActivity, "Ver detalle >", 10.0f, Ui.ACCENT, true));
+        linearLayoutColumn.addView(linearLayoutRow3);
+        linearLayoutColumn.setClickable(true);
+        linearLayoutColumn.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SalesScreen.3
+            @Override // android.view.View.OnClickListener
+            public void onClick(View view) {
+                SalesScreen.this.groupDetail(saleGroup);
+            }
+        });
+        linearLayoutColumn.setOnLongClickListener(new View.OnLongClickListener() { // from class: com.x3devs.inventario.SalesScreen.4
+            @Override // android.view.View.OnLongClickListener
+            public boolean onLongClick(View view) {
+                SalesScreen.this.confirmDeleteGroup(saleGroup);
+                return true;
+            }
+        });
+        return linearLayoutColumn;
+    }
+
+    /* JADX INFO: Access modifiers changed from: private */
+    public void groupDetail(final Db.SaleGroup saleGroup) {
+        Db.Debt debt;
+        MainActivity mainActivityActivity = activity();
+        Db db = Db.get(mainActivityActivity);
+        LinearLayout linearLayoutColumn = Ui.column(mainActivityActivity);
+        linearLayoutColumn.setPadding(Ui.dp(mainActivityActivity, 20.0f), Ui.dp(mainActivityActivity, 4.0f), Ui.dp(mainActivityActivity, 20.0f), 0);
+        LinearLayout linearLayoutCard = Ui.card(mainActivityActivity);
+        int i = -1;
+        boolean z = true;
+        linearLayoutCard.addView(Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, saleGroup.total), 26.0f, -1, true));
+        float f = 12.0f;
+        linearLayoutCard.addView(Ui.tv(mainActivityActivity, "Fecha: " + Ui.prettyShortDate(saleGroup.date) + (timeText(saleGroup.createdAt).length() > 0 ? "  -  " + timeText(saleGroup.createdAt) : "") + "\nForma de pago: " + ("fiado".equals(saleGroup.payment) ? "Fiado" : "Efectivo") + "\nGanancia: " + Ui.money(mainActivityActivity, saleGroup.profit), 12.0f, Ui.DIM, false), marginTop(mainActivityActivity, 6));
+        linearLayoutColumn.addView(linearLayoutCard);
+        linearLayoutColumn.addView(Ui.section(mainActivityActivity, "Productos"), marginTop(mainActivityActivity, 14));
+        for (Db.Sale sale : saleGroup.lines) {
+            LinearLayout linearLayoutRow = Ui.row(mainActivityActivity);
+            linearLayoutRow.setBackground(Ui.rippleOutline(mainActivityActivity, Ui.CARD, Ui.HAIR, f, 352321535));
+            linearLayoutRow.setPadding(Ui.dp(mainActivityActivity, f), Ui.dp(mainActivityActivity, 9.0f), Ui.dp(mainActivityActivity, f), Ui.dp(mainActivityActivity, 9.0f));
+            LinearLayout linearLayoutColumn2 = Ui.column(mainActivityActivity);
+            linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, sale.productName, 13.0f, i, z));
+            linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, Ui.qty(sale.qty) + " x " + Ui.money(mainActivityActivity, sale.unitPrice) + "  -  costo " + Ui.money(mainActivityActivity, sale.unitCost), 10.0f, Ui.DIM, false), marginTop(mainActivityActivity, 2));
+            linearLayoutRow.addView(linearLayoutColumn2, new LinearLayout.LayoutParams(0, -2, 1.0f));
+            linearLayoutRow.addView(Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, sale.total), 13.0f, -1, true));
+            linearLayoutColumn.addView(linearLayoutRow, marginTop(mainActivityActivity, 6));
+            f = 12.0f;
+            i = -1;
+            z = true;
+        }
+        if (saleGroup.debtId > 0 && (debt = db.debt(saleGroup.debtId)) != null) {
+            LinearLayout linearLayoutCard2 = Ui.card(mainActivityActivity);
+            linearLayoutCard2.setBackground(Ui.stroke(mainActivityActivity, -14476789, 1727372811, 14.0f, 1.0f));
+            int i2 = Ui.AMBER;
+            linearLayoutCard2.addView(Ui.tv(mainActivityActivity, "Deuda asociada", 11.0f, Ui.AMBER, true));
+            linearLayoutCard2.addView(Ui.tv(mainActivityActivity, debt.customerName + "  -  saldo " + Ui.money(mainActivityActivity, debt.balance()), 14.0f, -1, true), marginTop(mainActivityActivity, 3));
+            String str = debt.isPaid() ? "Pagada" : "Pendiente";
+            if (debt.isPaid()) {
+                i2 = Ui.GREEN;
+            }
+            linearLayoutCard2.addView(Ui.tv(mainActivityActivity, str, 10.0f, i2, false), marginTop(mainActivityActivity, 2));
+            linearLayoutColumn.addView(linearLayoutCard2, marginTop(mainActivityActivity, 12));
+        }
+        TextView textViewButton = Ui.button(mainActivityActivity, "Eliminar venta", false, 46.0f);
+        textViewButton.setTextColor(Ui.RED);
+        textViewButton.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SalesScreen.5
+            @Override // android.view.View.OnClickListener
+            public void onClick(View view) {
+                SalesScreen.this.confirmDeleteGroup(saleGroup);
+            }
+        });
+        linearLayoutColumn.addView(textViewButton, marginTop(mainActivityActivity, 16));
+        ScrollView scrollView = new ScrollView(mainActivityActivity);
+        scrollView.addView(linearLayoutColumn);
+        new AlertDialog.Builder(mainActivityActivity).setTitle("Detalle de la venta").setView(scrollView).setNegativeButton("Cerrar", (DialogInterface.OnClickListener) null).show();
+    }
+
+    private void buildCart() {
+        MainActivity mainActivityActivity = activity();
+        final Db db = Db.get(mainActivityActivity);
+        LinearLayout linearLayoutRow = Ui.row(mainActivityActivity);
+        TextView textViewTv = Ui.tv(mainActivityActivity, "<", 20.0f, -1, true);
+        textViewTv.setGravity(17);
+        textViewTv.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 12.0f, 587202559));
+        textViewTv.setClickable(true);
+        textViewTv.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SalesScreen.6
+            @Override // android.view.View.OnClickListener
+            public void onClick(View view) {
+                SalesScreen.this.mode = 0;
+                SalesScreen.this.refresh();
+            }
+        });
+        linearLayoutRow.addView(textViewTv, new LinearLayout.LayoutParams(Ui.dp(mainActivityActivity, 42.0f), Ui.dp(mainActivityActivity, 42.0f)));
+        LinearLayout linearLayoutColumn = Ui.column(mainActivityActivity);
+        linearLayoutColumn.addView(Ui.tv(mainActivityActivity, "Nueva venta", 18.0f, -1, true));
+        TextView textViewTv2 = Ui.tv(mainActivityActivity, "", 11.0f, Ui.DIM, false);
+        this.mCount = textViewTv2;
+        linearLayoutColumn.addView(textViewTv2);
+        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(0, -2, 1.0f);
+        layoutParams.leftMargin = Ui.dp(mainActivityActivity, 12.0f);
+        linearLayoutRow.addView(linearLayoutColumn, layoutParams);
+        TextView textViewTv3 = Ui.tv(mainActivityActivity, "Vaciar", 13.0f, Ui.RED, true);
+        textViewTv3.setPadding(Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 10.0f));
+        textViewTv3.setClickable(true);
+        textViewTv3.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SalesScreen.7
+            @Override // android.view.View.OnClickListener
+            public void onClick(View view) {
+                if (SalesScreen.this.cart.isEmpty()) {
+                    return;
+                }
+                SalesScreen.this.cart.clear();
+                SalesScreen.this.refresh();
+            }
+        });
+        linearLayoutRow.addView(textViewTv3);
+        addView(linearLayoutRow);
+        EditText editTextInput = Ui.input(mainActivityActivity, "Buscar producto para agregar", this.cartQuery);
+        editTextInput.setContentDescription("buscar_producto");
+        Drawable drawable = mainActivityActivity.getResources().getDrawable(R.drawable.ic_search);
+        drawable.setColorFilter(Ui.DIM, PorterDuff.Mode.SRC_IN);
+        editTextInput.setCompoundDrawablesWithIntrinsicBounds(drawable, (Drawable) null, (Drawable) null, (Drawable) null);
+        editTextInput.setCompoundDrawablePadding(Ui.dp(mainActivityActivity, 10.0f));
+        editTextInput.addTextChangedListener(new TextWatcher() { // from class: com.x3devs.inventario.SalesScreen.8
+            @Override // android.text.TextWatcher
+            public void beforeTextChanged(CharSequence charSequence, int i, int i2, int i3) {
+            }
+
+            @Override // android.text.TextWatcher
+            public void onTextChanged(CharSequence charSequence, int i, int i2, int i3) {
+            }
+
+            @Override // android.text.TextWatcher
+            public void afterTextChanged(Editable editable) {
+                SalesScreen.this.cartQuery = editable.toString();
+                SalesScreen salesScreen = SalesScreen.this;
+                salesScreen.refreshGrid(db.products(salesScreen.cartQuery, false));
+            }
+        });
+        addView(editTextInput, marginTop(mainActivityActivity, 10));
+        ScrollView scrollView = new ScrollView(mainActivityActivity);
+        scrollView.setFillViewport(false);
+        scrollView.setClipToPadding(false);
+        LinearLayout linearLayoutColumn2 = Ui.column(mainActivityActivity);
+        linearLayoutColumn2.setPadding(0, 0, 0, Ui.dp(mainActivityActivity, 12.0f));
+        LinearLayout linearLayoutColumn3 = Ui.column(mainActivityActivity);
+        this.cartBox = linearLayoutColumn3;
+        linearLayoutColumn2.addView(linearLayoutColumn3, marginTop(mainActivityActivity, 12));
+        LinearLayout linearLayoutRow2 = Ui.row(mainActivityActivity);
+        linearLayoutRow2.addView(Ui.section(mainActivityActivity, "Productos"), new LinearLayout.LayoutParams(0, -2, 1.0f));
+        TextView textViewTv4 = Ui.tv(mainActivityActivity, "+ Nuevo", 11.0f, Ui.ACCENT, true);
+        textViewTv4.setPadding(Ui.dp(mainActivityActivity, 8.0f), Ui.dp(mainActivityActivity, 4.0f), Ui.dp(mainActivityActivity, 4.0f), Ui.dp(mainActivityActivity, 4.0f));
+        textViewTv4.setClickable(true);
+        textViewTv4.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SalesScreen.9
+            @Override // android.view.View.OnClickListener
+            public void onClick(View view) {
+                SalesScreen.this.activity().newProduct();
+            }
+        });
+        linearLayoutRow2.addView(textViewTv4);
+        linearLayoutColumn2.addView(linearLayoutRow2, marginTop(mainActivityActivity, 18));
+        LinearLayout linearLayoutColumn4 = Ui.column(mainActivityActivity);
+        this.gridBox = linearLayoutColumn4;
+        linearLayoutColumn2.addView(linearLayoutColumn4, marginTop(mainActivityActivity, 8));
+        scrollView.addView(linearLayoutColumn2);
+        addView(scrollView, new LinearLayout.LayoutParams(-1, 0, 1.0f));
+        View view = new View(mainActivityActivity);
+        view.setBackgroundColor(Ui.LINE);
+        addView(view, new LinearLayout.LayoutParams(-1, Ui.dp(mainActivityActivity, 1.0f)));
+        LinearLayout linearLayoutRow3 = Ui.row(mainActivityActivity);
+        linearLayoutRow3.setPadding(0, Ui.dp(mainActivityActivity, 10.0f), 0, Ui.dp(mainActivityActivity, 12.0f));
+        LinearLayout linearLayoutColumn5 = Ui.column(mainActivityActivity);
+        linearLayoutColumn5.addView(Ui.tv(mainActivityActivity, "TOTAL", 10.0f, Ui.DIM, true));
+        TextView textViewTv5 = Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, 0.0d), 22.0f, -1, true);
+        this.mTotal = textViewTv5;
+        linearLayoutColumn5.addView(textViewTv5);
+        linearLayoutRow3.addView(linearLayoutColumn5, new LinearLayout.LayoutParams(0, -2, 1.0f));
+        TextView textViewButton = Ui.button(mainActivityActivity, "Cobrar", true, 52.0f);
+        this.mCheckout = textViewButton;
+        textViewButton.setPadding(Ui.dp(mainActivityActivity, 26.0f), 0, Ui.dp(mainActivityActivity, 26.0f), 0);
+        this.mCheckout.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SalesScreen.10
+            @Override // android.view.View.OnClickListener
+            public void onClick(View view2) {
+                SalesScreen.this.checkoutDialog();
+            }
+        });
+        linearLayoutRow3.addView(this.mCheckout);
+        addView(linearLayoutRow3);
+        refreshCart();
+        refreshGrid(db.products(this.cartQuery, false));
+        updateBottom();
+    }
+
+    private void refreshCart() {
+        if (this.cartBox == null) {
+            return;
+        }
+        MainActivity mainActivityActivity = activity();
+        this.cartBox.removeAllViews();
+        LinearLayout linearLayoutRow = Ui.row(mainActivityActivity);
+        linearLayoutRow.addView(Ui.section(mainActivityActivity, "Carrito"), new LinearLayout.LayoutParams(0, -2, 1.0f));
+        if (!this.cart.isEmpty()) {
+            linearLayoutRow.addView(Ui.pill(mainActivityActivity, this.cart.size() + (this.cart.size() == MODE_CART ? " producto" : " productos"), Ui.ACCENT));
+        }
+        this.cartBox.addView(linearLayoutRow);
+        if (this.cart.isEmpty()) {
+            LinearLayout linearLayoutCard = Ui.card(mainActivityActivity);
+            linearLayoutCard.addView(Ui.tv(mainActivityActivity, "El carrito está vacío", 14.0f, Ui.DIM, true));
+            linearLayoutCard.addView(Ui.tv(mainActivityActivity, "Toca un producto de abajo para agregarlo. El precio se toma del producto o de su categoría.", 11.0f, Ui.DIM, false), marginTop(mainActivityActivity, 3));
+            this.cartBox.addView(linearLayoutCard, marginTop(mainActivityActivity, 7));
+            return;
+        }
+        for (int i = 0; i < this.cart.size(); i += MODE_CART) {
+            this.cartBox.addView(cartRow(this.cart.get(i)), marginTop(mainActivityActivity, 7));
+        }
+        TextView textViewTv = Ui.tv(mainActivityActivity, "Vaciar carrito", 11.0f, Ui.RED, true);
+        textViewTv.setPadding(Ui.dp(mainActivityActivity, 4.0f), Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 4.0f), Ui.dp(mainActivityActivity, 4.0f));
+        textViewTv.setClickable(true);
+        textViewTv.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SalesScreen.11
+            @Override // android.view.View.OnClickListener
+            public void onClick(View view) {
+                SalesScreen.this.cart.clear();
+                SalesScreen.this.refresh();
+            }
+        });
+        this.cartBox.addView(textViewTv);
+    }
+
+    /* JADX INFO: Access modifiers changed from: private */
+    public void refreshGrid(List<Db.Product> list) {
+        if (this.gridBox == null) {
+            return;
+        }
+        MainActivity mainActivityActivity = activity();
+        this.gridBox.removeAllViews();
+        this.badges.clear();
+        if (list.isEmpty()) {
+            LinearLayout linearLayoutCard = Ui.card(mainActivityActivity);
+            linearLayoutCard.addView(Ui.tv(mainActivityActivity, this.cartQuery.trim().isEmpty() ? "No hay productos" : "Sin resultados", 14.0f, Ui.DIM, true));
+            linearLayoutCard.addView(Ui.tv(mainActivityActivity, this.cartQuery.trim().isEmpty() ? "Crea un producto para empezar a vender." : "Prueba con otro nombre o categoría.", 11.0f, Ui.DIM, false), marginTop(mainActivityActivity, 3));
+            this.gridBox.addView(linearLayoutCard);
+            return;
+        }
+        int i = 0;
+        while (i < list.size()) {
+            LinearLayout linearLayoutRow = Ui.row(mainActivityActivity);
+            linearLayoutRow.addView(productCard(list.get(i)), weight(mainActivityActivity, 1.0f, 0, 5));
+            int i2 = i + MODE_CART;
+            if (i2 < list.size()) {
+                linearLayoutRow.addView(productCard(list.get(i2)), weight(mainActivityActivity, 1.0f, 5, 0));
+            } else {
+                linearLayoutRow.addView(new View(mainActivityActivity), weight(mainActivityActivity, 1.0f, 5, 0));
+            }
+            this.gridBox.addView(linearLayoutRow, marginTop(mainActivityActivity, i == 0 ? 0 : 8));
+            i += 2;
+        }
+        updateBadges();
+    }
+
+    private View productCard(final Db.Product product) {
+        MainActivity mainActivityActivity = activity();
+        LinearLayout linearLayoutColumn = Ui.column(mainActivityActivity);
+        linearLayoutColumn.setBackground(Ui.rippleOutline(mainActivityActivity, Ui.CARD, Ui.HAIR, 14.0f, 352321535));
+        linearLayoutColumn.setPadding(Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, 10.0f));
+        linearLayoutColumn.setClickable(true);
+        LinearLayout linearLayoutRow = Ui.row(mainActivityActivity);
+        TextView textViewTv = Ui.tv(mainActivityActivity, product.name, 13.0f, -1, true);
+        textViewTv.setMaxLines(2);
+        textViewTv.setEllipsize(TextUtils.TruncateAt.END);
+        linearLayoutRow.addView(textViewTv, new LinearLayout.LayoutParams(0, -2, 1.0f));
+        TextView textViewTv2 = Ui.tv(mainActivityActivity, "0", 10.0f, -1, true);
+        textViewTv2.setGravity(17);
+        textViewTv2.setBackground(Ui.bg(mainActivityActivity, Ui.ACCENT, 9.0f));
+        textViewTv2.setMinWidth(Ui.dp(mainActivityActivity, 20.0f));
+        textViewTv2.setPadding(Ui.dp(mainActivityActivity, 5.0f), Ui.dp(mainActivityActivity, 1.0f), Ui.dp(mainActivityActivity, 5.0f), Ui.dp(mainActivityActivity, 1.0f));
+        textViewTv2.setVisibility(8);
+        this.badges.put(Long.valueOf(product.id), textViewTv2);
+        linearLayoutRow.addView(textViewTv2);
+        linearLayoutColumn.addView(linearLayoutRow);
+        linearLayoutColumn.addView(Ui.tv(mainActivityActivity, ((product.category == null || product.category.trim().isEmpty()) ? "General" : product.category) + "  -  stock " + Ui.qty(product.stock), 9.5f, Ui.DIM, false), marginTop(mainActivityActivity, 3));
+        LinearLayout linearLayoutRow2 = Ui.row(mainActivityActivity);
+        linearLayoutRow2.setPadding(0, Ui.dp(mainActivityActivity, 7.0f), 0, 0);
+        linearLayoutRow2.addView(Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, defaultPrice(product)), 14.0f, Ui.ACCENT, true), new LinearLayout.LayoutParams(0, -2, 1.0f));
+        TextView textViewTv3 = Ui.tv(mainActivityActivity, "+", 17.0f, -1, true);
+        textViewTv3.setGravity(17);
+        textViewTv3.setBackground(Ui.ripple(mainActivityActivity, Ui.ACCENT, 9.0f, 1157627903));
+        linearLayoutRow2.addView(textViewTv3, new LinearLayout.LayoutParams(Ui.dp(mainActivityActivity, 28.0f), Ui.dp(mainActivityActivity, 28.0f)));
+        linearLayoutColumn.addView(linearLayoutRow2);
+        View.OnClickListener onClickListener = new View.OnClickListener() { // from class: com.x3devs.inventario.SalesScreen.12
+            @Override // android.view.View.OnClickListener
+            public void onClick(View view) {
+                SalesScreen.this.addLine(product);
+            }
+        };
+        linearLayoutColumn.setOnClickListener(onClickListener);
+        textViewTv3.setOnClickListener(onClickListener);
+        return linearLayoutColumn;
+    }
+
+    private LinearLayout cartRow(final CartLine cartLine) {
+        MainActivity mainActivityActivity = activity();
+        LinearLayout linearLayoutColumn = Ui.column(mainActivityActivity);
+        linearLayoutColumn.setBackground(Ui.stroke(mainActivityActivity, Ui.CARD, Ui.HAIR, 14.0f, 1.0f));
+        linearLayoutColumn.setPadding(Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, 10.0f));
+        final TextView textViewTv = Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, Db.round2(cartLine.qty * cartLine.price)), 14.0f, -1, true);
+        LinearLayout linearLayoutRow = Ui.row(mainActivityActivity);
+        TextView textViewTv2 = Ui.tv(mainActivityActivity, cartLine.product.name, 14.0f, -1, true);
+        textViewTv2.setSingleLine(true);
+        textViewTv2.setEllipsize(TextUtils.TruncateAt.END);
+        linearLayoutRow.addView(textViewTv2, new LinearLayout.LayoutParams(0, -2, 1.0f));
+        linearLayoutRow.addView(textViewTv);
+        TextView textViewTv3 = Ui.tv(mainActivityActivity, "x", 15.0f, Ui.DIM, true);
+        textViewTv3.setGravity(17);
+        textViewTv3.setBackground(Ui.ripple(mainActivityActivity, 0, 10.0f, 587202559));
+        textViewTv3.setClickable(true);
+        textViewTv3.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SalesScreen.13
+            @Override // android.view.View.OnClickListener
+            public void onClick(View view) {
+                SalesScreen.this.cart.remove(cartLine);
+                SalesScreen.this.refresh();
+            }
+        });
+        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(Ui.dp(mainActivityActivity, 32.0f), Ui.dp(mainActivityActivity, 32.0f));
+        layoutParams.leftMargin = Ui.dp(mainActivityActivity, 4.0f);
+        linearLayoutRow.addView(textViewTv3, layoutParams);
+        linearLayoutColumn.addView(linearLayoutRow);
+        LinearLayout linearLayoutRow2 = Ui.row(mainActivityActivity);
+        linearLayoutRow2.setPadding(0, Ui.dp(mainActivityActivity, 8.0f), 0, 0);
+        TextView textViewStepButton = stepButton("-");
+        TextView textViewStepButton2 = stepButton("+");
+        final EditText editText = new EditText(mainActivityActivity);
+        editText.setText(Ui.qty(cartLine.qty));
+        editText.setTextSize(2, 14.0f);
+        editText.setTextColor(-1);
+        editText.setGravity(17);
+        editText.setBackground(Ui.bg(mainActivityActivity, 0, 10.0f));
+        editText.setSingleLine(true);
+        editText.setSelectAllOnFocus(true);
+        editText.setInputType(8194);
+        editText.setContentDescription("cantidad_" + cartLine.product.id);
+        textViewStepButton.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SalesScreen.14
+            @Override // android.view.View.OnClickListener
+            public void onClick(View view) {
+                CartLine cartLine2 = cartLine;
+                cartLine2.qty = Math.max(1.0d, cartLine2.qty - 1.0d);
+                editText.setText(Ui.qty(cartLine.qty));
+                EditText editText2 = editText;
+                editText2.setSelection(editText2.getText().length());
+                SalesScreen.this.updateLineTotal(cartLine, textViewTv);
+            }
+        });
+        textViewStepButton2.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SalesScreen.15
+            @Override // android.view.View.OnClickListener
+            public void onClick(View view) {
+                cartLine.qty += 1.0d;
+                editText.setText(Ui.qty(cartLine.qty));
+                EditText editText2 = editText;
+                editText2.setSelection(editText2.getText().length());
+                SalesScreen.this.updateLineTotal(cartLine, textViewTv);
+            }
+        });
+        linearLayoutRow2.addView(textViewStepButton, new LinearLayout.LayoutParams(Ui.dp(mainActivityActivity, 32.0f), Ui.dp(mainActivityActivity, 36.0f)));
+        linearLayoutRow2.addView(editText, new LinearLayout.LayoutParams(Ui.dp(mainActivityActivity, 44.0f), Ui.dp(mainActivityActivity, 36.0f)));
+        linearLayoutRow2.addView(textViewStepButton2, new LinearLayout.LayoutParams(Ui.dp(mainActivityActivity, 32.0f), Ui.dp(mainActivityActivity, 36.0f)));
+        TextView textViewTv4 = Ui.tv(mainActivityActivity, Db.get(mainActivityActivity).currency(), 14.0f, Ui.DIM, true);
+        textViewTv4.setGravity(17);
+        LinearLayout.LayoutParams layoutParams2 = new LinearLayout.LayoutParams(-2, Ui.dp(mainActivityActivity, 36.0f));
+        layoutParams2.leftMargin = Ui.dp(mainActivityActivity, 10.0f);
+        layoutParams2.rightMargin = Ui.dp(mainActivityActivity, 2.0f);
+        linearLayoutRow2.addView(textViewTv4, layoutParams2);
+        final EditText editText2 = new EditText(mainActivityActivity);
+        editText2.setText(Ui.num(cartLine.price));
+        editText2.setHint("0");
+        editText2.setHintTextColor(Ui.DIM);
+        editText2.setTextSize(2, 15.0f);
+        editText2.setTextColor(-1);
+        editText2.setGravity(16);
+        editText2.setBackground(Ui.bg(mainActivityActivity, Ui.CARD2, 10.0f));
+        editText2.setPadding(Ui.dp(mainActivityActivity, 10.0f), 0, Ui.dp(mainActivityActivity, 10.0f), 0);
+        editText2.setSingleLine(true);
+        editText2.setSelectAllOnFocus(true);
+        editText2.setInputType(8194);
+        editText2.setContentDescription("precio_" + cartLine.product.id);
+        linearLayoutRow2.addView(editText2, new LinearLayout.LayoutParams(0, Ui.dp(mainActivityActivity, 36.0f), 1.0f));
+        linearLayoutColumn.addView(linearLayoutRow2);
+        LinearLayout linearLayoutRow3 = Ui.row(mainActivityActivity);
+        linearLayoutRow3.setPadding(0, Ui.dp(mainActivityActivity, 7.0f), 0, 0);
+        linearLayoutRow3.addView(Ui.tv(mainActivityActivity, "stock " + Ui.qty(cartLine.product.stock), 10.0f, Ui.DIM, false));
+        final double dDefaultPrice = defaultPrice(cartLine.product);
+        if (dDefaultPrice > 0.0d && Math.abs(dDefaultPrice - cartLine.price) > 0.005d) {
+            TextView textViewTv5 = Ui.tv(mainActivityActivity, "usar " + Ui.money(mainActivityActivity, dDefaultPrice), 10.0f, Ui.ACCENT, true);
+            textViewTv5.setBackground(Ui.ripple(mainActivityActivity, 523993846, 8.0f, 587202559));
+            textViewTv5.setPadding(Ui.dp(mainActivityActivity, 8.0f), Ui.dp(mainActivityActivity, 4.0f), Ui.dp(mainActivityActivity, 8.0f), Ui.dp(mainActivityActivity, 4.0f));
+            textViewTv5.setClickable(true);
+            LinearLayout.LayoutParams layoutParams3 = new LinearLayout.LayoutParams(-2, -2);
+            layoutParams3.leftMargin = Ui.dp(mainActivityActivity, 10.0f);
+            textViewTv5.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SalesScreen.16
+                @Override // android.view.View.OnClickListener
+                public void onClick(View view) {
+                    cartLine.price = dDefaultPrice;
+                    editText2.setText(Ui.num(dDefaultPrice));
+                    EditText editText3 = editText2;
+                    editText3.setSelection(editText3.getText().length());
+                    SalesScreen.this.updateLineTotal(cartLine, textViewTv);
+                }
+            });
+            linearLayoutRow3.addView(textViewTv5, layoutParams3);
+        }
+        linearLayoutColumn.addView(linearLayoutRow3);
+        editText.addTextChangedListener(new TextWatcher() { // from class: com.x3devs.inventario.SalesScreen.17
+            @Override // android.text.TextWatcher
+            public void beforeTextChanged(CharSequence charSequence, int i, int i2, int i3) {
+            }
+
+            @Override // android.text.TextWatcher
+            public void onTextChanged(CharSequence charSequence, int i, int i2, int i3) {
+            }
+
+            @Override // android.text.TextWatcher
+            public void afterTextChanged(Editable editable) {
+                cartLine.qty = Math.max(0.0d, Ui.parse(editable.toString()));
+                SalesScreen.this.updateLineTotal(cartLine, textViewTv);
+            }
+        });
+        editText2.addTextChangedListener(new TextWatcher() { // from class: com.x3devs.inventario.SalesScreen.18
+            @Override // android.text.TextWatcher
+            public void beforeTextChanged(CharSequence charSequence, int i, int i2, int i3) {
+            }
+
+            @Override // android.text.TextWatcher
+            public void onTextChanged(CharSequence charSequence, int i, int i2, int i3) {
+            }
+
+            @Override // android.text.TextWatcher
+            public void afterTextChanged(Editable editable) {
+                cartLine.price = Math.max(0.0d, Ui.parse(editable.toString()));
+                SalesScreen.this.updateLineTotal(cartLine, textViewTv);
+            }
+        });
+        return linearLayoutColumn;
+    }
+
+    /* JADX INFO: Access modifiers changed from: private */
+    public void updateLineTotal(CartLine cartLine, TextView textView) {
+        textView.setText(Ui.money(activity(), Db.round2(cartLine.qty * cartLine.price)));
+        updateBottom();
+        updateBadges();
+    }
+
+    private void updateBottom() {
+        TextView textView = this.mTotal;
+        if (textView != null) {
+            textView.setText(Ui.money(activity(), cartTotal()));
+        }
+        if (this.mCount != null) {
+            if (this.cart.isEmpty()) {
+                this.mCount.setText("Toca un producto para agregarlo");
+            } else {
+                this.mCount.setText(this.cart.size() + (this.cart.size() == MODE_CART ? " producto  -  " : " productos  -  ") + Ui.qty(cartUnits()) + (cartUnits() == 1.0d ? " unidad" : " unidades"));
+            }
+        }
+        TextView textView2 = this.mCheckout;
+        if (textView2 != null) {
+            textView2.setText(this.cart.isEmpty() ? "Cobrar" : "Cobrar " + Ui.money(activity(), cartTotal()));
+            this.mCheckout.setAlpha(this.cart.isEmpty() ? 0.55f : 1.0f);
+        }
+    }
+
+    private void updateBadges() {
+        for (Map.Entry<Long, TextView> entry : this.badges.entrySet()) {
+            long jLongValue = entry.getKey().longValue();
+            double d = 0.0d;
+            for (CartLine cartLine : this.cart) {
+                if (cartLine.product.id == jLongValue) {
+                    d += cartLine.qty;
+                }
+            }
+            TextView value = entry.getValue();
+            if (d > 0.0d) {
+                value.setText(Ui.qty(d));
+                value.setVisibility(0);
+            } else {
+                value.setVisibility(8);
+            }
+        }
+    }
+
+    private TextView stepButton(String str) {
+        MainActivity mainActivityActivity = activity();
+        TextView textViewTv = Ui.tv(mainActivityActivity, str, 20.0f, -1, true);
+        textViewTv.setGravity(17);
+        textViewTv.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 10.0f, 587202559));
+        textViewTv.setClickable(true);
+        return textViewTv;
+    }
+
+    private double defaultPrice(Db.Product product) {
+        if (product == null) {
+            return 0.0d;
+        }
+        Db.Category category = Db.get(activity()).category(product.category);
+        return (category == null || category.price <= 0.0d) ? product.price : category.price;
+    }
+
+    private double cartTotal() {
+        double d = 0.0d;
+        for (CartLine cartLine : this.cart) {
+            d += cartLine.qty * cartLine.price;
+        }
+        return Db.round2(d);
+    }
+
+    private double cartUnits() {
+        Iterator<CartLine> it = this.cart.iterator();
+        double d = 0.0d;
+        while (it.hasNext()) {
+            d += it.next().qty;
+        }
+        return d;
+    }
+
+    /* JADX INFO: Access modifiers changed from: private */
+    public void addLine(Db.Product product) {
+        CartLine next;
+        Iterator<CartLine> it = this.cart.iterator();
+        do {
+            if (!it.hasNext()) {
+                next = null;
+                break;
+            }
+            next = it.next();
+        } while (next.product.id != product.id);
+        if (next != null) {
+            next.qty += 1.0d;
+        } else {
+            CartLine cartLine = new CartLine();
+            cartLine.product = product;
+            cartLine.qty = 1.0d;
+            cartLine.price = defaultPrice(product);
+            this.cart.add(cartLine);
+        }
+        refreshCart();
+        updateBottom();
+        updateBadges();
+    }
+
+    /* JADX INFO: Access modifiers changed from: private */
+    public void checkoutDialog() {
+        final MainActivity mainActivityActivity = activity();
+        if (this.cart.isEmpty()) {
+            Ui.toast(mainActivityActivity, "El carrito está vacío");
+            return;
+        }
+        for (CartLine cartLine : this.cart) {
+            if (cartLine.qty <= 0.0d) {
+                Ui.toast(mainActivityActivity, "La cantidad de " + cartLine.product.name + " debe ser mayor que 0");
+                return;
+            }
+        }
+        final double dCartTotal = cartTotal();
+        if (dCartTotal <= 0.0d) {
+            Ui.toast(mainActivityActivity, "Escribe el precio de venta de los productos");
+            return;
+        }
+        final String[] strArr = {"efectivo"};
+        final long[] jArr = {0};
+        LinearLayout linearLayoutColumn = Ui.column(mainActivityActivity);
+        linearLayoutColumn.setPadding(Ui.dp(mainActivityActivity, 20.0f), Ui.dp(mainActivityActivity, 4.0f), Ui.dp(mainActivityActivity, 20.0f), 0);
+        LinearLayout linearLayoutCard = Ui.card(mainActivityActivity);
+        for (CartLine cartLine2 : this.cart) {
+            LinearLayout linearLayoutRow = Ui.row(mainActivityActivity);
+            TextView textViewTv = Ui.tv(mainActivityActivity, Ui.qty(cartLine2.qty) + " x " + cartLine2.product.name, 12.0f, -3550754, false);
+            textViewTv.setSingleLine(true);
+            textViewTv.setEllipsize(TextUtils.TruncateAt.END);
+            linearLayoutRow.addView(textViewTv, new LinearLayout.LayoutParams(0, -2, 1.0f));
+            linearLayoutRow.addView(Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, Db.round2(cartLine2.qty * cartLine2.price)), 12.0f, -1, true));
+            linearLayoutCard = linearLayoutCard;
+            linearLayoutCard.addView(linearLayoutRow, marginTop(mainActivityActivity, 4));
+        }
+        View viewDivider = Ui.divider(mainActivityActivity);
+        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(-1, Ui.dp(mainActivityActivity, 1.0f));
+        layoutParams.topMargin = Ui.dp(mainActivityActivity, 9.0f);
+        linearLayoutCard.addView(viewDivider, layoutParams);
+        LinearLayout linearLayoutRow2 = Ui.row(mainActivityActivity);
+        linearLayoutRow2.setPadding(0, Ui.dp(mainActivityActivity, 9.0f), 0, 0);
+        linearLayoutRow2.addView(Ui.tv(mainActivityActivity, "TOTAL", 11.0f, Ui.DIM, true), new LinearLayout.LayoutParams(0, -2, 1.0f));
+        linearLayoutRow2.addView(Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, dCartTotal), 22.0f, -1, true));
+        linearLayoutCard.addView(linearLayoutRow2);
+        linearLayoutColumn.addView(linearLayoutCard);
+        linearLayoutColumn.addView(Ui.section(mainActivityActivity, "Forma de pago"), marginTop(mainActivityActivity, 16));
+        final TextView textViewPayChip = payChip("Efectivo", true);
+        final TextView textViewPayChip2 = payChip("Fiado", false);
+        LinearLayout linearLayoutRow3 = Ui.row(mainActivityActivity);
+        linearLayoutRow3.addView(textViewPayChip, weight(mainActivityActivity, 1.0f, 0, 5));
+        linearLayoutRow3.addView(textViewPayChip2, weight(mainActivityActivity, 1.0f, 5, 0));
+        linearLayoutColumn.addView(linearLayoutRow3, marginTop(mainActivityActivity, 7));
+        final LinearLayout linearLayoutColumn2 = Ui.column(mainActivityActivity);
+        final EditText editTextNumber = Ui.number(mainActivityActivity, "Opcional", "");
+        final TextView textViewTv2 = Ui.tv(mainActivityActivity, "Cambio: —", 12.0f, Ui.DIM, true);
+        field(linearLayoutColumn2, "Efectivo recibido", editTextNumber);
+        LinearLayout linearLayoutRow4 = Ui.row(mainActivityActivity);
+        TextView textViewTv3 = Ui.tv(mainActivityActivity, "Exacto (" + Ui.money(mainActivityActivity, dCartTotal) + ")", 11.0f, Ui.ACCENT, true);
+        textViewTv3.setPadding(Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 6.0f), Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 6.0f));
+        textViewTv3.setBackground(Ui.ripple(mainActivityActivity, 523993846, 10.0f, 587202559));
+        textViewTv3.setClickable(true);
+        textViewTv3.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SalesScreen.19
+            @Override // android.view.View.OnClickListener
+            public void onClick(View view) {
+                editTextNumber.setText(Ui.num(dCartTotal));
+                EditText editText = editTextNumber;
+                editText.setSelection(editText.getText().length());
+            }
+        });
+        linearLayoutRow4.addView(textViewTv3);
+        linearLayoutColumn2.addView(linearLayoutRow4, marginTop(mainActivityActivity, 6));
+        linearLayoutColumn2.addView(textViewTv2, marginTop(mainActivityActivity, 8));
+        editTextNumber.addTextChangedListener(new TextWatcher() { // from class: com.x3devs.inventario.SalesScreen.20
+            @Override // android.text.TextWatcher
+            public void beforeTextChanged(CharSequence charSequence, int i, int i2, int i3) {
+            }
+
+            @Override // android.text.TextWatcher
+            public void onTextChanged(CharSequence charSequence, int i, int i2, int i3) {
+            }
+
+            @Override // android.text.TextWatcher
+            public void afterTextChanged(Editable editable) {
+                double d = Ui.parse(editable.toString());
+                if (d <= 0.0d) {
+                    textViewTv2.setTextColor(Ui.DIM);
+                    textViewTv2.setText("Cambio: —");
+                } else if (0.005d + d >= dCartTotal) {
+                    textViewTv2.setTextColor(Ui.GREEN);
+                    textViewTv2.setText("Cambio: " + Ui.money(mainActivityActivity, Db.round2(d - dCartTotal)));
+                } else {
+                    textViewTv2.setTextColor(Ui.RED);
+                    textViewTv2.setText("Falta: " + Ui.money(mainActivityActivity, Db.round2(dCartTotal - d)));
+                }
+            }
+        });
+        linearLayoutColumn.addView(linearLayoutColumn2, marginTop(mainActivityActivity, 4));
+        final LinearLayout linearLayoutColumn3 = Ui.column(mainActivityActivity);
+        final EditText editTextInput = Ui.input(mainActivityActivity, "Nombre del cliente", "");
+        final EditText editTextInput2 = Ui.input(mainActivityActivity, "Opcional: AAAA-MM-DD", "");
+        final EditText editTextInput3 = Ui.input(mainActivityActivity, "Ej: fiado de la semana", "");
+        editTextInput.setContentDescription("campo_cliente_venta");
+        field(linearLayoutColumn3, "Cliente", editTextInput);
+        linearLayoutColumn3.addView(customerChips(editTextInput, jArr), marginTop(mainActivityActivity, 7));
+        field(linearLayoutColumn3, "Vence (opcional)", editTextInput2);
+        field(linearLayoutColumn3, "Nota (opcional)", editTextInput3);
+        linearLayoutColumn3.setVisibility(8);
+        linearLayoutColumn.addView(linearLayoutColumn3, marginTop(mainActivityActivity, 4));
+        final Runnable runnable = new Runnable() { // from class: com.x3devs.inventario.SalesScreen.21
+            @Override // java.lang.Runnable
+            public void run() {
+                boolean zEquals = "efectivo".equals(strArr[0]);
+                SalesScreen.this.paintPayChip(textViewPayChip, zEquals);
+                SalesScreen.this.paintPayChip(textViewPayChip2, !zEquals);
+                linearLayoutColumn2.setVisibility(zEquals ? 0 : 8);
+                linearLayoutColumn3.setVisibility(zEquals ? 8 : 0);
+            }
+        };
+        textViewPayChip.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SalesScreen.22
+            @Override // android.view.View.OnClickListener
+            public void onClick(View view) {
+                strArr[0] = "efectivo";
+                runnable.run();
+            }
+        });
+        textViewPayChip2.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SalesScreen.23
+            @Override // android.view.View.OnClickListener
+            public void onClick(View view) {
+                strArr[0] = "fiado";
+                runnable.run();
+            }
+        });
+        ScrollView scrollView = new ScrollView(mainActivityActivity);
+        scrollView.addView(linearLayoutColumn);
+        final AlertDialog alertDialogCreate = new AlertDialog.Builder(mainActivityActivity).setTitle("Cobrar venta").setView(scrollView).setPositiveButton("Registrar venta", (DialogInterface.OnClickListener) null).setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null).create();
+        alertDialogCreate.setOnShowListener(new DialogInterface.OnShowListener() { // from class: com.x3devs.inventario.SalesScreen.24
+            @Override // android.content.DialogInterface.OnShowListener
+            public void onShow(DialogInterface dialogInterface) {
+                alertDialogCreate.getButton(-1).setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SalesScreen.24.1
+                    @Override // android.view.View.OnClickListener
+                    public void onClick(View view) {
+                        boolean zEquals = "fiado".equals(strArr[0]);
+                        String strTrim = editTextInput.getText().toString().trim();
+                        String strTrim2 = editTextInput2.getText().toString().trim();
+                        if (zEquals && strTrim.isEmpty()) {
+                            Ui.toast(mainActivityActivity, "Escribe el nombre del cliente");
+                            return;
+                        }
+                        if (zEquals && !strTrim2.isEmpty() && !Ui.validDate(strTrim2)) {
+                            Ui.toast(mainActivityActivity, "Vencimiento inválido (AAAA-MM-DD)");
+                            return;
+                        }
+                        long j = jArr[0];
+                        long j2 = 0;
+                        Db.Customer customer = j > 0 ? Db.get(mainActivityActivity).customer(j) : null;
+                        if (customer != null && customer.name.equalsIgnoreCase(strTrim)) {
+                            j2 = j;
+                        }
+                        ArrayList arrayList = new ArrayList();
+                        for (CartLine cartLine3 : SalesScreen.this.cart) {
+                            arrayList.add(new Db.SaleItem(cartLine3.product.id, cartLine3.qty, cartLine3.price));
+                            strTrim = strTrim;
+                        }
+                        String str = strTrim;
+                        Db.SaleResult saleResultRegisterSale = Db.get(mainActivityActivity).registerSale(arrayList, strArr[0], j2, str, strTrim2, editTextInput3.getText().toString());
+                        if (saleResultRegisterSale.error != null) {
+                            Ui.toast(mainActivityActivity, saleResultRegisterSale.error);
+                            return;
+                        }
+                        alertDialogCreate.dismiss();
+                        int size = SalesScreen.this.cart.size();
+                        SalesScreen.this.cart.clear();
+                        SalesScreen.this.cartQuery = "";
+                        SalesScreen.this.payment = "efectivo";
+                        SalesScreen.this.mode = 0;
+                        String str2 = "Venta registrada: " + Ui.money(mainActivityActivity, dCartTotal);
+                        if (size > SalesScreen.MODE_CART) {
+                            str2 = str2 + " (" + size + " productos)";
+                        }
+                        if (zEquals) {
+                            str2 = str2 + " - fiada a " + str;
+                        }
+                        Ui.toast(mainActivityActivity, str2);
+                        SalesScreen.this.activity().refreshAll();
+                    }
+                });
+            }
+        });
+        alertDialogCreate.show();
+    }
+
+    private TextView payChip(String str, boolean z) {
+        MainActivity mainActivityActivity = activity();
+        TextView textViewTv = Ui.tv(mainActivityActivity, str, 14.0f, z ? -1 : Ui.DIM, true);
+        textViewTv.setGravity(17);
+        textViewTv.setPadding(0, Ui.dp(mainActivityActivity, 12.0f), 0, Ui.dp(mainActivityActivity, 12.0f));
+        paintPayChip(textViewTv, z);
+        textViewTv.setClickable(true);
+        return textViewTv;
+    }
+
+    /* JADX INFO: Access modifiers changed from: private */
+    public void paintPayChip(TextView textView, boolean z) {
+        MainActivity mainActivityActivity = activity();
+        textView.setTextColor(z ? -1 : Ui.DIM);
+        textView.setBackground(z ? Ui.ripple(mainActivityActivity, Ui.ACCENT, 12.0f, 1157627903) : Ui.ripple(mainActivityActivity, Ui.CARD2, 12.0f, 587202559));
+    }
+
+    private View customerChips(final EditText editText, final long[] jArr) {
+        MainActivity mainActivityActivity = activity();
+        List<Db.Customer> listCustomers = Db.get(mainActivityActivity).customers();
+        if (listCustomers.isEmpty()) {
+            return Ui.tv(mainActivityActivity, "Aún no hay clientes: escribe el nombre y se guardará solo.", 10.0f, Ui.DIM, false);
+        }
+        HorizontalScrollView horizontalScrollView = new HorizontalScrollView(mainActivityActivity);
+        horizontalScrollView.setHorizontalScrollBarEnabled(false);
+        LinearLayout linearLayoutRow = Ui.row(mainActivityActivity);
+        for (final Db.Customer customer : listCustomers) {
+            TextView textViewTv = Ui.tv(mainActivityActivity, customer.name + (customer.balance > 0.0d ? "  " + Ui.money(mainActivityActivity, customer.balance) : ""), 11.0f, customer.balance > 0.0d ? Ui.AMBER : -1, false);
+            textViewTv.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 14.0f, 587202559));
+            textViewTv.setPadding(Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, 7.0f), Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, 7.0f));
+            textViewTv.setClickable(true);
+            LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(-2, -2);
+            layoutParams.rightMargin = Ui.dp(mainActivityActivity, 8.0f);
+            textViewTv.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SalesScreen.25
+                @Override // android.view.View.OnClickListener
+                public void onClick(View view) {
+                    jArr[0] = customer.id;
+                    editText.setText(customer.name);
+                    EditText editText2 = editText;
+                    editText2.setSelection(editText2.getText().length());
+                }
+            });
+            linearLayoutRow.addView(textViewTv, layoutParams);
+        }
+        horizontalScrollView.addView(linearLayoutRow);
+        return horizontalScrollView;
+    }
+
+    /* JADX INFO: Access modifiers changed from: private */
+    public void confirmDeleteGroup(final Db.SaleGroup saleGroup) {
+        final MainActivity mainActivityActivity = activity();
+        String str = "Se eliminará esta venta de " + Ui.money(mainActivityActivity, saleGroup.total) + " y el stock volverá al inventario.";
+        if (saleGroup.debtId > 0) {
+            str = str + "\n\nTambién se eliminará la deuda asociada y sus abonos.";
+        }
+        new AlertDialog.Builder(mainActivityActivity).setTitle("Eliminar venta").setMessage(str).setPositiveButton("Eliminar", new DialogInterface.OnClickListener() { // from class: com.x3devs.inventario.SalesScreen.26
+            @Override // android.content.DialogInterface.OnClickListener
+            public void onClick(DialogInterface dialogInterface, int i) {
+                Db.get(mainActivityActivity).deleteSaleGroup(saleGroup.groupId);
+                Ui.toast(mainActivityActivity, "Venta eliminada");
+                SalesScreen.this.activity().refreshAll();
+            }
+        }).setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null).show();
+    }
+
+    /* JADX INFO: Access modifiers changed from: private */
+    public void syncCalendarToDate() {
+        try {
+            Date date = new SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(this.date);
+            Calendar calendar = Calendar.getInstance();
+            if (date != null) {
+                calendar.setTime(date);
+            }
+            this.calYear = calendar.get(MODE_CART);
+            this.calMonth = calendar.get(2);
+        } catch (Exception e) {
+        }
+    }
+
+    /* JADX INFO: Access modifiers changed from: private */
+    public void shiftMonth(int i) {
+        int i2 = this.calMonth + i;
+        this.calMonth = i2;
+        if (i2 < 0) {
+            this.calMonth = 11;
+            this.calYear--;
+        } else if (i2 > 11) {
+            this.calMonth = 0;
+            this.calYear += MODE_CART;
+        }
+    }
+
+    private String monthLabel() {
+        try {
+            Calendar calendar = Calendar.getInstance();
+            calendar.set(this.calYear, this.calMonth, MODE_CART);
+            String str = new SimpleDateFormat("MMMM yyyy", new Locale("es", "ES")).format(calendar.getTime());
+            return str.substring(0, MODE_CART).toUpperCase(new Locale("es", "ES")) + str.substring(MODE_CART);
+        } catch (Exception e) {
+            return this.calMonth + "/" + this.calYear;
+        }
+    }
+
+    private View calendarCard() {
+        int i;
+        MainActivity mainActivityActivity = activity();
+        Db db = Db.get(mainActivityActivity);
+        String str = String.format(Locale.US, "%04d-%02d", Integer.valueOf(this.calYear), Integer.valueOf(this.calMonth + MODE_CART));
+        Map<String, Db.DayStat> mapSalesByDay = db.salesByDay(str);
+        double[] dArr = db.totalsForMonth(str);
+        LinearLayout linearLayoutCard = Ui.card(mainActivityActivity);
+        linearLayoutCard.setPadding(Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, 10.0f));
+        LinearLayout linearLayoutRow = Ui.row(mainActivityActivity);
+        TextView textViewTv = Ui.tv(mainActivityActivity, "<", 16.0f, -1, true);
+        TextView textViewTv2 = Ui.tv(mainActivityActivity, ">", 16.0f, -1, true);
+        textViewTv.setGravity(17);
+        textViewTv2.setGravity(17);
+        textViewTv.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 9.0f, 587202559));
+        textViewTv2.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 9.0f, 587202559));
+        textViewTv.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SalesScreen.27
+            @Override // android.view.View.OnClickListener
+            public void onClick(View view) {
+                SalesScreen.this.shiftMonth(-1);
+                SalesScreen.this.refresh();
+            }
+        });
+        textViewTv2.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SalesScreen.28
+            @Override // android.view.View.OnClickListener
+            public void onClick(View view) {
+                SalesScreen.this.shiftMonth(SalesScreen.MODE_CART);
+                SalesScreen.this.refresh();
+            }
+        });
+        TextView textViewTv3 = Ui.tv(mainActivityActivity, monthLabel(), 14.0f, -1, true);
+        textViewTv3.setGravity(17);
+        TextView textViewTv4 = Ui.tv(mainActivityActivity, this.showCalendar ? "Ocultar" : "Ver calendario", 11.0f, Ui.ACCENT, true);
+        textViewTv4.setPadding(Ui.dp(mainActivityActivity, 8.0f), Ui.dp(mainActivityActivity, 6.0f), Ui.dp(mainActivityActivity, 8.0f), Ui.dp(mainActivityActivity, 6.0f));
+        textViewTv4.setClickable(true);
+        textViewTv4.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SalesScreen.29
+            @Override // android.view.View.OnClickListener
+            public void onClick(View view) {
+                SalesScreen salesScreen = SalesScreen.this;
+                salesScreen.showCalendar = !salesScreen.showCalendar;
+                SalesScreen.this.refresh();
+            }
+        });
+        linearLayoutRow.addView(textViewTv, new LinearLayout.LayoutParams(Ui.dp(mainActivityActivity, 34.0f), Ui.dp(mainActivityActivity, 32.0f)));
+        linearLayoutRow.addView(textViewTv3, new LinearLayout.LayoutParams(0, -2, 1.0f));
+        linearLayoutRow.addView(textViewTv4);
+        linearLayoutRow.addView(textViewTv2, new LinearLayout.LayoutParams(Ui.dp(mainActivityActivity, 34.0f), Ui.dp(mainActivityActivity, 32.0f)));
+        linearLayoutCard.addView(linearLayoutRow);
+        if (this.showCalendar) {
+            String[] strArr = {"L", "M", "X", "J", "V", "S", "D"};
+            LinearLayout linearLayoutRow2 = Ui.row(mainActivityActivity);
+            int i2 = 0;
+            while (true) {
+                i = 7;
+                if (i2 >= 7) {
+                    break;
+                }
+                TextView textViewTv5 = Ui.tv(mainActivityActivity, strArr[i2], 10.0f, Ui.DIM, true);
+                textViewTv5.setGravity(17);
+                linearLayoutRow2.addView(textViewTv5, new LinearLayout.LayoutParams(0, Ui.dp(mainActivityActivity, 22.0f), 1.0f));
+                i2 += MODE_CART;
+            }
+            linearLayoutCard.addView(linearLayoutRow2, marginTop(mainActivityActivity, 8));
+            Calendar calendar = Calendar.getInstance();
+            calendar.set(this.calYear, this.calMonth, MODE_CART);
+            int i3 = (calendar.get(7) + 5) % 7;
+            int actualMaximum = calendar.getActualMaximum(5);
+            int i4 = ((i3 + actualMaximum) + 6) / 7;
+            int i5 = MODE_CART;
+            int i6 = 0;
+            while (i6 < i4) {
+                LinearLayout linearLayoutRow3 = Ui.row(mainActivityActivity);
+                int i7 = 0;
+                while (i7 < i) {
+                    if ((i6 * 7) + i7 < i3 || i5 > actualMaximum) {
+                        linearLayoutRow3.addView(new View(mainActivityActivity), new LinearLayout.LayoutParams(0, Ui.dp(mainActivityActivity, 38.0f), 1.0f));
+                    } else {
+                        String str2 = String.format(Locale.US, "%04d-%02d-%02d", Integer.valueOf(this.calYear), Integer.valueOf(this.calMonth + MODE_CART), Integer.valueOf(i5));
+                        actualMaximum = actualMaximum;
+                        linearLayoutRow3.addView(dayCell(str2, i5, mapSalesByDay.get(str2)), new LinearLayout.LayoutParams(0, Ui.dp(mainActivityActivity, 38.0f), 1.0f));
+                        i5 += MODE_CART;
+                    }
+                    i7 += MODE_CART;
+                    actualMaximum = actualMaximum;
+                    i = 7;
+                }
+                int i8 = actualMaximum;
+                LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(-1, -2);
+                layoutParams.topMargin = Ui.dp(mainActivityActivity, 1.0f);
+                linearLayoutCard.addView(linearLayoutRow3, layoutParams);
+                i6 += MODE_CART;
+                actualMaximum = i8;
+                i = 7;
+            }
+        }
+        linearLayoutCard.addView(Ui.tv(mainActivityActivity, dArr[0] == 0.0d ? "Sin ventas este mes" : Ui.qty(dArr[0]) + " ventas  -  ingresos " + Ui.money(mainActivityActivity, dArr[MODE_CART]) + "  -  ganancia " + Ui.money(mainActivityActivity, dArr[2]), 10.0f, Ui.DIM, false), marginTop(mainActivityActivity, 8));
+        return linearLayoutCard;
+    }
+
+    private View dayCell(final String str, int i, Db.DayStat dayStat) {
+        MainActivity mainActivityActivity = activity();
+        boolean zEquals = str.equals(this.date);
+        boolean zEquals2 = str.equals(Db.today());
+        LinearLayout linearLayoutColumn = Ui.column(mainActivityActivity);
+        linearLayoutColumn.setGravity(17);
+        if (zEquals) {
+            linearLayoutColumn.setBackground(Ui.ripple(mainActivityActivity, Ui.ACCENT, 10.0f, 1157627903));
+        } else if (zEquals2) {
+            linearLayoutColumn.setBackground(Ui.rippleOutline(mainActivityActivity, 0, Ui.ACCENT, 10.0f, 587202559));
+        } else {
+            linearLayoutColumn.setBackground(Ui.ripple(mainActivityActivity, 0, 10.0f, 587202559));
+        }
+        linearLayoutColumn.setClickable(true);
+        TextView textViewTv = Ui.tv(mainActivityActivity, String.valueOf(i), 13.0f, (!zEquals && dayStat == null) ? Ui.DIM : -1, zEquals || dayStat != null);
+        textViewTv.setGravity(17);
+        linearLayoutColumn.addView(textViewTv);
+        if (dayStat != null) {
+            View view = new View(mainActivityActivity);
+            view.setBackground(Ui.bg(mainActivityActivity, zEquals ? -1 : Ui.GREEN, 4.0f));
+            LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(Ui.dp(mainActivityActivity, 4.0f), Ui.dp(mainActivityActivity, 4.0f));
+            layoutParams.topMargin = Ui.dp(mainActivityActivity, 1.0f);
+            linearLayoutColumn.addView(view, layoutParams);
+        }
+        linearLayoutColumn.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SalesScreen.30
+            @Override // android.view.View.OnClickListener
+            public void onClick(View view2) {
+                SalesScreen.this.date = str;
+                SalesScreen.this.refresh();
+            }
+        });
+        return linearLayoutColumn;
+    }
+
+    private String dateText() {
+        String str = this.date.equals(Db.today()) ? "Hoy - " : "";
+        try {
+            return str + new SimpleDateFormat("EEE d MMM yyyy", new Locale("es", "ES")).format(new SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(this.date));
+        } catch (Exception e) {
+            return str + this.date;
+        }
+    }
+
+    private static String timeText(long j) {
+        if (j <= 0) {
+            return "";
+        }
+        try {
+            return new SimpleDateFormat("HH:mm", Locale.US).format(new Date(j));
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    private LinearLayout stat(String str, String str2, int i) {
+        MainActivity mainActivityActivity = activity();
+        LinearLayout linearLayoutColumn = Ui.column(mainActivityActivity);
+        linearLayoutColumn.setGravity(17);
+        TextView textViewTv = Ui.tv(mainActivityActivity, str, 10.0f, Ui.DIM, true);
+        textViewTv.setGravity(17);
+        textViewTv.setLetterSpacing(0.08f);
+        TextView textViewTv2 = Ui.tv(mainActivityActivity, str2, 16.0f, i, true);
+        textViewTv2.setGravity(17);
+        linearLayoutColumn.addView(textViewTv);
+        linearLayoutColumn.addView(textViewTv2, marginTop(mainActivityActivity, 4));
+        return linearLayoutColumn;
+    }
+
+    private LinearLayout.LayoutParams weight(Activity activity, float f) {
+        return new LinearLayout.LayoutParams(0, -2, f);
+    }
+
+    private LinearLayout.LayoutParams weight(Activity activity, float f, int i, int i2) {
+        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(0, -2, f);
+        layoutParams.setMargins(Ui.dp(activity, i), 0, Ui.dp(activity, i2), 0);
+        return layoutParams;
+    }
+
+    private LinearLayout.LayoutParams marginTop(Activity activity, int i) {
+        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(-1, -2);
+        layoutParams.topMargin = Ui.dp(activity, i);
+        return layoutParams;
+    }
+
+    private void field(LinearLayout linearLayout, String str, View view) {
+        MainActivity mainActivityActivity = activity();
+        linearLayout.addView(Ui.tv(mainActivityActivity, str, 11.0f, Ui.DIM, false), marginTop(mainActivityActivity, 12));
+        linearLayout.addView(view, marginTop(mainActivityActivity, 5));
+    }
+}

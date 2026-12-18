@@ -1,0 +1,246 @@
+package com.x3devs.inventario;
+
+import android.app.Activity;
+import android.text.TextUtils;
+import android.view.View;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import java.text.SimpleDateFormat;
+import java.util.List;
+import java.util.Locale;
+
+public class DashboardScreen extends MainActivity.BaseScreen {
+    public DashboardScreen(Activity activity) {
+        super(activity);
+    }
+
+    @Override // com.x3devs.inventario.MainActivity.BaseScreen
+    public void refresh() {
+        removeAllViews();
+        MainActivity mainActivityActivity = activity();
+        Db db = Db.get(mainActivityActivity);
+        double[] dArr = db.totalsAll();
+        double[] dArr2 = db.totalsForDate(Db.today());
+        List<Db.Product> listProducts = db.products(null, true);
+        ScrollView scrollView = new ScrollView(mainActivityActivity);
+        scrollView.setFillViewport(true);
+        scrollView.setClipToPadding(false);
+        LinearLayout column = Ui.column(mainActivityActivity);
+        column.setPadding(Ui.dp(mainActivityActivity, 2.0f), Ui.dp(mainActivityActivity, 2.0f), Ui.dp(mainActivityActivity, 2.0f), Ui.dp(mainActivityActivity, 28.0f));
+        LinearLayout row = Ui.row(mainActivityActivity);
+        LinearLayout linearLayoutColumn = Ui.column(mainActivityActivity);
+        TextView textViewTitle = Ui.title(mainActivityActivity, db.business().isEmpty() ? "Mi negocio" : db.business());
+        textViewTitle.setSingleLine(true);
+        textViewTitle.setEllipsize(TextUtils.TruncateAt.END);
+        linearLayoutColumn.addView(textViewTitle);
+        linearLayoutColumn.addView(Ui.tv(mainActivityActivity, prettyDate(Db.today()), 13.0f, Ui.DIM, false), topMargin(mainActivityActivity, 2));
+        row.addView(linearLayoutColumn, new LinearLayout.LayoutParams(0, -2, 1.0f));
+        column.addView(row);
+        LinearLayout column2 = Ui.column(mainActivityActivity);
+        column2.setBackground(Ui.gradient(mainActivityActivity, -14796150, -14326805, 20.0f));
+        column2.setPadding(Ui.dp(mainActivityActivity, 18.0f), Ui.dp(mainActivityActivity, 16.0f), Ui.dp(mainActivityActivity, 18.0f), Ui.dp(mainActivityActivity, 16.0f));
+        column2.setClickable(true);
+        LinearLayout linearLayoutRow = Ui.row(mainActivityActivity);
+        TextView textViewTv = Ui.tv(mainActivityActivity, "VENTAS DE HOY", 11.0f, -855638017, true);
+        textViewTv.setLetterSpacing(0.14f);
+        linearLayoutRow.addView(textViewTv, new LinearLayout.LayoutParams(0, -2, 1.0f));
+        linearLayoutRow.addView(Ui.tv(mainActivityActivity, "Ver detalle >", 11.0f, -855638017, true));
+        column2.addView(linearLayoutRow);
+        column2.addView(Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, dArr2[1]), 30.0f, -1, true), topMargin(mainActivityActivity, 4));
+        column2.addView(Ui.tv(mainActivityActivity, Ui.qty(dArr2[0]) + (dArr2[0] == 1.0d ? " venta" : " ventas") + "   -   ganancia " + Ui.money(mainActivityActivity, dArr2[2]) + "   -   recuperado " + Ui.money(mainActivityActivity, dArr2[4]), 12.0f, -855638017, false), topMargin(mainActivityActivity, 3));
+        column2.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.DashboardScreen.1
+            @Override // android.view.View.OnClickListener
+            public void onClick(View view) {
+                DashboardScreen.this.activity().goToSalesList();
+            }
+        });
+        column.addView(column2, topMargin(mainActivityActivity, 16));
+        LinearLayout linearLayoutRow2 = Ui.row(mainActivityActivity);
+        TextView textViewButton = Ui.button(mainActivityActivity, "Registrar venta", true, 48.0f);
+        textViewButton.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.DashboardScreen.2
+            @Override // android.view.View.OnClickListener
+            public void onClick(View view) {
+                DashboardScreen.this.activity().goToSales();
+            }
+        });
+        TextView textViewButton2 = Ui.button(mainActivityActivity, "Nuevo producto", false, 48.0f);
+        textViewButton2.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.DashboardScreen.3
+            @Override // android.view.View.OnClickListener
+            public void onClick(View view) {
+                DashboardScreen.this.activity().newProduct();
+            }
+        });
+        linearLayoutRow2.addView(textViewButton, weight(mainActivityActivity, 1.0f, 0, 6));
+        linearLayoutRow2.addView(textViewButton2, weight(mainActivityActivity, 1.0f, 6, 0));
+        column.addView(linearLayoutRow2, topMargin(mainActivityActivity, 12));
+        LinearLayout linearLayoutRow3 = Ui.row(mainActivityActivity);
+        linearLayoutRow3.addView(Ui.section(mainActivityActivity, "Resumen general"), new LinearLayout.LayoutParams(0, -2, 1.0f));
+        linearLayoutRow3.addView(Ui.pill(mainActivityActivity, db.productCount() == 1 ? "1 producto" : Ui.qty(db.productCount()) + " productos", Ui.DIM));
+        column.addView(linearLayoutRow3, topMargin(mainActivityActivity, 24));
+        LinearLayout linearLayoutRow4 = Ui.row(mainActivityActivity);
+        linearLayoutRow4.addView(metric("Ingresos totales", Ui.money(mainActivityActivity, dArr[1]), -1, dArr[0] == 1.0d ? "1 venta registrada" : Ui.qty(dArr[0]) + " ventas registradas"), weight(mainActivityActivity, 1.0f, 0, 6));
+        linearLayoutRow4.addView(metric("Ganancia total", Ui.money(mainActivityActivity, dArr[2]), Ui.GREEN, "beneficio acumulado"), weight(mainActivityActivity, 1.0f, 6, 0));
+        column.addView(linearLayoutRow4, topMargin(mainActivityActivity, 10));
+        LinearLayout linearLayoutRow5 = Ui.row(mainActivityActivity);
+        linearLayoutRow5.addView(metric("Inversión recuperada", Ui.money(mainActivityActivity, dArr[4]), Ui.AMBER, "costo de lo vendido"), weight(mainActivityActivity, 1.0f, 0, 6));
+        linearLayoutRow5.addView(metric("Inversión en stock", Ui.money(mainActivityActivity, db.stockValue()), Ui.ACCENT, "capital en productos"), weight(mainActivityActivity, 1.0f, 6, 0));
+        column.addView(linearLayoutRow5, topMargin(mainActivityActivity, 10));
+        double d = db.totalReceivable();
+        int iOpenDebtCount = db.openDebtCount();
+        LinearLayout linearLayoutRow6 = Ui.row(mainActivityActivity);
+        linearLayoutRow6.setBackground(Ui.rippleOutline(mainActivityActivity, d > 0.0d ? -14476789 : Ui.CARD, d > 0.0d ? 1727372811 : Ui.HAIR, 16.0f, 1));
+        linearLayoutRow6.setPadding(Ui.dp(mainActivityActivity, 14.0f), Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, 14.0f), Ui.dp(mainActivityActivity, 12.0f));
+        linearLayoutRow6.addView(Ui.icon(mainActivityActivity, R.drawable.ic_credit, d > 0.0d ? Ui.AMBER : Ui.DIM, 26.0f));
+        LinearLayout linearLayoutColumn2 = Ui.column(mainActivityActivity);
+        linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, "DEUDAS POR COBRAR", 10.0f, d > 0.0d ? Ui.AMBER : Ui.DIM, true));
+        linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, d), 20.0f, d > 0.0d ? Ui.AMBER : -1, true), topMargin(mainActivityActivity, 3));
+        linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, iOpenDebtCount == 0 ? "Sin saldos pendientes" : iOpenDebtCount + (iOpenDebtCount == 1 ? " deuda pendiente" : " deudas pendientes"), 10.0f, Ui.DIM, false), topMargin(mainActivityActivity, 2));
+        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(0, -2, 1.0f);
+        layoutParams.leftMargin = Ui.dp(mainActivityActivity, 12.0f);
+        linearLayoutRow6.addView(linearLayoutColumn2, layoutParams);
+        linearLayoutRow6.addView(Ui.tv(mainActivityActivity, "Ver >", 12.0f, Ui.ACCENT, true));
+        linearLayoutRow6.setClickable(true);
+        linearLayoutRow6.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.DashboardScreen.4
+            @Override // android.view.View.OnClickListener
+            public void onClick(View view) {
+                DashboardScreen.this.activity().goToDebts();
+            }
+        });
+        column.addView(linearLayoutRow6, topMargin(mainActivityActivity, 10));
+        column.addView(Ui.section(mainActivityActivity, "Avisos de stock"), topMargin(mainActivityActivity, 24));
+        LinearLayout linearLayoutCard;
+        if (listProducts.isEmpty()) {
+            linearLayoutCard = Ui.card(mainActivityActivity);
+            linearLayoutCard.setBackground(Ui.stroke(mainActivityActivity, -15656427, 1143129438, 18.0f, 1.0f));
+            LinearLayout linearLayoutRow7 = Ui.row(mainActivityActivity);
+            linearLayoutRow7.addView(Ui.icon(mainActivityActivity, R.drawable.ic_box, Ui.GREEN, 20.0f));
+            linearLayoutRow7.addView(Ui.tv(mainActivityActivity, "Todo en orden", 16.0f, Ui.GREEN, true), marginLeft(mainActivityActivity, 8));
+            linearLayoutCard.addView(linearLayoutRow7);
+            linearLayoutCard.addView(Ui.tv(mainActivityActivity, "Ningún producto está por debajo de su mínimo.", 12.0f, Ui.DIM, false), topMargin(mainActivityActivity, 4));
+        } else {
+            linearLayoutCard = Ui.card(mainActivityActivity);
+            linearLayoutCard.setBackground(Ui.stroke(mainActivityActivity, -14477799, 1441743940, 18.0f, 1.0f));
+            linearLayoutCard.addView(Ui.tv(mainActivityActivity, listProducts.size() + (listProducts.size() == 1 ? " producto con stock bajo" : " productos con stock bajo"), 16.0f, Ui.RED, true));
+            int i = 0;
+            for (final Db.Product product : listProducts) {
+                if (i >= 4) {
+                    break;
+                }
+                LinearLayout linearLayoutRow8 = Ui.row(mainActivityActivity);
+                LinearLayout linearLayoutColumn3 = Ui.column(mainActivityActivity);
+                linearLayoutColumn3.addView(Ui.tv(mainActivityActivity, product.name, 14.0f, -1, false));
+                int i2 = i;
+                linearLayoutColumn3.addView(Ui.tv(mainActivityActivity, "quedan " + Ui.qty(product.stock) + "  -  mínimo " + Ui.qty(product.minStock > 0.0d ? product.minStock : db.defaultMinStock()), 11.0f, Ui.RED, false), topMargin(mainActivityActivity, 2));
+                linearLayoutRow8.addView(linearLayoutColumn3, new LinearLayout.LayoutParams(0, -2, 1.0f));
+                TextView textViewTv2 = Ui.tv(mainActivityActivity, "Reponer", 12.0f, Ui.ACCENT, true);
+                textViewTv2.setGravity(17);
+                textViewTv2.setBackground(Ui.ripple(mainActivityActivity, 523993846, 10.0f, 587202559));
+                textViewTv2.setPadding(Ui.dp(mainActivityActivity, 14.0f), Ui.dp(mainActivityActivity, 7.0f), Ui.dp(mainActivityActivity, 14.0f), Ui.dp(mainActivityActivity, 7.0f));
+                textViewTv2.setClickable(true);
+                textViewTv2.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.DashboardScreen.5
+                    @Override // android.view.View.OnClickListener
+                    public void onClick(View view) {
+                        DashboardScreen.this.activity().restock(product.id);
+                    }
+                });
+                linearLayoutRow8.addView(textViewTv2);
+                linearLayoutCard.addView(linearLayoutRow8, topMargin(mainActivityActivity, 10));
+                i = i2 + 1;
+            }
+            if (listProducts.size() > i) {
+                String str = "y " + (listProducts.size() - i) + " más...";
+                linearLayoutCard.addView(Ui.tv(mainActivityActivity, str, 12.0f, Ui.DIM, false), topMargin(mainActivityActivity, 6));
+            }
+            TextView textViewButton3 = Ui.button(mainActivityActivity, "Ver todos los avisos", false, 42.0f);
+            textViewButton3.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.DashboardScreen.6
+                @Override // android.view.View.OnClickListener
+                public void onClick(View view) {
+                    DashboardScreen.this.activity().goToInventory(true);
+                }
+            });
+            linearLayoutCard.addView(textViewButton3, topMargin(mainActivityActivity, 12));
+        }
+        column.addView(linearLayoutCard, topMargin(mainActivityActivity, 10));
+        column.addView(Ui.section(mainActivityActivity, "Últimas ventas"), topMargin(mainActivityActivity, 24));
+        LinearLayout card = Ui.card(mainActivityActivity);
+        List<Db.Sale> listAllSales = db.allSales();
+        if (listAllSales.isEmpty()) {
+            card.addView(Ui.tv(mainActivityActivity, "Todavía no hay ventas registradas.", 13.0f, Ui.DIM, false));
+            card.addView(Ui.tv(mainActivityActivity, "Toca \"Registrar venta\" para empezar.", 11.0f, Ui.DIM, false), topMargin(mainActivityActivity, 3));
+        } else {
+            int iMin = Math.min(4, listAllSales.size());
+            for (int i3 = 0; i3 < iMin; i3++) {
+                Db.Sale sale = listAllSales.get(i3);
+                if (i3 > 0) {
+                    View viewDivider = Ui.divider(mainActivityActivity);
+                    LinearLayout.LayoutParams layoutParams2 = new LinearLayout.LayoutParams(-1, Ui.dp(mainActivityActivity, 1.0f));
+                    layoutParams2.topMargin = Ui.dp(mainActivityActivity, 9.0f);
+                    layoutParams2.bottomMargin = Ui.dp(mainActivityActivity, 9.0f);
+                    card.addView(viewDivider, layoutParams2);
+                }
+                LinearLayout linearLayoutRow9 = Ui.row(mainActivityActivity);
+                LinearLayout linearLayoutColumn4 = Ui.column(mainActivityActivity);
+                linearLayoutColumn4.addView(Ui.tv(mainActivityActivity, sale.productName, 14.0f, -1, true));
+                linearLayoutColumn4.addView(Ui.tv(mainActivityActivity, Ui.qty(sale.qty) + " x " + Ui.money(mainActivityActivity, sale.unitPrice) + "  -  " + shortDate(sale.date), 11.0f, Ui.DIM, false), topMargin(mainActivityActivity, 2));
+                linearLayoutRow9.addView(linearLayoutColumn4, new LinearLayout.LayoutParams(0, -2, 1.0f));
+                linearLayoutRow9.addView(Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, sale.total), 14.0f, -1, true));
+                card.addView(linearLayoutRow9);
+            }
+        }
+        column.addView(card, topMargin(mainActivityActivity, 10));
+        scrollView.addView(column);
+        addView(scrollView, new LinearLayout.LayoutParams(-1, -1));
+    }
+
+    private LinearLayout metric(String str, String str2, int i, String str3) {
+        MainActivity mainActivityActivity = activity();
+        LinearLayout linearLayoutColumn = Ui.column(mainActivityActivity);
+        linearLayoutColumn.setBackground(Ui.stroke(mainActivityActivity, Ui.CARD, Ui.HAIR, 16.0f, 1.0f));
+        linearLayoutColumn.setPadding(Ui.dp(mainActivityActivity, 14.0f), Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, 14.0f), Ui.dp(mainActivityActivity, 12.0f));
+        TextView textViewTv = Ui.tv(mainActivityActivity, str.toUpperCase(Locale.US), 10.0f, Ui.DIM, true);
+        textViewTv.setLetterSpacing(0.1f);
+        linearLayoutColumn.addView(textViewTv);
+        linearLayoutColumn.addView(Ui.tv(mainActivityActivity, str2, str2.length() > 12 ? 17.0f : 21.0f, i, true), topMargin(mainActivityActivity, 6));
+        TextView textViewTv2 = Ui.tv(mainActivityActivity, str3, 10.0f, Ui.DIM, false);
+        textViewTv2.setSingleLine(true);
+        textViewTv2.setEllipsize(TextUtils.TruncateAt.END);
+        linearLayoutColumn.addView(textViewTv2, topMargin(mainActivityActivity, 3));
+        return linearLayoutColumn;
+    }
+
+    private static String shortDate(String str) {
+        try {
+            return new SimpleDateFormat("d MMM", new Locale("es", "ES")).format(new SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(str));
+        } catch (Exception e) {
+            return str;
+        }
+    }
+
+    private LinearLayout.LayoutParams weight(Activity activity, float f, int i, int i2) {
+        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(0, -2, f);
+        layoutParams.setMargins(Ui.dp(activity, i), 0, Ui.dp(activity, i2), 0);
+        return layoutParams;
+    }
+
+    private LinearLayout.LayoutParams marginLeft(Activity activity, int i) {
+        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(-2, -2);
+        layoutParams.leftMargin = Ui.dp(activity, i);
+        return layoutParams;
+    }
+
+    private LinearLayout.LayoutParams topMargin(Activity activity, int i) {
+        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(-1, -2);
+        layoutParams.topMargin = Ui.dp(activity, i);
+        return layoutParams;
+    }
+
+    private static String prettyDate(String str) {
+        try {
+            String str2 = new SimpleDateFormat("EEEE d 'de' MMMM", new Locale("es", "ES")).format(new SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(str));
+            return str2.substring(0, 1).toUpperCase(new Locale("es", "ES")) + str2.substring(1);
+        } catch (Exception e) {
+            return str;
+        }
+    }
+}
