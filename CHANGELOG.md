@@ -3,6 +3,11 @@
 Cada compilación de GitHub tiene su sección. La app abre la sección de la versión instalada.
 Si la sección de una compilación no existe todavía, el enlace de NOVEDADES abre la página de esa release.
 
+## build-56
+
+- El build de GitHub añade la sección de su compilación en la rama "changelog" antes de la release.
+- El enlace de NOVEDADES abre la sección en esa rama.
+
 ## build-55
 
 - El enlace de NOVEDADES usa un respaldo: abre la release si la sección de la compilación no existe.

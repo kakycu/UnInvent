@@ -845,9 +845,10 @@ public final class AppUpdater {
         if (tag == null || tag.trim().isEmpty()) {
             return "https://github.com/kakycu/UnInvent/releases";
         }
-        String texto = leer("https://raw.githubusercontent.com/kakycu/UnInvent/main/CHANGELOG.md");
+        // El build publica la seccion en la rama "changelog", sin tocar main.
+        String texto = leer("https://raw.githubusercontent.com/kakycu/UnInvent/changelog/CHANGELOG.md");
         if (texto != null && texto.contains("## " + tag.trim())) {
-            return "https://github.com/kakycu/UnInvent/blob/main/CHANGELOG.md#" + tag.trim();
+            return "https://github.com/kakycu/UnInvent/blob/changelog/CHANGELOG.md#" + tag.trim();
         }
         return release;
     }
