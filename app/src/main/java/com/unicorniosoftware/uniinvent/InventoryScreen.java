@@ -451,6 +451,14 @@ public class InventoryScreen extends MainActivity.BaseScreen {
                             product2.minStock = Math.max(0.0d, Ui.parse(editTextNumber4.getText().toString()));
                             product2.barcode = editTextBarcode.getText().toString().trim();
                             product2.expiryDate = editTextExpiry.getText().toString().trim();
+                            if (db.productNameExists(product2.name, z ? 0 : product2.id)) {
+                                Ui.toast(mainActivityActivity, "Ya existe un producto con ese nombre");
+                                return;
+                            }
+                            if (!product2.barcode.isEmpty() && db.productBarcodeExists(product2.barcode, z ? 0 : product2.id)) {
+                                Ui.toast(mainActivityActivity, "Ya existe un producto con ese codigo de barras");
+                                return;
+                            }
                             if (z) {
                                 db.insertProduct(product2);
                             } else {

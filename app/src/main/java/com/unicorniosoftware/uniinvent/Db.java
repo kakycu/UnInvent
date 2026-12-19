@@ -397,6 +397,18 @@ public class Db extends SQLiteOpenHelper {
         return product;
     }
 
+    public boolean productNameExists(String name, long excludeId) {
+        if (name == null || name.trim().isEmpty()) return false;
+        Cursor c = getReadableDatabase().rawQuery("SELECT COUNT(*) FROM products WHERE LOWER(TRIM(name)) = LOWER(?) AND id != ?", new String[]{name.trim(), String.valueOf(excludeId)});
+        try { return c.moveToFirst() && c.getInt(0) > 0; } finally { c.close(); }
+    }
+
+    public boolean productBarcodeExists(String barcode, long excludeId) {
+        if (barcode == null || barcode.trim().isEmpty()) return false;
+        Cursor c = getReadableDatabase().rawQuery("SELECT COUNT(*) FROM products WHERE TRIM(barcode) = ? AND id != ?", new String[]{barcode.trim(), String.valueOf(excludeId)});
+        try { return c.moveToFirst() && c.getInt(0) > 0; } finally { c.close(); }
+    }
+
     public long insertProduct(Product product) {
         ContentValues contentValues = new ContentValues();
         contentValues.put("name", product.name.trim());

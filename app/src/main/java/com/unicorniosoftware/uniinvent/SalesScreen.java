@@ -1200,11 +1200,12 @@ public class SalesScreen extends MainActivity.BaseScreen {
             final String business = Db.get(a).business() == null || Db.get(a).business().trim().isEmpty() ? "Mi negocio" : Db.get(a).business().trim();
             final String html = buildReceiptHtml(a, saleGroup, business);
             this.pdfWebView = new android.webkit.WebView(a);
-            this.pdfWebView.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null);
+            this.pdfWebView.setLayerType(android.view.View.LAYER_TYPE_SOFTWARE, null);
+            this.pdfWebView.setVisibility(android.view.View.VISIBLE);
             this.pdfWebView.setWebViewClient(new android.webkit.WebViewClient() {
                 @Override
                 public void onPageFinished(android.webkit.WebView view, String url) {
-                    view.post(new Runnable() {
+                    view.postDelayed(new Runnable() {
                         @Override
                         public void run() {
                             try {
@@ -1216,7 +1217,13 @@ public class SalesScreen extends MainActivity.BaseScreen {
                         android.graphics.pdf.PdfDocument pdf = new android.graphics.pdf.PdfDocument();
                         android.graphics.pdf.PdfDocument.PageInfo pi = new android.graphics.pdf.PdfDocument.PageInfo.Builder(w, h, 1).create();
                         android.graphics.pdf.PdfDocument.Page page = pdf.startPage(pi);
-                        view.draw(page.getCanvas());
+                        android.graphics.Canvas canvas = page.getCanvas();
+                        android.graphics.Picture picture = view.capturePicture();
+                        if (picture != null && picture.getWidth() > 0) {
+                            canvas.drawPicture(picture);
+                        } else {
+                            view.draw(canvas);
+                        }
                         pdf.finishPage(page);
                         android.os.ParcelFileDescriptor pfd = a.getContentResolver().openFileDescriptor(newUri, "w");
                         pdf.writeTo(new java.io.FileOutputStream(pfd.getFileDescriptor()));
@@ -1227,9 +1234,10 @@ public class SalesScreen extends MainActivity.BaseScreen {
                         Ui.toast(a, "No se pudo generar PDF: " + e.getMessage());
                     }
                 }
-            });
+            }, 500);
                 }
             });
+            this.pdfWebView.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null);
         } catch (Exception e) {
             Ui.toast(a, "No se pudo generar PDF: " + e.getMessage());
         }
