@@ -69,7 +69,7 @@ final class AboutDialog {
 
         TextView captionTitle = new TextView(activity);
         captionTitle.setText("UnInvent® v" + License.version(activity)
-                + " Compilación " + AppUpdater.CURRENT_BUILD);
+                + " Compilación " + AppUpdater.installedBuild(activity));
         captionTitle.setTextSize(12.5f);
         captionTitle.setTextColor(captionColor);
         captionTitle.setSingleLine(true);
@@ -134,7 +134,7 @@ final class AboutDialog {
         titleGroup.addView(appName);
         TextView appVersion = new TextView(activity);
         appVersion.setText("Versión " + License.version(activity)
-                + " · Compilación " + AppUpdater.CURRENT_BUILD);
+                + " · Compilación " + AppUpdater.installedBuild(activity));
         appVersion.setTextSize(11.5f);
         appVersion.setTextColor(dim);
         LinearLayout.LayoutParams lpVer = new LinearLayout.LayoutParams(
@@ -228,7 +228,7 @@ final class AboutDialog {
         footer.addView(buttons, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        TextView btnUpdate = button(activity, "\uf002", "Buscar Actualizaciones",
+        TextView btnUpdate = button(activity, "\uf021", "Actualizar",
                 secondaryBtnBg, secondaryBtnBorder, textColor, false);
         LinearLayout.LayoutParams lpUpd = new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);

@@ -125,7 +125,7 @@ public class SplashActivity extends Activity {
         panel.addView(copyright, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         TextView version = new TextView(this);
-        version.setText("Versión: " + License.version(this) + " - Compilación " + AppUpdater.CURRENT_BUILD);
+        version.setText("Versión: " + License.version(this) + " - Compilación " + AppUpdater.installedBuild(this));
         version.setTextSize(12);
         version.setTextColor(SUAVE);
         version.setGravity(Gravity.CENTER);

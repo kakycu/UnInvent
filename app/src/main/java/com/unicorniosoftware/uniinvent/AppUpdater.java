@@ -197,7 +197,7 @@ public final class AppUpdater {
                     final long finalApkSize = apkSize;
                     final String finalNotes = json.optString("body", "");
                     final SharedPreferences prefs = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-                    final int installed = prefs.getInt(KEY_BUILD, CURRENT_BUILD);
+                    final int installed = installedBuild(activity);
                     activity.runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
@@ -913,6 +913,14 @@ public final class AppUpdater {
         android.graphics.drawable.ClipDrawable clip = new android.graphics.drawable.ClipDrawable(
                 fill, Gravity.LEFT, android.graphics.drawable.ClipDrawable.HORIZONTAL);
         return clip;
+    }
+
+    /** Numero de compilacion real del APK instalado. */
+    public static int installedBuild(Context context) {
+        if (BuildConfig.APP_BUILD > 0) {
+            return BuildConfig.APP_BUILD;
+        }
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY_BUILD, CURRENT_BUILD);
     }
 
     private static int parseBuild(String tag) {

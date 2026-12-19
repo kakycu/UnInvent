@@ -39,7 +39,7 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: Build release APK
-        run: ./gradlew assembleRelease --console=plain
+        run: ./gradlew assembleRelease -PbuildNumber=${{ github.run_number }} --console=plain
 
       - name: Read version
         id: version

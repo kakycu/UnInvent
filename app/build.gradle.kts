@@ -7,6 +7,8 @@ dependencies {
     implementation("androidx.core:core:1.13.1")
 }
 
+val buildNumber = (project.findProperty("buildNumber") as String?)?.toIntOrNull() ?: 0
+
 android {
     namespace = "com.unicorniosoftware.uniinvent"
     compileSdk = 36
@@ -17,6 +19,11 @@ android {
         targetSdk = 30
         versionCode = 104
         versionName = "1.0.4"
+        buildConfigField("int", "APP_BUILD", buildNumber.toString())
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     signingConfigs {
