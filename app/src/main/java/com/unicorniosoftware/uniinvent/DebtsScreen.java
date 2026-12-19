@@ -184,7 +184,7 @@ public class DebtsScreen extends MainActivity.BaseScreen {
         linearLayoutColumn.setClickable(true);
         LinearLayout linearLayoutRow = Ui.row(mainActivityActivity);
         LinearLayout linearLayoutColumn2 = Ui.column(mainActivityActivity);
-        linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, debt.customerName, 15.0f, -1, true));
+        linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, debt.customerName, 15.0f, Ui.TEXT, true));
         String str2 = "Registrada " + Ui.prettyShortDate(debt.date);
         if (debt.dueDate != null && debt.dueDate.length() > 0) {
             str2 = str2 + "  -  vence " + Ui.prettyShortDate(debt.dueDate);
@@ -246,7 +246,7 @@ public class DebtsScreen extends MainActivity.BaseScreen {
         linearLayoutColumn.setPadding(Ui.dp(mainActivityActivity, 20.0f), Ui.dp(mainActivityActivity, 4.0f), Ui.dp(mainActivityActivity, 20.0f), FILTER_OPEN);
         LinearLayout linearLayoutCard = Ui.card(mainActivityActivity);
         LinearLayout linearLayoutRow = Ui.row(mainActivityActivity);
-        linearLayoutRow.addView(Ui.tv(mainActivityActivity, debt.customerName, 18.0f, -1, true), new LinearLayout.LayoutParams(FILTER_OPEN, -2, 1.0f));
+        linearLayoutRow.addView(Ui.tv(mainActivityActivity, debt.customerName, 18.0f, Ui.TEXT, true), new LinearLayout.LayoutParams(FILTER_OPEN, -2, 1.0f));
         if (debt.isPaid()) {
             str = "PAGADA";
         } else {
@@ -283,7 +283,7 @@ public class DebtsScreen extends MainActivity.BaseScreen {
                 linearLayoutRow3.setBackground(Ui.rippleOutline(mainActivityActivity, Ui.CARD, Ui.HAIR, f2, 352321535));
                 linearLayoutRow3.setPadding(Ui.dp(mainActivityActivity, f2), Ui.dp(mainActivityActivity, 9.0f), Ui.dp(mainActivityActivity, f2), Ui.dp(mainActivityActivity, 9.0f));
                 LinearLayout linearLayoutColumn2 = Ui.column(mainActivityActivity);
-                linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, Ui.prettyShortDate(payment.date), f, -1, true));
+                linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, Ui.prettyShortDate(payment.date), f, Ui.TEXT, true));
                 if (payment.note == null || payment.note.trim().length() <= 0) {
                     linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, "Abono", 10.0f, Ui.DIM, false), top(mainActivityActivity, FILTER_OVERDUE));
                 } else {
@@ -402,12 +402,24 @@ public class DebtsScreen extends MainActivity.BaseScreen {
         LinearLayout linearLayoutColumn = Ui.column(mainActivityActivity);
         linearLayoutColumn.setPadding(Ui.dp(mainActivityActivity, 20.0f), Ui.dp(mainActivityActivity, 4.0f), Ui.dp(mainActivityActivity, 20.0f), FILTER_OPEN);
         LinearLayout linearLayoutCard = Ui.card(mainActivityActivity);
-        linearLayoutCard.addView(Ui.tv(mainActivityActivity, debt.customerName, 16.0f, -1, true));
+        linearLayoutCard.addView(Ui.tv(mainActivityActivity, debt.customerName, 16.0f, Ui.TEXT, true));
         linearLayoutCard.addView(Ui.tv(mainActivityActivity, "Saldo pendiente: " + Ui.money(mainActivityActivity, dBalance), 12.0f, Ui.AMBER, true), top(mainActivityActivity, 3));
         linearLayoutColumn.addView(linearLayoutCard);
         final EditText editTextNumber = Ui.number(mainActivityActivity, "0.00", z ? Ui.num(dBalance) : "");
         final EditText editTextInput = Ui.input(mainActivityActivity, "AAAA-MM-DD", Db.today());
-        Ui.attachDatePicker(mainActivityActivity, editTextInput);
+        LinearLayout dateRow = Ui.row(mainActivityActivity);
+        dateRow.addView(editTextInput, new LinearLayout.LayoutParams(0, -2, 1.0f));
+        TextView calBtn = Ui.faIcon(mainActivityActivity, "\uf073", Ui.ACCENT, 16.0f);
+        calBtn.setPadding(Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 8.0f), Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 8.0f));
+        calBtn.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 10.0f, 587202559));
+        calBtn.setClickable(true);
+        calBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                Ui.openDatePicker(mainActivityActivity, editTextInput);
+            }
+        });
+        dateRow.addView(calBtn, new LinearLayout.LayoutParams(Ui.dp(mainActivityActivity, 40.0f), Ui.dp(mainActivityActivity, 40.0f)));
         final EditText editTextInput2 = Ui.input(mainActivityActivity, "Ej: efectivo, transferencia", "");
         editTextNumber.setContentDescription("campo_abono");
         field(linearLayoutColumn, "Monto del abono", editTextNumber);
@@ -443,7 +455,7 @@ public class DebtsScreen extends MainActivity.BaseScreen {
             dArr = dArr2;
         }
         linearLayoutColumn.addView(linearLayoutRow, top(mainActivityActivity, 8));
-        field(linearLayoutColumn, "Fecha", editTextInput);
+        field(linearLayoutColumn, "Fecha", dateRow);
         field(linearLayoutColumn, "Nota (opcional)", editTextInput2);
         ScrollView scrollView = new ScrollView(mainActivityActivity);
         scrollView.addView(linearLayoutColumn);
@@ -503,9 +515,33 @@ public class DebtsScreen extends MainActivity.BaseScreen {
         final EditText editTextInput = Ui.input(mainActivityActivity, "Nombre del cliente", debt2.customerName);
         final EditText editTextNumber = Ui.number(mainActivityActivity, "0.00", z ? "" : Ui.num(debt2.amount));
         final EditText editTextInput2 = Ui.input(mainActivityActivity, "AAAA-MM-DD", debt2.date);
-        Ui.attachDatePicker(mainActivityActivity, editTextInput2);
+        LinearLayout dateRow2 = Ui.row(mainActivityActivity);
+        dateRow2.addView(editTextInput2, new LinearLayout.LayoutParams(0, -2, 1.0f));
+        TextView calBtn2 = Ui.faIcon(mainActivityActivity, "\uf073", Ui.ACCENT, 16.0f);
+        calBtn2.setPadding(Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 8.0f), Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 8.0f));
+        calBtn2.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 10.0f, 587202559));
+        calBtn2.setClickable(true);
+        calBtn2.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                Ui.openDatePicker(mainActivityActivity, editTextInput2);
+            }
+        });
+        dateRow2.addView(calBtn2, new LinearLayout.LayoutParams(Ui.dp(mainActivityActivity, 40.0f), Ui.dp(mainActivityActivity, 40.0f)));
         final EditText editTextInput3 = Ui.input(mainActivityActivity, "Opcional: AAAA-MM-DD", debt2.dueDate);
-        Ui.attachDatePicker(mainActivityActivity, editTextInput3);
+        LinearLayout dateRow3 = Ui.row(mainActivityActivity);
+        dateRow3.addView(editTextInput3, new LinearLayout.LayoutParams(0, -2, 1.0f));
+        TextView calBtn3 = Ui.faIcon(mainActivityActivity, "\uf073", Ui.ACCENT, 16.0f);
+        calBtn3.setPadding(Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 8.0f), Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 8.0f));
+        calBtn3.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 10.0f, 587202559));
+        calBtn3.setClickable(true);
+        calBtn3.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                Ui.openDatePicker(mainActivityActivity, editTextInput3);
+            }
+        });
+        dateRow3.addView(calBtn3, new LinearLayout.LayoutParams(Ui.dp(mainActivityActivity, 40.0f), Ui.dp(mainActivityActivity, 40.0f)));
         final EditText editTextInput4 = Ui.input(mainActivityActivity, "Ej: mercancía fiada", debt2.note);
         editTextInput.setContentDescription("campo_cliente");
         editTextNumber.setContentDescription("campo_monto_deuda");
@@ -513,8 +549,8 @@ public class DebtsScreen extends MainActivity.BaseScreen {
         field(linearLayoutColumn, "Cliente", editTextInput);
         linearLayoutColumn.addView(customerChips(editTextInput, jArr), top(mainActivityActivity, 8));
         field(linearLayoutColumn, "Monto de la deuda", editTextNumber);
-        field(linearLayoutColumn, "Fecha", editTextInput2);
-        field(linearLayoutColumn, "Vence (opcional)", editTextInput3);
+        field(linearLayoutColumn, "Fecha", dateRow2);
+        field(linearLayoutColumn, "Vence (opcional)", dateRow3);
         field(linearLayoutColumn, "Nota (opcional)", editTextInput4);
         if (!z) {
             linearLayoutColumn.addView(Ui.tv(mainActivityActivity, "Abonado hasta ahora: " + Ui.money(mainActivityActivity, debt2.paid) + ". El monto no puede ser menor.", 10.0f, Ui.DIM, false), top(mainActivityActivity, 10));
@@ -630,7 +666,7 @@ public class DebtsScreen extends MainActivity.BaseScreen {
             linearLayoutRow.setBackground(Ui.rippleOutline(mainActivityActivity, Ui.CARD2, Ui.HAIR, 12.0f, 587202559));
             linearLayoutRow.setPadding(Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, f), Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, f));
             LinearLayout linearLayoutColumn2 = Ui.column(mainActivityActivity);
-            linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, customer.name, 14.0f, -1, true));
+            linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, customer.name, 14.0f, Ui.TEXT, true));
             String str = (customer.phone == null || customer.phone.length() <= 0) ? "Sin teléfono" : customer.phone;
             if (customer.note != null && customer.note.length() > 0) {
                 str = str + "  -  " + customer.note;

@@ -124,7 +124,7 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         linearLayoutCard2.addView(viewDivider, layoutParams);
         LinearLayout linearLayoutRow = Ui.row(mainActivityActivity);
         LinearLayout linearLayoutColumn2 = Ui.column(mainActivityActivity);
-        linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, "Permitir vender sin stock", 14.0f, -1, false));
+        linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, "Permitir vender sin stock", 14.0f, Ui.TEXT, false));
         linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, "El stock puede quedar en negativo.", 11.0f, Ui.DIM, false), top(mainActivityActivity, 2));
         linearLayoutRow.addView(linearLayoutColumn2, new LinearLayout.LayoutParams(0, -2, 1.0f));
         Switch r4 = new Switch(mainActivityActivity);
@@ -253,7 +253,7 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         LinearLayout linearLayoutRow3 = Ui.row(mainActivityActivity);
         linearLayoutRow3.addView(Ui.faIcon(mainActivityActivity, "\uf466", Ui.ACCENT, 26.0f));
         LinearLayout linearLayoutColumn3 = Ui.column(mainActivityActivity);
-        linearLayoutColumn3.addView(Ui.tv(mainActivityActivity, "UnInvent " + License.version(mainActivityActivity), 16.0f, -1, true));
+        linearLayoutColumn3.addView(Ui.tv(mainActivityActivity, "UnInvent " + License.version(mainActivityActivity), 16.0f, Ui.TEXT, true));
         linearLayoutColumn3.addView(Ui.tv(mainActivityActivity, License.COPYRIGHT, 11.0f, Ui.DIM, false), top(mainActivityActivity, 3));
         LinearLayout.LayoutParams layoutParams4 = new LinearLayout.LayoutParams(0, -2, 1.0f);
         layoutParams4.leftMargin = Ui.dp(mainActivityActivity, 12.0f);
@@ -302,7 +302,7 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         linearLayoutColumn.setGravity(17);
         linearLayoutColumn.setBackground(Ui.bg(mainActivityActivity, Ui.CARD2, 12.0f));
         linearLayoutColumn.setPadding(0, Ui.dp(mainActivityActivity, 10.0f), 0, Ui.dp(mainActivityActivity, 10.0f));
-        TextView textViewTv = Ui.tv(mainActivityActivity, str2, 20.0f, -1, true);
+        TextView textViewTv = Ui.tv(mainActivityActivity, str2, 20.0f, Ui.TEXT, true);
         textViewTv.setGravity(17);
         linearLayoutColumn.addView(textViewTv);
         TextView textViewTv2 = Ui.tv(mainActivityActivity, str, 10.0f, Ui.DIM, true);
@@ -325,7 +325,7 @@ public class SettingsScreen extends MainActivity.BaseScreen {
             linearLayoutRow.setBackground(Ui.rippleOutline(activity, Ui.CARD2, Ui.HAIR, 12.0f, 587202559));
             linearLayoutRow.setPadding(Ui.dp(activity, 12.0f), Ui.dp(activity, 11.0f), Ui.dp(activity, 12.0f), Ui.dp(activity, 11.0f));
             LinearLayout linearLayoutColumn2 = Ui.column(activity);
-            linearLayoutColumn2.addView(Ui.tv(activity, category.name, 14.0f, -1, true));
+            linearLayoutColumn2.addView(Ui.tv(activity, category.name, 14.0f, Ui.TEXT, true));
             linearLayoutColumn2.addView(Ui.tv(activity, "costo " + Ui.money(activity, category.cost) + "  -  precio " + Ui.money(activity, category.price), 10.0f, Ui.DIM, false), top(activity, 2));
             linearLayoutRow.addView(linearLayoutColumn2, new LinearLayout.LayoutParams(0, -2, 1.0f));
             linearLayoutRow.addView(Ui.tv(activity, ">", 14.0f, Ui.DIM, true));

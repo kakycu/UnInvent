@@ -134,7 +134,7 @@ public class DashboardScreen extends MainActivity.BaseScreen {
                 }
                 LinearLayout linearLayoutRow8 = Ui.row(mainActivityActivity);
                 LinearLayout linearLayoutColumn3 = Ui.column(mainActivityActivity);
-                linearLayoutColumn3.addView(Ui.tv(mainActivityActivity, product.name, 14.0f, -1, false));
+                linearLayoutColumn3.addView(Ui.tv(mainActivityActivity, product.name, 14.0f, Ui.TEXT, false));
                 int i2 = i;
                 linearLayoutColumn3.addView(Ui.tv(mainActivityActivity, "quedan " + Ui.qty(product.stock) + "  -  mínimo " + Ui.qty(product.minStock > 0.0d ? product.minStock : db.defaultMinStock()), 11.0f, Ui.RED, false), topMargin(mainActivityActivity, 2));
                 linearLayoutRow8.addView(linearLayoutColumn3, new LinearLayout.LayoutParams(0, -2, 1.0f));
@@ -187,10 +187,10 @@ public class DashboardScreen extends MainActivity.BaseScreen {
                 }
                 LinearLayout linearLayoutRow9 = Ui.row(mainActivityActivity);
                 LinearLayout linearLayoutColumn4 = Ui.column(mainActivityActivity);
-                linearLayoutColumn4.addView(Ui.tv(mainActivityActivity, sale.productName, 14.0f, -1, true));
+                linearLayoutColumn4.addView(Ui.tv(mainActivityActivity, sale.productName, 14.0f, Ui.TEXT, true));
                 linearLayoutColumn4.addView(Ui.tv(mainActivityActivity, Ui.qty(sale.qty) + " x " + Ui.money(mainActivityActivity, sale.unitPrice) + "  -  " + shortDate(sale.date), 11.0f, Ui.DIM, false), topMargin(mainActivityActivity, 2));
                 linearLayoutRow9.addView(linearLayoutColumn4, new LinearLayout.LayoutParams(0, -2, 1.0f));
-                linearLayoutRow9.addView(Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, sale.total), 14.0f, -1, true));
+                linearLayoutRow9.addView(Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, sale.total), 14.0f, Ui.TEXT, true));
                 card.addView(linearLayoutRow9);
             }
         }

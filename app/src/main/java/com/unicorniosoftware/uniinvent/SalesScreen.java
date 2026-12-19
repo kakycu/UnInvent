@@ -188,12 +188,12 @@ public class SalesScreen extends MainActivity.BaseScreen {
             strTimeText = "Venta";
         }
         boolean z = true;
-        linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, strTimeText, 14.0f, -1, true));
+        linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, strTimeText, 14.0f, Ui.TEXT, true));
         linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, saleGroup.lines.size() + (saleGroup.lines.size() == MODE_CART ? " producto" : " productos") + "  -  " + Ui.qty(saleGroup.units()) + " unidades", 10.0f, Ui.DIM, false), marginTop(mainActivityActivity, 2));
         linearLayoutRow.addView(linearLayoutColumn2, new LinearLayout.LayoutParams(0, -2, 1.0f));
         LinearLayout linearLayoutColumn3 = Ui.column(mainActivityActivity);
         linearLayoutColumn3.setGravity(8388613);
-        linearLayoutColumn3.addView(Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, saleGroup.total), 16.0f, -1, true));
+        linearLayoutColumn3.addView(Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, saleGroup.total), 16.0f, Ui.TEXT, true));
         boolean zEquals = "fiado".equals(saleGroup.payment);
         int i = 3;
         linearLayoutColumn3.addView(Ui.pill(mainActivityActivity, zEquals ? "FIADO" : "EFECTIVO", zEquals ? Ui.AMBER : Ui.GREEN), marginTop(mainActivityActivity, 3));
@@ -253,7 +253,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         LinearLayout linearLayoutCard = Ui.card(mainActivityActivity);
         int i = -1;
         boolean z = true;
-        linearLayoutCard.addView(Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, saleGroup.total), 26.0f, -1, true));
+        linearLayoutCard.addView(Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, saleGroup.total), 26.0f, Ui.TEXT, true));
         float f = 12.0f;
         linearLayoutCard.addView(Ui.tv(mainActivityActivity, "Fecha: " + Ui.prettyShortDate(saleGroup.date) + (timeText(saleGroup.createdAt).length() > 0 ? "  -  " + timeText(saleGroup.createdAt) : "") + "\nForma de pago: " + ("fiado".equals(saleGroup.payment) ? "Fiado" : "Efectivo") + "\nGanancia: " + Ui.money(mainActivityActivity, saleGroup.profit), 12.0f, Ui.DIM, false), marginTop(mainActivityActivity, 6));
         linearLayoutColumn.addView(linearLayoutCard);
@@ -266,7 +266,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
             linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, sale.productName, 13.0f, i, z));
             linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, Ui.qty(sale.qty) + " x " + Ui.money(mainActivityActivity, sale.unitPrice) + "  -  costo " + Ui.money(mainActivityActivity, sale.unitCost), 10.0f, Ui.DIM, false), marginTop(mainActivityActivity, 2));
             linearLayoutRow.addView(linearLayoutColumn2, new LinearLayout.LayoutParams(0, -2, 1.0f));
-            linearLayoutRow.addView(Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, sale.total), 13.0f, -1, true));
+            linearLayoutRow.addView(Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, sale.total), 13.0f, Ui.TEXT, true));
             linearLayoutColumn.addView(linearLayoutRow, marginTop(mainActivityActivity, 6));
             f = 12.0f;
             i = -1;
@@ -277,7 +277,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
             linearLayoutCard2.setBackground(Ui.stroke(mainActivityActivity, -14476789, 1727372811, 14.0f, 1.0f));
             int i2 = Ui.AMBER;
             linearLayoutCard2.addView(Ui.tv(mainActivityActivity, "Deuda asociada", 11.0f, Ui.AMBER, true));
-            linearLayoutCard2.addView(Ui.tv(mainActivityActivity, debt.customerName + "  -  saldo " + Ui.money(mainActivityActivity, debt.balance()), 14.0f, -1, true), marginTop(mainActivityActivity, 3));
+            linearLayoutCard2.addView(Ui.tv(mainActivityActivity, debt.customerName + "  -  saldo " + Ui.money(mainActivityActivity, debt.balance()), 14.0f, Ui.TEXT, true), marginTop(mainActivityActivity, 3));
             String str = debt.isPaid() ? "Pagada" : "Pendiente";
             if (debt.isPaid()) {
                 i2 = Ui.GREEN;
@@ -316,7 +316,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         });
         linearLayoutRow.addView(textViewTv, new LinearLayout.LayoutParams(Ui.dp(mainActivityActivity, 42.0f), Ui.dp(mainActivityActivity, 42.0f)));
         LinearLayout linearLayoutColumn = Ui.column(mainActivityActivity);
-        linearLayoutColumn.addView(Ui.tv(mainActivityActivity, "Nueva venta", 18.0f, -1, true));
+        linearLayoutColumn.addView(Ui.tv(mainActivityActivity, "Nueva venta", 18.0f, Ui.TEXT, true));
         TextView textViewTv2 = Ui.tv(mainActivityActivity, "", 11.0f, Ui.DIM, false);
         this.mCount = textViewTv2;
         linearLayoutColumn.addView(textViewTv2);
@@ -412,7 +412,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         linearLayoutRow3.setPadding(0, Ui.dp(mainActivityActivity, 10.0f), 0, Ui.dp(mainActivityActivity, 12.0f));
         LinearLayout linearLayoutColumn5 = Ui.column(mainActivityActivity);
         linearLayoutColumn5.addView(Ui.tv(mainActivityActivity, "TOTAL", 10.0f, Ui.DIM, true));
-        TextView textViewTv5 = Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, 0.0d), 22.0f, -1, true);
+        TextView textViewTv5 = Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, 0.0d), 22.0f, Ui.TEXT, true);
         this.mTotal = textViewTv5;
         linearLayoutColumn5.addView(textViewTv5);
         linearLayoutRow3.addView(linearLayoutColumn5, new LinearLayout.LayoutParams(0, -2, 1.0f));
@@ -506,7 +506,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         linearLayoutColumn.setPadding(Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, 10.0f));
         linearLayoutColumn.setClickable(true);
         LinearLayout linearLayoutRow = Ui.row(mainActivityActivity);
-        TextView textViewTv = Ui.tv(mainActivityActivity, product.name, 13.0f, -1, true);
+        TextView textViewTv = Ui.tv(mainActivityActivity, product.name, 13.0f, Ui.TEXT, true);
         textViewTv.setMaxLines(2);
         textViewTv.setEllipsize(TextUtils.TruncateAt.END);
         linearLayoutRow.addView(textViewTv, new LinearLayout.LayoutParams(0, -2, 1.0f));
@@ -545,9 +545,9 @@ public class SalesScreen extends MainActivity.BaseScreen {
         LinearLayout linearLayoutColumn = Ui.column(mainActivityActivity);
         linearLayoutColumn.setBackground(Ui.stroke(mainActivityActivity, Ui.CARD, Ui.HAIR, 14.0f, 1.0f));
         linearLayoutColumn.setPadding(Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, 10.0f));
-        final TextView textViewTv = Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, Db.round2(cartLine.qty * cartLine.price)), 14.0f, -1, true);
+        final TextView textViewTv = Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, Db.round2(cartLine.qty * cartLine.price)), 14.0f, Ui.TEXT, true);
         LinearLayout linearLayoutRow = Ui.row(mainActivityActivity);
-        TextView textViewTv2 = Ui.tv(mainActivityActivity, cartLine.product.name, 14.0f, -1, true);
+        TextView textViewTv2 = Ui.tv(mainActivityActivity, cartLine.product.name, 14.0f, Ui.TEXT, true);
         textViewTv2.setSingleLine(true);
         textViewTv2.setEllipsize(TextUtils.TruncateAt.END);
         linearLayoutRow.addView(textViewTv2, new LinearLayout.LayoutParams(0, -2, 1.0f));
@@ -732,7 +732,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
 
     private TextView stepButton(String str) {
         MainActivity mainActivityActivity = activity();
-        TextView textViewTv = Ui.tv(mainActivityActivity, str, 20.0f, -1, true);
+        TextView textViewTv = Ui.tv(mainActivityActivity, str, 20.0f, Ui.TEXT, true);
         textViewTv.setGravity(17);
         textViewTv.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 10.0f, 587202559));
         textViewTv.setClickable(true);
@@ -818,7 +818,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
             textViewTv.setSingleLine(true);
             textViewTv.setEllipsize(TextUtils.TruncateAt.END);
             linearLayoutRow.addView(textViewTv, new LinearLayout.LayoutParams(0, -2, 1.0f));
-            linearLayoutRow.addView(Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, Db.round2(cartLine2.qty * cartLine2.price)), 12.0f, -1, true));
+            linearLayoutRow.addView(Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, Db.round2(cartLine2.qty * cartLine2.price)), 12.0f, Ui.TEXT, true));
             linearLayoutCard = linearLayoutCard;
             linearLayoutCard.addView(linearLayoutRow, marginTop(mainActivityActivity, 4));
         }
@@ -829,7 +829,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         LinearLayout linearLayoutRow2 = Ui.row(mainActivityActivity);
         linearLayoutRow2.setPadding(0, Ui.dp(mainActivityActivity, 9.0f), 0, 0);
         linearLayoutRow2.addView(Ui.tv(mainActivityActivity, "TOTAL", 11.0f, Ui.DIM, true), new LinearLayout.LayoutParams(0, -2, 1.0f));
-        linearLayoutRow2.addView(Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, dCartTotal), 22.0f, -1, true));
+        linearLayoutRow2.addView(Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, dCartTotal), 22.0f, Ui.TEXT, true));
         linearLayoutCard.addView(linearLayoutRow2);
         linearLayoutColumn.addView(linearLayoutCard);
         linearLayoutColumn.addView(Ui.section(mainActivityActivity, "Forma de pago"), marginTop(mainActivityActivity, 16));
@@ -888,12 +888,24 @@ public class SalesScreen extends MainActivity.BaseScreen {
         final LinearLayout linearLayoutColumn3 = Ui.column(mainActivityActivity);
         final EditText editTextInput = Ui.input(mainActivityActivity, "Nombre del cliente", "");
         final EditText editTextInput2 = Ui.input(mainActivityActivity, "Opcional: AAAA-MM-DD", "");
-        Ui.attachDatePicker(mainActivityActivity, editTextInput2);
+        LinearLayout dueRow = Ui.row(mainActivityActivity);
+        dueRow.addView(editTextInput2, new LinearLayout.LayoutParams(0, -2, 1.0f));
+        TextView calBtn = Ui.faIcon(mainActivityActivity, "\uf073", Ui.ACCENT, 16.0f);
+        calBtn.setPadding(Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 8.0f), Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 8.0f));
+        calBtn.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 10.0f, 587202559));
+        calBtn.setClickable(true);
+        calBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                Ui.openDatePicker(mainActivityActivity, editTextInput2);
+            }
+        });
+        dueRow.addView(calBtn, new LinearLayout.LayoutParams(Ui.dp(mainActivityActivity, 40.0f), Ui.dp(mainActivityActivity, 40.0f)));
         final EditText editTextInput3 = Ui.input(mainActivityActivity, "Ej: fiado de la semana", "");
         editTextInput.setContentDescription("campo_cliente_venta");
         field(linearLayoutColumn3, "Cliente", editTextInput);
         linearLayoutColumn3.addView(customerChips(editTextInput, jArr), marginTop(mainActivityActivity, 7));
-        field(linearLayoutColumn3, "Vence (opcional)", editTextInput2);
+        field(linearLayoutColumn3, "Vence (opcional)", dueRow);
         field(linearLayoutColumn3, "Nota (opcional)", editTextInput3);
         linearLayoutColumn3.setVisibility(8);
         linearLayoutColumn.addView(linearLayoutColumn3, marginTop(mainActivityActivity, 4));
@@ -1123,7 +1135,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
                 SalesScreen.this.refresh();
             }
         });
-        TextView textViewTv3 = Ui.tv(mainActivityActivity, monthLabel(), 14.0f, -1, true);
+        TextView textViewTv3 = Ui.tv(mainActivityActivity, monthLabel(), 14.0f, Ui.TEXT, true);
         textViewTv3.setGravity(17);
         TextView textViewTv4 = Ui.tv(mainActivityActivity, this.showCalendar ? "Ocultar" : "Ver calendario", 11.0f, Ui.ACCENT, true);
         Ui.iconText(textViewTv4, this.showCalendar ? "\uf070" : "\uf073", this.showCalendar ? "Ocultar" : "Ver calendario");

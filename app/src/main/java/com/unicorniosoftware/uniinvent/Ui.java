@@ -372,7 +372,7 @@ public final class Ui {
     }
 
     public static TextView title(Context context, String str) {
-        return tv(context, str, 24.0f, -1, true);
+        return tv(context, str, 24.0f, TEXT, true);
     }
 
     public static TextView section(Context context, String str) {
@@ -478,6 +478,10 @@ public final class Ui {
                 return false;
             }
         });
+    }
+
+    public static void openDatePicker(Activity activity, EditText editText) {
+        showDatePicker(activity, editText);
     }
 
     private static void showDatePicker(Activity activity, EditText editText) {

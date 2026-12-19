@@ -1,0 +1,165 @@
+package com.unicorniosoftware.uniinvent;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.graphics.Canvas;
+import android.graphics.ColorFilter;
+import android.graphics.LinearGradient;
+import android.graphics.Matrix;
+import android.graphics.Paint;
+import android.graphics.PixelFormat;
+import android.graphics.RectF;
+import android.graphics.Shader;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.Gravity;
+import android.view.ViewGroup;
+import android.view.animation.DecelerateInterpolator;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ProgressBar;
+import android.widget.TextView;
+import android.animation.ValueAnimator;
+
+public class SplashActivity extends Activity {
+    private static final int[] COLOR_BARRA = {
+            0xFF0A2A5E, 0xFF1E88E5, 0xFF00ACC1, 0xFF00C853, 0xFFB2FF59
+    };
+    private static final int FONDO = 0xFF0A0F1E;
+    private static final int SUAVE = 0xFFA0B8D4;
+    private static final int BORDE = 0xFF1A3650;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        int dp = (int) getResources().getDisplayMetrics().density;
+        LinearLayout raiz = new LinearLayout(this);
+        raiz.setOrientation(LinearLayout.VERTICAL);
+        raiz.setGravity(Gravity.CENTER);
+        raiz.setBackgroundColor(FONDO);
+        raiz.setPadding(24 * dp, 24 * dp, 24 * dp, 24 * dp);
+
+        ImageView imagen = new ImageView(this);
+        int id = getResources().getIdentifier("splash", "drawable", getPackageName());
+        if (id != 0) {
+            imagen.setImageResource(id);
+            imagen.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        }
+        raiz.addView(imagen, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1.0f));
+
+        TextView estado = new TextView(this);
+        estado.setText("Cargando aplicación...");
+        estado.setTextSize(14);
+        estado.setTextColor(SUAVE);
+        estado.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams lpEstado = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpEstado.topMargin = 16 * dp;
+        lpEstado.bottomMargin = 10 * dp;
+        raiz.addView(estado, lpEstado);
+
+        GradientDrawable riel = new GradientDrawable();
+        riel.setCornerRadius(10 * dp);
+        riel.setColor(BORDE);
+        FrameLayout contenedor = new FrameLayout(this);
+        contenedor.setBackground(riel);
+
+        ProgresoDrawable relleno = new ProgresoDrawable();
+        ProgressBar progreso = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        progreso.setMax(100);
+        progreso.setProgress(0);
+        progreso.setProgressDrawable(relleno);
+        contenedor.addView(progreso, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 16 * dp));
+        raiz.addView(contenedor, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 16 * dp));
+
+        setContentView(raiz);
+
+        relleno.preparar(contenedor.getWidth() > 0 ? contenedor.getWidth() : 300 * dp, 16 * dp, 10 * dp);
+
+        ValueAnimator animator = ValueAnimator.ofInt(0, 100);
+        animator.setDuration(1500);
+        animator.setInterpolator(new DecelerateInterpolator());
+        animator.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
+            @Override
+            public void onAnimationUpdate(ValueAnimator animation) {
+                progreso.setProgress((int) animation.getAnimatedValue());
+                relleno.setFase(animation.getAnimatedFraction());
+            }
+        });
+        animator.start();
+
+        new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                startActivity(new Intent(SplashActivity.this, MainActivity.class));
+                finish();
+            }
+        }, 1800);
+    }
+
+    private static class ProgresoDrawable extends Drawable {
+        private final Paint pintura = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint brilloPintura = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF recta = new RectF();
+        private final Matrix matriz = new Matrix();
+        private LinearGradient degradado;
+        private LinearGradient brillo;
+        private int ancho;
+        private float radio;
+
+        void preparar(int w, int h, float r) {
+            ancho = Math.max(1, w);
+            radio = r;
+            degradado = new LinearGradient(0, 0, ancho, 0, COLOR_BARRA, null, Shader.TileMode.CLAMP);
+            brillo = new LinearGradient(0, 0, ancho, 0,
+                    new int[]{0x00000000, 0x40FFFFFF, 0x00000000}, null, Shader.TileMode.CLAMP);
+            setBounds(0, 0, ancho, Math.max(1, h));
+        }
+
+        void setFase(float fase) {
+            if (brillo == null) return;
+            matriz.setTranslate((2f * fase - 1f) * ancho, 0);
+            brillo.setLocalMatrix(matriz);
+            invalidateSelf();
+        }
+
+        @Override
+        public void draw(Canvas c) {
+            if (degradado == null) return;
+            int visible = getBounds().width() * getLevel() / 10000;
+            c.save();
+            c.clipRect(0, 0, visible, getBounds().height());
+            recta.set(0, 0, getBounds().width(), getBounds().height());
+            pintura.setShader(degradado);
+            c.drawRoundRect(recta, radio, radio, pintura);
+            brilloPintura.setShader(brillo);
+            c.drawRoundRect(recta, radio, radio, brilloPintura);
+            c.restore();
+        }
+
+        @Override
+        protected boolean onLevelChange(int level) {
+            invalidateSelf();
+            return true;
+        }
+
+        @Override
+        public void setAlpha(int alpha) { }
+
+        @Override
+        public void setColorFilter(ColorFilter cf) { }
+
+        @Override
+        public int getOpacity() {
+            return PixelFormat.TRANSLUCENT;
+        }
+    }
+}

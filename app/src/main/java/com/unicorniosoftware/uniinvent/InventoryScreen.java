@@ -262,7 +262,7 @@ public class InventoryScreen extends MainActivity.BaseScreen {
             linearLayoutRow.setBackground(Ui.rippleOutline(mainActivityActivity, Ui.CARD, Ui.HAIR, 14.0f, 352321535));
             linearLayoutRow.setPadding(Ui.dp(mainActivityActivity, 14.0f), Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, 8.0f), Ui.dp(mainActivityActivity, 12.0f));
             LinearLayout linearLayoutColumn2 = Ui.column(mainActivityActivity);
-            linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, product.name, 15.0f, -1, true));
+            linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, product.name, 15.0f, Ui.TEXT, true));
             double dDefaultMinStock = product.minStock > 0.0d ? product.minStock : db.defaultMinStock();
             linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, ((product.category == null || product.category.isEmpty()) ? "General" : product.category) + "  -  mínimo " + Ui.qty(dDefaultMinStock), 11.0f, Ui.DIM, false), InventoryScreen.this.marginTop(mainActivityActivity, 3));
             linearLayoutRow.addView(linearLayoutColumn2, new LinearLayout.LayoutParams(0, -2, 1.0f));
@@ -469,7 +469,7 @@ public class InventoryScreen extends MainActivity.BaseScreen {
         LinearLayout linearLayoutColumn = Ui.column(mainActivityActivity);
         linearLayoutColumn.setPadding(Ui.dp(mainActivityActivity, 20.0f), Ui.dp(mainActivityActivity, 8.0f), Ui.dp(mainActivityActivity, 20.0f), 0);
         LinearLayout linearLayoutCard = Ui.card(mainActivityActivity);
-        linearLayoutCard.addView(Ui.tv(mainActivityActivity, product.name, 15.0f, -1, true));
+        linearLayoutCard.addView(Ui.tv(mainActivityActivity, product.name, 15.0f, Ui.TEXT, true));
         float f = 12.0f;
         linearLayoutCard.addView(Ui.tv(mainActivityActivity, "Stock actual: " + Ui.qty(product.stock), 12.0f, Ui.DIM, false), marginTop(mainActivityActivity, 3));
         linearLayoutColumn.addView(linearLayoutCard);
@@ -529,7 +529,7 @@ public class InventoryScreen extends MainActivity.BaseScreen {
         horizontalScrollView.setHorizontalScrollBarEnabled(false);
         LinearLayout linearLayoutRow = Ui.row(mainActivityActivity);
         for (final Db.Category category : listCategories) {
-            TextView textViewTv = Ui.tv(mainActivityActivity, category.name + "  " + Ui.money(mainActivityActivity, category.price), 11.0f, -1, false);
+            TextView textViewTv = Ui.tv(mainActivityActivity, category.name + "  " + Ui.money(mainActivityActivity, category.price), 11.0f, Ui.TEXT, false);
             Ui.iconText(textViewTv, "\uf02c", category.name + "  " + Ui.money(mainActivityActivity, category.price));
             textViewTv.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 14.0f, 587202559));
             textViewTv.setPadding(Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, 7.0f), Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, 7.0f));
@@ -563,7 +563,7 @@ public class InventoryScreen extends MainActivity.BaseScreen {
             content.addView(Ui.tv(a, "Sin categorías. Escribe una nueva o créala.", 12.0f, Ui.DIM, false));
         } else {
             for (final Db.Category category : categories) {
-                TextView item = Ui.tv(a, category.name + "  " + Ui.money(a, category.price), 13.0f, -1, false);
+                TextView item = Ui.tv(a, category.name + "  " + Ui.money(a, category.price), 13.0f, Ui.TEXT, false);
                 Ui.iconText(item, "\uf02c", category.name + "  " + Ui.money(a, category.price));
                 item.setPadding(Ui.dp(a, 12.0f), Ui.dp(a, 10.0f), Ui.dp(a, 12.0f), Ui.dp(a, 10.0f));
                 item.setBackground(Ui.ripple(a, Ui.CARD2, 10.0f, 587202559));
