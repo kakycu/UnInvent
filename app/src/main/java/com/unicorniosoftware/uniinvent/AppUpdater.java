@@ -3,21 +3,21 @@ package com.unicorniosoftware.uniinvent;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.DownloadManager;
-import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
-import android.os.Build;
-import android.provider.Settings;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
-import android.widget.LinearLayout;
-import android.widget.ProgressBar;
-import android.widget.TextView;
+import android.view.ViewGroup;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebChromeClient;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import java.io.BufferedReader;
@@ -36,28 +36,42 @@ public final class AppUpdater {
     }
 
     public static void check(final Activity activity) {
-        LinearLayout checkingLayout = new LinearLayout(activity);
-        checkingLayout.setOrientation(LinearLayout.VERTICAL);
-        int cpad = Ui.dp(activity, 20);
-        checkingLayout.setPadding(cpad, cpad, cpad, cpad);
-        TextView checkingTitle = new TextView(activity);
-        checkingTitle.setText("🔄  Actualizaciones");
-        checkingTitle.setTextSize(18);
-        checkingTitle.setPadding(0, 0, 0, Ui.dp(activity, 8));
-        checkingLayout.addView(checkingTitle);
-        TextView checkingMsg = new TextView(activity);
-        checkingMsg.setText("Verificando si existen Actualizaciones...");
-        checkingMsg.setPadding(0, 0, 0, Ui.dp(activity, 12));
-        checkingLayout.addView(checkingMsg);
-        ProgressBar checkingSpinner = new ProgressBar(activity);
-        checkingSpinner.setIndeterminate(true);
-        checkingLayout.addView(checkingSpinner);
-        final AlertDialog checking = new AlertDialog.Builder(activity)
-                .setView(checkingLayout)
-                .setCancelable(false)
-                .create();
-        checking.show();
-
+        final AlertDialog.Builder verifyingBuilder = new AlertDialog.Builder(activity);
+        final WebView verifyingWebView = new WebView(activity);
+        verifyingWebView.getSettings().setJavaScriptEnabled(true);
+        verifyingWebView.getSettings().setDomStorageEnabled(true);
+        final boolean[] verifyingClosed = {false};
+        verifyingWebView.addJavascriptInterface(new Object() {
+            @JavascriptInterface
+            public void onClose() {
+                activity.runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        verifyingClosed[0] = true;
+                    }
+                });
+            }
+        }, "Android");
+        verifyingWebView.setWebViewClient(new WebViewClient());
+        verifyingWebView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onJsAlert(WebView view, String url, String message, android.webkit.JsResult result) {
+                result.confirm();
+                return true;
+            }
+        });
+        verifyingWebView.loadDataWithBaseURL("https://cdnjs.cloudflare.com", HTML_CHECKING, "text/html", "UTF-8", null);
+        final AlertDialog verifyingDialog = verifyingBuilder.setView(verifyingWebView).setCancelable(false).create();
+        if (verifyingDialog.getWindow() != null) {
+            verifyingDialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+        }
+        activity.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                verifyingDialog.show();
+                verifyingWebView.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 600));
+            }
+        });
         new Thread(new Runnable() {
             @Override
             public void run() {
@@ -110,40 +124,63 @@ public final class AppUpdater {
                     activity.runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
-                            try { checking.dismiss(); } catch (Exception ignored) {}
+                            try { verifyingDialog.dismiss(); } catch (Exception ignored) {}
                             if (remoteBuild <= installed) {
-                                String message = "La aplicacion esta actualizada.\n\n"
-                                        + "Version instalada: " + License.version(activity) + " (Compilacion " + installed + ")\n"
-                                        + "Version en repositorio: " + tag + " (Compilacion " + remoteBuild + ")";
-                                new AlertDialog.Builder(activity)
-                                        .setTitle("✅  Estas al dia")
-                                        .setMessage(message)
-                                        .setPositiveButton("Cerrar", null)
-                                        .show();
+                                String html = HTML_UP_TO_DATE
+                                        .replace("__INSTALLED__", License.version(activity) + " (Compilacion " + installed + ")")
+                                        .replace("__REPO__", tag + " (Compilacion " + remoteBuild + ")");
+                                showWebViewDialog(activity, html);
                                 return;
                             }
                             if (finalApkUrl == null) {
                                 Ui.toast(activity, "No se encontro un APK para descargar.");
                                 return;
                             }
-                            String message = "Hay una actualizacion lista para instalar.\n\n"
-                                    + "Version actual: " + License.version(activity) + " (Compilacion " + installed + ")\n"
-                                    + "Nueva version: " + tag + " (Compilacion " + remoteBuild + ")\n"
-                                    + "Tamano: " + (finalApkSize > 0 ? (finalApkSize / (1024 * 1024)) + " MB" : "-");
-                            if (finalNotes.trim().length() > 0) {
-                                message = message + "\n\nNovedades:\n" + finalNotes.trim();
-                            }
-                            new AlertDialog.Builder(activity)
-                                    .setTitle("🚀  Nueva version disponible")
-                                    .setMessage(message)
-                                    .setNegativeButton("Mas tarde", null)
-                                    .setPositiveButton("Actualizar", new DialogInterface.OnClickListener() {
+                            final String newVersionHtml = HTML_NEW_VERSION
+                                    .replace("__INSTALLED__", License.version(activity) + " (Compilacion " + installed + ")")
+                                    .replace("__NEW__", tag + " (Compilacion " + remoteBuild + ")")
+                                    .replace("__SIZE__", finalApkSize > 0 ? (finalApkSize / (1024 * 1024)) + " MB" : "-")
+                                    .replace("__NOTES__", finalNotes.trim().length() > 0 ? finalNotes.trim() : "Mejoras y correcciones.");
+                            final AlertDialog newVersionDialog = new AlertDialog.Builder(activity).setCancelable(false).create();
+                            final WebView nvWebView = new WebView(activity);
+                            nvWebView.getSettings().setJavaScriptEnabled(true);
+                            nvWebView.getSettings().setDomStorageEnabled(true);
+                            nvWebView.addJavascriptInterface(new Object() {
+                                @JavascriptInterface
+                                public void onLater() {
+                                    activity.runOnUiThread(new Runnable() {
                                         @Override
-                                        public void onClick(DialogInterface dialogInterface, int i) {
+                                        public void run() {
+                                            try { newVersionDialog.dismiss(); } catch (Exception ignored) {}
+                                        }
+                                    });
+                                }
+                                @JavascriptInterface
+                                public void onUpdate() {
+                                    activity.runOnUiThread(new Runnable() {
+                                        @Override
+                                        public void run() {
+                                            try { newVersionDialog.dismiss(); } catch (Exception ignored) {}
                                             startDownload(activity, finalApkUrl, tag, remoteBuild, prefs);
                                         }
-                                    })
-                                    .show();
+                                    });
+                                }
+                            }, "Android");
+                            nvWebView.setWebChromeClient(new WebChromeClient() {
+                                @Override
+                                public boolean onJsAlert(WebView view, String url, String message, android.webkit.JsResult result) {
+                                    result.confirm();
+                                    return true;
+                                }
+                            });
+                            nvWebView.setWebViewClient(new WebViewClient());
+                            nvWebView.loadDataWithBaseURL("https://cdnjs.cloudflare.com", newVersionHtml, "text/html", "UTF-8", null);
+                            newVersionDialog.setView(nvWebView);
+                            if (newVersionDialog.getWindow() != null) {
+                                newVersionDialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+                            }
+                            newVersionDialog.show();
+                            nvWebView.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 700));
                         }
                     });
                 } catch (Exception e) {
@@ -151,7 +188,7 @@ public final class AppUpdater {
                     activity.runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
-                            try { checking.dismiss(); } catch (Exception ignored) {}
+                            try { verifyingDialog.dismiss(); } catch (Exception ignored) {}
                             Ui.toast(activity, "No se pudo verificar: " + (msg == null ? "error" : msg));
                         }
                     });
@@ -175,6 +212,39 @@ public final class AppUpdater {
         return 0;
     }
 
+    private static void showWebViewDialog(Activity activity, String html) {
+        final AlertDialog dialog = new AlertDialog.Builder(activity).setCancelable(true).create();
+        final WebView webView = new WebView(activity);
+        webView.getSettings().setJavaScriptEnabled(true);
+        webView.getSettings().setDomStorageEnabled(true);
+        webView.addJavascriptInterface(new Object() {
+            @JavascriptInterface
+            public void onClose() {
+                activity.runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        try { dialog.dismiss(); } catch (Exception ignored) {}
+                    }
+                });
+            }
+        }, "Android");
+        webView.setWebViewClient(new WebViewClient());
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onJsAlert(WebView view, String url, String message, android.webkit.JsResult result) {
+                result.confirm();
+                return true;
+            }
+        });
+        webView.loadDataWithBaseURL("https://cdnjs.cloudflare.com", html, "text/html", "UTF-8", null);
+        dialog.setView(webView);
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+        }
+        dialog.show();
+        webView.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 600));
+    }
+
     private static void startDownload(final Activity activity, final String apkUrl, final String tag, final int remoteBuild, final SharedPreferences prefs) {
         DownloadManager dm = (DownloadManager) activity.getSystemService(Context.DOWNLOAD_SERVICE);
         if (dm == null) {
@@ -188,42 +258,41 @@ public final class AppUpdater {
         request.setDestinationInExternalFilesDir(activity, Environment.DIRECTORY_DOWNLOADS, "UnInvent-update.apk");
         final long downloadId = dm.enqueue(request);
 
-        LinearLayout layout = new LinearLayout(activity);
-        layout.setOrientation(LinearLayout.VERTICAL);
-        int pad = Ui.dp(activity, 16);
-        layout.setPadding(pad, pad, pad, pad);
-        TextView title = new TextView(activity);
-        title.setText("☁️  Descargando actualizacion");
-        title.setTextSize(18);
-        title.setPadding(0, 0, 0, Ui.dp(activity, 8));
-        layout.addView(title);
-        TextView subtitle = new TextView(activity);
-        subtitle.setText("La actualizacion se esta descargando. No cierres esta ventana. Version: " + tag + " (Compilacion " + remoteBuild + ")");
-        subtitle.setPadding(0, 0, 0, Ui.dp(activity, 12));
-        layout.addView(subtitle);
-        ProgressBar progress = new ProgressBar(activity, null, android.R.attr.progressBarStyleHorizontal);
-        progress.setMax(100);
-        progress.setProgress(0);
-        layout.addView(progress);
-        TextView percent = new TextView(activity);
-        percent.setText("0%");
-        percent.setPadding(0, Ui.dp(activity, 8), 0, Ui.dp(activity, 8));
-        layout.addView(percent);
-
-        final AlertDialog dialog = new AlertDialog.Builder(activity)
-                .setView(layout)
-                .setCancelable(false)
-                .setNegativeButton("Cancelar descarga", null)
-                .create();
-        dialog.show();
-        dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener(new android.view.View.OnClickListener() {
-            @Override
-            public void onClick(android.view.View v) {
+        final AlertDialog dialog = new AlertDialog.Builder(activity).setCancelable(false).create();
+        final WebView webView = new WebView(activity);
+        webView.getSettings().setJavaScriptEnabled(true);
+        webView.getSettings().setDomStorageEnabled(true);
+        final boolean[] cancelled = {false};
+        webView.addJavascriptInterface(new Object() {
+            @JavascriptInterface
+            public void onCancel() {
+                cancelled[0] = true;
                 dm.remove(downloadId);
-                try { dialog.dismiss(); } catch (Exception ignored) {}
-                Ui.toast(activity, "Descarga cancelada.");
+                activity.runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        try { dialog.dismiss(); } catch (Exception ignored) {}
+                        Ui.toast(activity, "Descarga cancelada.");
+                    }
+                });
+            }
+        }, "Android");
+        webView.setWebViewClient(new WebViewClient());
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onJsAlert(WebView view, String url, String message, android.webkit.JsResult result) {
+                result.confirm();
+                return true;
             }
         });
+        String html = HTML_DOWNLOADING.replace("__TAG__", tag + " (Compilacion " + remoteBuild + ")");
+        webView.loadDataWithBaseURL("https://cdnjs.cloudflare.com", html, "text/html", "UTF-8", null);
+        dialog.setView(webView);
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+        }
+        dialog.show();
+        webView.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 700));
 
         final Handler handler = new Handler(Looper.getMainLooper());
         final Runnable[] poll = new Runnable[1];
@@ -239,19 +308,34 @@ public final class AppUpdater {
                     int total = cursor.getInt(cursor.getColumnIndex(DownloadManager.COLUMN_TOTAL_SIZE_BYTES));
                     if (total > 0) {
                         int pct = downloaded * 100 / total;
-                        progress.setProgress(pct);
-                        percent.setText(pct + "%");
+                        final int finalPct = pct;
+                        activity.runOnUiThread(new Runnable() {
+                            @Override
+                            public void run() {
+                                webView.evaluateJavascript("document.querySelector('.progress-fill').style.width='" + finalPct + "%'; document.querySelector('.percent').textContent='" + finalPct + "%';", null);
+                            }
+                        });
                     }
                     if (status == DownloadManager.STATUS_SUCCESSFUL) {
                         cursor.close();
-                        try { dialog.dismiss(); } catch (Exception ignored) {}
+                        activity.runOnUiThread(new Runnable() {
+                            @Override
+                            public void run() {
+                                try { dialog.dismiss(); } catch (Exception ignored) {}
+                            }
+                        });
                         Uri fileUri = dm.getUriForDownloadedFile(downloadId);
                         promptInstall(activity, fileUri, remoteBuild, prefs);
                         return;
                     }
                     if (status == DownloadManager.STATUS_FAILED) {
                         cursor.close();
-                        try { dialog.dismiss(); } catch (Exception ignored) {}
+                        activity.runOnUiThread(new Runnable() {
+                            @Override
+                            public void run() {
+                                try { dialog.dismiss(); } catch (Exception ignored) {}
+                            }
+                        });
                         Ui.toast(activity, "La descarga fallo.");
                         return;
                     }
@@ -269,13 +353,13 @@ public final class AppUpdater {
             return;
         }
         Ui.builder(activity)
-                .setTitle("✅  Descarga completa")
+                .setTitle("Descarga completa")
                 .setMessage("Deseas instalar la nueva version ahora?")
                 .setPositiveButton("Instalar", new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialogInterface, int i) {
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !activity.getPackageManager().canRequestPackageInstalls()) {
-                            Intent settingsIntent = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES);
+                            Intent settingsIntent = new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES);
                             settingsIntent.setData(Uri.parse("package:" + activity.getPackageName()));
                             try {
                                 activity.startActivity(settingsIntent);
@@ -299,4 +383,12 @@ public final class AppUpdater {
                 .setNegativeButton("Mas tarde", null)
                 .show();
     }
+
+    private static final String HTML_CHECKING = "<!DOCTYPE html><html><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1.0'><link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css'><style>*{margin:0;padding:0;box-sizing:border-box}body{background:radial-gradient(circle at 20% 20%,#1a2330 0%,#0b1118 80%);min-height:100vh;display:flex;justify-content:center;align-items:center;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;padding:16px;margin:0}.modal{background:linear-gradient(160deg,#1b232e 0%,#121821 100%);width:100%;max-width:420px;border-radius:28px;padding:34px 28px 30px;box-shadow:0 30px 60px -15px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.06);text-align:center;animation:modalPop .3s cubic-bezier(.2,.9,.3,1.1)}.modal-title{font-size:1.55rem;font-weight:600;color:#f0f6fc;margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:10px}.modal-title i{color:#4c8dff;font-size:1.5rem;animation:pulseIcon 2s ease-in-out infinite}.update-message{font-size:.98rem;color:#a7b4c2;margin-bottom:30px;line-height:1.5}.loader-container{display:flex;justify-content:center;align-items:center;margin-bottom:30px;height:96px}.loader{position:relative;width:80px;height:80px;display:flex;justify-content:center;align-items:center}.loader-ring{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(76,141,255,.15);border-top-color:#4c8dff;border-right-color:#6aa1ff;animation:spin 1.6s linear infinite}.loader-ring2{position:absolute;inset:12px;border-radius:50%;border:2px solid rgba(76,141,255,.1);border-bottom-color:#7eb0ff;border-left-color:#4c8dff;animation:spinReverse 1.1s linear infinite}.loader-core{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle,#8bb4ff 0%,#3f7fff 100%);box-shadow:0 0 15px rgba(76,141,255,.8);animation:corePulse 1.8s ease-in-out infinite;position:relative;z-index:2}.loader-core i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.65rem;color:#fff;opacity:.85}.loader-badge{position:absolute;top:-6px;right:-6px;background:#1b232e;border:2px solid #2a3a4e;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#6aa1ff;font-size:.75rem;animation:floatBadge 2.2s ease-in-out infinite;z-index:3}.modal-close{background:#1e2938;border:1px solid #2d3d52;border-radius:60px;padding:13px 26px;font-size:.95rem;font-weight:500;color:#e6eef9;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:center;gap:10px}@keyframes spin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}@keyframes spinReverse{0%{transform:rotate(360deg)}100%{transform:rotate(0)}}@keyframes corePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}@keyframes pulseIcon{0%,100%{opacity:1}50%{opacity:.8}}@keyframes floatBadge{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}@keyframes fadeIn{from{opacity:0}to{opacity:1}}@keyframes modalPop{0%{transform:scale(.92);opacity:0}100%{transform:scale(1);opacity:1}}</style></head><body><div class='modal'><h2 class='modal-title'><i class='fa-solid fa-arrows-rotate'></i>Actualizaciones</h2><p class='update-message'>Verificando si existen Actualizaciones...</p><div class='loader-container'><div class='loader'><div class='loader-ring'></div><div class='loader-ring2'></div><div class='loader-core'><i class='fa-solid fa-magnifying-glass'></i></div><div class='loader-badge'><i class='fa-solid fa-cloud-arrow-down'></i></div></div></div><button class='modal-close' onclick='Android.onClose()'><i class='fa-solid fa-check'></i>Cerrar</button></div></body></html>";
+
+    private static final String HTML_UP_TO_DATE = "<!DOCTYPE html><html><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1.0'><link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css'><style>*{margin:0;padding:0;box-sizing:border-box}body{background:radial-gradient(circle at 20% 20%,#1a2330 0%,#0b1118 80%);min-height:100vh;display:flex;justify-content:center;align-items:center;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;padding:16px;margin:0}.modal{background:linear-gradient(160deg,#1b232e 0%,#121821 100%);width:100%;max-width:420px;border-radius:28px;padding:34px 28px 30px;box-shadow:0 30px 60px -15px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.06);text-align:center;animation:modalPop .3s cubic-bezier(.2,.9,.3,1.1)}.modal-title{font-size:1.55rem;font-weight:600;color:#f0f6fc;margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:10px}.modal-title i{color:#4c8dff;font-size:1.5rem;animation:pulseIcon 2s ease-in-out infinite}.update-message{font-size:.98rem;color:#a7b4c2;margin-bottom:24px;line-height:1.5}.version-card{background:#0f151d;border:1px solid #222e3d;border-radius:16px;padding:16px 18px;margin-bottom:24px;text-align:left}.version-row{display:flex;align-items:center;justify-content:space-between;font-size:.9rem;padding:6px 0}.version-row+.version-row{border-top:1px solid rgba(255,255,255,.05)}.version-row .label{color:#8b9aad;display:flex;align-items:center;gap:8px}.version-row .label i{width:16px;text-align:center;color:#4c8dff;font-size:.85rem}.version-row .value{color:#e6eef9;font-weight:500}.version-row .value.highlight{color:#6aa1ff}.modal-actions{display:flex;gap:12px}.btn{flex:1;border-radius:60px;padding:13px 20px;font-size:.92rem;font-weight:500;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent}.btn-primary{background:linear-gradient(135deg,#2a6df4 0%,#4c8dff 100%);color:#fff}.btn-secondary{background:#1e2938;border-color:#2d3d52;color:#c3cfdd}@keyframes pulseIcon{0%,100%{opacity:1}50%{opacity:.8}}@keyframes modalPop{0%{transform:scale(.92);opacity:0}100%{transform:scale(1);opacity:1}}</style></head><body><div class='modal'><h2 class='modal-title'><i class='fa-solid fa-check-circle'></i>Estas al dia</h2><p class='update-message'>La aplicacion esta actualizada. No hay nuevas versiones disponibles.</p><div class='version-card'><div class='version-row'><span class='label'><i class='fa-solid fa-code-branch'></i>Instalada</span><span class='value'>__INSTALLED__</span></div><div class='version-row'><span class='label'><i class='fa-solid fa-code-branch'></i>Repositorio</span><span class='value'>__REPO__</span></div></div><div class='modal-actions'><button class='btn btn-secondary' onclick='Android.onClose()'>Cerrar</button></div></div></body></html>";
+
+    private static final String HTML_NEW_VERSION = "<!DOCTYPE html><html><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1.0'><link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css'><style>*{margin:0;padding:0;box-sizing:border-box}body{background:radial-gradient(circle at 20% 20%,#1a2330 0%,#0b1118 80%);min-height:100vh;display:flex;justify-content:center;align-items:center;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;padding:16px;margin:0}.modal{background:linear-gradient(160deg,#1b232e 0%,#121821 100%);width:100%;max-width:440px;border-radius:28px;padding:34px 28px 30px;box-shadow:0 30px 60px -15px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.06);text-align:center;animation:modalPop .3s cubic-bezier(.2,.9,.3,1.1)}.modal-badge{width:72px;height:72px;margin:0 auto 18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#2a4a7a 0%,#14263f 100%);border:1px solid rgba(76,141,255,.35);display:flex;align-items:center;justify-content:center;box-shadow:0 0 25px rgba(76,141,255,.25);animation:badgePulse 2.4s ease-in-out infinite}.modal-badge i{font-size:2rem;color:#6aa1ff}.modal-title{font-size:1.5rem;font-weight:600;color:#f0f6fc;margin-bottom:8px}.update-message{font-size:.96rem;color:#a7b4c2;margin-bottom:22px;line-height:1.55}.version-card{background:#0f151d;border:1px solid #222e3d;border-radius:16px;padding:16px 18px;margin-bottom:24px;text-align:left}.version-row{display:flex;align-items:center;justify-content:space-between;font-size:.9rem;padding:6px 0}.version-row+.version-row{border-top:1px solid rgba(255,255,255,.05)}.version-row .label{color:#8b9aad;display:flex;align-items:center;gap:8px}.version-row .label i{width:16px;text-align:center;color:#4c8dff;font-size:.85rem}.version-row .value{color:#e6eef9;font-weight:500}.version-row .value.highlight{color:#6aa1ff}.changelog{margin-bottom:26px;text-align:left}.changelog-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:#6f8094;margin-bottom:10px;font-weight:600}.changelog ul{list-style:none;display:flex;flex-direction:column;gap:8px}.changelog li{font-size:.9rem;color:#c3cfdd;display:flex;align-items:flex-start;gap:10px;line-height:1.4}.changelog li i{color:#35d07f;font-size:.8rem;margin-top:3px;flex-shrink:0}.modal-actions{display:flex;gap:12px}.btn{flex:1;border-radius:60px;padding:13px 20px;font-size:.92rem;font-weight:500;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent}.btn-primary{background:linear-gradient(135deg,#2a6df4 0%,#4c8dff 100%);color:#fff}.btn-secondary{background:#1e2938;border-color:#2d3d52;color:#c3cfdd}@keyframes badgePulse{0%,100%{box-shadow:0 0 25px rgba(76,141,255,.25)}50%{box-shadow:0 0 40px rgba(76,141,255,.45)}}@keyframes modalPop{0%{transform:scale(.92);opacity:0}100%{transform:scale(1);opacity:1}}</style></head><body><div class='modal'><div class='modal-badge'><i class='fa-solid fa-rocket'></i></div><h2 class='modal-title'>Nueva version disponible</h2><p class='update-message'>Hay una actualizacion lista para instalar. Mejora el rendimiento y la seguridad.</p><div class='version-card'><div class='version-row'><span class='label'><i class='fa-solid fa-code-branch'></i>Version actual</span><span class='value'>__INSTALLED__</span></div><div class='version-row'><span class='label'><i class='fa-solid fa-arrow-up-right-dots'></i>Nueva version</span><span class='value highlight'>__NEW__</span></div><div class='version-row'><span class='label'><i class='fa-solid fa-weight-hanging'></i>Tamano</span><span class='value'>__SIZE__</span></div></div><div class='changelog'><div class='changelog-title'>Novedades</div><ul><li><i class='fa-solid fa-circle-check'></i>__NOTES__</li></ul></div><div class='modal-actions'><button class='btn btn-secondary' onclick='Android.onLater()'>Mas tarde</button><button class='btn btn-primary' onclick='Android.onUpdate()'>Actualizar</button></div></div></body></html>";
+
+    private static final String HTML_DOWNLOADING = "<!DOCTYPE html><html><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1.0'><link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css'><style>*{margin:0;padding:0;box-sizing:border-box}body{background:radial-gradient(circle at 20% 20%,#1a2330 0%,#0b1118 80%);min-height:100vh;display:flex;justify-content:center;align-items:center;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;padding:16px;margin:0}.modal{background:linear-gradient(160deg,#1b232e 0%,#121821 100%);width:100%;max-width:420px;border-radius:28px;padding:34px 28px 30px;box-shadow:0 30px 60px -15px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.06);text-align:center;animation:modalPop .3s cubic-bezier(.2,.9,.3,1.1)}.modal-title{font-size:1.55rem;font-weight:600;color:#f0f6fc;margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:10px}.modal-title i{color:#4c8dff;font-size:1.5rem;animation:bounceDownload 1.8s ease-in-out infinite}.update-message{font-size:.98rem;color:#a7b4c2;margin-bottom:26px;line-height:1.5}.progress-wrapper{margin-bottom:14px;position:relative}.progress-track{width:100%;height:10px;background:#0d1219;border-radius:60px;overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.6)}.progress-fill{height:100%;width:0%;border-radius:60px;background:linear-gradient(90deg,#2a6df4 0%,#6aa1ff 50%,#2a6df4 100%);background-size:200% 100%;box-shadow:0 0 15px rgba(76,141,255,.6);animation:shimmer 1.8s linear infinite}.progress-info{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:.85rem;color:#8b9aad}.progress-info .percent{font-weight:600;color:#6aa1ff;font-size:.95rem}.progress-info .status-label{display:flex;align-items:center;gap:6px}.progress-info .status-label i{font-size:.75rem;color:#6aa1ff;animation:pulseIcon 1.5s ease-in-out infinite}.modal-cancel{background:#2a1c1f;border:1px solid #4a2a30;border-radius:60px;padding:13px 26px;font-size:.95rem;font-weight:500;color:#ff9aa8;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px}@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}@keyframes bounceDownload{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}@keyframes pulseIcon{0%,100%{opacity:1}50%{opacity:.4}}@keyframes modalPop{0%{transform:scale(.92);opacity:0}100%{transform:scale(1);opacity:1}}</style></head><body><div class='modal'><h2 class='modal-title'><i class='fa-solid fa-cloud-arrow-down'></i>Descargando actualizacion</h2><p class='update-message'>La actualizacion se esta descargando. No cierres esta ventana.</p><div class='progress-wrapper'><div class='progress-track'><div class='progress-fill'></div></div><div class='progress-info'><span class='status-label'><i class='fa-solid fa-circle'></i>Descargando...</span><span class='percent'>0%</span></div></div><button class='modal-cancel' onclick='Android.onCancel()'><i class='fa-solid fa-xmark'></i>Cancelar descarga</button></div></body></html>";
 }
