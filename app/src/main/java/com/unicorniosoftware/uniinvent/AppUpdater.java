@@ -417,11 +417,56 @@ public final class AppUpdater {
         lpCL.bottomMargin = Ui.dp(activity, 26);
         content.addView(changelog, lpCL);
 
+        final String urlCambios = "https://github.com/kakycu/UnInvent/releases/tag/" + tag;
         String[] noteLines = (notes != null && notes.trim().length() > 0)
                 ? notes.trim().split("\n")
                 : new String[]{"Mejoras y correcciones."};
+        boolean enlaceMostrado = false;
         for (String note : noteLines) {
             if (note.trim().isEmpty()) continue;
+            String linea = note.trim();
+            String lineaBaja = linea.toLowerCase(java.util.Locale.US);
+            if (lineaBaja.contains("full ch") || lineaBaja.contains("changelog")) {
+                if (enlaceMostrado) continue;
+                enlaceMostrado = true;
+                String url = extraerUrl(linea);
+                final String destino = url == null ? urlCambios : url;
+                LinearLayout linkRow = new LinearLayout(activity);
+                linkRow.setOrientation(LinearLayout.HORIZONTAL);
+                linkRow.setGravity(Gravity.CENTER_VERTICAL);
+                linkRow.setClickable(true);
+                linkRow.setFocusable(true);
+                LinearLayout.LayoutParams lpLink = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                lpLink.bottomMargin = Ui.dp(activity, 8);
+                changelog.addView(linkRow, lpLink);
+
+                TextView iconLink = new TextView(activity);
+                iconLink.setText("🔗");
+                iconLink.setTextSize(12);
+                LinearLayout.LayoutParams lpIconLink = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                lpIconLink.rightMargin = Ui.dp(activity, 10);
+                linkRow.addView(iconLink, lpIconLink);
+
+                TextView linkText = new TextView(activity);
+                linkText.setText("Ver todos los cambios en GitHub");
+                linkText.setTextSize(14);
+                linkText.setTextColor(ACCENT_LIGHT);
+                linkText.setTypeface(null, android.graphics.Typeface.BOLD);
+                linkText.setPaintFlags(linkText.getPaintFlags() | android.graphics.Paint.UNDERLINE_TEXT_FLAG);
+                linkRow.addView(linkText, new LinearLayout.LayoutParams(
+                        0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                View.OnClickListener abrir = new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        abrirEnlace(activity, destino);
+                    }
+                };
+                linkRow.setOnClickListener(abrir);
+                linkText.setOnClickListener(abrir);
+                continue;
+            }
             LinearLayout row = new LinearLayout(activity);
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(Gravity.CENTER_VERTICAL);
@@ -921,6 +966,20 @@ public final class AppUpdater {
             return BuildConfig.APP_BUILD;
         }
         return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY_BUILD, CURRENT_BUILD);
+    }
+
+    private static String extraerUrl(String texto) {
+        Matcher m = Pattern.compile("https?://[^\\s)\\]]+").matcher(texto == null ? "" : texto);
+        return m.find() ? m.group() : null;
+    }
+
+    private static void abrirEnlace(Activity activity, String url) {
+        try {
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            activity.startActivity(intent);
+        } catch (Exception e) {
+            Ui.toast(activity, "No se pudo abrir el navegador.");
+        }
     }
 
     private static int parseBuild(String tag) {
