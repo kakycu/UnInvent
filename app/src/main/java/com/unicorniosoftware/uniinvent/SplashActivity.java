@@ -82,8 +82,6 @@ public class SplashActivity extends Activity {
 
         setContentView(raiz);
 
-        relleno.preparar(contenedor.getWidth() > 0 ? contenedor.getWidth() : 300 * dp, 16 * dp, 10 * dp);
-
         ValueAnimator animator = ValueAnimator.ofInt(0, 100);
         animator.setDuration(1500);
         animator.setInterpolator(new DecelerateInterpolator());
@@ -94,7 +92,13 @@ public class SplashActivity extends Activity {
                 relleno.setFase(animation.getAnimatedFraction());
             }
         });
-        animator.start();
+        contenedor.post(new Runnable() {
+            @Override
+            public void run() {
+                relleno.preparar(contenedor.getWidth() > 0 ? contenedor.getWidth() : 300 * dp, 16 * dp, 10 * dp);
+                animator.start();
+            }
+        });
 
         new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
             @Override
