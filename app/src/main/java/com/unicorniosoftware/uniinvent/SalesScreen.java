@@ -941,6 +941,10 @@ public class SalesScreen extends MainActivity.BaseScreen {
                             Ui.toast(mainActivityActivity, "Vencimiento inválido (AAAA-MM-DD)");
                             return;
                         }
+                        if (zEquals && !strTrim2.isEmpty() && strTrim2.compareTo(Db.today()) < 0) {
+                            Ui.toast(mainActivityActivity, "El vencimiento no puede ser anterior a la fecha de la venta");
+                            return;
+                        }
                         long j = jArr[0];
                         long j2 = 0;
                         Db.Customer customer = j > 0 ? Db.get(mainActivityActivity).customer(j) : null;

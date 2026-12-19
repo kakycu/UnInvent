@@ -549,6 +549,10 @@ public class DebtsScreen extends MainActivity.BaseScreen {
                             Ui.toast(mainActivityActivity, "Vencimiento inválido (AAAA-MM-DD)");
                             return;
                         }
+                        if (!strTrim3.isEmpty() && strTrim3.compareTo(strTrim2) < 0) {
+                            Ui.toast(mainActivityActivity, "El vencimiento no puede ser anterior a la fecha");
+                            return;
+                        }
                         if (!z2 && d < debt2.paid - 0.005d) {
                             Ui.toast(mainActivityActivity, "El monto no puede ser menor que lo abonado");
                             return;
