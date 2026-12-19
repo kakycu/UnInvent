@@ -285,6 +285,14 @@ public class SalesScreen extends MainActivity.BaseScreen {
             linearLayoutCard2.addView(Ui.tv(mainActivityActivity, str, 10.0f, i2, false), marginTop(mainActivityActivity, 2));
             linearLayoutColumn.addView(linearLayoutCard2, marginTop(mainActivityActivity, 12));
         }
+        TextView pdfButton = Ui.button(mainActivityActivity, "Generar recibo PDF", false, 46.0f);
+        pdfButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                SalesScreen.this.generateReceiptPdf(saleGroup);
+            }
+        });
+        linearLayoutColumn.addView(pdfButton, marginTop(mainActivityActivity, 12));
         TextView textViewButton = Ui.button(mainActivityActivity, "Eliminar venta", false, 46.0f);
         textViewButton.setTextColor(Ui.RED);
         textViewButton.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.5
@@ -1092,6 +1100,47 @@ public class SalesScreen extends MainActivity.BaseScreen {
         }
         horizontalScrollView.addView(linearLayoutRow);
         return horizontalScrollView;
+    }
+
+    private void generateReceiptPdf(Db.SaleGroup saleGroup) {
+        MainActivity a = activity();
+        try {
+            android.graphics.pdf.PdfDocument doc = new android.graphics.pdf.PdfDocument();
+            android.graphics.pdf.PdfDocument.PageInfo pageInfo = new android.graphics.pdf.PdfDocument.PageInfo.Builder(595, 842, 1).create();
+            android.graphics.pdf.PdfDocument.Page page = doc.startPage(pageInfo);
+            android.graphics.Canvas canvas = page.getCanvas();
+            android.graphics.Paint paint = new android.graphics.Paint();
+            paint.setTextSize(16);
+            int y = 40;
+            canvas.drawText("Recibo de venta", 40, y, paint);
+            y += 30;
+            paint.setTextSize(12);
+            canvas.drawText("Fecha: " + saleGroup.date, 40, y, paint);
+            y += 20;
+            canvas.drawText("Forma de pago: " + paymentLabel(saleGroup.payment), 40, y, paint);
+            y += 20;
+            canvas.drawText("Total: " + Ui.money(a, saleGroup.total), 40, y, paint);
+            y += 20;
+            canvas.drawText("Ganancia: " + Ui.money(a, saleGroup.profit), 40, y, paint);
+            y += 30;
+            for (Db.Sale sale : saleGroup.lines) {
+                canvas.drawText(sale.productName + "  " + Ui.qty(sale.qty) + " x " + Ui.money(a, sale.unitPrice), 40, y, paint);
+                y += 18;
+            }
+            doc.finishPage(page);
+            java.io.File dir = a.getExternalFilesDir(android.os.Environment.DIRECTORY_DOCUMENTS);
+            if (dir == null) {
+                dir = a.getCacheDir();
+            }
+            java.io.File file = new java.io.File(dir, "recibo-" + saleGroup.groupId + ".pdf");
+            java.io.FileOutputStream fos = new java.io.FileOutputStream(file);
+            doc.writeTo(fos);
+            doc.close();
+            fos.close();
+            Ui.toast(a, "Recibo guardado: " + file.getAbsolutePath());
+        } catch (Exception e) {
+            Ui.toast(a, "No se pudo generar PDF: " + e.getMessage());
+        }
     }
 
     /* JADX INFO: Access modifiers changed from: private */
