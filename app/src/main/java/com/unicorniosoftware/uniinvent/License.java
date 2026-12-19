@@ -62,7 +62,7 @@ public final class License {
         sb.append("p{margin:0 0 10px 0;text-align:justify;}b{color:#e4e4e7;}");
         sb.append(".note{font-size:11px;color:#8a8a9a;text-align:left;margin-top:10px;}");
         sb.append("</style></head><body>");
-        sb.append("<div class=\"title\">UnInvent ").append(esc(version(activity))).append("</div>");
+        sb.append("<div class=\"title\">UnInvent® ").append(esc(version(activity))).append("</div>");
         sb.append("<div class=\"copy\">").append(esc(COPYRIGHT)).append("</div><hr>");
         String[] blocks = TEXT.split("\\n\\n");
         for (String block : blocks) {

@@ -57,7 +57,7 @@ public class SplashActivity extends Activity {
         topPanel.setGravity(Gravity.CENTER_HORIZONTAL);
         topPanel.setPadding(24 * dp, 36 * dp, 24 * dp, 0);
         TextView title = new TextView(this);
-        title.setText("UnInvent");
+        title.setText("UnInvent®");
         title.setTextSize(32);
         title.setTextColor(0xFFFFFFFF);
         title.setTypeface(null, android.graphics.Typeface.BOLD);
@@ -92,10 +92,31 @@ public class SplashActivity extends Activity {
         enterBg.setColor(0xFF1E88E5);
         enterButton.setBackground(enterBg);
         enterButton.setVisibility(View.GONE);
-        LinearLayout.LayoutParams lpEnter = new LinearLayout.LayoutParams(
+        TextView closeButton = new TextView(this);
+        closeButton.setText("\uf00d  Cerrar");
+        closeButton.setTypeface(Ui.fa(this), android.graphics.Typeface.BOLD);
+        closeButton.setTextSize(16);
+        closeButton.setTextColor(0xFFFFFFFF);
+        closeButton.setGravity(Gravity.CENTER);
+        closeButton.setPadding(24 * dp, 12 * dp, 24 * dp, 12 * dp);
+        GradientDrawable closeBg = new GradientDrawable();
+        closeBg.setCornerRadius(12 * dp);
+        closeBg.setColor(0xFF2A3B55);
+        closeButton.setBackground(closeBg);
+        closeButton.setVisibility(View.GONE);
+        LinearLayout actionRow = new LinearLayout(this);
+        actionRow.setOrientation(LinearLayout.HORIZONTAL);
+        actionRow.setVisibility(View.GONE);
+        LinearLayout.LayoutParams lpEnter = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.0f);
+        lpEnter.rightMargin = 6 * dp;
+        actionRow.addView(enterButton, lpEnter);
+        LinearLayout.LayoutParams lpClose = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.0f);
+        lpClose.leftMargin = 6 * dp;
+        actionRow.addView(closeButton, lpClose);
+        LinearLayout.LayoutParams lpRow = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lpEnter.bottomMargin = 12 * dp;
-        panel.addView(enterButton, lpEnter);
+        lpRow.bottomMargin = 12 * dp;
+        panel.addView(actionRow, lpRow);
         TextView copyright = new TextView(this);
         copyright.setText("Copyright © " + year + ". All Right Reserved.");
         copyright.setTextSize(12);
@@ -176,6 +197,8 @@ public class SplashActivity extends Activity {
                 BrilloLetras brilloTexto = new BrilloLetras(estado, "APLICACIÓN CARGADA. PRESIONE ENTRAR.", VERDE_BRILLO);
                 brilloTexto.iniciar();
                 enterButton.setVisibility(View.VISIBLE);
+                closeButton.setVisibility(View.VISIBLE);
+                actionRow.setVisibility(View.VISIBLE);
             }
         });
         relleno.preparar(300 * dp, 16 * dp, 10 * dp);
@@ -194,6 +217,12 @@ public class SplashActivity extends Activity {
             public void onClick(View v) {
                 startActivity(new Intent(SplashActivity.this, MainActivity.class));
                 finish();
+            }
+        });
+        closeButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                finishAffinity();
             }
         });
     }

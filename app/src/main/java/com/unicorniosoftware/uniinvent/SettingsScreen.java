@@ -295,7 +295,7 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         LinearLayout linearLayoutRow3 = Ui.row(mainActivityActivity);
         linearLayoutRow3.addView(Ui.faIcon(mainActivityActivity, "\uf466", Ui.ACCENT, 26.0f));
         LinearLayout linearLayoutColumn3 = Ui.column(mainActivityActivity);
-        linearLayoutColumn3.addView(Ui.tv(mainActivityActivity, "UnInvent " + License.version(mainActivityActivity), 16.0f, Ui.TEXT, true));
+        linearLayoutColumn3.addView(Ui.tv(mainActivityActivity, "UnInvent® " + License.version(mainActivityActivity), 16.0f, Ui.TEXT, true));
         linearLayoutColumn3.addView(Ui.tv(mainActivityActivity, License.COPYRIGHT, 11.0f, Ui.DIM, false), top(mainActivityActivity, 3));
         LinearLayout.LayoutParams layoutParams4 = new LinearLayout.LayoutParams(0, -2, 1.0f);
         layoutParams4.leftMargin = Ui.dp(mainActivityActivity, 12.0f);
@@ -718,7 +718,7 @@ public class SettingsScreen extends MainActivity.BaseScreen {
     }
 
     private void confirmClose(final Activity activity) {
-        Ui.builder(activity).setTitle("Cerrar aplicación").setMessage("¿Seguro que desea Cerrar la Aplicación UnInvent de Inventarios y ventas?").setPositiveButton("Cerrar", new DialogInterface.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.20
+        Ui.builder(activity).setTitle("Cerrar aplicación").setMessage("¿Seguro que desea Cerrar la Aplicación UnInvent® de Inventarios y ventas?").setPositiveButton("Cerrar", new DialogInterface.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.20
             @Override // android.content.DialogInterface.OnClickListener
             public void onClick(DialogInterface dialogInterface, int i) {
                 activity.finishAffinity();

@@ -264,7 +264,7 @@ public final class AppUpdater {
 
         // Mensaje
         TextView msg = new TextView(activity);
-        msg.setText("Tu versión de UnInvent está actualizada.");
+        msg.setText("Tu versión de UnInvent® está actualizada.");
         msg.setTextSize(15);
         msg.setTextColor(TEXT_SECONDARY);
         msg.setGravity(Gravity.CENTER);

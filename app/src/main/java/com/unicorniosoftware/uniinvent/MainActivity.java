@@ -123,7 +123,7 @@ public class MainActivity extends Activity {
             @Override
             public void onClick(View view) {
                 Ui.builder(MainActivity.this).setTitle("Cerrar aplicación")
-                        .setMessage("¿Seguro que desea Cerrar la Aplicación UnInvent de Inventarios y ventas?")
+                        .setMessage("¿Seguro que desea Cerrar la Aplicación UnInvent® de Inventarios y ventas?")
                         .setPositiveButton("Sí", new android.content.DialogInterface.OnClickListener() {
                             @Override
                             public void onClick(android.content.DialogInterface dialogInterface, int i) {
@@ -324,8 +324,8 @@ public class MainActivity extends Activity {
     public void showAbout() {
         String summary = "UnInvent ayuda a gestionar inventario, ventas, deudas y clientes de un negocio. " +
                 "Guarda los datos localmente en el dispositivo y permite exportar e importar CSV.";
-        Ui.builder(this).setTitle("Sobre UnInvent")
-                .setMessage("UnInvent " + License.version(this) + " (Compilación " + AppUpdater.CURRENT_BUILD + ")\n\nAutor: UnicornioSoftware\n\n" + summary)
+        Ui.builder(this).setTitle("Sobre UnInvent® v" + License.version(this))
+                .setMessage("UnInvent® " + License.version(this) + " (Compilación " + AppUpdater.CURRENT_BUILD + ")\n\nAutor: UnicornioSoftware\n\n" + summary)
                 .setPositiveButton("Buscar actualizaciones", new android.content.DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(android.content.DialogInterface dialogInterface, int i) {
