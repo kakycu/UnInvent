@@ -1,7 +1,9 @@
 package com.unicorniosoftware.uniinvent;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.DownloadManager;
+import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -34,19 +36,28 @@ public final class AppUpdater {
     }
 
     public static void check(final Activity activity) {
-        LinearLayout verifyingView = Ui.column(activity);
-        verifyingView.setPadding(Ui.dp(activity, 20.0f), Ui.dp(activity, 12.0f), Ui.dp(activity, 20.0f), Ui.dp(activity, 12.0f));
-        ProgressBar verifyingBar = new ProgressBar(activity);
-        verifyingBar.setIndeterminate(true);
-        verifyingView.addView(verifyingBar, new LinearLayout.LayoutParams(-1, Ui.dp(activity, 6.0f)));
-        verifyingView.addView(Ui.tv(activity, "Verificando si existen Actualizaciones...", 13.0f, Ui.DIM, false), new LinearLayout.LayoutParams(-1, -2));
-        final Modal verifying = Ui.builder(activity).setTitle("Buscando Actualizaciones").setView(verifyingView).setCancelable(false).create();
-        activity.runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
-                verifying.show();
-            }
-        });
+        LinearLayout checkingLayout = new LinearLayout(activity);
+        checkingLayout.setOrientation(LinearLayout.VERTICAL);
+        int cpad = Ui.dp(activity, 20);
+        checkingLayout.setPadding(cpad, cpad, cpad, cpad);
+        TextView checkingTitle = new TextView(activity);
+        checkingTitle.setText("🔄  Actualizaciones");
+        checkingTitle.setTextSize(18);
+        checkingTitle.setPadding(0, 0, 0, Ui.dp(activity, 8));
+        checkingLayout.addView(checkingTitle);
+        TextView checkingMsg = new TextView(activity);
+        checkingMsg.setText("Verificando si existen Actualizaciones...");
+        checkingMsg.setPadding(0, 0, 0, Ui.dp(activity, 12));
+        checkingLayout.addView(checkingMsg);
+        ProgressBar checkingSpinner = new ProgressBar(activity);
+        checkingSpinner.setIndeterminate(true);
+        checkingLayout.addView(checkingSpinner);
+        final AlertDialog checking = new AlertDialog.Builder(activity)
+                .setView(checkingLayout)
+                .setCancelable(false)
+                .create();
+        checking.show();
+
         new Thread(new Runnable() {
             @Override
             public void run() {
@@ -99,33 +110,39 @@ public final class AppUpdater {
                     activity.runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
-                            try { verifying.dismiss(); } catch (Exception ignored) {}
+                            try { checking.dismiss(); } catch (Exception ignored) {}
                             if (remoteBuild <= installed) {
-                                Ui.builder(activity)
-                                        .setTitle("Estás al día")
-                                        .setMessage("Versión instalada: " + License.version(activity) + " (Compilación " + installed + ")\nVersión en repositorio: " + tag + " (Compilación " + remoteBuild + ")")
-                                        .setPositiveButton("Cerrar", (DialogInterface.OnClickListener) null)
+                                String message = "La aplicacion esta actualizada.\n\n"
+                                        + "Version instalada: " + License.version(activity) + " (Compilacion " + installed + ")\n"
+                                        + "Version en repositorio: " + tag + " (Compilacion " + remoteBuild + ")";
+                                new AlertDialog.Builder(activity)
+                                        .setTitle("✅  Estas al dia")
+                                        .setMessage(message)
+                                        .setPositiveButton("Cerrar", null)
                                         .show();
                                 return;
                             }
                             if (finalApkUrl == null) {
-                                Ui.toast(activity, "No se encontró un APK para descargar.");
+                                Ui.toast(activity, "No se encontro un APK para descargar.");
                                 return;
                             }
-                            String message = "Versión instalada: " + License.version(activity) + " (Compilación " + installed + ")\nNueva versión: " + tag + " (Compilación " + remoteBuild + ")" + (finalApkSize > 0 ? "\nTamaño: " + (finalApkSize / (1024 * 1024)) + " MB" : "") + "\n\n¿Deseas descargarla e instalarla?";
+                            String message = "Hay una actualizacion lista para instalar.\n\n"
+                                    + "Version actual: " + License.version(activity) + " (Compilacion " + installed + ")\n"
+                                    + "Nueva version: " + tag + " (Compilacion " + remoteBuild + ")\n"
+                                    + "Tamano: " + (finalApkSize > 0 ? (finalApkSize / (1024 * 1024)) + " MB" : "-");
                             if (finalNotes.trim().length() > 0) {
-                                message = message + "\n\n" + finalNotes.trim();
+                                message = message + "\n\nNovedades:\n" + finalNotes.trim();
                             }
-                            Ui.builder(activity)
-                                    .setTitle("Nueva versión disponible")
+                            new AlertDialog.Builder(activity)
+                                    .setTitle("🚀  Nueva version disponible")
                                     .setMessage(message)
-                                    .setPositiveButton("Descargar", new DialogInterface.OnClickListener() {
+                                    .setNegativeButton("Mas tarde", null)
+                                    .setPositiveButton("Actualizar", new DialogInterface.OnClickListener() {
                                         @Override
                                         public void onClick(DialogInterface dialogInterface, int i) {
                                             startDownload(activity, finalApkUrl, tag, remoteBuild, prefs);
                                         }
                                     })
-                                    .setNegativeButton("Cancelar", null)
                                     .show();
                         }
                     });
@@ -134,7 +151,7 @@ public final class AppUpdater {
                     activity.runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
-                            try { verifying.dismiss(); } catch (Exception ignored) {}
+                            try { checking.dismiss(); } catch (Exception ignored) {}
                             Ui.toast(activity, "No se pudo verificar: " + (msg == null ? "error" : msg));
                         }
                     });
@@ -166,25 +183,47 @@ public final class AppUpdater {
         }
         DownloadManager.Request request = new DownloadManager.Request(Uri.parse(apkUrl));
         request.setTitle("UnInvent");
-        request.setDescription("Descargando actualización...");
+        request.setDescription("Descargando actualizacion...");
         request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE);
         request.setDestinationInExternalFilesDir(activity, Environment.DIRECTORY_DOWNLOADS, "UnInvent-update.apk");
         final long downloadId = dm.enqueue(request);
 
-        LinearLayout col = Ui.column(activity);
-        final TextView tv = Ui.tv(activity, "Descargando... 0%", 14.0f, Ui.TEXT, false);
-        final ProgressBar pb = new ProgressBar(activity, null, android.R.attr.progressBarStyleHorizontal);
-        pb.setMax(100);
-        col.addView(tv);
-        col.addView(pb, new LinearLayout.LayoutParams(-1, Ui.dp(activity, 8.0f)));
-        final Modal dialog = Ui.builder(activity).setTitle("Descargando actualización").setView(col).setCancelable(false)
-                .setNegativeButton("Cancelar", new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialogInterface, int i) {
-                        dm.remove(downloadId);
-                    }
-                }).create();
+        LinearLayout layout = new LinearLayout(activity);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        int pad = Ui.dp(activity, 16);
+        layout.setPadding(pad, pad, pad, pad);
+        TextView title = new TextView(activity);
+        title.setText("☁️  Descargando actualizacion");
+        title.setTextSize(18);
+        title.setPadding(0, 0, 0, Ui.dp(activity, 8));
+        layout.addView(title);
+        TextView subtitle = new TextView(activity);
+        subtitle.setText("La actualizacion se esta descargando. No cierres esta ventana. Version: " + tag + " (Compilacion " + remoteBuild + ")");
+        subtitle.setPadding(0, 0, 0, Ui.dp(activity, 12));
+        layout.addView(subtitle);
+        ProgressBar progress = new ProgressBar(activity, null, android.R.attr.progressBarStyleHorizontal);
+        progress.setMax(100);
+        progress.setProgress(0);
+        layout.addView(progress);
+        TextView percent = new TextView(activity);
+        percent.setText("0%");
+        percent.setPadding(0, Ui.dp(activity, 8), 0, Ui.dp(activity, 8));
+        layout.addView(percent);
+
+        final AlertDialog dialog = new AlertDialog.Builder(activity)
+                .setView(layout)
+                .setCancelable(false)
+                .setNegativeButton("Cancelar descarga", null)
+                .create();
         dialog.show();
+        dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener(new android.view.View.OnClickListener() {
+            @Override
+            public void onClick(android.view.View v) {
+                dm.remove(downloadId);
+                try { dialog.dismiss(); } catch (Exception ignored) {}
+                Ui.toast(activity, "Descarga cancelada.");
+            }
+        });
 
         final Handler handler = new Handler(Looper.getMainLooper());
         final Runnable[] poll = new Runnable[1];
@@ -200,20 +239,20 @@ public final class AppUpdater {
                     int total = cursor.getInt(cursor.getColumnIndex(DownloadManager.COLUMN_TOTAL_SIZE_BYTES));
                     if (total > 0) {
                         int pct = downloaded * 100 / total;
-                        pb.setProgress(pct);
-                        tv.setText("Descargando... " + pct + "%");
+                        progress.setProgress(pct);
+                        percent.setText(pct + "%");
                     }
                     if (status == DownloadManager.STATUS_SUCCESSFUL) {
                         cursor.close();
-                        dialog.dismiss();
+                        try { dialog.dismiss(); } catch (Exception ignored) {}
                         Uri fileUri = dm.getUriForDownloadedFile(downloadId);
                         promptInstall(activity, fileUri, remoteBuild, prefs);
                         return;
                     }
                     if (status == DownloadManager.STATUS_FAILED) {
                         cursor.close();
-                        dialog.dismiss();
-                        Ui.toast(activity, "La descarga falló.");
+                        try { dialog.dismiss(); } catch (Exception ignored) {}
+                        Ui.toast(activity, "La descarga fallo.");
                         return;
                     }
                     cursor.close();
@@ -221,7 +260,7 @@ public final class AppUpdater {
                 handler.postDelayed(poll[0], 500);
             }
         };
-        handler.post(poll[0]);
+        handler.postDelayed(poll[0], 500);
     }
 
     private static void promptInstall(final Activity activity, final Uri fileUri, final int remoteBuild, final SharedPreferences prefs) {
@@ -230,8 +269,8 @@ public final class AppUpdater {
             return;
         }
         Ui.builder(activity)
-                .setTitle("Descarga completa")
-                .setMessage("¿Deseas instalar la nueva versión ahora?")
+                .setTitle("✅  Descarga completa")
+                .setMessage("Deseas instalar la nueva version ahora?")
                 .setPositiveButton("Instalar", new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialogInterface, int i) {
@@ -242,7 +281,7 @@ public final class AppUpdater {
                                 activity.startActivity(settingsIntent);
                             } catch (Exception ignored) {
                             }
-                            Ui.toast(activity, "Activa la instalación de apps desconocidas y vuelve a intentar");
+                            Ui.toast(activity, "Activa la instalacion de apps desconocidas y vuelve a intentar");
                             return;
                         }
                         prefs.edit().putInt(KEY_BUILD, remoteBuild).apply();
@@ -257,7 +296,7 @@ public final class AppUpdater {
                         }
                     }
                 })
-                .setNegativeButton("Más tarde", null)
+                .setNegativeButton("Mas tarde", null)
                 .show();
     }
 }

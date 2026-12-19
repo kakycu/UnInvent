@@ -27,6 +27,7 @@ import java.util.Map;
 public class SalesScreen extends MainActivity.BaseScreen {
     private Modal currentSaleDetailDialog;
     private Db.SaleGroup pendingPdfGroup;
+    private android.webkit.WebView pdfWebView;
     private static final int MODE_CART = 1;
     private static final int MODE_LIST = 0;
     private final HashMap<Long, TextView> badges;
@@ -1139,6 +1140,38 @@ public class SalesScreen extends MainActivity.BaseScreen {
         return horizontalScrollView;
     }
 
+    private static final String HTML_RECEIPT = """
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Recibo de Venta</title><style>
+*{margin:0;padding:0;box-sizing:border-box;}body{background:#fff;font-family:"Courier New",Courier,monospace;display:block;padding:0;}.receipt{background:#fff;width:100%;max-width:340px;padding:10px 8px;color:#1a1a1a;font-size:13px;line-height:1.5;box-shadow:none;border-radius:0;margin:0 auto;position:relative;}.receipt::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:8px;background:linear-gradient(45deg,transparent 33.333%,#fff 33.333%,#fff 66.667%,transparent 66.667%),linear-gradient(-45deg,transparent 33.333%,#fff 33.333%,#fff 66.667%,transparent 66.667%);background-size:12px 16px;background-position:0 0;}.business-name{text-align:center;font-size:18px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;margin-bottom:4px;}.business-info{text-align:center;font-size:11px;color:#444;margin-bottom:14px;line-height:1.4;}.divider{border:none;border-top:1px dashed #999;margin:12px 0;}.divider-solid{border:none;border-top:2px solid #1a1a1a;margin:12px 0;}.meta{font-size:12px;margin-bottom:6px;}.meta-row{display:flex;justify-content:space-between;padding:2px 0;}.meta-row .label{color:#555;}.meta-row .value{font-weight:600;}.items-header{display:flex;font-size:11px;font-weight:700;text-transform:uppercase;color:#333;padding:6px 0;border-bottom:1px solid #1a1a1a;}.items-header .col-qty{width:15%;text-align:center;}.items-header .col-desc{width:50%;}.items-header .col-price{width:17.5%;text-align:right;}.items-header .col-total{width:17.5%;text-align:right;}.item{display:flex;padding:7px 0;border-bottom:1px dotted #ccc;font-size:12.5px;}.item .col-qty{width:15%;text-align:center;}.item .col-desc{width:50%;word-break:break-word;}.item .col-price{width:17.5%;text-align:right;}.item .col-total{width:17.5%;text-align:right;font-weight:600;}.totals{margin-top:8px;}.totals-row{display:flex;justify-content:space-between;padding:3px 0;font-size:12.5px;}.totals-row .label{color:#333;}.totals-row .value{font-weight:600;}.totals-row.grand-total{font-size:16px;font-weight:700;padding-top:8px;margin-top:6px;border-top:2px solid #1a1a1a;}.totals-row.grand-total .value{font-size:17px;}.payment{margin-top:10px;padding:10px 12px;background:#f5f7fa;border-radius:6px;font-size:12.5px;}.payment-row{display:flex;justify-content:space-between;padding:3px 0;}.payment-row .label{color:#444;}.payment-row .value{font-weight:600;}.payment-row.change{margin-top:6px;padding-top:8px;border-top:1px dashed #bbb;font-size:14px;font-weight:700;color:#0a7d3b;}.payment-row.change .value{font-size:15px;}.footer{text-align:center;font-size:11px;color:#555;margin-top:16px;line-height:1.5;}.footer .thanks{font-size:13px;font-weight:700;color:#1a1a1a;margin-bottom:6px;}.barcode{margin-top:12px;height:36px;background:repeating-linear-gradient(90deg,#1a1a1a 0px,#1a1a1a 2px,transparent 2px,transparent 4px,#1a1a1a 4px,#1a1a1a 5px,transparent 5px,transparent 8px,#1a1a1a 8px,#1a1a1a 11px,transparent 11px,transparent 13px,#1a1a1a 13px,#1a1a1a 14px,transparent 14px,transparent 17px);opacity:.85;}.barcode-number{text-align:center;font-size:10px;letter-spacing:2px;color:#444;margin-top:2px;}@media print{body{background:#fff;padding:0;display:block;}.receipt{box-shadow:none;border-radius:0;margin:0 auto;max-width:80mm;padding:10px 8px;}.receipt::after{display:none;}}</style></head><body><div class="receipt"><div class="business-name">__BUSINESS__</div><div class="business-info">Recibo de venta</div><hr class="divider-solid"><div class="meta"><div class="meta-row"><span class="label">Fecha:</span><span class="value">__DATE__</span></div><div class="meta-row"><span class="label">Folio:</span><span class="value">#__FOLIO__</span></div><div class="meta-row"><span class="label">Forma de pago:</span><span class="value">__PAYMENT__</span></div></div><hr class="divider"><div class="items-header"><span class=\"col-qty\">Cant</span><span class=\"col-desc\">Producto</span><span class=\"col-price\">P. Unit</span><span class=\"col-total\">Total</span></div>__ITEMS__<div class="totals"><div class="totals-row"><span class="label">Subtotal</span><span class="value">__SUBTOTAL__</span></div><div class="totals-row grand-total"><span class="label">TOTAL</span><span class="value">__TOTAL__</span></div></div><div class="payment"><div class="payment-row"><span class="label">Pagado con</span><span class="value">__PAYMENT__</span></div><div class="payment-row change"><span class="label">Cambio</span><span class="value">—</span></div></div><div class="footer"><div class="thanks">¡Gracias por su compra!</div><div>Conserve su recibo para cualquier aclaración.</div><div class="barcode"></div><div class="barcode-number">__BARCODE__</div></div></div></body></html>
+""";
+    private String buildReceiptHtml(android.content.Context ctx, Db.SaleGroup saleGroup, String business) {
+        StringBuilder items = new StringBuilder();
+        double subtotal = 0;
+        for (Db.Sale sale : saleGroup.lines) {
+            items.append("<div class=\"item\"><span class=\"col-qty\">").append(Ui.qty(sale.qty)).append("</span>")
+                .append("<span class=\"col-desc\">").append(escapeHtml(sale.productName)).append("</span>")
+                .append("<span class=\"col-price\">").append(Ui.money(ctx, sale.unitPrice)).append("</span>")
+                .append("<span class=\"col-total\">").append(Ui.money(ctx, sale.total)).append("</span></div>");
+            subtotal += sale.total;
+        }
+        String html = HTML_RECEIPT
+            .replace("__BUSINESS__", escapeHtml(business))
+            .replace("__DATE__", escapeHtml(saleGroup.date))
+            .replace("__FOLIO__", String.valueOf(saleGroup.groupId))
+            .replace("__PAYMENT__", escapeHtml(paymentLabel(saleGroup.payment)))
+            .replace("__ITEMS__", items.toString())
+            .replace("__SUBTOTAL__", Ui.money(ctx, subtotal))
+            .replace("__TOTAL__", Ui.money(ctx, saleGroup.total))
+            .replace("__BARCODE__", String.valueOf(saleGroup.groupId));
+        return html;
+    }
+
+    private String escapeHtml(String s) {
+        if (s == null) return "";
+        return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+    }
+
     private void generateReceiptPdf(Db.SaleGroup saleGroup) {
         this.pendingPdfGroup = saleGroup;
         android.content.Intent intent = new android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT_TREE);
@@ -1158,58 +1191,45 @@ public class SalesScreen extends MainActivity.BaseScreen {
         } catch (Exception ignored) {
         }
         try {
-            android.provider.DocumentsContract.Document document = null;
-            android.net.Uri newUri = android.provider.DocumentsContract.createDocument(a.getContentResolver(), treeUri, "application/pdf", "recibo-" + saleGroup.groupId + ".pdf");
+            android.net.Uri parentUri = android.provider.DocumentsContract.buildDocumentUriUsingTree(treeUri, android.provider.DocumentsContract.getTreeDocumentId(treeUri));
+            android.net.Uri newUri = android.provider.DocumentsContract.createDocument(a.getContentResolver(), parentUri, "application/pdf", "recibo-" + saleGroup.groupId + ".pdf");
             if (newUri == null) {
                 Ui.toast(a, "No se pudo crear el archivo");
                 return;
             }
-            java.io.OutputStream os = a.getContentResolver().openOutputStream(newUri);
-            if (os == null) {
-                Ui.toast(a, "No se pudo abrir el archivo");
-                return;
-            }
-            android.graphics.pdf.PdfDocument doc = new android.graphics.pdf.PdfDocument();
-            android.graphics.pdf.PdfDocument.PageInfo pageInfo = new android.graphics.pdf.PdfDocument.PageInfo.Builder(595, 842, 1).create();
-            android.graphics.pdf.PdfDocument.Page page = doc.startPage(pageInfo);
-            android.graphics.Canvas canvas = page.getCanvas();
-            android.graphics.Paint paint = new android.graphics.Paint();
-            paint.setTextSize(16);
-            int y = 40;
-            String business = Db.get(a).business();
-            if (business == null || business.trim().isEmpty()) {
-                business = "Mi negocio";
-            }
-            paint.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-            canvas.drawText(business, 40, y, paint);
-            y += 24;
-            paint.setTypeface(android.graphics.Typeface.DEFAULT);
-            paint.setTextSize(12);
-            canvas.drawText("Recibo de venta", 40, y, paint);
-            y += 20;
-            canvas.drawText("Fecha: " + saleGroup.date, 40, y, paint);
-            y += 18;
-            canvas.drawText("Forma de pago: " + paymentLabel(saleGroup.payment), 40, y, paint);
-            y += 24;
-            double subtotal = 0;
-            for (Db.Sale sale : saleGroup.lines) {
-                canvas.drawText(sale.productName + "  " + Ui.qty(sale.qty) + " x " + Ui.money(a, sale.unitPrice), 40, y, paint);
-                y += 16;
-                subtotal += sale.total;
-            }
-            y += 10;
-            canvas.drawText("Subtotal: " + Ui.money(a, subtotal), 40, y, paint);
-            y += 18;
-            canvas.drawText("TOTAL: " + Ui.money(a, saleGroup.total), 40, y, paint);
-            y += 18;
-            canvas.drawText("Pagado con: " + paymentLabel(saleGroup.payment), 40, y, paint);
-            y += 18;
-            canvas.drawText("Cambio: " + Ui.money(a, 0), 40, y, paint);
-            doc.finishPage(page);
-            doc.writeTo(os);
-            doc.close();
-            os.close();
-            Ui.toast(a, "Recibo guardado en la carpeta seleccionada");
+            final String business = Db.get(a).business() == null || Db.get(a).business().trim().isEmpty() ? "Mi negocio" : Db.get(a).business().trim();
+            final String html = buildReceiptHtml(a, saleGroup, business);
+            this.pdfWebView = new android.webkit.WebView(a);
+            this.pdfWebView.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null);
+            this.pdfWebView.setWebViewClient(new android.webkit.WebViewClient() {
+                @Override
+                public void onPageFinished(android.webkit.WebView view, String url) {
+                    view.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            try {
+                                int w = 340 * 3;
+                        view.measure(android.view.View.MeasureSpec.makeMeasureSpec(w, android.view.View.MeasureSpec.EXACTLY), android.view.View.MeasureSpec.makeMeasureSpec(0, android.view.View.MeasureSpec.UNSPECIFIED));
+                        int h = view.getMeasuredHeight();
+                        if (h <= 0) h = 2000;
+                        view.layout(0, 0, w, h);
+                        android.graphics.pdf.PdfDocument pdf = new android.graphics.pdf.PdfDocument();
+                        android.graphics.pdf.PdfDocument.PageInfo pi = new android.graphics.pdf.PdfDocument.PageInfo.Builder(w, h, 1).create();
+                        android.graphics.pdf.PdfDocument.Page page = pdf.startPage(pi);
+                        view.draw(page.getCanvas());
+                        pdf.finishPage(page);
+                        android.os.ParcelFileDescriptor pfd = a.getContentResolver().openFileDescriptor(newUri, "w");
+                        pdf.writeTo(new java.io.FileOutputStream(pfd.getFileDescriptor()));
+                        pfd.close();
+                        pdf.close();
+                        Ui.toast(a, "Recibo guardado en la carpeta seleccionada");
+                    } catch (Exception e) {
+                        Ui.toast(a, "No se pudo generar PDF: " + e.getMessage());
+                    }
+                }
+            });
+                }
+            });
         } catch (Exception e) {
             Ui.toast(a, "No se pudo generar PDF: " + e.getMessage());
         }

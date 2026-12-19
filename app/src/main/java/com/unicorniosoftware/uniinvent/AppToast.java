@@ -92,6 +92,14 @@ public final class AppToast {
                     }
                 });
             }
+            card.setClickable(true);
+            card.setFocusable(true);
+            card.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View view) {
+                    dismiss(entry, true);
+                }
+            });
             dialog.show();
             Window window = dialog.getWindow();
             int screenWidth = activity.getResources().getDisplayMetrics().widthPixels;

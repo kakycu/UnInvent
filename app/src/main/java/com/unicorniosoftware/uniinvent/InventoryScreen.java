@@ -81,7 +81,7 @@ public class InventoryScreen extends MainActivity.BaseScreen {
         });
         linearLayoutRow.addView(textViewButton);
         addView(linearLayoutRow);
-        EditText editTextInput = Ui.input(mainActivityActivity, "Buscar por nombre o categoría", "");
+        EditText editTextInput = Ui.input(mainActivityActivity, "Buscar por nombre, categoría o código de barras", "");
         this.search = editTextInput;
         editTextInput.setContentDescription("buscar");
         Drawable drawable = mainActivityActivity.getResources().getDrawable(R.drawable.ic_search);

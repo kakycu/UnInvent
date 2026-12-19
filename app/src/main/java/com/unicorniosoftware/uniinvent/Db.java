@@ -321,8 +321,9 @@ public class Db extends SQLiteOpenHelper {
         ArrayList arrayList = new ArrayList();
         StringBuilder sb = new StringBuilder("SELECT * FROM products");
         if (str != null && str.trim().length() > 0) {
-            sb.append(" WHERE (name LIKE ? OR category LIKE ?)");
+            sb.append(" WHERE (name LIKE ? OR category LIKE ? OR barcode LIKE ?)");
             String str2 = "%" + str.trim() + "%";
+            arrayList.add(str2);
             arrayList.add(str2);
             arrayList.add(str2);
             z2 = true;
