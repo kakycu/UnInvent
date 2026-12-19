@@ -1420,6 +1420,7 @@ public class Db extends SQLiteOpenHelper {
                 contentValues.put("price", Double.valueOf(next.price));
                 contentValues.put("stock", Double.valueOf(next.stock));
                 contentValues.put("min_stock", Double.valueOf(next.minStock));
+                contentValues.put("barcode", next.barcode == null ? "" : next.barcode.trim());
                 contentValues.put("created_at", textTime(jCurrentTimeMillis));
                 long jInsert = writableDatabase.insert("products", null, contentValues);
                 if (jInsert > 0) {

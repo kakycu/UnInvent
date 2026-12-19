@@ -89,6 +89,9 @@ public final class Ui {
         if (s.equals("no") || s.equals("no.")) {
             return "\uf00d";
         }
+        if (s.contains("escanea") || s.contains("escanear") || s.contains("scan") || s.contains("barcode") || s.contains("codigo de barras") || s.contains("código de barras")) {
+            return "\uf02a";
+        }
         if (s.contains("cerrar")) {
             return "\uf011";
         }
