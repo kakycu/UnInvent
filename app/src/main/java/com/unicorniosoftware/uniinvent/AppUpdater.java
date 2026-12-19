@@ -43,7 +43,7 @@ import java.util.regex.Pattern;
 public final class AppUpdater {
     private static final String PREFS = "uniinvent_prefs";
     private static final String KEY_BUILD = "installed_build";
-    public static final int CURRENT_BUILD = 6;
+    public static final int CURRENT_BUILD = 38;
 
     // Colores del diseño HTML (dark)
     private static final int BG_DARK = 0xFF0B1118;
