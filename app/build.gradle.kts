@@ -51,4 +51,11 @@ android {
     lint {
         disable += "ExpiredTargetSdkVersion"
     }
+
+    applicationVariants.all {
+        outputs.all {
+            (this as com.android.build.gradle.internal.api.BaseVariantOutputImpl).outputFileName =
+                "UnInvent-${versionName}.apk"
+        }
+    }
 }

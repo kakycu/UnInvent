@@ -63,7 +63,7 @@ public class MainActivity extends Activity {
         linearLayout.addView(view, new LinearLayout.LayoutParams(-1, Ui.dp(this, 1.0f)));
         LinearLayout linearLayout2 = new LinearLayout(this);
         linearLayout2.setOrientation(0);
-        linearLayout2.setBackgroundColor(-15657441);
+        linearLayout2.setBackgroundColor(Ui.CARD2);
         linearLayout2.setPadding(Ui.dp(this, 8.0f), Ui.dp(this, 6.0f), Ui.dp(this, 8.0f), Ui.dp(this, 8.0f));
         linearLayout.addView(linearLayout2, new LinearLayout.LayoutParams(-1, -2));
         int i = 0;
@@ -165,7 +165,7 @@ public class MainActivity extends Activity {
         MainActivity a = this;
         int size = Ui.dp(a, 42.0f);
         int margin = Ui.dp(a, 12.0f);
-        this.floatingDown = Ui.faIcon(a, "\uf078", -1, 16.0f);
+        this.floatingDown = Ui.faIcon(a, "\uf078", Ui.isDark(a) ? -1 : Ui.TEXT, 16.0f);
         this.floatingDown.setContentDescription("ir_final");
         this.floatingDown.setGravity(17);
         GradientDrawable bgDown = new GradientDrawable();
@@ -193,7 +193,7 @@ public class MainActivity extends Activity {
         lpDown.bottomMargin = Ui.dp(a, 74.0f);
         host.addView(this.floatingDown, lpDown);
 
-        this.floatingUp = Ui.faIcon(a, "\uf077", -1, 16.0f);
+        this.floatingUp = Ui.faIcon(a, "\uf077", Ui.isDark(a) ? -1 : Ui.TEXT, 16.0f);
         this.floatingUp.setContentDescription("ir_inicio");
         this.floatingUp.setGravity(17);
         GradientDrawable bgUp = new GradientDrawable();

@@ -31,7 +31,13 @@ public final class AppUpdater {
     }
 
     public static void check(final Activity activity) {
-        Ui.toast(activity, "Verificando actualizaciones...");
+        final Modal verifying = Ui.builder(activity).setTitle("Verificando actualizaciones").setMessage("Verificando actualizaciones...").setCancelable(false).create();
+        activity.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                verifying.show();
+            }
+        });
         new Thread(new Runnable() {
             @Override
             public void run() {
@@ -73,6 +79,7 @@ public final class AppUpdater {
                     activity.runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
+                            try { verifying.dismiss(); } catch (Exception ignored) {}
                             if (finalApkUrl == null || remoteBuild <= installed) {
                                 Ui.toast(activity, "Ya tienes la última versión.");
                                 return;
@@ -95,6 +102,7 @@ public final class AppUpdater {
                     activity.runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
+                            try { verifying.dismiss(); } catch (Exception ignored) {}
                             Ui.toast(activity, "No se pudo verificar: " + (msg == null ? "error" : msg));
                         }
                     });

@@ -355,6 +355,9 @@ public final class Ui {
             textView.setText(str);
         }
         textView.setTextSize(2, f);
+        if (!isDark(context) && i == -1) {
+            i = TEXT;
+        }
         textView.setTextColor(i);
         if (glyph != null) {
             textView.setTypeface(fa(context));
@@ -417,9 +420,12 @@ public final class Ui {
     }
 
     public static TextView button(Context context, String str, boolean z, float f) {
-        TextView textViewTv = tv(context, str, 15.0f, -1, true);
+        TextView textViewTv = tv(context, str, 15.0f, z ? -1 : TEXT, true);
         textViewTv.setGravity(17);
         textViewTv.setBackground(ripple(context, z ? ACCENT : CARD2, 14.0f, z ? 1157627903 : 587202559));
+        if (z) {
+            textViewTv.setTextColor(-1);
+        }
         textViewTv.setClickable(true);
         textViewTv.setFocusable(true);
         textViewTv.setMinHeight(dp(context, f));
@@ -435,7 +441,7 @@ public final class Ui {
         }
         editText.setText(str2);
         editText.setTextSize(2, 15.0f);
-        editText.setTextColor(-1);
+        editText.setTextColor(TEXT);
         editText.setHintTextColor(DIM);
         editText.setBackground(bg(context, CARD2, 12.0f));
         pad(editText, context, 14.0f, 10.0f, 14.0f, 10.0f);

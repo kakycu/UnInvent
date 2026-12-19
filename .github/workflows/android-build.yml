@@ -53,7 +53,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: UnInvent-v${{ steps.version.outputs.name }}-${{ github.run_number }}
-          path: app/build/outputs/apk/release/app-release.apk
+          path: app/build/outputs/apk/release/UnInvent-*.apk
           if-no-files-found: error
 
       - name: Release on tag

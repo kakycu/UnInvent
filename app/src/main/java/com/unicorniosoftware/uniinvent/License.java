@@ -51,9 +51,13 @@ public final class License {
         StringBuilder sb = new StringBuilder();
         sb.append("<!DOCTYPE html><html><head><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">");
         sb.append("<style>");
-        sb.append("body{margin:0;padding:20px;background:transparent;color:#c8c8d8;font-family:sans-serif;font-size:12px;line-height:1.55;text-align:justify;text-justify:inter-word;word-wrap:break-word;}");
-        sb.append(".title{font-size:17px;font-weight:700;color:#ffffff;text-align:left;margin:0 0 3px 0;}");
-        sb.append(".copy{font-size:11px;color:#8a8a9a;text-align:left;margin:0;}");
+        boolean dark = Ui.isDark(activity);
+        String bodyColor = dark ? "#c8c8d8" : "#374151";
+        String titleColor = dark ? "#ffffff" : "#1f2937";
+        String copyColor = dark ? "#8a8a9a" : "#6b7280";
+        sb.append("body{margin:0;padding:20px;background:transparent;color:").append(bodyColor).append(";font-family:sans-serif;font-size:12px;line-height:1.55;text-align:justify;text-justify:inter-word;word-wrap:break-word;}");
+        sb.append(".title{font-size:17px;font-weight:700;color:").append(titleColor).append(";text-align:left;margin:0 0 3px 0;}");
+        sb.append(".copy{font-size:11px;color:").append(copyColor).append(";text-align:left;margin:0;}");
         sb.append("hr{border:none;border-top:1px solid #3a3a55;margin:12px 0;}");
         sb.append("p{margin:0 0 10px 0;text-align:justify;}b{color:#e4e4e7;}");
         sb.append(".note{font-size:11px;color:#8a8a9a;text-align:left;margin-top:10px;}");
