@@ -98,6 +98,9 @@ public final class Ui {
         if (s.contains("descargar") || s.contains("download")) {
             return "\uf019";
         }
+        if (s.contains("generar") || s.contains("recibo") || s.contains("pdf")) {
+            return "\uf1c1";
+        }
         if (s.contains("actualiz")) {
             return "\uf021";
         }
