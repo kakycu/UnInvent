@@ -33,6 +33,7 @@ public class SplashActivity extends Activity {
     private static final int FONDO = 0xFF0A0F1E;
     private static final int SUAVE = 0xFFA0B8D4;
     private static final int BORDE = 0xFF1A3650;
+    private static final int VERDE_BRILLO = 0xFF1DE9B6;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -162,8 +163,19 @@ public class SplashActivity extends Activity {
         animator.addListener(new android.animation.AnimatorListenerAdapter() {
             @Override
             public void onAnimationEnd(android.animation.Animator animation) {
+                estado.setText("APLICACIÓN CARGADA. PRESIONE ENTRAR.");
+                estado.setTextSize(18);
+                estado.setTextColor(VERDE_BRILLO);
+                estado.setTypeface(null, android.graphics.Typeface.BOLD);
+                estado.setLetterSpacing(0.01f);
+                estado.setAlpha(1f);
+                estado.setTranslationY(0f);
+                estado.setScaleX(1f);
+                estado.setScaleY(1f);
+                estado.setShadowLayer(12 * dp, 0, 0, android.graphics.Color.argb(150, 29, 233, 182));
+                BrilloLetras brilloTexto = new BrilloLetras(estado, "APLICACIÓN CARGADA. PRESIONE ENTRAR.", VERDE_BRILLO);
+                brilloTexto.iniciar();
                 enterButton.setVisibility(View.VISIBLE);
-                estado.setText("Aplicación Cargada. Presione Entrar.");
             }
         });
         relleno.preparar(300 * dp, 16 * dp, 10 * dp);
