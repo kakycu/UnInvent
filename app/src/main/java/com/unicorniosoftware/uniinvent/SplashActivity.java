@@ -50,10 +50,55 @@ public class SplashActivity extends Activity {
         raiz.addView(fondo, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
+        LinearLayout topPanel = new LinearLayout(this);
+        topPanel.setOrientation(LinearLayout.VERTICAL);
+        topPanel.setGravity(Gravity.CENTER_HORIZONTAL);
+        topPanel.setPadding(24 * dp, 36 * dp, 24 * dp, 0);
+        TextView title = new TextView(this);
+        title.setText("UnInvent");
+        title.setTextSize(32);
+        title.setTextColor(0xFFFFFFFF);
+        title.setTypeface(null, android.graphics.Typeface.BOLD);
+        title.setGravity(Gravity.CENTER);
+        topPanel.addView(title);
+        TextView subtitle = new TextView(this);
+        subtitle.setText("Sistema de Inventarios y Ventas en la palma de tu Mano");
+        subtitle.setTextSize(14);
+        subtitle.setTextColor(SUAVE);
+        subtitle.setGravity(Gravity.CENTER);
+        topPanel.addView(subtitle, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        raiz.addView(topPanel, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                Gravity.TOP | Gravity.CENTER_HORIZONTAL));
+
         LinearLayout panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setGravity(Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
         panel.setPadding(24 * dp, 24 * dp, 24 * dp, 24 * dp);
+
+        String year = String.valueOf(java.util.Calendar.getInstance().get(java.util.Calendar.YEAR));
+        TextView copyright = new TextView(this);
+        copyright.setText("Copyright (c) " + year + ". All Right Reserved.");
+        copyright.setTextSize(12);
+        copyright.setTextColor(SUAVE);
+        copyright.setGravity(Gravity.CENTER);
+        panel.addView(copyright, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        TextView version = new TextView(this);
+        version.setText("Versión: " + License.version(this) + " - Compilación " + AppUpdater.CURRENT_BUILD);
+        version.setTextSize(12);
+        version.setTextColor(SUAVE);
+        version.setGravity(Gravity.CENTER);
+        panel.addView(version, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        TextView email = new TextView(this);
+        email.setText("UnicornioSoftwareCuba@gamil.com");
+        email.setTextSize(12);
+        email.setTextColor(SUAVE);
+        email.setGravity(Gravity.CENTER);
+        panel.addView(email, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         TextView estado = new TextView(this);
         estado.setText("Cargando aplicación...");
