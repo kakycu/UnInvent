@@ -118,7 +118,7 @@ public final class AppUpdater {
                                 new AlertDialog.Builder(activity)
                                         .setTitle("✅  Estas al dia")
                                         .setMessage(message)
-                                        .setPositiveButton("Cerrar", null)
+                                        .setPositiveButton("✖️  Cerrar", null)
                                         .show();
                                 return;
                             }
@@ -136,8 +136,8 @@ public final class AppUpdater {
                             new AlertDialog.Builder(activity)
                                     .setTitle("🚀  Nueva version disponible")
                                     .setMessage(message)
-                                    .setNegativeButton("Mas tarde", null)
-                                    .setPositiveButton("Actualizar", new DialogInterface.OnClickListener() {
+                                    .setNegativeButton("⏰  Mas tarde", null)
+                                    .setPositiveButton("⬇️  Actualizar", new DialogInterface.OnClickListener() {
                                         @Override
                                         public void onClick(DialogInterface dialogInterface, int i) {
                                             startDownload(activity, finalApkUrl, tag, remoteBuild, prefs);
@@ -213,7 +213,7 @@ public final class AppUpdater {
         final AlertDialog dialog = new AlertDialog.Builder(activity)
                 .setView(layout)
                 .setCancelable(false)
-                .setNegativeButton("Cancelar descarga", null)
+                .setNegativeButton("❌  Cancelar descarga", null)
                 .create();
         dialog.show();
         dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener(new android.view.View.OnClickListener() {
@@ -271,7 +271,7 @@ public final class AppUpdater {
         Ui.builder(activity)
                 .setTitle("✅  Descarga completa")
                 .setMessage("Deseas instalar la nueva version ahora?")
-                .setPositiveButton("Instalar", new DialogInterface.OnClickListener() {
+                .setPositiveButton("📥  Instalar", new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialogInterface, int i) {
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !activity.getPackageManager().canRequestPackageInstalls()) {
@@ -296,7 +296,7 @@ public final class AppUpdater {
                         }
                     }
                 })
-                .setNegativeButton("Mas tarde", null)
+                .setNegativeButton("⏰  Mas tarde", null)
                 .show();
     }
 }

@@ -613,7 +613,7 @@ public final class Ui {
     }
 
     public static String themeMode(Context context) {
-        return prefs(context).getString("theme_mode", "system");
+        return prefs(context).getString("theme_mode", "dark");
     }
 
     public static void setThemeMode(Context context, String mode) {
