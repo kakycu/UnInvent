@@ -202,7 +202,25 @@ final class AboutDialog {
         devLine.setTextSize(12f);
         devLine.setTextColor(dark ? 0xFFB8B8B8 : 0xFF3F4650);
         devLine.setLineSpacing(0, 1.6f);
-        devBox.addView(devLine);
+
+        // Fila con la flecha animada que indica que se puede pulsar
+        LinearLayout devRow = new LinearLayout(activity);
+        devRow.setOrientation(LinearLayout.HORIZONTAL);
+        devRow.setGravity(Gravity.CENTER_VERTICAL);
+        devBox.addView(devRow, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        devRow.addView(devLine, new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        final TextView devArrow = new TextView(activity);
+        devArrow.setText("\uf054");
+        devArrow.setTypeface(Ui.fa(activity));
+        devArrow.setTextSize(11f);
+        devArrow.setTextColor(blue);
+        devArrow.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams lpArrow = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpArrow.leftMargin = Ui.dp(activity, 10);
+        devRow.addView(devArrow, lpArrow);
         TextView copyright = new TextView(activity);
         copyright.setText("Copyright © 2026 UnicornioSoftware. Todos los derechos reservados.");
         copyright.setTextSize(11.5f);
@@ -211,6 +229,20 @@ final class AboutDialog {
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lpCopy.topMargin = Ui.dp(activity, 4);
         devBox.addView(copyright, lpCopy);
+
+        // Pista de accion
+        TextView devHint = new TextView(activity);
+        devHint.setText("Toca para contactar con el autor");
+        devHint.setTextSize(11f);
+        devHint.setTextColor(blue);
+        devHint.setTypeface(null, Typeface.BOLD);
+        LinearLayout.LayoutParams lpHint = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpHint.topMargin = Ui.dp(activity, 8);
+        devBox.addView(devHint, lpHint);
+
+        devBox.setClickable(true);
+        devBox.setFocusable(true);
         content.addView(devBox, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
@@ -248,11 +280,40 @@ final class AboutDialog {
         };
         btnX.setOnClickListener(close);
         btnClose.setOnClickListener(close);
+        devBox.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                try { dialog.dismiss(); } catch (Exception ignored) { }
+                ContactDialog.show(activity);
+            }
+        });
         btnUpdate.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 try { dialog.dismiss(); } catch (Exception ignored) { }
                 AppUpdater.check(activity);
+            }
+        });
+
+        // Animacion continua: la flecha se desplaza y la pista late
+        final android.animation.ObjectAnimator flecha = android.animation.ObjectAnimator.ofFloat(
+                devArrow, "translationX", 0f, Ui.dp(activity, 4));
+        flecha.setDuration(650);
+        flecha.setRepeatMode(android.animation.ValueAnimator.REVERSE);
+        flecha.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+        flecha.setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator());
+        flecha.start();
+        final android.animation.ObjectAnimator latido = android.animation.ObjectAnimator.ofFloat(
+                devHint, "alpha", 1f, 0.55f);
+        latido.setDuration(900);
+        latido.setRepeatMode(android.animation.ValueAnimator.REVERSE);
+        latido.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+        latido.start();
+        dialog.setOnDismissListener(new android.content.DialogInterface.OnDismissListener() {
+            @Override
+            public void onDismiss(android.content.DialogInterface d) {
+                flecha.cancel();
+                latido.cancel();
             }
         });
 

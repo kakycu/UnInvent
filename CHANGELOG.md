@@ -1,6 +1,13 @@
 # Control de cambios de UnInvent®
 
 Cada compilación de GitHub tiene su sección. La app abre la sección de la versión instalada.
+Si la sección de una compilación no existe todavía, el enlace de NOVEDADES abre la página de esa release.
+
+## build-55
+
+- El enlace de NOVEDADES usa un respaldo: abre la release si la sección de la compilación no existe.
+- La tarjeta "Desarrollada por..." del modal Acerca de se anima e indica que se puede pulsar.
+- Nuevo modal nativo "Contactar al autor" con WhatsApp, correo y estilo de ventana de Windows 11.
 
 ## build-54
 

@@ -196,6 +196,9 @@ public final class AppUpdater {
                     final String finalApkUrl = apkUrl;
                     final long finalApkSize = apkSize;
                     final String finalNotes = json.optString("body", "");
+                    // Enlace con respaldo: si la seccion de esa version aun no existe en
+                    // CHANGELOG.md, se abre la pagina de la release (siempre existe).
+                    final String finalCambios = seccionChangelog(tag);
                     final SharedPreferences prefs = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
                     final int installed = installedBuild(activity);
                     activity.runOnUiThread(new Runnable() {
@@ -210,7 +213,7 @@ public final class AppUpdater {
                                 Ui.toast(activity, "No se encontro un APK para descargar.");
                                 return;
                             }
-                            showNewVersionDialog(activity, tag, remoteBuild, installed, finalApkUrl, finalApkSize, finalNotes, prefs);
+                            showNewVersionDialog(activity, tag, remoteBuild, installed, finalApkUrl, finalApkSize, finalNotes, finalCambios, prefs);
                         }
                     });
                 } catch (Exception e) {
@@ -325,7 +328,7 @@ public final class AppUpdater {
 
     private static void showNewVersionDialog(final Activity activity, final String tag, final int remoteBuild,
             final int installed, final String apkUrl, final long apkSize, final String notes,
-            final SharedPreferences prefs) {
+            final String changelogUrl, final SharedPreferences prefs) {
         FrameLayout card = createCard(activity);
         LinearLayout content = new LinearLayout(activity);
         content.setOrientation(LinearLayout.VERTICAL);
@@ -417,7 +420,7 @@ public final class AppUpdater {
         lpCL.bottomMargin = Ui.dp(activity, 26);
         content.addView(changelog, lpCL);
 
-        final String urlCambios = "https://github.com/kakycu/UnInvent/blob/main/CHANGELOG.md#" + tag;
+        final String urlCambios = changelogUrl;
         String[] noteLines = (notes != null && notes.trim().length() > 0)
                 ? notes.trim().split("\n")
                 : new String[]{"Mejoras y correcciones."};
@@ -831,6 +834,51 @@ public final class AppUpdater {
     }
 
     // ==================== HELPERS ====================
+
+    /**
+     * Enlace a la seccion de la version en CHANGELOG.md. Si la seccion no existe
+     * (por ejemplo, una compilacion nueva aun sin documentar), devuelve la pagina
+     * de la release para no caer al inicio del archivo.
+     */
+    static String seccionChangelog(String tag) {
+        String release = "https://github.com/kakycu/UnInvent/releases/tag/" + tag;
+        if (tag == null || tag.trim().isEmpty()) {
+            return "https://github.com/kakycu/UnInvent/releases";
+        }
+        String texto = leer("https://raw.githubusercontent.com/kakycu/UnInvent/main/CHANGELOG.md");
+        if (texto != null && texto.contains("## " + tag.trim())) {
+            return "https://github.com/kakycu/UnInvent/blob/main/CHANGELOG.md#" + tag.trim();
+        }
+        return release;
+    }
+
+    private static String leer(String urlTexto) {
+        HttpURLConnection conexion = null;
+        try {
+            URL url = new URL(urlTexto);
+            conexion = (HttpURLConnection) url.openConnection();
+            conexion.setRequestProperty("User-Agent", "UnInvent");
+            conexion.setConnectTimeout(15000);
+            conexion.setReadTimeout(15000);
+            if (conexion.getResponseCode() != 200) {
+                return null;
+            }
+            BufferedReader lector = new BufferedReader(new InputStreamReader(conexion.getInputStream()));
+            StringBuilder sb = new StringBuilder();
+            String linea;
+            while ((linea = lector.readLine()) != null) {
+                sb.append(linea).append('\n');
+            }
+            lector.close();
+            return sb.toString();
+        } catch (Exception e) {
+            return null;
+        } finally {
+            if (conexion != null) {
+                conexion.disconnect();
+            }
+        }
+    }
 
     private static FrameLayout createCard(Activity activity) {
         FrameLayout card = new FrameLayout(activity);
