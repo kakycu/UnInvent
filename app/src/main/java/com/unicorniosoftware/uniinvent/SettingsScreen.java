@@ -17,6 +17,8 @@ import android.widget.Switch;
 import android.widget.TextView;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.io.OutputStreamWriter;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -172,6 +174,17 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         linearLayoutCsv.addView(textViewButton2, weight(mainActivityActivity, 1.0f, 0, 4));
         linearLayoutCsv.addView(textViewButton3, weight(mainActivityActivity, 1.0f, 4, 0));
         linearLayoutCard3.addView(linearLayoutCsv, top(mainActivityActivity, 13));
+        TextView textViewDemo = Ui.button(mainActivityActivity, "Crear Datos de Ejemplo", false, 46.0f);
+        textViewDemo.setTextSize(2, 13.0f);
+        textViewDemo.setTextColor(Ui.GREEN);
+        textViewDemo.setContentDescription("crear_datos_ejemplo");
+        textViewDemo.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.16
+            @Override // android.view.View.OnClickListener
+            public void onClick(View view) {
+                SettingsScreen.this.confirmDemoData(mainActivityActivity);
+            }
+        });
+        linearLayoutCard3.addView(textViewDemo, top(mainActivityActivity, 8));
         TextView textViewButton4 = Ui.button(mainActivityActivity, "Borrar todos los datos", false, 46.0f);
         textViewButton4.setTextColor(Ui.RED);
         textViewButton4.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.4
@@ -514,44 +527,111 @@ public class SettingsScreen extends MainActivity.BaseScreen {
     /* JADX INFO: Access modifiers changed from: private */
     public void exportCsv(Activity activity) {
         try {
-            Db db = Db.get(activity);
-            File externalFilesDir = activity.getExternalFilesDir(null);
-            if (externalFilesDir == null) {
-                externalFilesDir = activity.getFilesDir();
-            }
-            File file = new File(externalFilesDir, "uninvent_" + new SimpleDateFormat("yyyyMMdd_HHmm", Locale.US).format(new Date()) + ".csv");
-            OutputStreamWriter outputStreamWriter = new OutputStreamWriter(new FileOutputStream(file), "UTF-8");
-            outputStreamWriter.write(65279);
-            outputStreamWriter.write("Producto,Categoría,Costo,Precio,Stock,Mínimo\n");
-            for (Db.Product product : db.products(null, false)) {
-                outputStreamWriter.write(csv(product.name) + "," + csv(product.category) + "," + Ui.csvNum(product.cost) + "," + Ui.csvNum(product.price) + "," + Ui.csvNum(product.stock) + "," + Ui.csvNum(product.minStock) + "\n");
-            }
-            outputStreamWriter.write("\nFecha,Producto,Cantidad,PrecioUnitario,CostoUnitario,Total,Ganancia\n");
-            for (Db.Sale sale : db.allSales()) {
-                outputStreamWriter.write(sale.date + "," + csv(sale.productName) + "," + Ui.csvNum(sale.qty) + "," + Ui.csvNum(sale.unitPrice) + "," + Ui.csvNum(sale.unitCost) + "," + Ui.csvNum(sale.total) + "," + Ui.csvNum(sale.profit) + "\n");
-            }
-            outputStreamWriter.write("\nCliente,Teléfono,Nota\n");
-            for (Db.Customer customer : db.customers()) {
-                outputStreamWriter.write(csv(customer.name) + "," + csv(customer.phone) + "," + csv(customer.note) + "\n");
-            }
-            outputStreamWriter.write("\nFecha,Cliente,Monto,Abonado,Vence,Nota\n");
-            for (Db.Debt debt : db.debts(false)) {
-                outputStreamWriter.write(debt.date + "," + csv(debt.customerName) + "," + Ui.csvNum(debt.amount) + "," + Ui.csvNum(debt.paid) + "," + csv(debt.dueDate) + "," + csv(debt.note) + "\n");
-            }
-            outputStreamWriter.close();
-            final String absolutePath = file.getAbsolutePath();
-            Ui.builder(activity).setTitle("CSV exportado").setMessage(absolutePath).setPositiveButton("Copiar ruta", new DialogInterface.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.12
-                @Override // android.content.DialogInterface.OnClickListener
-                public void onClick(DialogInterface dialogInterface, int i) {
-                    ClipboardManager clipboardManager = (ClipboardManager) SettingsScreen.this.activity().getSystemService("clipboard");
-                    if (clipboardManager != null) {
-                        clipboardManager.setPrimaryClip(ClipData.newPlainText("ruta", absolutePath));
-                        Ui.toast(SettingsScreen.this.activity(), "Ruta copiada");
-                    }
-                }
-            }).setNegativeButton("Cerrar", (DialogInterface.OnClickListener) null).show();
+            String fileName = "uninvent_" + new SimpleDateFormat("yyyyMMdd_HHmm", Locale.US).format(new Date()) + ".csv";
+            Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+            intent.addCategory(Intent.CATEGORY_OPENABLE);
+            intent.setType("text/csv");
+            intent.putExtra(Intent.EXTRA_TITLE, fileName);
+            activity.startActivityForResult(intent, MainActivity.REQ_EXPORT_CSV);
         } catch (Exception e) {
-            Ui.toast(activity, "Error al exportar: " + e.getMessage());
+            Ui.toast(activity, "No hay un explorador de archivos disponible");
+        }
+    }
+
+    public void onCsvExportPicked(final Uri uri) {
+        final MainActivity mainActivityActivity = activity();
+        try {
+            OutputStream outputStream = mainActivityActivity.getContentResolver().openOutputStream(uri);
+            if (outputStream == null) {
+                throw new Exception("No se pudo abrir el archivo.");
+            }
+            OutputStreamWriter outputStreamWriter = new OutputStreamWriter(outputStream, "UTF-8");
+            writeCsv(outputStreamWriter, mainActivityActivity);
+            outputStreamWriter.close();
+            Ui.builder(mainActivityActivity)
+                    .setTitle("CSV exportado")
+                    .setMessage("El archivo se guardó correctamente.\n\nIncluye productos, ventas con su hora, clientes y deudas.")
+                    .setPositiveButton("Aceptar", (DialogInterface.OnClickListener) null)
+                    .setNeutralButton("Compartir", new DialogInterface.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.17
+                        @Override // android.content.DialogInterface.OnClickListener
+                        public void onClick(DialogInterface dialogInterface, int i) {
+                            shareCsv(mainActivityActivity, uri);
+                        }
+                    }).show();
+        } catch (Exception e) {
+            Ui.toast(mainActivityActivity, "Error al exportar: " + e.getMessage());
+        }
+    }
+
+    private void writeCsv(OutputStreamWriter outputStreamWriter, Activity activity) throws Exception {
+        Db db = Db.get(activity);
+        outputStreamWriter.write(65279);
+        outputStreamWriter.write("Producto,Categoría,Costo,Precio,Stock,Mínimo\n");
+        for (Db.Product product : db.products(null, false)) {
+            outputStreamWriter.write(csv(product.name) + "," + csv(product.category) + "," + Ui.csvNum(product.cost) + "," + Ui.csvNum(product.price) + "," + Ui.csvNum(product.stock) + "," + Ui.csvNum(product.minStock) + "\n");
+        }
+        outputStreamWriter.write("\nFecha,Producto,Cantidad,PrecioUnitario,CostoUnitario,Total,Ganancia,Hora\n");
+        for (Db.Sale sale : db.allSales()) {
+            outputStreamWriter.write(sale.date + "," + csv(sale.productName) + "," + Ui.csvNum(sale.qty) + "," + Ui.csvNum(sale.unitPrice) + "," + Ui.csvNum(sale.unitCost) + "," + Ui.csvNum(sale.total) + "," + Ui.csvNum(sale.profit) + "," + timeOf(sale.createdAt) + "\n");
+        }
+        outputStreamWriter.write("\nCliente,Teléfono,Nota\n");
+        for (Db.Customer customer : db.customers()) {
+            outputStreamWriter.write(csv(customer.name) + "," + csv(customer.phone) + "," + csv(customer.note) + "\n");
+        }
+        outputStreamWriter.write("\nFecha,Cliente,Monto,Abonado,Vence,Nota\n");
+        for (Db.Debt debt : db.debts(false)) {
+            outputStreamWriter.write(debt.date + "," + csv(debt.customerName) + "," + Ui.csvNum(debt.amount) + "," + Ui.csvNum(debt.paid) + "," + csv(debt.dueDate) + "," + csv(debt.note) + "\n");
+        }
+    }
+
+    private static String timeOf(long millis) {
+        if (millis <= 0) {
+            return "";
+        }
+        return new SimpleDateFormat("HH:mm:ss", Locale.US).format(new Date(millis));
+    }
+
+    private void shareCsv(Activity activity, Uri uri) {
+        try {
+            Intent intent = new Intent(Intent.ACTION_SEND);
+            intent.setType("text/csv");
+            intent.putExtra(Intent.EXTRA_STREAM, uri);
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            activity.startActivity(Intent.createChooser(intent, "Compartir CSV"));
+        } catch (Exception e) {
+            Ui.toast(activity, "No se pudo compartir el archivo");
+        }
+    }
+
+    private void confirmDemoData(final Activity activity) {
+        Ui.builder(activity).setTitle("Crear Datos de Ejemplo").setMessage("Se agregarán 150 productos de impresión, ropa, calzado y aseo, 30 categorías, 30 clientes, 250 ventas con horas distintas y 75 deudas de todos los tipos.\n\nSe conservan los datos actuales; los productos con el mismo nombre no se duplican.").setPositiveButton("Crear", new DialogInterface.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.18
+            @Override // android.content.DialogInterface.OnClickListener
+            public void onClick(DialogInterface dialogInterface, int i) {
+                SettingsScreen.this.createDemoData(activity);
+            }
+        }).setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null).show();
+    }
+
+    private void createDemoData(Activity activity) {
+        File temp = new File(activity.getCacheDir(), "datos_ejemplo.csv");
+        try {
+            InputStream inputStream = activity.getAssets().open("datos_ejemplo.csv");
+            FileOutputStream fileOutputStream = new FileOutputStream(temp);
+            byte[] buffer = new byte[8192];
+            int read;
+            while ((read = inputStream.read(buffer)) != -1) {
+                fileOutputStream.write(buffer, 0, read);
+            }
+            inputStream.close();
+            fileOutputStream.close();
+            CsvImport.Result result = CsvImport.importFrom(activity, Uri.fromFile(temp), false);
+            temp.delete();
+            activity().refreshAll();
+            String message = "Productos: " + result.products + "\nVentas: " + result.sales + "\nCategorías: " + result.categories + "\nClientes: " + result.customers + "\nDeudas: " + result.debts;
+            Ui.builder(activity).setTitle("Datos de ejemplo creados").setMessage(message).setPositiveButton("Aceptar", (DialogInterface.OnClickListener) null).show();
+        } catch (Exception e) {
+            temp.delete();
+            Ui.toast(activity, "No se pudieron crear los datos: " + e.getMessage());
         }
     }
 

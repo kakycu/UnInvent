@@ -53,7 +53,7 @@ unit_cost     REAL NOT NULL               Costo unitario
 total         REAL NOT NULL               Total de la línea (qty * unit_price)
 profit        REAL NOT NULL               Ganancia de la línea (total - qty * unit_cost)
 date          TEXT NOT NULL               Fecha de la venta (YYYY-MM-DD)
-created_at    INTEGER NOT NULL DEFAULT 0  Fecha y hora de la venta (milisegundos)
+created_at    INTEGER NOT NULL DEFAULT 0  Fecha y hora de la venta (milisegundos). La exportación CSV la guarda en la columna Hora.
 group_id      INTEGER NOT NULL DEFAULT 0  Grupo de venta (una venta con varios productos)
 payment       TEXT NOT NULL DEFAULT 'efectivo'  Forma de pago: efectivo o fiado
 
@@ -122,6 +122,8 @@ wa_message      Plantilla del mensaje para WhatsApp
 ARCHIVOS DE EJEMPLO
 -------------------
 datos_ejemplo.csv    Respaldo CSV compatible con Ajustes > Importar CSV.
-                     150 productos, 30 categorías, 30 clientes, 250 ventas y 28 deudas.
+                     150 productos, 30 categorías, 30 clientes, 250 ventas con horas
+                     distintas y 75 deudas de todos los tipos. La sección de ventas
+                     incluye la columna Hora (HH:MM:SS) al final.
 univent_demo.db      Base SQLite de demostración con el esquema anterior y los mismos datos.
                      Se puede abrir con cualquier visor SQLite.

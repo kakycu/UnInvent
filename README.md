@@ -13,7 +13,7 @@ Desarrollada por **UnicornioSoftware**. Copyright © 2026 UnicornioSoftware. Tod
 - Consultar tus ventas por día en un calendario y revisar el resumen de cada fecha.
 - Ver tus cifras con claridad: ganancia real, ingresos del día, ventas del mes e inversión recuperada.
 - Recibir avisos cuando las existencias estén bajas para no quedarte sin mercancía.
-- Exportar e importar tus datos en CSV para respaldarlos o transferirlos entre dispositivos (botones lado a lado en Ajustes).
+- Exportar e importar tus datos en CSV para respaldarlos o transferirlos entre dispositivos (botones lado a lado en Ajustes). La exportación usa el selector de archivos de Android y las ventas conservan su hora. Se puede compartir el archivo al terminar.
 - Personalizar la aplicación: nombre del negocio, moneda, nivel mínimo de existencias y un tema oscuro cómodo para usar de noche.
 - Compartir tus datos por WhatsApp: enlace directo a la conversación con un mensaje personalizable que incluye nombre del negocio, dirección, teléfono, correo y número de WhatsApp, con botones para copiar el mensaje o enviarlo.
 
@@ -41,6 +41,7 @@ Desarrollada por **UnicornioSoftware**. Copyright © 2026 UnicornioSoftware. Tod
 - Filtros con color: Pendientes azul, Vencidas rojo y Todas verde en Deudas; Todos azul y Stock bajo rojo en Inventario; Efectivo verde y Fiado ámbar en Ventas.
 - En Ajustes: datos del negocio ampliados (dirección, teléfono, correo y WhatsApp) y sección WhatsApp con mensaje personalizable y botones «Copiar mensaje» y «Enviar a WhatsApp».
 - Importar CSV y Exportar CSV aparecen uno al lado del otro en Ajustes.
+- Botón «Crear Datos de Ejemplo» en Ajustes, encima de «Borrar todos los datos»: agrega 150 productos, 30 categorías, 30 clientes, 250 ventas con horas distintas y 75 deudas de todos los tipos.
 - Datos de ejemplo y esquema de base de datos incluidos en el repositorio (`datos_ejemplo.csv`, `univent_demo.db` y `estructura_bd.txt`).
 
 ## Ideal para tiendas, bodegas, cafeterías, emprendedores y cualquier negocio que quiera dejar de adivinar y empezar a tomar el control.
@@ -69,7 +70,7 @@ Desarrollada por **UnicornioSoftware**. Copyright © 2026 UnicornioSoftware. Tod
 - `app/src/main/res/`: iconos, tema y colores.
 - `.github/workflows/android-build.yml`: compilación automática del APK en GitHub Actions.
 - `estructura_bd.txt`: estructura de la base de datos SQLite (tablas, columnas, índices y DDL).
-- `datos_ejemplo.csv`: datos de ejemplo compatibles con Ajustes > Importar CSV (150 productos de impresión, ropa, calzado y aseo; 30 categorías; 30 clientes; 250 ventas y 28 deudas).
+- `datos_ejemplo.csv`: datos de ejemplo compatibles con Ajustes > Importar CSV (150 productos de impresión, ropa, calzado y aseo; 30 categorías; 30 clientes; 250 ventas con horas distintas y 75 deudas de todos los tipos). También se incluye en los assets de la app para el botón «Crear Datos de Ejemplo».
 - `univent_demo.db`: base SQLite de demostración con esos mismos datos.
 
 ## Control de versiones y compilación automática

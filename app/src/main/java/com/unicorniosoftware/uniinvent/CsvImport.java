@@ -6,7 +6,10 @@ import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.text.Normalizer;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -198,15 +201,21 @@ public final class CsvImport {
         if (strArr.length < 3) {
             return null;
         }
-        String strTrim = strArr[0].trim();
+        String time = "";
+        String[] values = strArr;
+        if (strArr.length >= 8 && isTime(strArr[strArr.length - 1])) {
+            time = strArr[strArr.length - 1].trim();
+            values = Arrays.copyOf(strArr, strArr.length - 1);
+        }
+        String strTrim = values[0].trim();
         if (!strTrim.matches("\\d{4}-\\d{2}-\\d{2}")) {
             return null;
         }
-        String strTrim2 = strArr[1].trim();
+        String strTrim2 = values[1].trim();
         if (strTrim2.length() == 0) {
             return null;
         }
-        double[] dArrNumbers = numbers(strArr, 2, 5);
+        double[] dArrNumbers = numbers(values, 2, 5);
         if (dArrNumbers.length < 5) {
             return null;
         }
@@ -232,7 +241,34 @@ public final class CsvImport {
         sale.total = d4;
         sale.profit = d5;
         sale.date = strTrim;
+        if (!time.isEmpty()) {
+            sale.createdAt = dateTime(strTrim, time);
+        }
         return sale;
+    }
+
+    private static boolean isTime(String value) {
+        return value != null && value.trim().matches("\\d{1,2}:\\d{2}(:\\d{2})?");
+    }
+
+    private static long dateTime(String date, String time) {
+        if (time == null || time.trim().isEmpty()) {
+            return 0L;
+        }
+        String value = date + " " + time.trim();
+        String[] patterns = {"yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd HH:mm"};
+        for (String pattern : patterns) {
+            try {
+                SimpleDateFormat format = new SimpleDateFormat(pattern, Locale.US);
+                format.setLenient(false);
+                Date parsed = format.parse(value);
+                if (parsed != null) {
+                    return parsed.getTime();
+                }
+            } catch (Exception ignored) {
+            }
+        }
+        return 0L;
     }
 
     private static double[] numbers(String[] strArr, int i, int i2) {

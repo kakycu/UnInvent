@@ -1446,7 +1446,7 @@ public class Db extends SQLiteOpenHelper {
             contentValues3.put("total", Double.valueOf(next3.total));
             contentValues3.put("profit", Double.valueOf(next3.profit));
             contentValues3.put("date", next3.date);
-            contentValues3.put("created_at", Long.valueOf(jCurrentTimeMillis));
+            contentValues3.put("created_at", Long.valueOf(next3.createdAt > 0 ? next3.createdAt : jCurrentTimeMillis));
             contentValues3.put("group_id", (Integer) 0);
             contentValues3.put("payment", (next3.payment == null || next3.payment.isEmpty()) ? "efectivo" : next3.payment);
             if (writableDatabase.insert("sales", null, contentValues3) > 0) {

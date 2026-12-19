@@ -15,6 +15,7 @@ import android.widget.TextView;
 /* JADX INFO: loaded from: classes.dex */
 public class MainActivity extends Activity {
     public static final int REQ_IMPORT_CSV = 7101;
+    public static final int REQ_EXPORT_CSV = 7102;
     private FrameLayout content;
     private DashboardScreen dashboard;
     private DebtsScreen debts;
@@ -97,8 +98,12 @@ public class MainActivity extends Activity {
     @Override // android.app.Activity
     protected void onActivityResult(int i, int i2, Intent intent) {
         super.onActivityResult(i, i2, intent);
-        if (i == 7101 && i2 == -1 && intent != null && intent.getData() != null) {
-            this.settings.onCsvPicked(intent.getData());
+        if (i2 == -1 && intent != null && intent.getData() != null) {
+            if (i == 7101) {
+                this.settings.onCsvPicked(intent.getData());
+            } else if (i == 7102) {
+                this.settings.onCsvExportPicked(intent.getData());
+            }
         }
     }
 
