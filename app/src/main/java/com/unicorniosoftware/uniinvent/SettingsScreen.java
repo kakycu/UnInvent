@@ -157,6 +157,7 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         String currentTheme = Ui.themeMode(mainActivityActivity);
         LinearLayout linearLayoutThemeRow = Ui.row(mainActivityActivity);
         TextView btnSystem = Ui.button(mainActivityActivity, "Sistema", "system".equals(currentTheme), 46.0f);
+        Ui.iconText(btnSystem, "\uf53f", "Sistema");
         btnSystem.setTextSize(2, 13.0f);
         btnSystem.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -167,6 +168,7 @@ public class SettingsScreen extends MainActivity.BaseScreen {
             }
         });
         TextView btnLight = Ui.button(mainActivityActivity, "Claro", "light".equals(currentTheme), 46.0f);
+        Ui.iconText(btnLight, "\uf53f", "Claro");
         btnLight.setTextSize(2, 13.0f);
         btnLight.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -177,6 +179,7 @@ public class SettingsScreen extends MainActivity.BaseScreen {
             }
         });
         TextView btnDark = Ui.button(mainActivityActivity, "Oscuro", "dark".equals(currentTheme), 46.0f);
+        Ui.iconText(btnDark, "\uf53f", "Oscuro");
         btnDark.setTextSize(2, 13.0f);
         btnDark.setOnClickListener(new View.OnClickListener() {
             @Override

@@ -206,7 +206,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
             }
             LinearLayout linearLayoutRow2 = Ui.row(mainActivityActivity);
             linearLayoutRow2.setPadding(0, Ui.dp(mainActivityActivity, 4.0f), 0, 0);
-            TextView textViewTv = Ui.tv(mainActivityActivity, Ui.qty(sale.qty) + " x " + sale.productName, 11.0f, -3550754, false);
+            TextView textViewTv = Ui.tv(mainActivityActivity, Ui.qty(sale.qty) + " x " + sale.productName, 11.0f, Ui.DIM, false);
             textViewTv.setSingleLine(z);
             textViewTv.setEllipsize(TextUtils.TruncateAt.END);
             linearLayoutRow2.addView(textViewTv, new LinearLayout.LayoutParams(0, -2, 1.0f));
@@ -814,7 +814,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         LinearLayout linearLayoutCard = Ui.card(mainActivityActivity);
         for (CartLine cartLine2 : this.cart) {
             LinearLayout linearLayoutRow = Ui.row(mainActivityActivity);
-            TextView textViewTv = Ui.tv(mainActivityActivity, Ui.qty(cartLine2.qty) + " x " + cartLine2.product.name, 12.0f, -3550754, false);
+            TextView textViewTv = Ui.tv(mainActivityActivity, Ui.qty(cartLine2.qty) + " x " + cartLine2.product.name, 12.0f, Ui.DIM, false);
             textViewTv.setSingleLine(true);
             textViewTv.setEllipsize(TextUtils.TruncateAt.END);
             linearLayoutRow.addView(textViewTv, new LinearLayout.LayoutParams(0, -2, 1.0f));
@@ -888,6 +888,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         final LinearLayout linearLayoutColumn3 = Ui.column(mainActivityActivity);
         final EditText editTextInput = Ui.input(mainActivityActivity, "Nombre del cliente", "");
         final EditText editTextInput2 = Ui.input(mainActivityActivity, "Opcional: AAAA-MM-DD", "");
+        Ui.attachDatePicker(mainActivityActivity, editTextInput2);
         final EditText editTextInput3 = Ui.input(mainActivityActivity, "Ej: fiado de la semana", "");
         editTextInput.setContentDescription("campo_cliente_venta");
         field(linearLayoutColumn3, "Cliente", editTextInput);

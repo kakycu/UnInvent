@@ -1,11 +1,14 @@
 package com.unicorniosoftware.uniinvent;
 
+import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.content.DialogInterface;
 import android.content.res.ColorStateList;
 import android.graphics.Typeface;
+import android.app.DatePickerDialog;
+import android.graphics.PorterDuff;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.text.SpannableStringBuilder;
@@ -22,6 +25,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
+import java.util.Calendar;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.text.SimpleDateFormat;
@@ -449,6 +453,52 @@ public final class Ui {
         return editText;
     }
 
+    public static void attachDatePicker(Activity activity, EditText editText) {
+        try {
+            android.graphics.drawable.Drawable icon = activity.getResources().getDrawable(android.R.drawable.ic_menu_my_calendar);
+            icon.setColorFilter(DIM, PorterDuff.Mode.SRC_IN);
+            editText.setCompoundDrawablesWithIntrinsicBounds(null, null, icon, null);
+            editText.setCompoundDrawablePadding(dp(activity, 8.0f));
+        } catch (Exception ignored) {
+        }
+        editText.setOnTouchListener(new View.OnTouchListener() {
+            @Override
+            public boolean onTouch(View view, android.view.MotionEvent motionEvent) {
+                if (motionEvent.getAction() == android.view.MotionEvent.ACTION_UP) {
+                    android.graphics.drawable.Drawable[] drawables = editText.getCompoundDrawables();
+                    android.graphics.drawable.Drawable d = drawables[2];
+                    if (d != null) {
+                        int x = (int) motionEvent.getX();
+                        if (x >= editText.getWidth() - editText.getPaddingRight() - d.getIntrinsicWidth()) {
+                            showDatePicker(activity, editText);
+                            return true;
+                        }
+                    }
+                }
+                return false;
+            }
+        });
+    }
+
+    private static void showDatePicker(Activity activity, EditText editText) {
+        String current = editText.getText().toString().trim();
+        Calendar cal = Calendar.getInstance();
+        try {
+            if (current.matches("\\d{4}-\\d{2}-\\d{2}")) {
+                SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+                sdf.setLenient(false);
+                cal.setTime(sdf.parse(current));
+            }
+        } catch (Exception ignored) {
+        }
+        new DatePickerDialog(activity, new DatePickerDialog.OnDateSetListener() {
+            @Override
+            public void onDateSet(android.widget.DatePicker datePicker, int year, int month, int dayOfMonth) {
+                editText.setText(String.format(Locale.US, "%04d-%02d-%02d", year, month + 1, dayOfMonth));
+            }
+        }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)).show();
+    }
+
     public static EditText number(Context context, String str, String str2) {
         EditText editTextInput = input(context, str, str2);
         editTextInput.setInputType(8194);
@@ -571,11 +621,11 @@ public final class Ui {
         } else {
             BG = 0xFFF5F7FA;
             CARD = 0xFFFFFFFF;
-            CARD2 = 0xFFE8EDF5;
+            CARD2 = 0xFFDCE3EE;
             DIM = 0xFF6B7280;
             TEXT = 0xFF1F2937;
-            LINE = 0xFFD1D5DB;
-            HAIR = 0x1F000000;
+            LINE = 0xFFB0B7C3;
+            HAIR = 0x40000000;
         }
     }
 }

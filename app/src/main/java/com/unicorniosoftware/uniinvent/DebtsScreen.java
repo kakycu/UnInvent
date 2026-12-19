@@ -215,7 +215,7 @@ public class DebtsScreen extends MainActivity.BaseScreen {
         }
         linearLayoutColumn.addView(Ui.tv(mainActivityActivity, str3, 10.5f, Ui.DIM, false), top(mainActivityActivity, 7));
         if (debt.note != null && debt.note.trim().length() > 0) {
-            TextView textViewTv2 = Ui.tv(mainActivityActivity, debt.note, 11.0f, -3550754, false);
+            TextView textViewTv2 = Ui.tv(mainActivityActivity, debt.note, 11.0f, Ui.DIM, false);
             textViewTv2.setSingleLine(true);
             textViewTv2.setEllipsize(TextUtils.TruncateAt.END);
             linearLayoutColumn.addView(textViewTv2, top(mainActivityActivity, 5));
@@ -407,6 +407,7 @@ public class DebtsScreen extends MainActivity.BaseScreen {
         linearLayoutColumn.addView(linearLayoutCard);
         final EditText editTextNumber = Ui.number(mainActivityActivity, "0.00", z ? Ui.num(dBalance) : "");
         final EditText editTextInput = Ui.input(mainActivityActivity, "AAAA-MM-DD", Db.today());
+        Ui.attachDatePicker(mainActivityActivity, editTextInput);
         final EditText editTextInput2 = Ui.input(mainActivityActivity, "Ej: efectivo, transferencia", "");
         editTextNumber.setContentDescription("campo_abono");
         field(linearLayoutColumn, "Monto del abono", editTextNumber);
@@ -502,7 +503,9 @@ public class DebtsScreen extends MainActivity.BaseScreen {
         final EditText editTextInput = Ui.input(mainActivityActivity, "Nombre del cliente", debt2.customerName);
         final EditText editTextNumber = Ui.number(mainActivityActivity, "0.00", z ? "" : Ui.num(debt2.amount));
         final EditText editTextInput2 = Ui.input(mainActivityActivity, "AAAA-MM-DD", debt2.date);
+        Ui.attachDatePicker(mainActivityActivity, editTextInput2);
         final EditText editTextInput3 = Ui.input(mainActivityActivity, "Opcional: AAAA-MM-DD", debt2.dueDate);
+        Ui.attachDatePicker(mainActivityActivity, editTextInput3);
         final EditText editTextInput4 = Ui.input(mainActivityActivity, "Ej: mercancía fiada", debt2.note);
         editTextInput.setContentDescription("campo_cliente");
         editTextNumber.setContentDescription("campo_monto_deuda");

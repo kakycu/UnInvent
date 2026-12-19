@@ -48,6 +48,7 @@ public final class AppUpdater {
                 try {
                     URL url = new URL("https://api.github.com/repos/kakycu/UnInvent/releases/latest");
                     connection = (HttpURLConnection) url.openConnection();
+                    connection.setRequestProperty("User-Agent", "UnInvent");
                     connection.setRequestProperty("Accept", "application/vnd.github+json");
                     connection.setConnectTimeout(15000);
                     connection.setReadTimeout(15000);
@@ -65,18 +66,28 @@ public final class AppUpdater {
                     final String tag = json.getString("tag_name");
                     final int remoteBuild = parseBuild(tag);
                     String apkUrl = null;
+                    long apkSize = 0;
                     JSONArray assets = json.optJSONArray("assets");
                     if (assets != null) {
                         for (int i = 0; i < assets.length(); i++) {
                             JSONObject asset = assets.getJSONObject(i);
                             String name = asset.optString("name", "");
                             if (name.toLowerCase().endsWith(".apk")) {
-                                apkUrl = asset.optString("browser_download_url", null);
-                                break;
+                                if (name.toLowerCase().contains("uninvent")) {
+                                    apkUrl = asset.optString("browser_download_url", null);
+                                    apkSize = asset.optLong("size", 0);
+                                    break;
+                                }
+                                if (apkUrl == null) {
+                                    apkUrl = asset.optString("browser_download_url", null);
+                                    apkSize = asset.optLong("size", 0);
+                                }
                             }
                         }
                     }
                     final String finalApkUrl = apkUrl;
+                    final long finalApkSize = apkSize;
+                    final String finalNotes = json.optString("body", "");
                     final SharedPreferences prefs = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
                     final int installed = prefs.getInt(KEY_BUILD, CURRENT_BUILD);
                     activity.runOnUiThread(new Runnable() {
@@ -87,9 +98,13 @@ public final class AppUpdater {
                                 Ui.toast(activity, "Ya tienes la última versión.");
                                 return;
                             }
+                            String message = "Hay una nueva versión (" + tag + "). ¿Deseas descargarla e instalarla?";
+                            if (finalNotes.trim().length() > 0) {
+                                message = message + "\n\n" + finalNotes.trim();
+                            }
                             Ui.builder(activity)
                                     .setTitle("Nueva versión disponible")
-                                    .setMessage("Hay una nueva versión (" + tag + "). ¿Deseas descargarla e instalarla?")
+                                    .setMessage(message)
                                     .setPositiveButton("Descargar", new DialogInterface.OnClickListener() {
                                         @Override
                                         public void onClick(DialogInterface dialogInterface, int i) {
