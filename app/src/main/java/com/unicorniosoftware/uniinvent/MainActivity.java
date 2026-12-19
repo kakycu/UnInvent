@@ -99,6 +99,28 @@ public class MainActivity extends Activity {
             linearLayout2.addView(linearLayoutColumn, new LinearLayout.LayoutParams(0, -2, 1.0f));
             i++;
         }
+        LinearLayout closeBox = Ui.column(this);
+        closeBox.setGravity(17);
+        closeBox.setPadding(0, Ui.dp(this, 7.0f), 0, Ui.dp(this, 5.0f));
+        closeBox.setClickable(true);
+        closeBox.setFocusable(true);
+        TextView closeIcon = Ui.faIcon(this, "\uf2f5", Ui.DIM, 20.0f);
+        closeBox.addView(closeIcon);
+        TextView closeLabel = new TextView(this);
+        closeLabel.setText("Cerrar");
+        closeLabel.setGravity(17);
+        closeLabel.setTextSize(2, 10.5f);
+        closeLabel.setTextColor(Ui.DIM);
+        LinearLayout.LayoutParams closeLp = new LinearLayout.LayoutParams(-2, -2);
+        closeLp.topMargin = Ui.dp(this, 3.0f);
+        closeBox.addView(closeLabel, closeLp);
+        closeBox.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                finishAffinity();
+            }
+        });
+        linearLayout2.addView(closeBox, new LinearLayout.LayoutParams(0, -2, 1.0f));
         setContentView(linearLayout);
         show(bundle != null ? bundle.getInt("tab", 0) : 0);
         if (!Db.get(this).licenseAccepted()) {

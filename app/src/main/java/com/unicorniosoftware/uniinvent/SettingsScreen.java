@@ -144,6 +144,19 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         });
         linearLayoutCard2.addView(textViewButton, top(mainActivityActivity, 14));
         TextView textViewCustomers = Ui.button(mainActivityActivity, "Gestionar clientes (" + db.customerCount() + ")", false, 46.0f);
+        TextView textViewReports = Ui.button(mainActivityActivity, "Reporte de ventas del mes", false, 46.0f);
+        textViewReports.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("yyyy-MM", java.util.Locale.getDefault());
+                String month = sdf.format(new java.util.Date());
+                double[] t = db.totalsForMonth(month);
+                Ui.builder(activity()).setTitle("Reporte " + month)
+                        .setMessage("Ventas: " + Ui.money(activity(), t[1]) + "\nGanancia: " + Ui.money(activity(), t[2]) + "\nUnidades: " + Ui.qty(t[3]))
+                        .setPositiveButton("Cerrar", (android.content.DialogInterface.OnClickListener) null).show();
+            }
+        });
+        linearLayoutCard2.addView(textViewReports, top(mainActivityActivity, 13));
         textViewCustomers.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.21
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {

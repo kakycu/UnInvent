@@ -2,6 +2,7 @@ package com.unicorniosoftware.uniinvent;
 
 import android.app.Activity;
 import android.content.DialogInterface;
+import android.content.Intent;
 import android.graphics.PorterDuff;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
@@ -265,6 +266,13 @@ public class InventoryScreen extends MainActivity.BaseScreen {
             linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, product.name, 15.0f, Ui.TEXT, true));
             double dDefaultMinStock = product.minStock > 0.0d ? product.minStock : db.defaultMinStock();
             linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, ((product.category == null || product.category.isEmpty()) ? "General" : product.category) + "  -  mínimo " + Ui.qty(dDefaultMinStock), 11.0f, Ui.DIM, false), InventoryScreen.this.marginTop(mainActivityActivity, 3));
+            if (product.price > 0.0d) {
+                double margin = (product.price - product.cost) / product.price * 100.0d;
+                linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, "Margen: " + String.format(java.util.Locale.getDefault(), "%.1f", margin) + "%", 11.0f, Ui.DIM, false), InventoryScreen.this.marginTop(mainActivityActivity, 2));
+            }
+            if (product.expiryDate != null && !product.expiryDate.isEmpty()) {
+                linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, "Vence: " + product.expiryDate, 11.0f, Ui.DIM, false), InventoryScreen.this.marginTop(mainActivityActivity, 2));
+            }
             linearLayoutRow.addView(linearLayoutColumn2, new LinearLayout.LayoutParams(0, -2, 1.0f));
             LinearLayout linearLayoutColumn3 = Ui.column(mainActivityActivity);
             linearLayoutColumn3.setGravity(8388613);
@@ -327,6 +335,8 @@ public class InventoryScreen extends MainActivity.BaseScreen {
             final EditText editTextNumber2 = Ui.number(mainActivityActivity, "0.00", z ? "" : Ui.num(product2.price));
             final EditText editTextNumber3 = Ui.number(mainActivityActivity, "0", z ? "0" : Ui.qty(product2.stock));
             final EditText editTextNumber4 = Ui.number(mainActivityActivity, "0 = general", z ? "0" : Ui.qty(product2.minStock));
+            final EditText editTextBarcode = Ui.input(mainActivityActivity, "Ej: 7501234567890", z ? "" : product2.barcode);
+            final EditText editTextExpiry = Ui.input(mainActivityActivity, "YYYY-MM-DD", z ? "" : product2.expiryDate);
             editTextInput.setContentDescription("campo_nombre");
             editTextInput2.setContentDescription("campo_categoria");
             editTextNumber.setContentDescription("campo_costo");
@@ -362,6 +372,12 @@ public class InventoryScreen extends MainActivity.BaseScreen {
             layoutParams2.leftMargin = Ui.dp(mainActivityActivity, 10.0f);
             linearLayoutRow2.addView(fieldColumn("Stock mínimo", editTextNumber4), layoutParams2);
             linearLayoutColumn.addView(linearLayoutRow2, marginTop(mainActivityActivity, 10));
+            LinearLayout linearLayoutRow3 = Ui.row(mainActivityActivity);
+            linearLayoutRow3.addView(fieldColumn("Código de barras", editTextBarcode), new LinearLayout.LayoutParams(0, -2, 1.0f));
+            LinearLayout.LayoutParams expiryLp = new LinearLayout.LayoutParams(0, -2, 1.0f);
+            expiryLp.leftMargin = Ui.dp(mainActivityActivity, 10.0f);
+            linearLayoutRow3.addView(fieldColumn("Vencimiento", editTextExpiry), expiryLp);
+            linearLayoutColumn.addView(linearLayoutRow3, marginTop(mainActivityActivity, 10));
             linearLayoutColumn.addView(Ui.tv(mainActivityActivity, "El mínimo en 0 usa el valor general de Ajustes.", 10.0f, Ui.DIM, false), marginTop(mainActivityActivity, 10));
             ScrollView scrollView = new ScrollView(mainActivityActivity);
             scrollView.addView(linearLayoutColumn);
@@ -392,6 +408,8 @@ public class InventoryScreen extends MainActivity.BaseScreen {
                             product2.price = d;
                             product2.stock = Math.max(0.0d, Ui.parse(editTextNumber3.getText().toString()));
                             product2.minStock = Math.max(0.0d, Ui.parse(editTextNumber4.getText().toString()));
+                            product2.barcode = editTextBarcode.getText().toString().trim();
+                            product2.expiryDate = editTextExpiry.getText().toString().trim();
                             if (z) {
                                 db.insertProduct(product2);
                             } else {
@@ -440,7 +458,7 @@ public class InventoryScreen extends MainActivity.BaseScreen {
 
     /* JADX INFO: Access modifiers changed from: private */
     public void productMenu(final Db.Product product) {
-        Ui.builder(activity()).setTitle(product.name).setItems(new String[]{"Editar producto", "Agregar stock", "Vender", "Eliminar"}, new DialogInterface.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.InventoryScreen.7
+        Ui.builder(activity()).setTitle(product.name).setItems(new String[]{"Editar producto", "Agregar stock", "Vender", "Compartir por WhatsApp", "Eliminar"}, new DialogInterface.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.InventoryScreen.7
             @Override // android.content.DialogInterface.OnClickListener
             public void onClick(DialogInterface dialogInterface, int i) {
                 switch (i) {
@@ -452,6 +470,18 @@ public class InventoryScreen extends MainActivity.BaseScreen {
                         break;
                     case 2:
                         InventoryScreen.this.activity().sellProduct(product.id);
+                        break;
+                    case 3:
+                        Intent shareIntent = new Intent(Intent.ACTION_SEND);
+                        shareIntent.setType("text/plain");
+                        shareIntent.putExtra(Intent.EXTRA_TEXT, product.name + " - " + Ui.money(InventoryScreen.this.activity(), product.price) + "\nStock: " + Ui.qty(product.stock));
+                        shareIntent.setPackage("com.whatsapp");
+                        try {
+                            InventoryScreen.this.activity().startActivity(shareIntent);
+                        } catch (Exception e) {
+                            shareIntent.setPackage(null);
+                            InventoryScreen.this.activity().startActivity(Intent.createChooser(shareIntent, "Compartir"));
+                        }
                         break;
                     default:
                         InventoryScreen.this.confirmDelete(product, null);

@@ -38,20 +38,22 @@ public class SplashActivity extends Activity {
         super.onCreate(savedInstanceState);
 
         int dp = (int) getResources().getDisplayMetrics().density;
-        LinearLayout raiz = new LinearLayout(this);
-        raiz.setOrientation(LinearLayout.VERTICAL);
-        raiz.setGravity(Gravity.CENTER);
+        FrameLayout raiz = new FrameLayout(this);
         raiz.setBackgroundColor(FONDO);
-        raiz.setPadding(24 * dp, 24 * dp, 24 * dp, 24 * dp);
 
-        ImageView imagen = new ImageView(this);
+        ImageView fondo = new ImageView(this);
         int id = getResources().getIdentifier("splash", "drawable", getPackageName());
         if (id != 0) {
-            imagen.setImageResource(id);
-            imagen.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            fondo.setImageResource(id);
+            fondo.setScaleType(ImageView.ScaleType.CENTER_CROP);
         }
-        raiz.addView(imagen, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1.0f));
+        raiz.addView(fondo, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        LinearLayout panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setGravity(Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        panel.setPadding(24 * dp, 24 * dp, 24 * dp, 24 * dp);
 
         TextView estado = new TextView(this);
         estado.setText("Cargando aplicación...");
@@ -62,7 +64,7 @@ public class SplashActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lpEstado.topMargin = 16 * dp;
         lpEstado.bottomMargin = 10 * dp;
-        raiz.addView(estado, lpEstado);
+        panel.addView(estado, lpEstado);
 
         GradientDrawable riel = new GradientDrawable();
         riel.setCornerRadius(10 * dp);
@@ -77,8 +79,11 @@ public class SplashActivity extends Activity {
         progreso.setProgressDrawable(relleno);
         contenedor.addView(progreso, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 16 * dp));
-        raiz.addView(contenedor, new LinearLayout.LayoutParams(
+        panel.addView(contenedor, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 16 * dp));
+
+        raiz.addView(panel, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         setContentView(raiz);
 
@@ -92,11 +97,14 @@ public class SplashActivity extends Activity {
                 relleno.setFase(animation.getAnimatedFraction());
             }
         });
+        relleno.preparar(300 * dp, 16 * dp, 10 * dp);
+        animator.start();
         contenedor.post(new Runnable() {
             @Override
             public void run() {
-                relleno.preparar(contenedor.getWidth() > 0 ? contenedor.getWidth() : 300 * dp, 16 * dp, 10 * dp);
-                animator.start();
+                if (contenedor.getWidth() > 0) {
+                    relleno.preparar(contenedor.getWidth(), 16 * dp, 10 * dp);
+                }
             }
         });
 

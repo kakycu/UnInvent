@@ -25,12 +25,12 @@ public class Db extends SQLiteOpenHelper {
     private static final String CREATE_CUSTOMERS = "CREATE TABLE IF NOT EXISTS customers (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,phone TEXT,note TEXT,created_at TEXT NOT NULL DEFAULT '')";
     private static final String CREATE_DEBTS = "CREATE TABLE IF NOT EXISTS debts (id INTEGER PRIMARY KEY AUTOINCREMENT,customer_id INTEGER NOT NULL DEFAULT 0,customer_name TEXT NOT NULL,group_id INTEGER NOT NULL DEFAULT 0,date TEXT NOT NULL,due_date TEXT,amount REAL NOT NULL DEFAULT 0,note TEXT,created_at TEXT NOT NULL DEFAULT '')";
     private static final String CREATE_DEBT_PAYMENTS = "CREATE TABLE IF NOT EXISTS debt_payments (id INTEGER PRIMARY KEY AUTOINCREMENT,debt_id INTEGER NOT NULL,amount REAL NOT NULL DEFAULT 0,date TEXT NOT NULL,note TEXT,created_at TEXT NOT NULL DEFAULT '')";
-    private static final String CREATE_PRODUCTS = "CREATE TABLE IF NOT EXISTS products (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,category TEXT,cost REAL NOT NULL DEFAULT 0,price REAL NOT NULL DEFAULT 0,stock REAL NOT NULL DEFAULT 0,min_stock REAL NOT NULL DEFAULT 0,created_at TEXT NOT NULL DEFAULT '')";
+    private static final String CREATE_PRODUCTS = "CREATE TABLE IF NOT EXISTS products (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,category TEXT,cost REAL NOT NULL DEFAULT 0,price REAL NOT NULL DEFAULT 0,stock REAL NOT NULL DEFAULT 0,min_stock REAL NOT NULL DEFAULT 0,barcode TEXT,expiry_date TEXT,created_at TEXT NOT NULL DEFAULT '')";
     private static final String CREATE_SALES = "CREATE TABLE IF NOT EXISTS sales (id INTEGER PRIMARY KEY AUTOINCREMENT,product_id INTEGER,product_name TEXT,qty REAL NOT NULL,unit_price REAL NOT NULL,unit_cost REAL NOT NULL,total REAL NOT NULL,profit REAL NOT NULL,date TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT '',group_id INTEGER NOT NULL DEFAULT 0,payment TEXT NOT NULL DEFAULT 'efectivo')";
     private static final String DEBT_SELECT = "SELECT d.id, d.customer_id, d.customer_name, d.group_id, d.date, IFNULL(d.due_date,''), d.amount, IFNULL((SELECT SUM(p.amount) FROM debt_payments p WHERE p.debt_id=d.id),0) AS paid, IFNULL(d.note,'') FROM debts d ";
     private static final String NAME = "uniinvent.db";
     public static final String DEFAULT_WA_MESSAGE = "¡Hola!\n\nSomos {negocio}.\nDirección: {direccion}\nTeléfono: {telefono}\nCorreo: {correo}\nWhatsApp: {whatsapp}\n\n¡Gracias por tu preferencia!";
-    private static final int VERSION = 4;
+    private static final int VERSION = 5;
     private static Db instance;
     private final SharedPreferences prefs;
 
@@ -125,6 +125,10 @@ public class Db extends SQLiteOpenHelper {
             sQLiteDatabase.execSQL("CREATE INDEX IF NOT EXISTS idx_debts_customer ON debts(customer_id)");
             sQLiteDatabase.execSQL("CREATE INDEX IF NOT EXISTS idx_payments_debt ON debt_payments(debt_id)");
         }
+        if (i < 5) {
+            try { sQLiteDatabase.execSQL("ALTER TABLE products ADD COLUMN barcode TEXT"); } catch (Exception ignored) {}
+            try { sQLiteDatabase.execSQL("ALTER TABLE products ADD COLUMN expiry_date TEXT"); } catch (Exception ignored) {}
+        }
         if (i < 4) {
             String[] tables = {"products", "categories", "customers", "sales", "debts", "debt_payments"};
             for (String table : tables) {
@@ -141,6 +145,8 @@ public class Db extends SQLiteOpenHelper {
         public double stock;
         public String name = "";
         public String category = "";
+        public String barcode = "";
+        public String expiryDate = "";
 
         public boolean isLow(double d) {
             double d2 = this.minStock;
@@ -365,6 +371,16 @@ public class Db extends SQLiteOpenHelper {
         product.price = cursor.getDouble(cursor.getColumnIndexOrThrow("price"));
         product.stock = cursor.getDouble(cursor.getColumnIndexOrThrow("stock"));
         product.minStock = cursor.getDouble(cursor.getColumnIndexOrThrow("min_stock"));
+        int barcodeIndex = cursor.getColumnIndex("barcode");
+        if (barcodeIndex >= 0) {
+            String barcode = cursor.getString(barcodeIndex);
+            product.barcode = barcode == null ? "" : barcode;
+        }
+        int expiryIndex = cursor.getColumnIndex("expiry_date");
+        if (expiryIndex >= 0) {
+            String expiry = cursor.getString(expiryIndex);
+            product.expiryDate = expiry == null ? "" : expiry;
+        }
         return product;
     }
 
@@ -376,6 +392,8 @@ public class Db extends SQLiteOpenHelper {
         contentValues.put("price", Double.valueOf(product.price));
         contentValues.put("stock", Double.valueOf(product.stock));
         contentValues.put("min_stock", Double.valueOf(product.minStock));
+        contentValues.put("barcode", product.barcode == null ? "" : product.barcode.trim());
+        contentValues.put("expiry_date", product.expiryDate == null ? "" : product.expiryDate.trim());
         contentValues.put("created_at", nowText());
         return getWritableDatabase().insert("products", null, contentValues);
     }
@@ -388,6 +406,8 @@ public class Db extends SQLiteOpenHelper {
         contentValues.put("price", Double.valueOf(product.price));
         contentValues.put("stock", Double.valueOf(product.stock));
         contentValues.put("min_stock", Double.valueOf(product.minStock));
+        contentValues.put("barcode", product.barcode == null ? "" : product.barcode.trim());
+        contentValues.put("expiry_date", product.expiryDate == null ? "" : product.expiryDate.trim());
         getWritableDatabase().update("products", contentValues, "id=?", new String[]{String.valueOf(product.id)});
     }
 
