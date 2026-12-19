@@ -4,7 +4,7 @@
 
 UnInvent es una aplicación ligera, veloz y totalmente offline que transforma tu teléfono en el centro de mando de tu negocio: productos, existencias, ventas diarias, ganancias y recuperación de la inversión, todo concentrado en una sola pantalla.
 
-Desarrollada por **UnicornioSoftware**. Copyright © 2026 UnicornioSoftware. Todos los derechos reservados.
+Desarrollada por **Kaky-Franklyn Ramos Lamadrid**. Copyright © 2026 UnicornioSoftware. Todos los derechos reservados.
 
 ## Lo que puedes hacer
 

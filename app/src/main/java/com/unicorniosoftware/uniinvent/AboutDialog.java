@@ -1,0 +1,329 @@
+package com.unicorniosoftware.uniinvent;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.GradientDrawable;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.StyleSpan;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.animation.DecelerateInterpolator;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+/**
+ * Modal "Acerca de" con el estilo de ventana de Windows 11.
+ * Replica el diseno HTML con vistas nativas y respeta el tema claro/oscuro.
+ */
+final class AboutDialog {
+
+    private AboutDialog() { }
+
+    static void show(final Activity activity) {
+        boolean dark = Ui.isDark(activity);
+
+        int cardBg = dark ? 0xFF202020 : 0xFFFFFFFF;
+        int textColor = dark ? 0xFFFFFFFF : 0xFF1F2937;
+        int captionColor = dark ? 0xFFE6E6E6 : 0xFF202020;
+        int secondary = dark ? 0xFFCFCFCF : 0xFF43474E;
+        int dim = dark ? 0xFF9A9A9A : 0xFF6B7280;
+        int descColor = dark ? 0xFFC8C8C8 : 0xFF3F4650;
+        int divider = dark ? 0x12FFFFFF : 0x14000000;
+        int devBoxBg = dark ? 0xFF2A2A2A : 0xFFF3F4F6;
+        int devBoxBorder = dark ? 0x0FFFFFFF : 0x14000000;
+        int secondaryBtnBg = dark ? 0xFF2D2D2D : 0xFFE9EDF2;
+        int secondaryBtnBorder = dark ? 0x14FFFFFF : 0x1A000000;
+        int windowBorder = dark ? 0x14FFFFFF : 0x1A000000;
+        final int blue = 0xFF2B7FFF;
+
+        final AlertDialog dialog = new AlertDialog.Builder(activity).create();
+
+        FrameLayout card = new FrameLayout(activity);
+        GradientDrawable cardBgDrawable = new GradientDrawable();
+        cardBgDrawable.setColor(cardBg);
+        cardBgDrawable.setCornerRadius(Ui.dp(activity, 8));
+        cardBgDrawable.setStroke(1, windowBorder);
+        card.setBackground(cardBgDrawable);
+        card.setClipToOutline(true);
+        card.setOutlineProvider(android.view.ViewOutlineProvider.BACKGROUND);
+
+        LinearLayout window = new LinearLayout(activity);
+        window.setOrientation(LinearLayout.VERTICAL);
+        card.addView(window, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        // ==================== CAPTION BAR ====================
+        LinearLayout caption = new LinearLayout(activity);
+        caption.setOrientation(LinearLayout.HORIZONTAL);
+        caption.setGravity(Gravity.CENTER_VERTICAL);
+        caption.setPadding(Ui.dp(activity, 14), 0, 0, 0);
+        LinearLayout.LayoutParams lpCaption = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(activity, 40));
+        window.addView(caption, lpCaption);
+
+        TextView captionTitle = new TextView(activity);
+        captionTitle.setText("UnInvent® v" + License.version(activity)
+                + " Compilación " + AppUpdater.CURRENT_BUILD);
+        captionTitle.setTextSize(12.5f);
+        captionTitle.setTextColor(captionColor);
+        captionTitle.setSingleLine(true);
+        captionTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        LinearLayout.LayoutParams lpCaptionTitle = new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        caption.addView(captionTitle, lpCaptionTitle);
+
+        TextView btnX = new TextView(activity);
+        btnX.setText("\uf00d");
+        btnX.setTypeface(Ui.fa(activity));
+        btnX.setTextSize(12f);
+        btnX.setTextColor(captionColor);
+        btnX.setGravity(Gravity.CENTER);
+        btnX.setClickable(true);
+        btnX.setBackgroundColor(Color.TRANSPARENT);
+        caption.addView(btnX, new LinearLayout.LayoutParams(
+                Ui.dp(activity, 46), ViewGroup.LayoutParams.MATCH_PARENT));
+
+        // ==================== CONTENT ====================
+        LinearLayout content = new LinearLayout(activity);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(Ui.dp(activity, 24), Ui.dp(activity, 20),
+                Ui.dp(activity, 24), Ui.dp(activity, 24));
+        window.addView(content, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        // Header: icono + nombre + version
+        LinearLayout header = new LinearLayout(activity);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams lpHeader = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpHeader.bottomMargin = Ui.dp(activity, 16);
+        content.addView(header, lpHeader);
+
+        FrameLayout iconBox = new FrameLayout(activity);
+        GradientDrawable iconBg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                new int[]{0xFF2B7FFF, 0xFF1A5FD4});
+        iconBg.setCornerRadius(Ui.dp(activity, 10));
+        iconBox.setBackground(iconBg);
+        TextView iconText = new TextView(activity);
+        iconText.setText("\uf1b3");
+        iconText.setTypeface(Ui.fa(activity));
+        iconText.setTextSize(22f);
+        iconText.setTextColor(0xFFFFFFFF);
+        iconText.setGravity(Gravity.CENTER);
+        iconBox.addView(iconText, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        LinearLayout.LayoutParams lpIcon = new LinearLayout.LayoutParams(
+                Ui.dp(activity, 48), Ui.dp(activity, 48));
+        lpIcon.rightMargin = Ui.dp(activity, 14);
+        header.addView(iconBox, lpIcon);
+
+        LinearLayout titleGroup = new LinearLayout(activity);
+        titleGroup.setOrientation(LinearLayout.VERTICAL);
+        TextView appName = new TextView(activity);
+        appName.setText("UnInvent®");
+        appName.setTextSize(18f);
+        appName.setTypeface(null, Typeface.BOLD);
+        appName.setTextColor(textColor);
+        titleGroup.addView(appName);
+        TextView appVersion = new TextView(activity);
+        appVersion.setText("Versión " + License.version(activity)
+                + " · Compilación " + AppUpdater.CURRENT_BUILD);
+        appVersion.setTextSize(11.5f);
+        appVersion.setTextColor(dim);
+        LinearLayout.LayoutParams lpVer = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpVer.topMargin = Ui.dp(activity, 2);
+        titleGroup.addView(appVersion, lpVer);
+        header.addView(titleGroup, new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        // Separador
+        content.addView(divider(activity, divider), dividerParams(activity, 16, 16));
+
+        // Autor
+        LinearLayout authorRow = new LinearLayout(activity);
+        authorRow.setOrientation(LinearLayout.HORIZONTAL);
+        authorRow.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams lpAuthor = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpAuthor.bottomMargin = Ui.dp(activity, 14);
+        content.addView(authorRow, lpAuthor);
+        TextView authorLabel = new TextView(activity);
+        authorLabel.setText("Autor:");
+        authorLabel.setTextSize(12.5f);
+        authorLabel.setTextColor(dim);
+        LinearLayout.LayoutParams lpAuthorLabel = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpAuthorLabel.rightMargin = Ui.dp(activity, 8);
+        authorRow.addView(authorLabel, lpAuthorLabel);
+        TextView authorName = new TextView(activity);
+        authorName.setText("Unicornio Software Cuba ®");
+        authorName.setTextSize(12.5f);
+        authorName.setTextColor(secondary);
+        authorRow.addView(authorName, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        // Descripcion
+        SpannableString desc = new SpannableString(
+                "UnInvent® es una aplicación ligera, veloz y totalmente offline que transforma tu "
+                + "teléfono en el centro de mando de tu negocio: productos, existencias, ventas "
+                + "diarias, ganancias y recuperación de la inversión, todo concentrado en una sola "
+                + "pantalla.");
+        desc.setSpan(new StyleSpan(Typeface.BOLD), 0, "UnInvent®".length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        TextView descView = new TextView(activity);
+        descView.setText(desc);
+        descView.setTextSize(12.5f);
+        descView.setTextColor(descColor);
+        descView.setLineSpacing(0, 1.65f);
+        LinearLayout.LayoutParams lpDesc = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpDesc.bottomMargin = Ui.dp(activity, 16);
+        content.addView(descView, lpDesc);
+
+        // Caja de desarrollador
+        LinearLayout devBox = new LinearLayout(activity);
+        devBox.setOrientation(LinearLayout.VERTICAL);
+        devBox.setPadding(Ui.dp(activity, 14), Ui.dp(activity, 12),
+                Ui.dp(activity, 14), Ui.dp(activity, 12));
+        devBox.setBackground(createBox(activity, devBoxBg, devBoxBorder, 6));
+        TextView devLine = new TextView(activity);
+        SpannableString devText = new SpannableString(
+                "Desarrollada por Kaky-Franklyn Ramos Lamadrid");
+        devText.setSpan(new StyleSpan(Typeface.BOLD), "Desarrollada por ".length(), devText.length(),
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        devLine.setText(devText);
+        devLine.setTextSize(12f);
+        devLine.setTextColor(dark ? 0xFFB8B8B8 : 0xFF3F4650);
+        devLine.setLineSpacing(0, 1.6f);
+        devBox.addView(devLine);
+        TextView copyright = new TextView(activity);
+        copyright.setText("Copyright © 2026 UnicornioSoftware. Todos los derechos reservados.");
+        copyright.setTextSize(11.5f);
+        copyright.setTextColor(dim);
+        LinearLayout.LayoutParams lpCopy = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpCopy.topMargin = Ui.dp(activity, 4);
+        devBox.addView(copyright, lpCopy);
+        content.addView(devBox, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        // ==================== FOOTER ====================
+        LinearLayout footer = new LinearLayout(activity);
+        footer.setOrientation(LinearLayout.VERTICAL);
+        footer.setPadding(Ui.dp(activity, 24), 0, Ui.dp(activity, 24), Ui.dp(activity, 20));
+        window.addView(footer, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        footer.addView(divider(activity, divider), dividerParams(activity, 0, 16));
+
+        LinearLayout buttons = new LinearLayout(activity);
+        buttons.setOrientation(LinearLayout.HORIZONTAL);
+        buttons.setGravity(Gravity.END);
+        footer.addView(buttons, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        TextView btnUpdate = button(activity, "\uf002  Buscar Actualizaciones",
+                secondaryBtnBg, secondaryBtnBorder, textColor, false);
+        LinearLayout.LayoutParams lpUpd = new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        lpUpd.rightMargin = Ui.dp(activity, 10);
+        buttons.addView(btnUpdate, lpUpd);
+
+        TextView btnClose = button(activity, "\uf011  Cerrar", blue, blue, 0xFFFFFFFF, true);
+        buttons.addView(btnClose, new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        // ==================== ACCIONES ====================
+        View.OnClickListener close = new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                try { dialog.dismiss(); } catch (Exception ignored) { }
+            }
+        };
+        btnX.setOnClickListener(close);
+        btnClose.setOnClickListener(close);
+        btnUpdate.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                try { dialog.dismiss(); } catch (Exception ignored) { }
+                AppUpdater.check(activity);
+            }
+        });
+
+        dialog.setView(card);
+        dialog.setCancelable(true);
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            dialog.getWindow().setDimAmount(0.60f);
+        }
+        dialog.show();
+        if (dialog.getWindow() != null) {
+            int ancho = Math.min(Ui.dp(activity, 560),
+                    activity.getResources().getDisplayMetrics().widthPixels - Ui.dp(activity, 32));
+            dialog.getWindow().setLayout(ancho, ViewGroup.LayoutParams.WRAP_CONTENT);
+        }
+
+        // Animacion de entrada (windowIn)
+        card.setAlpha(0f);
+        card.setScaleX(0.96f);
+        card.setScaleY(0.96f);
+        card.setTranslationY(Ui.dp(activity, 8));
+        card.animate().alpha(1f).scaleX(1f).scaleY(1f).translationY(0f)
+                .setDuration(250).setInterpolator(new DecelerateInterpolator()).start();
+    }
+
+    private static View divider(Activity activity, int color) {
+        View view = new View(activity);
+        view.setBackgroundColor(color);
+        return view;
+    }
+
+    private static LinearLayout.LayoutParams dividerParams(Activity activity, int marginTopDp, int marginBottomDp) {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, Ui.dp(activity, 1)));
+        lp.topMargin = Ui.dp(activity, marginTopDp);
+        lp.bottomMargin = Ui.dp(activity, marginBottomDp);
+        return lp;
+    }
+
+    private static GradientDrawable createBox(Activity activity, int bg, int border, int radiusDp) {
+        GradientDrawable gd = new GradientDrawable();
+        gd.setColor(bg);
+        gd.setCornerRadius(Ui.dp(activity, radiusDp));
+        gd.setStroke(1, border);
+        return gd;
+    }
+
+    private static TextView button(Activity activity, String text, int bg, int border,
+            int textColor, boolean filled) {
+        TextView btn = new TextView(activity);
+        btn.setText(text);
+        btn.setTypeface(Ui.fa(activity));
+        btn.setTextSize(12.5f);
+        btn.setTextColor(textColor);
+        btn.setGravity(Gravity.CENTER);
+        btn.setPadding(Ui.dp(activity, 16), Ui.dp(activity, 9),
+                Ui.dp(activity, 16), Ui.dp(activity, 9));
+        btn.setSingleLine(true);
+        if (filled) {
+            GradientDrawable gd = new GradientDrawable();
+            gd.setColor(bg);
+            gd.setCornerRadius(Ui.dp(activity, 5));
+            gd.setStroke(1, border);
+            btn.setBackground(gd);
+        } else {
+            GradientDrawable gd = new GradientDrawable();
+            gd.setColor(bg);
+            gd.setCornerRadius(Ui.dp(activity, 5));
+            gd.setStroke(1, border);
+            btn.setBackground(gd);
+        }
+        return btn;
+    }
+}

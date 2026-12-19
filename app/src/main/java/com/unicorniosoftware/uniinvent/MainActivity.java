@@ -322,17 +322,7 @@ public class MainActivity extends Activity {
     }
 
     public void showAbout() {
-        String summary = "UnInvent ayuda a gestionar inventario, ventas, deudas y clientes de un negocio. " +
-                "Guarda los datos localmente en el dispositivo y permite exportar e importar CSV.";
-        Ui.builder(this).setTitle("Sobre UnInvent® v" + License.version(this))
-                .setMessage("UnInvent® " + License.version(this) + " (Compilación " + AppUpdater.CURRENT_BUILD + ")\n\nAutor: UnicornioSoftware\n\n" + summary)
-                .setPositiveButton("Buscar actualizaciones", new android.content.DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(android.content.DialogInterface dialogInterface, int i) {
-                        AppUpdater.check(MainActivity.this);
-                    }
-                })
-                .setNegativeButton("Cerrar", (android.content.DialogInterface.OnClickListener) null).show();
+        AboutDialog.show(this);
     }
 
     private void scrollCurrent(boolean toTop) {
