@@ -28,7 +28,7 @@ import java.util.regex.Pattern;
 public final class AppUpdater {
     private static final String PREFS = "uniinvent_prefs";
     private static final String KEY_BUILD = "installed_build";
-    public static final int CURRENT_BUILD = 5;
+    public static final int CURRENT_BUILD = 6;
 
     private AppUpdater() {
     }

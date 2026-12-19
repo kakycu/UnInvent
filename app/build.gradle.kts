@@ -10,8 +10,8 @@ android {
         applicationId = "com.unicorniosoftware.uniinvent"
         minSdk = 21
         targetSdk = 30
-        versionCode = 103
-        versionName = "1.0.3"
+        versionCode = 104
+        versionName = "1.0.4"
     }
 
     signingConfigs {
