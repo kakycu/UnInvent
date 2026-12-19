@@ -21,16 +21,16 @@ import java.util.Map;
 
 /* JADX INFO: loaded from: classes.dex */
 public class Db extends SQLiteOpenHelper {
-    private static final String CREATE_CATEGORIES = "CREATE TABLE IF NOT EXISTS categories (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,cost REAL NOT NULL DEFAULT 0,price REAL NOT NULL DEFAULT 0,created_at INTEGER NOT NULL DEFAULT 0)";
-    private static final String CREATE_CUSTOMERS = "CREATE TABLE IF NOT EXISTS customers (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,phone TEXT,note TEXT,created_at INTEGER NOT NULL DEFAULT 0)";
-    private static final String CREATE_DEBTS = "CREATE TABLE IF NOT EXISTS debts (id INTEGER PRIMARY KEY AUTOINCREMENT,customer_id INTEGER NOT NULL DEFAULT 0,customer_name TEXT NOT NULL,group_id INTEGER NOT NULL DEFAULT 0,date TEXT NOT NULL,due_date TEXT,amount REAL NOT NULL DEFAULT 0,note TEXT,created_at INTEGER NOT NULL DEFAULT 0)";
-    private static final String CREATE_DEBT_PAYMENTS = "CREATE TABLE IF NOT EXISTS debt_payments (id INTEGER PRIMARY KEY AUTOINCREMENT,debt_id INTEGER NOT NULL,amount REAL NOT NULL DEFAULT 0,date TEXT NOT NULL,note TEXT,created_at INTEGER NOT NULL DEFAULT 0)";
-    private static final String CREATE_PRODUCTS = "CREATE TABLE IF NOT EXISTS products (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,category TEXT,cost REAL NOT NULL DEFAULT 0,price REAL NOT NULL DEFAULT 0,stock REAL NOT NULL DEFAULT 0,min_stock REAL NOT NULL DEFAULT 0,created_at INTEGER NOT NULL DEFAULT 0)";
-    private static final String CREATE_SALES = "CREATE TABLE IF NOT EXISTS sales (id INTEGER PRIMARY KEY AUTOINCREMENT,product_id INTEGER,product_name TEXT,qty REAL NOT NULL,unit_price REAL NOT NULL,unit_cost REAL NOT NULL,total REAL NOT NULL,profit REAL NOT NULL,date TEXT NOT NULL,created_at INTEGER NOT NULL DEFAULT 0,group_id INTEGER NOT NULL DEFAULT 0,payment TEXT NOT NULL DEFAULT 'efectivo')";
+    private static final String CREATE_CATEGORIES = "CREATE TABLE IF NOT EXISTS categories (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,cost REAL NOT NULL DEFAULT 0,price REAL NOT NULL DEFAULT 0,created_at TEXT NOT NULL DEFAULT '')";
+    private static final String CREATE_CUSTOMERS = "CREATE TABLE IF NOT EXISTS customers (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,phone TEXT,note TEXT,created_at TEXT NOT NULL DEFAULT '')";
+    private static final String CREATE_DEBTS = "CREATE TABLE IF NOT EXISTS debts (id INTEGER PRIMARY KEY AUTOINCREMENT,customer_id INTEGER NOT NULL DEFAULT 0,customer_name TEXT NOT NULL,group_id INTEGER NOT NULL DEFAULT 0,date TEXT NOT NULL,due_date TEXT,amount REAL NOT NULL DEFAULT 0,note TEXT,created_at TEXT NOT NULL DEFAULT '')";
+    private static final String CREATE_DEBT_PAYMENTS = "CREATE TABLE IF NOT EXISTS debt_payments (id INTEGER PRIMARY KEY AUTOINCREMENT,debt_id INTEGER NOT NULL,amount REAL NOT NULL DEFAULT 0,date TEXT NOT NULL,note TEXT,created_at TEXT NOT NULL DEFAULT '')";
+    private static final String CREATE_PRODUCTS = "CREATE TABLE IF NOT EXISTS products (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,category TEXT,cost REAL NOT NULL DEFAULT 0,price REAL NOT NULL DEFAULT 0,stock REAL NOT NULL DEFAULT 0,min_stock REAL NOT NULL DEFAULT 0,created_at TEXT NOT NULL DEFAULT '')";
+    private static final String CREATE_SALES = "CREATE TABLE IF NOT EXISTS sales (id INTEGER PRIMARY KEY AUTOINCREMENT,product_id INTEGER,product_name TEXT,qty REAL NOT NULL,unit_price REAL NOT NULL,unit_cost REAL NOT NULL,total REAL NOT NULL,profit REAL NOT NULL,date TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT '',group_id INTEGER NOT NULL DEFAULT 0,payment TEXT NOT NULL DEFAULT 'efectivo')";
     private static final String DEBT_SELECT = "SELECT d.id, d.customer_id, d.customer_name, d.group_id, d.date, IFNULL(d.due_date,''), d.amount, IFNULL((SELECT SUM(p.amount) FROM debt_payments p WHERE p.debt_id=d.id),0) AS paid, IFNULL(d.note,'') FROM debts d ";
     private static final String NAME = "uniinvent.db";
     public static final String DEFAULT_WA_MESSAGE = "¡Hola!\n\nSomos {negocio}.\nDirección: {direccion}\nTeléfono: {telefono}\nCorreo: {correo}\nWhatsApp: {whatsapp}\n\n¡Gracias por tu preferencia!";
-    private static final int VERSION = 3;
+    private static final int VERSION = 4;
     private static Db instance;
     private final SharedPreferences prefs;
 
@@ -114,9 +114,9 @@ public class Db extends SQLiteOpenHelper {
     public void onUpgrade(SQLiteDatabase sQLiteDatabase, int i, int i2) {
         if (i < 2) {
             sQLiteDatabase.execSQL(CREATE_CATEGORIES);
-            sQLiteDatabase.execSQL("INSERT INTO categories (name, cost, price, created_at) SELECT TRIM(category), MAX(cost), MAX(price), 0 FROM products WHERE TRIM(IFNULL(category,'')) <> '' GROUP BY TRIM(category) COLLATE NOCASE");
+            sQLiteDatabase.execSQL("INSERT INTO categories (name, cost, price, created_at) SELECT TRIM(category), MAX(cost), MAX(price), strftime('%Y-%m-%d %H:%M:%S','now','localtime') FROM products WHERE TRIM(IFNULL(category,'')) <> '' GROUP BY TRIM(category) COLLATE NOCASE");
         }
-        if (i < VERSION) {
+        if (i < 3) {
             sQLiteDatabase.execSQL("ALTER TABLE sales ADD COLUMN group_id INTEGER NOT NULL DEFAULT 0");
             sQLiteDatabase.execSQL("ALTER TABLE sales ADD COLUMN payment TEXT NOT NULL DEFAULT 'efectivo'");
             sQLiteDatabase.execSQL(CREATE_CUSTOMERS);
@@ -124,6 +124,12 @@ public class Db extends SQLiteOpenHelper {
             sQLiteDatabase.execSQL(CREATE_DEBT_PAYMENTS);
             sQLiteDatabase.execSQL("CREATE INDEX IF NOT EXISTS idx_debts_customer ON debts(customer_id)");
             sQLiteDatabase.execSQL("CREATE INDEX IF NOT EXISTS idx_payments_debt ON debt_payments(debt_id)");
+        }
+        if (i < 4) {
+            String[] tables = {"products", "categories", "customers", "sales", "debts", "debt_payments"};
+            for (String table : tables) {
+                sQLiteDatabase.execSQL("UPDATE " + table + " SET created_at = strftime('%Y-%m-%d %H:%M:%S', created_at/1000, 'unixepoch', 'localtime') WHERE created_at > 0 AND typeof(created_at) IN ('integer','real')");
+            }
         }
     }
 
@@ -370,7 +376,7 @@ public class Db extends SQLiteOpenHelper {
         contentValues.put("price", Double.valueOf(product.price));
         contentValues.put("stock", Double.valueOf(product.stock));
         contentValues.put("min_stock", Double.valueOf(product.minStock));
-        contentValues.put("created_at", Long.valueOf(System.currentTimeMillis()));
+        contentValues.put("created_at", nowText());
         return getWritableDatabase().insert("products", null, contentValues);
     }
 
@@ -482,7 +488,7 @@ public class Db extends SQLiteOpenHelper {
         contentValues.put("name", category.name.trim());
         contentValues.put("cost", Double.valueOf(category.cost));
         contentValues.put("price", Double.valueOf(category.price));
-        contentValues.put("created_at", Long.valueOf(System.currentTimeMillis()));
+        contentValues.put("created_at", nowText());
         return getWritableDatabase().insert("categories", null, contentValues);
     }
 
@@ -626,7 +632,7 @@ public class Db extends SQLiteOpenHelper {
                 contentValues.put("total", Double.valueOf(dRound2));
                 contentValues.put("profit", Double.valueOf(dRound3));
                 contentValues.put("date", str7);
-                contentValues.put("created_at", Long.valueOf(System.currentTimeMillis()));
+                contentValues.put("created_at", nowText());
                 contentValues.put("group_id", Long.valueOf(jNextGroupId));
                 contentValues.put("payment", zEquals ? "fiado" : "efectivo");
                 writableDatabase.insert("sales", null, contentValues);
@@ -715,7 +721,7 @@ public class Db extends SQLiteOpenHelper {
         sale.total = cursor.getDouble(cursor.getColumnIndexOrThrow("total"));
         sale.profit = cursor.getDouble(cursor.getColumnIndexOrThrow("profit"));
         sale.date = cursor.getString(cursor.getColumnIndexOrThrow("date"));
-        sale.createdAt = cursor.getLong(cursor.getColumnIndexOrThrow("created_at"));
+        sale.createdAt = millisTime(cursor.getString(cursor.getColumnIndexOrThrow("created_at")));
         int columnIndex = cursor.getColumnIndex("group_id");
         sale.groupId = columnIndex >= 0 ? cursor.getLong(columnIndex) : 0L;
         int columnIndex2 = cursor.getColumnIndex("payment");
@@ -826,7 +832,7 @@ public class Db extends SQLiteOpenHelper {
     public double[] totalsForDate(String str) {
         Cursor cursorRawQuery = getReadableDatabase().rawQuery("SELECT COUNT(*), IFNULL(SUM(total),0), IFNULL(SUM(profit),0), IFNULL(SUM(qty),0), IFNULL(SUM(unit_cost*qty),0) FROM sales WHERE date=?", new String[]{str});
         try {
-            return cursorRawQuery.moveToFirst() ? new double[]{cursorRawQuery.getDouble(0), cursorRawQuery.getDouble(1), cursorRawQuery.getDouble(2), cursorRawQuery.getDouble(VERSION), cursorRawQuery.getDouble(4)} : new double[]{0.0d, 0.0d, 0.0d, 0.0d, 0.0d};
+            return cursorRawQuery.moveToFirst() ? new double[]{cursorRawQuery.getDouble(0), cursorRawQuery.getDouble(1), cursorRawQuery.getDouble(2), cursorRawQuery.getDouble(3), cursorRawQuery.getDouble(4)} : new double[]{0.0d, 0.0d, 0.0d, 0.0d, 0.0d};
         } finally {
             cursorRawQuery.close();
         }
@@ -835,7 +841,7 @@ public class Db extends SQLiteOpenHelper {
     public double[] totalsAll() {
         Cursor cursorRawQuery = getReadableDatabase().rawQuery("SELECT COUNT(*), IFNULL(SUM(total),0), IFNULL(SUM(profit),0), IFNULL(SUM(qty),0), IFNULL(SUM(unit_cost*qty),0) FROM sales", null);
         try {
-            return cursorRawQuery.moveToFirst() ? new double[]{cursorRawQuery.getDouble(0), cursorRawQuery.getDouble(1), cursorRawQuery.getDouble(2), cursorRawQuery.getDouble(VERSION), cursorRawQuery.getDouble(4)} : new double[]{0.0d, 0.0d, 0.0d, 0.0d, 0.0d};
+            return cursorRawQuery.moveToFirst() ? new double[]{cursorRawQuery.getDouble(0), cursorRawQuery.getDouble(1), cursorRawQuery.getDouble(2), cursorRawQuery.getDouble(3), cursorRawQuery.getDouble(4)} : new double[]{0.0d, 0.0d, 0.0d, 0.0d, 0.0d};
         } finally {
             cursorRawQuery.close();
         }
@@ -849,7 +855,7 @@ public class Db extends SQLiteOpenHelper {
                 DayStat dayStat = new DayStat();
                 dayStat.count = cursorRawQuery.getInt(1);
                 dayStat.revenue = cursorRawQuery.getDouble(2);
-                dayStat.profit = cursorRawQuery.getDouble(VERSION);
+                dayStat.profit = cursorRawQuery.getDouble(3);
                 map.put(cursorRawQuery.getString(0), dayStat);
             } catch (Throwable th) {
                 cursorRawQuery.close();
@@ -863,7 +869,7 @@ public class Db extends SQLiteOpenHelper {
     public double[] totalsForMonth(String str) {
         Cursor cursorRawQuery = getReadableDatabase().rawQuery("SELECT COUNT(*), IFNULL(SUM(total),0), IFNULL(SUM(profit),0), IFNULL(SUM(qty),0), IFNULL(SUM(unit_cost*qty),0) FROM sales WHERE date LIKE ?", new String[]{str + "-%"});
         try {
-            return cursorRawQuery.moveToFirst() ? new double[]{cursorRawQuery.getDouble(0), cursorRawQuery.getDouble(1), cursorRawQuery.getDouble(2), cursorRawQuery.getDouble(VERSION), cursorRawQuery.getDouble(4)} : new double[]{0.0d, 0.0d, 0.0d, 0.0d, 0.0d};
+            return cursorRawQuery.moveToFirst() ? new double[]{cursorRawQuery.getDouble(0), cursorRawQuery.getDouble(1), cursorRawQuery.getDouble(2), cursorRawQuery.getDouble(3), cursorRawQuery.getDouble(4)} : new double[]{0.0d, 0.0d, 0.0d, 0.0d, 0.0d};
         } finally {
             cursorRawQuery.close();
         }
@@ -919,7 +925,7 @@ public class Db extends SQLiteOpenHelper {
                 customer.id = cursorRawQuery.getLong(0);
                 customer.name = cursorRawQuery.getString(1);
                 customer.phone = cursorRawQuery.getString(2);
-                customer.note = cursorRawQuery.getString(VERSION);
+                customer.note = cursorRawQuery.getString(3);
                 customer.balance = round2(cursorRawQuery.getDouble(4) - cursorRawQuery.getDouble(5));
                 customer.openDebts = cursorRawQuery.getInt(6);
                 arrayList.add(customer);
@@ -940,7 +946,7 @@ public class Db extends SQLiteOpenHelper {
                 customer.id = cursorRawQuery.getLong(0);
                 customer.name = cursorRawQuery.getString(1);
                 customer.phone = cursorRawQuery.getString(2);
-                customer.note = cursorRawQuery.getString(VERSION);
+                customer.note = cursorRawQuery.getString(3);
                 return customer;
             }
             return null;
@@ -978,7 +984,7 @@ public class Db extends SQLiteOpenHelper {
             contentValues.put("name", strTrim);
             contentValues.put("phone", "");
             contentValues.put("note", "");
-            contentValues.put("created_at", Long.valueOf(System.currentTimeMillis()));
+            contentValues.put("created_at", nowText());
             return sQLiteDatabase.insert("customers", null, contentValues);
         } catch (Throwable th) {
             cursorRawQuery.close();
@@ -999,7 +1005,7 @@ public class Db extends SQLiteOpenHelper {
         contentValues.put("name", strTrim);
         contentValues.put("phone", customer.phone == null ? "" : customer.phone.trim());
         contentValues.put("note", customer.note != null ? customer.note.trim() : "");
-        contentValues.put("created_at", Long.valueOf(System.currentTimeMillis()));
+        contentValues.put("created_at", nowText());
         return getWritableDatabase().insert("customers", null, contentValues);
     }
 
@@ -1054,7 +1060,7 @@ public class Db extends SQLiteOpenHelper {
         debt.id = cursor.getLong(0);
         debt.customerId = cursor.getLong(1);
         debt.customerName = cursor.getString(2);
-        debt.groupId = cursor.getLong(VERSION);
+        debt.groupId = cursor.getLong(3);
         debt.date = cursor.getString(4);
         debt.dueDate = cursor.getString(5);
         debt.amount = round2(cursor.getDouble(6));
@@ -1137,7 +1143,7 @@ public class Db extends SQLiteOpenHelper {
         contentValues.put("due_date", str3 == null ? "" : str3.trim());
         contentValues.put("amount", Double.valueOf(round2(d)));
         contentValues.put("note", str4 != null ? str4.trim() : "");
-        contentValues.put("created_at", Long.valueOf(System.currentTimeMillis()));
+        contentValues.put("created_at", nowText());
         return sQLiteDatabase.insert("debts", null, contentValues);
     }
 
@@ -1215,7 +1221,7 @@ public class Db extends SQLiteOpenHelper {
                 payment.id = cursorRawQuery.getLong(0);
                 payment.debtId = cursorRawQuery.getLong(1);
                 payment.amount = cursorRawQuery.getDouble(2);
-                payment.date = cursorRawQuery.getString(VERSION);
+                payment.date = cursorRawQuery.getString(3);
                 payment.note = cursorRawQuery.getString(4);
                 arrayList.add(payment);
             } catch (Throwable th) {
@@ -1251,7 +1257,7 @@ public class Db extends SQLiteOpenHelper {
         contentValues.put("amount", Double.valueOf(dRound2));
         contentValues.put("date", (str == null || str.trim().isEmpty()) ? today() : str.trim());
         contentValues.put("note", str2 == null ? "" : str2.trim());
-        contentValues.put("created_at", Long.valueOf(System.currentTimeMillis()));
+        contentValues.put("created_at", nowText());
         getWritableDatabase().insert("debt_payments", null, contentValues);
         return null;
     }
@@ -1369,7 +1375,7 @@ public class Db extends SQLiteOpenHelper {
                 contentValues.put("price", Double.valueOf(next.price));
                 contentValues.put("stock", Double.valueOf(next.stock));
                 contentValues.put("min_stock", Double.valueOf(next.minStock));
-                contentValues.put("created_at", Long.valueOf(jCurrentTimeMillis));
+                contentValues.put("created_at", textTime(jCurrentTimeMillis));
                 long jInsert = writableDatabase.insert("products", null, contentValues);
                 if (jInsert > 0) {
                     next.id = jInsert;
@@ -1412,7 +1418,7 @@ public class Db extends SQLiteOpenHelper {
                 HashMap map4 = map2;
                 contentValues2.put("cost", Double.valueOf(next2.cost));
                 contentValues2.put("price", Double.valueOf(next2.price));
-                contentValues2.put("created_at", Long.valueOf(jCurrentTimeMillis));
+                contentValues2.put("created_at", textTime(jCurrentTimeMillis));
                 if (writableDatabase.insert("categories", null, contentValues2) > 0) {
                     map3.put(strKey2, Boolean.TRUE);
                     i4++;
@@ -1446,7 +1452,7 @@ public class Db extends SQLiteOpenHelper {
             contentValues3.put("total", Double.valueOf(next3.total));
             contentValues3.put("profit", Double.valueOf(next3.profit));
             contentValues3.put("date", next3.date);
-            contentValues3.put("created_at", Long.valueOf(next3.createdAt > 0 ? next3.createdAt : jCurrentTimeMillis));
+            contentValues3.put("created_at", textTime(next3.createdAt > 0 ? next3.createdAt : jCurrentTimeMillis));
             contentValues3.put("group_id", (Integer) 0);
             contentValues3.put("payment", (next3.payment == null || next3.payment.isEmpty()) ? "efectivo" : next3.payment);
             if (writableDatabase.insert("sales", null, contentValues3) > 0) {
@@ -1484,7 +1490,7 @@ public class Db extends SQLiteOpenHelper {
                 contentValues4.put(str20, strTrim);
                 contentValues4.put("phone", next4.phone == null ? str16 : next4.phone);
                 contentValues4.put("note", next4.note == null ? str16 : next4.note);
-                contentValues4.put("created_at", Long.valueOf(jCurrentTimeMillis));
+                contentValues4.put("created_at", textTime(jCurrentTimeMillis));
                 String str21 = str17;
                 if (writableDatabase.insert(str21, null, contentValues4) > 0) {
                     map7.put(strKey3, Boolean.TRUE);
@@ -1507,7 +1513,7 @@ public class Db extends SQLiteOpenHelper {
                 int i12 = i4;
                 String str24 = str3;
                 String str25 = str4;
-                map8.put(debtKey(cursorRawQuery4.getString(0), cursorRawQuery4.getString(1), cursorRawQuery4.getDouble(2), cursorRawQuery4.getString(VERSION)), Boolean.TRUE);
+                map8.put(debtKey(cursorRawQuery4.getString(0), cursorRawQuery4.getString(1), cursorRawQuery4.getDouble(2), cursorRawQuery4.getString(3)), Boolean.TRUE);
                 i8 = i11;
                 i4 = i12;
                 str4 = str25;
@@ -1580,7 +1586,7 @@ public class Db extends SQLiteOpenHelper {
                             contentValues6.put("due_date", next5.dueDate == null ? str7 : next5.dueDate);
                             contentValues6.put("amount", Double.valueOf(round2(next5.amount)));
                             contentValues6.put("note", next5.note == null ? str7 : next5.note);
-                            contentValues6.put("created_at", Long.valueOf(jCurrentTimeMillis));
+                            contentValues6.put("created_at", textTime(jCurrentTimeMillis));
                             String str33 = str22;
                             str11 = str11;
                             long jInsert3 = writableDatabase.insert(str11, null, contentValues6);
@@ -1597,7 +1603,7 @@ public class Db extends SQLiteOpenHelper {
                                     contentValues7.put("amount", Double.valueOf(dMin));
                                     contentValues7.put("date", next5.date);
                                     contentValues7.put("note", "Abono importado");
-                                    contentValues7.put("created_at", Long.valueOf(jCurrentTimeMillis));
+                                    contentValues7.put("created_at", textTime(jCurrentTimeMillis));
                                     str9 = str12;
                                     writableDatabase.insert("debt_payments", null, contentValues7);
                                 } else {
@@ -1638,6 +1644,39 @@ public class Db extends SQLiteOpenHelper {
         int[] iArr = {i6, i10, i14, i15, i16};
         writableDatabase.endTransaction();
         return iArr;
+    }
+
+    public static String nowText() {
+        return new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(new Date());
+    }
+
+    public static String textTime(long millis) {
+        return millis > 0 ? new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(new Date(millis)) : nowText();
+    }
+
+    public static long millisTime(String value) {
+        if (value == null || value.trim().isEmpty()) {
+            return 0L;
+        }
+        String text = value.trim();
+        String[] patterns = {"yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd'T'HH:mm:ss", "yyyy-MM-dd HH:mm", "yyyy-MM-dd"};
+        for (String pattern : patterns) {
+            try {
+                SimpleDateFormat format = new SimpleDateFormat(pattern, Locale.US);
+                format.setLenient(false);
+                Date date = format.parse(text);
+                if (date != null) {
+                    return date.getTime();
+                }
+            } catch (Exception ignored) {
+            }
+        }
+        try {
+            long numeric = Long.parseLong(text);
+            return numeric > 0 && numeric < 100000000000L ? numeric * 1000L : numeric;
+        } catch (Exception ignored) {
+            return 0L;
+        }
     }
 
     private static String debtKey(String str, String str2, double d, String str3) {

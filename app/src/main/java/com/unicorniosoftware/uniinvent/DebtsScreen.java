@@ -606,7 +606,6 @@ public class DebtsScreen extends MainActivity.BaseScreen {
         return horizontalScrollView;
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
     public void manageCustomers() {
         MainActivity mainActivityActivity = activity();
         List<Db.Customer> listCustomers = Db.get(mainActivityActivity).customers();

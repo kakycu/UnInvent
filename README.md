@@ -42,6 +42,8 @@ Desarrollada por **UnicornioSoftware**. Copyright © 2026 UnicornioSoftware. Tod
 - En Ajustes: datos del negocio ampliados (dirección, teléfono, correo y WhatsApp) y sección WhatsApp con mensaje personalizable y botones «Copiar mensaje» y «Enviar a WhatsApp».
 - Importar CSV y Exportar CSV aparecen uno al lado del otro en Ajustes.
 - Botón «Crear Datos de Ejemplo» en Ajustes, encima de «Borrar todos los datos»: agrega 150 productos, 30 categorías, 30 clientes, 250 ventas con horas distintas y 75 deudas de todos los tipos.
+- Botón «Cerrar aplicación» en Ajustes, con confirmación antes de cerrar UnInvent.
+- Todas las fechas muestran el año, por ejemplo «Sábado 19 de diciembre de 2026» o «19 dic. 2026».
 - Datos de ejemplo y esquema de base de datos incluidos en el repositorio (`datos_ejemplo.csv`, `univent_demo.db` y `estructura_bd.txt`).
 
 ## Ideal para tiendas, bodegas, cafeterías, emprendedores y cualquier negocio que quiera dejar de adivinar y empezar a tomar el control.
@@ -52,9 +54,10 @@ Desarrollada por **UnicornioSoftware**. Copyright © 2026 UnicornioSoftware. Tod
 - Versión: 1.0.3 (versionCode 103)
 - Android mínimo: 5.0 (API 21)
 - Java, sin dependencias externas de terceros (solo Android SDK)
-- Base de datos SQLite local: `uniinvent.db`
+- Base de datos SQLite local: `uniinvent.db` (esquema versión 4)
   - Tablas: `products`, `categories`, `sales`, `customers`, `debts`, `debt_payments`
   - Índices: `idx_sales_date`, `idx_debts_customer`, `idx_payments_debt`
+  - Fechas guardadas como texto legible: `date` y `due_date` en `YYYY-MM-DD`; `created_at` en `YYYY-MM-DD HH:MM:SS`. Las versiones anteriores migran sus marcas numéricas al abrir la app.
 - 5 pestañas: Inicio, Inventario, Ventas, Deudas y Ajustes.
 - Datos y ajustes solo en el dispositivo. La app no pide permiso de Internet.
 

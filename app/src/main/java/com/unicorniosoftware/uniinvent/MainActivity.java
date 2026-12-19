@@ -3,13 +3,18 @@ package com.unicorniosoftware.uniinvent;
 import android.app.Activity;
 import android.content.Intent;
 import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.os.Bundle;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.Window;
+import android.widget.AbsListView;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ListView;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 /* JADX INFO: loaded from: classes.dex */
@@ -17,6 +22,9 @@ public class MainActivity extends Activity {
     public static final int REQ_IMPORT_CSV = 7101;
     public static final int REQ_EXPORT_CSV = 7102;
     private FrameLayout content;
+    private View currentScreenView;
+    private TextView floatingUp;
+    private TextView floatingDown;
     private DashboardScreen dashboard;
     private DebtsScreen debts;
     private InventoryScreen inventory;
@@ -47,6 +55,8 @@ public class MainActivity extends Activity {
         FrameLayout frameLayout = new FrameLayout(this);
         this.content = frameLayout;
         linearLayout.addView(frameLayout, new LinearLayout.LayoutParams(-1, 0, 1.0f));
+        // Botones flotantes para ir al inicio y al final de la ventana.
+        addFloatingButtons(frameLayout);
         View view = new View(this);
         view.setBackgroundColor(Ui.LINE);
         linearLayout.addView(view, new LinearLayout.LayoutParams(-1, Ui.dp(this, 1.0f)));
@@ -90,6 +100,7 @@ public class MainActivity extends Activity {
         }
         setContentView(linearLayout);
         show(bundle != null ? bundle.getInt("tab", 0) : 0);
+        addFooterAboutButton(linearLayout2);
         if (!Db.get(this).licenseAccepted()) {
             License.show(this, true);
         }
@@ -135,9 +146,156 @@ public class MainActivity extends Activity {
         this.current = i;
         BaseScreen baseScreenScreenAt = screenAt(i);
         baseScreenScreenAt.refresh();
-        this.content.removeAllViews();
+        if (this.currentScreenView != null) {
+            this.content.removeView(this.currentScreenView);
+        }
+        this.currentScreenView = baseScreenScreenAt;
         this.content.addView(baseScreenScreenAt, new FrameLayout.LayoutParams(-1, -1));
+        if (this.floatingUp != null) {
+            this.floatingUp.bringToFront();
+        }
+        if (this.floatingDown != null) {
+            this.floatingDown.bringToFront();
+        }
         updateTabs();
+    }
+
+    private void addFloatingButtons(FrameLayout host) {
+        MainActivity a = this;
+        int size = Ui.dp(a, 42.0f);
+        int margin = Ui.dp(a, 12.0f);
+        this.floatingDown = Ui.faIcon(a, "\uf078", -1, 16.0f);
+        this.floatingDown.setContentDescription("ir_final");
+        this.floatingDown.setGravity(17);
+        GradientDrawable bgDown = new GradientDrawable();
+        bgDown.setColor(Ui.ACCENT);
+        bgDown.setCornerRadius(size / 2.0f);
+        this.floatingDown.setBackground(new RippleDrawable(android.content.res.ColorStateList.valueOf(0x33FFFFFF), bgDown, null));
+        this.floatingDown.setClickable(true);
+        this.floatingDown.setFocusable(true);
+        this.floatingDown.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                scrollCurrent(false);
+            }
+        });
+        FrameLayout.LayoutParams lpDown = new FrameLayout.LayoutParams(size, size);
+        lpDown.gravity = android.view.Gravity.BOTTOM | android.view.Gravity.END;
+        lpDown.rightMargin = margin;
+        lpDown.bottomMargin = Ui.dp(a, 74.0f);
+        host.addView(this.floatingDown, lpDown);
+
+        this.floatingUp = Ui.faIcon(a, "\uf077", -1, 16.0f);
+        this.floatingUp.setContentDescription("ir_inicio");
+        this.floatingUp.setGravity(17);
+        GradientDrawable bgUp = new GradientDrawable();
+        bgUp.setColor(Ui.CARD2);
+        bgUp.setCornerRadius(size / 2.0f);
+        bgUp.setStroke(Ui.dp(a, 1.0f), Ui.HAIR);
+        this.floatingUp.setBackground(new RippleDrawable(android.content.res.ColorStateList.valueOf(0x22FFFFFF), bgUp, null));
+        this.floatingUp.setClickable(true);
+        this.floatingUp.setFocusable(true);
+        this.floatingUp.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                scrollCurrent(true);
+            }
+        });
+        FrameLayout.LayoutParams lpUp = new FrameLayout.LayoutParams(size, size);
+        lpUp.gravity = android.view.Gravity.BOTTOM | android.view.Gravity.END;
+        lpUp.rightMargin = margin;
+        lpUp.bottomMargin = Ui.dp(a, 124.0f);
+        host.addView(this.floatingUp, lpUp);
+    }
+
+    private void addFooterAboutButton(LinearLayout footer) {
+        MainActivity a = this;
+        LinearLayout box = Ui.column(a);
+        box.setGravity(17);
+        box.setPadding(0, Ui.dp(a, 7.0f), 0, Ui.dp(a, 5.0f));
+        box.setClickable(true);
+        box.setFocusable(true);
+        TextView icon = Ui.faIcon(a, "\uf05a", Ui.DIM, 20.0f);
+        box.addView(icon);
+        TextView label = new TextView(a);
+        label.setText("Sobre");
+        label.setGravity(17);
+        label.setTextSize(2, 10.5f);
+        label.setTextColor(Ui.DIM);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+        lp.topMargin = Ui.dp(a, 3.0f);
+        box.addView(label, lp);
+        box.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                showAbout();
+            }
+        });
+        footer.addView(box, new LinearLayout.LayoutParams(0, -2, 1.0f));
+    }
+
+    private void showAbout() {
+        String summary = "UnInvent ayuda a gestionar inventario, ventas, deudas y clientes de un negocio. " +
+                "Guarda los datos localmente en el dispositivo y permite exportar e importar CSV.";
+        Ui.builder(this).setTitle("Sobre UnInvent")
+                .setMessage("UnInvent " + License.version(this) + "\n\nAutor: UnicornioSoftware\n\n" + summary)
+                .setPositiveButton("Cerrar", (android.content.DialogInterface.OnClickListener) null).show();
+    }
+
+    private void scrollCurrent(boolean toTop) {
+        View screen = this.currentScreenView;
+        if (screen == null) {
+            return;
+        }
+        ScrollView sv = findScrollView(screen);
+        if (sv != null) {
+            if (toTop) {
+                sv.smoothScrollTo(0, 0);
+            } else {
+                sv.fullScroll(View.FOCUS_DOWN);
+            }
+            return;
+        }
+        ListView lv = findListView(screen);
+        if (lv != null) {
+            if (toTop) {
+                lv.setSelection(0);
+            } else if (lv.getCount() > 0) {
+                lv.setSelection(lv.getCount() - 1);
+            }
+        }
+    }
+
+    private ScrollView findScrollView(View view) {
+        if (view instanceof ScrollView) {
+            return (ScrollView) view;
+        }
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                ScrollView found = findScrollView(group.getChildAt(i));
+                if (found != null) {
+                    return found;
+                }
+            }
+        }
+        return null;
+    }
+
+    private ListView findListView(View view) {
+        if (view instanceof ListView) {
+            return (ListView) view;
+        }
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                ListView found = findListView(group.getChildAt(i));
+                if (found != null) {
+                    return found;
+                }
+            }
+        }
+        return null;
     }
 
     private BaseScreen screenAt(int i) {
@@ -215,6 +373,10 @@ public class MainActivity extends Activity {
     public void goToInventory(boolean z) {
         this.inventory.setLowOnly(z);
         show(1);
+    }
+
+    public void manageCustomers() {
+        this.debts.manageCustomers();
     }
 
     public void newProduct() {

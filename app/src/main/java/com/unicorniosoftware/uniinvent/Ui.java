@@ -514,14 +514,15 @@ public final class Ui {
         if (str == null || str.trim().isEmpty()) {
             return "";
         }
-        if (str.equals(Db.today())) {
-            return "Hoy";
-        }
-        if (str.equals(Db.shiftDate(Db.today(), -1))) {
-            return "Ayer";
-        }
         try {
-            return new SimpleDateFormat("d MMM yyyy", new Locale("es", "ES")).format(new SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(str));
+            String formatted = new SimpleDateFormat("d MMM yyyy", new Locale("es", "ES")).format(new SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(str));
+            if (str.equals(Db.today())) {
+                return "Hoy, " + formatted;
+            }
+            if (str.equals(Db.shiftDate(Db.today(), -1))) {
+                return "Ayer, " + formatted;
+            }
+            return formatted;
         } catch (Exception e) {
             return str;
         }

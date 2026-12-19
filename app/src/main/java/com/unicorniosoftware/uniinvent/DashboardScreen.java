@@ -216,7 +216,7 @@ public class DashboardScreen extends MainActivity.BaseScreen {
 
     private static String shortDate(String str) {
         try {
-            return new SimpleDateFormat("d MMM", new Locale("es", "ES")).format(new SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(str));
+            return new SimpleDateFormat("d MMM yyyy", new Locale("es", "ES")).format(new SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(str));
         } catch (Exception e) {
             return str;
         }
@@ -242,7 +242,7 @@ public class DashboardScreen extends MainActivity.BaseScreen {
 
     private static String prettyDate(String str) {
         try {
-            String str2 = new SimpleDateFormat("EEEE d 'de' MMMM", new Locale("es", "ES")).format(new SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(str));
+            String str2 = new SimpleDateFormat("EEEE d 'de' MMMM 'de' yyyy", new Locale("es", "ES")).format(new SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(str));
             return str2.substring(0, 1).toUpperCase(new Locale("es", "ES")) + str2.substring(1);
         } catch (Exception e) {
             return str;

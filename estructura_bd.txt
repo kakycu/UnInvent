@@ -3,7 +3,7 @@ ESTRUCTURA DE LA BASE DE DATOS - UnInvent
 
 Motor: SQLite
 Archivo en el dispositivo: uniinvent.db
-Versión del esquema: 3
+Versión del esquema: 4
 Paquete Android: com.unicorniosoftware.uniinvent
 
 La base de datos es local y pertenece a la app (carpeta databases/ de la aplicación).
@@ -19,7 +19,7 @@ cost        REAL NOT NULL DEFAULT 0       Costo unitario
 price       REAL NOT NULL DEFAULT 0       Precio de venta
 stock       REAL NOT NULL DEFAULT 0       Existencias actuales
 min_stock   REAL NOT NULL DEFAULT 0       Stock mínimo (0 = usa el mínimo general)
-created_at  INTEGER NOT NULL DEFAULT 0    Fecha de creación (milisegundos)
+created_at  TEXT NOT NULL DEFAULT ''       Fecha de creación (YYYY-MM-DD HH:MM:SS)
 
 
 TABLA: categories (categorías)
@@ -28,7 +28,7 @@ id          INTEGER PRIMARY KEY AUTOINCREMENT
 name        TEXT NOT NULL                 Nombre de la categoría
 cost        REAL NOT NULL DEFAULT 0       Costo unitario de la categoría
 price       REAL NOT NULL DEFAULT 0       Precio de venta de la categoría
-created_at  INTEGER NOT NULL DEFAULT 0    Fecha de creación (milisegundos)
+created_at  TEXT NOT NULL DEFAULT ''       Fecha de creación (YYYY-MM-DD HH:MM:SS)
 
 Nota: al guardar una categoría se actualizan costo, precio y nombre de sus productos.
 
@@ -39,7 +39,7 @@ id          INTEGER PRIMARY KEY AUTOINCREMENT
 name        TEXT NOT NULL                 Nombre del cliente
 phone       TEXT                          Teléfono
 note        TEXT                          Nota
-created_at  INTEGER NOT NULL DEFAULT 0    Fecha de creación (milisegundos)
+created_at  TEXT NOT NULL DEFAULT ''       Fecha de creación (YYYY-MM-DD HH:MM:SS)
 
 
 TABLA: sales (ventas)
@@ -53,7 +53,7 @@ unit_cost     REAL NOT NULL               Costo unitario
 total         REAL NOT NULL               Total de la línea (qty * unit_price)
 profit        REAL NOT NULL               Ganancia de la línea (total - qty * unit_cost)
 date          TEXT NOT NULL               Fecha de la venta (YYYY-MM-DD)
-created_at    INTEGER NOT NULL DEFAULT 0  Fecha y hora de la venta (milisegundos). La exportación CSV la guarda en la columna Hora.
+created_at    TEXT NOT NULL DEFAULT ''     Fecha y hora de la venta (YYYY-MM-DD HH:MM:SS). La exportación CSV la guarda en la columna Hora.
 group_id      INTEGER NOT NULL DEFAULT 0  Grupo de venta (una venta con varios productos)
 payment       TEXT NOT NULL DEFAULT 'efectivo'  Forma de pago: efectivo o fiado
 
@@ -68,7 +68,7 @@ date          TEXT NOT NULL               Fecha de la deuda (YYYY-MM-DD)
 due_date      TEXT                        Fecha de vencimiento (YYYY-MM-DD, opcional)
 amount        REAL NOT NULL DEFAULT 0     Monto total de la deuda
 note          TEXT                        Nota
-created_at    INTEGER NOT NULL DEFAULT 0  Fecha de creación (milisegundos)
+created_at    TEXT NOT NULL DEFAULT ''     Fecha de creación (YYYY-MM-DD HH:MM:SS)
 
 Saldo pendiente = amount - SUM(debt_payments.amount de la deuda).
 
@@ -80,7 +80,7 @@ debt_id     INTEGER NOT NULL              ID de la deuda
 amount      REAL NOT NULL DEFAULT 0       Monto del abono
 date        TEXT NOT NULL                 Fecha del abono (YYYY-MM-DD)
 note        TEXT                          Nota
-created_at  INTEGER NOT NULL DEFAULT 0    Fecha de creación (milisegundos)
+created_at  TEXT NOT NULL DEFAULT ''       Fecha de creación (YYYY-MM-DD HH:MM:SS)
 
 
 ÍNDICES
@@ -92,17 +92,18 @@ idx_payments_debt     ON debt_payments(debt_id)
 
 DDL COMPLETO (para crear una base desde cero)
 ---------------------------------------------
-CREATE TABLE products (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,category TEXT,cost REAL NOT NULL DEFAULT 0,price REAL NOT NULL DEFAULT 0,stock REAL NOT NULL DEFAULT 0,min_stock REAL NOT NULL DEFAULT 0,created_at INTEGER NOT NULL DEFAULT 0);
-CREATE TABLE sales (id INTEGER PRIMARY KEY AUTOINCREMENT,product_id INTEGER,product_name TEXT,qty REAL NOT NULL,unit_price REAL NOT NULL,unit_cost REAL NOT NULL,total REAL NOT NULL,profit REAL NOT NULL,date TEXT NOT NULL,created_at INTEGER NOT NULL DEFAULT 0,group_id INTEGER NOT NULL DEFAULT 0,payment TEXT NOT NULL DEFAULT 'efectivo');
+CREATE TABLE products (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,category TEXT,cost REAL NOT NULL DEFAULT 0,price REAL NOT NULL DEFAULT 0,stock REAL NOT NULL DEFAULT 0,min_stock REAL NOT NULL DEFAULT 0,created_at TEXT NOT NULL DEFAULT '');
+CREATE TABLE sales (id INTEGER PRIMARY KEY AUTOINCREMENT,product_id INTEGER,product_name TEXT,qty REAL NOT NULL,unit_price REAL NOT NULL,unit_cost REAL NOT NULL,total REAL NOT NULL,profit REAL NOT NULL,date TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT '',group_id INTEGER NOT NULL DEFAULT 0,payment TEXT NOT NULL DEFAULT 'efectivo');
 CREATE INDEX idx_sales_date ON sales(date);
-CREATE TABLE categories (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,cost REAL NOT NULL DEFAULT 0,price REAL NOT NULL DEFAULT 0,created_at INTEGER NOT NULL DEFAULT 0);
-CREATE TABLE customers (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,phone TEXT,note TEXT,created_at INTEGER NOT NULL DEFAULT 0);
-CREATE TABLE debts (id INTEGER PRIMARY KEY AUTOINCREMENT,customer_id INTEGER NOT NULL DEFAULT 0,customer_name TEXT NOT NULL,group_id INTEGER NOT NULL DEFAULT 0,date TEXT NOT NULL,due_date TEXT,amount REAL NOT NULL DEFAULT 0,note TEXT,created_at INTEGER NOT NULL DEFAULT 0);
-CREATE TABLE debt_payments (id INTEGER PRIMARY KEY AUTOINCREMENT,debt_id INTEGER NOT NULL,amount REAL NOT NULL DEFAULT 0,date TEXT NOT NULL,note TEXT,created_at INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE categories (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,cost REAL NOT NULL DEFAULT 0,price REAL NOT NULL DEFAULT 0,created_at TEXT NOT NULL DEFAULT '');
+CREATE TABLE customers (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,phone TEXT,note TEXT,created_at TEXT NOT NULL DEFAULT '');
+CREATE TABLE debts (id INTEGER PRIMARY KEY AUTOINCREMENT,customer_id INTEGER NOT NULL DEFAULT 0,customer_name TEXT NOT NULL,group_id INTEGER NOT NULL DEFAULT 0,date TEXT NOT NULL,due_date TEXT,amount REAL NOT NULL DEFAULT 0,note TEXT,created_at TEXT NOT NULL DEFAULT '');
+CREATE TABLE debt_payments (id INTEGER PRIMARY KEY AUTOINCREMENT,debt_id INTEGER NOT NULL,amount REAL NOT NULL DEFAULT 0,date TEXT NOT NULL,note TEXT,created_at TEXT NOT NULL DEFAULT '');
 CREATE INDEX idx_debts_customer ON debts(customer_id);
 CREATE INDEX idx_payments_debt ON debt_payments(debt_id);
 
 Nota: en onCreate la app ejecuta además "CREATE TABLE IF NOT EXISTS" y "CREATE INDEX IF NOT EXISTS".
+La versión 4 migra los created_at numéricos (milisegundos) a texto "YYYY-MM-DD HH:MM:SS".
 
 
 PREFERENCIAS (SharedPreferences "config")

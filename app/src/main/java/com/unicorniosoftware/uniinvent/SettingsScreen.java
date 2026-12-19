@@ -141,6 +141,14 @@ public class SettingsScreen extends MainActivity.BaseScreen {
             }
         });
         linearLayoutCard2.addView(textViewButton, top(mainActivityActivity, 14));
+        TextView textViewCustomers = Ui.button(mainActivityActivity, "Gestionar clientes (" + db.customerCount() + ")", false, 46.0f);
+        textViewCustomers.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.21
+            @Override // android.view.View.OnClickListener
+            public void onClick(View view) {
+                SettingsScreen.this.activity().manageCustomers();
+            }
+        });
+        linearLayoutCard2.addView(textViewCustomers, top(mainActivityActivity, 8));
         linearLayoutColumn.addView(linearLayoutCard2, top(mainActivityActivity, 8));
         linearLayoutColumn.addView(Ui.section(mainActivityActivity, "Datos"), top(mainActivityActivity, 26));
         LinearLayout linearLayoutCard3 = Ui.card(mainActivityActivity);
@@ -215,6 +223,16 @@ public class SettingsScreen extends MainActivity.BaseScreen {
             }
         });
         linearLayoutCard4.addView(textViewButton5, top(mainActivityActivity, 13));
+        TextView textViewClose = Ui.button(mainActivityActivity, "Cerrar aplicación", false, 46.0f);
+        textViewClose.setTextColor(Ui.RED);
+        textViewClose.setContentDescription("cerrar_app");
+        textViewClose.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.19
+            @Override // android.view.View.OnClickListener
+            public void onClick(View view) {
+                SettingsScreen.this.confirmClose(mainActivityActivity);
+            }
+        });
+        linearLayoutCard4.addView(textViewClose, top(mainActivityActivity, 10));
         linearLayoutCard4.addView(Ui.tv(mainActivityActivity, "Producto registrado a nombre de UnicornioSoftware. El uso de esta aplicación implica la aceptación del acuerdo de licencia.", 10.0f, Ui.DIM, false), top(mainActivityActivity, 10));
         linearLayoutColumn.addView(linearLayoutCard4, top(mainActivityActivity, 8));
         scrollView.addView(linearLayoutColumn);
@@ -601,6 +619,15 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         } catch (Exception e) {
             Ui.toast(activity, "No se pudo compartir el archivo");
         }
+    }
+
+    private void confirmClose(final Activity activity) {
+        Ui.builder(activity).setTitle("Cerrar aplicación").setMessage("¿Seguro que deseas cerrar UnInvent?").setPositiveButton("Cerrar", new DialogInterface.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.20
+            @Override // android.content.DialogInterface.OnClickListener
+            public void onClick(DialogInterface dialogInterface, int i) {
+                activity.finishAffinity();
+            }
+        }).setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null).show();
     }
 
     private void confirmDemoData(final Activity activity) {

@@ -343,6 +343,21 @@ public class SalesScreen extends MainActivity.BaseScreen {
         drawable.setColorFilter(Ui.DIM, PorterDuff.Mode.SRC_IN);
         editTextInput.setCompoundDrawablesWithIntrinsicBounds(drawable, (Drawable) null, (Drawable) null, (Drawable) null);
         editTextInput.setCompoundDrawablePadding(Ui.dp(mainActivityActivity, 10.0f));
+        LinearLayout searchRow = Ui.row(mainActivityActivity);
+        searchRow.addView(editTextInput, new LinearLayout.LayoutParams(0, -2, 1.0f));
+        final TextView clearSearch = Ui.faIcon(mainActivityActivity, "\uf00d", Ui.DIM, 14.0f);
+        clearSearch.setContentDescription("limpiar_filtro");
+        clearSearch.setPadding(Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 8.0f), Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 8.0f));
+        clearSearch.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 10.0f, 587202559));
+        clearSearch.setClickable(true);
+        clearSearch.setVisibility(editTextInput.getText().length() > 0 ? View.VISIBLE : View.GONE);
+        clearSearch.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.8b
+            @Override
+            public void onClick(View view) {
+                editTextInput.setText("");
+            }
+        });
+        searchRow.addView(clearSearch, new LinearLayout.LayoutParams(Ui.dp(mainActivityActivity, 38.0f), Ui.dp(mainActivityActivity, 38.0f)));
         editTextInput.addTextChangedListener(new TextWatcher() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.8
             @Override // android.text.TextWatcher
             public void beforeTextChanged(CharSequence charSequence, int i, int i2, int i3) {
@@ -355,11 +370,12 @@ public class SalesScreen extends MainActivity.BaseScreen {
             @Override // android.text.TextWatcher
             public void afterTextChanged(Editable editable) {
                 SalesScreen.this.cartQuery = editable.toString();
+                clearSearch.setVisibility(editable.length() > 0 ? View.VISIBLE : View.GONE);
                 SalesScreen salesScreen = SalesScreen.this;
                 salesScreen.refreshGrid(db.products(salesScreen.cartQuery, false));
             }
         });
-        addView(editTextInput, marginTop(mainActivityActivity, 10));
+        addView(searchRow, marginTop(mainActivityActivity, 10));
         ScrollView scrollView = new ScrollView(mainActivityActivity);
         scrollView.setFillViewport(false);
         scrollView.setClipToPadding(false);

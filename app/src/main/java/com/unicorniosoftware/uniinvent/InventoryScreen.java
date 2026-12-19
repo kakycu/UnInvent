@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.DialogInterface;
 import android.graphics.PorterDuff;
 import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.RippleDrawable;
 import android.text.Editable;
@@ -20,6 +21,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ListAdapter;
 import android.widget.ListView;
+import android.widget.PopupWindow;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import java.util.ArrayList;
@@ -314,7 +316,21 @@ public class InventoryScreen extends MainActivity.BaseScreen {
             editTextNumber3.setContentDescription("campo_stock");
             editTextNumber4.setContentDescription("campo_minimo");
             field(linearLayoutColumn, "Nombre del producto", editTextInput);
-            field(linearLayoutColumn, "Categoría", editTextInput2);
+            fieldLabel(linearLayoutColumn, "Categoría");
+            LinearLayout categoryRow = Ui.row(mainActivityActivity);
+            categoryRow.addView(editTextInput2, new LinearLayout.LayoutParams(0, -2, 1.0f));
+            final TextView categoryChevron = Ui.faIcon(mainActivityActivity, "\uf078", Ui.DIM, 14.0f);
+            categoryChevron.setPadding(Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 8.0f), Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 8.0f));
+            categoryChevron.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 10.0f, 587202559));
+            categoryChevron.setClickable(true);
+            categoryRow.addView(categoryChevron, new LinearLayout.LayoutParams(Ui.dp(mainActivityActivity, 38.0f), Ui.dp(mainActivityActivity, 38.0f)));
+            linearLayoutColumn.addView(categoryRow, marginTop(mainActivityActivity, 5));
+            categoryChevron.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.InventoryScreen.11
+                @Override
+                public void onClick(View view) {
+                    showCategoryDropdown(categoryRow, editTextInput2, editTextNumber, editTextNumber2, categoryChevron);
+                }
+            });
             linearLayoutColumn.addView(categoryChips(editTextInput2, editTextNumber, editTextNumber2), marginTop(mainActivityActivity, 8));
             LinearLayout linearLayoutRow = Ui.row(mainActivityActivity);
             linearLayoutRow.addView(fieldColumn("Costo unitario", editTextNumber), new LinearLayout.LayoutParams(0, -2, 1.0f));
@@ -516,6 +532,149 @@ public class InventoryScreen extends MainActivity.BaseScreen {
         }
         horizontalScrollView.addView(linearLayoutRow);
         return horizontalScrollView;
+    }
+
+    private void showCategoryDropdown(final View anchor, final EditText input, final EditText cost, final EditText price, final TextView chevron) {
+        final PopupWindow[] holder = new PopupWindow[1];
+        final MainActivity a = activity();
+        Db db = Db.get(a);
+        final List<Db.Category> categories = db.categories();
+        LinearLayout content = Ui.column(a);
+        content.setPadding(Ui.dp(a, 8.0f), Ui.dp(a, 8.0f), Ui.dp(a, 8.0f), Ui.dp(a, 8.0f));
+        if (categories.isEmpty()) {
+            content.addView(Ui.tv(a, "Sin categorías. Escribe una nueva o créala.", 12.0f, Ui.DIM, false));
+        } else {
+            for (final Db.Category category : categories) {
+                TextView item = Ui.tv(a, category.name + "  " + Ui.money(a, category.price), 13.0f, -1, false);
+                Ui.iconText(item, "\uf02c", category.name + "  " + Ui.money(a, category.price));
+                item.setPadding(Ui.dp(a, 12.0f), Ui.dp(a, 10.0f), Ui.dp(a, 12.0f), Ui.dp(a, 10.0f));
+                item.setBackground(Ui.ripple(a, Ui.CARD2, 10.0f, 587202559));
+                item.setClickable(true);
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+                lp.bottomMargin = Ui.dp(a, 4.0f);
+                item.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.InventoryScreen.12
+                    @Override
+                    public void onClick(View view) {
+                        input.setText(category.name);
+                        EditText e = input;
+                        e.setSelection(e.getText().length());
+                        cost.setText(Ui.num(category.cost));
+                        price.setText(Ui.num(category.price));
+                        if (holder[0] != null) {
+                            holder[0].dismiss();
+                        }
+                    }
+                });
+                content.addView(item, lp);
+            }
+        }
+        TextView newItem = Ui.tv(a, "Crear nueva categoría", 13.0f, Ui.ACCENT, true);
+        Ui.iconText(newItem, "\uf067", "Crear nueva categoría");
+        newItem.setPadding(Ui.dp(a, 12.0f), Ui.dp(a, 10.0f), Ui.dp(a, 12.0f), Ui.dp(a, 10.0f));
+        newItem.setBackground(Ui.ripple(a, Ui.CARD2, 10.0f, 587202559));
+        newItem.setClickable(true);
+        LinearLayout.LayoutParams lpNew = new LinearLayout.LayoutParams(-1, -2);
+        lpNew.topMargin = Ui.dp(a, 4.0f);
+        newItem.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.InventoryScreen.13
+            @Override
+            public void onClick(View view) {
+                if (holder[0] != null) {
+                    holder[0].dismiss();
+                }
+                createCategoryDialog(input, cost, price);
+            }
+        });
+        content.addView(newItem, lpNew);
+
+        ScrollView scroll = new ScrollView(a);
+        scroll.addView(content);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(Ui.CARD);
+        bg.setCornerRadius(Ui.dp(a, 12.0f));
+        bg.setStroke(Ui.dp(a, 1.0f), Ui.HAIR);
+        PopupWindow popup = new PopupWindow(scroll, Math.max(Ui.dp(a, 220.0f), anchor.getWidth()), ViewGroup.LayoutParams.WRAP_CONTENT, true);
+        holder[0] = popup;
+        popup.setBackgroundDrawable(bg);
+        popup.setOutsideTouchable(true);
+        popup.setElevation(Ui.dp(a, 8.0f));
+        holder[0].setOnDismissListener(new PopupWindow.OnDismissListener() {
+            @Override
+            public void onDismiss() {
+                chevron.animate().rotation(0.0f).setDuration(150).start();
+            }
+        });
+        chevron.animate().rotation(180.0f).setDuration(150).start();
+        holder[0].showAsDropDown(anchor, 0, Ui.dp(a, 4.0f));
+    }
+
+    private void createCategoryDialog(final EditText input, final EditText cost, final EditText price) {
+        final MainActivity a = activity();
+        LinearLayout column = Ui.column(a);
+        column.setPadding(Ui.dp(a, 20.0f), Ui.dp(a, 4.0f), Ui.dp(a, 20.0f), 0);
+        final EditText nameField = Ui.input(a, "Ej: Ropa", "");
+        final EditText costField = Ui.number(a, "0.00", "");
+        final EditText priceField = Ui.number(a, "0.00", "");
+        field(column, "Nombre de la categoría", nameField);
+        LinearLayout row = Ui.row(a);
+        row.addView(fieldColumnStatic(a, "Costo unitario", costField), new LinearLayout.LayoutParams(0, -2, 1.0f));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1.0f);
+        lp.leftMargin = Ui.dp(a, 10.0f);
+        row.addView(fieldColumnStatic(a, "Precio de venta", priceField), lp);
+        column.addView(row, marginTop(a, 10));
+        ScrollView scroll = new ScrollView(a);
+        scroll.addView(column);
+        Modal.Builder builder = Ui.builder(a).setTitle("Nueva categoría").setView(scroll)
+                .setPositiveButton("Guardar", (DialogInterface.OnClickListener) null)
+                .setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null);
+        final Modal dialog = builder.create();
+        dialog.setOnShowListener(new DialogInterface.OnShowListener() {
+            @Override
+            public void onShow(DialogInterface dialogInterface) {
+                dialog.getButton(-1).setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View view) {
+                        String name = nameField.getText().toString().trim();
+                        if (name.isEmpty()) {
+                            Ui.toast(a, "Escribe un nombre");
+                            return;
+                        }
+                        Db.Category c = new Db.Category();
+                        c.name = name;
+                        c.cost = Ui.parse(costField.getText().toString());
+                        c.price = Ui.parse(priceField.getText().toString());
+                        Db.get(a).insertCategory(c);
+                        input.setText(c.name);
+                        EditText e = input;
+                        e.setSelection(e.getText().length());
+                        cost.setText(Ui.num(c.cost));
+                        price.setText(Ui.num(c.price));
+                        dialog.dismiss();
+                        Ui.toast(a, "Categoría creada");
+                        InventoryScreen.this.activity().refreshAll();
+                    }
+                });
+            }
+        });
+        dialog.show();
+        Ui.decorateDialog(dialog);
+    }
+
+    private static LinearLayout fieldColumnStatic(Activity a, String str, View view) {
+        LinearLayout col = Ui.column(a);
+        col.addView(Ui.tv(a, str, 11.0f, Ui.DIM, false));
+        LinearLayout.LayoutParams vlp = new LinearLayout.LayoutParams(-1, -2);
+        vlp.topMargin = Ui.dp(a, 5);
+        col.addView(view, vlp);
+        // top margin not easily; leave
+        return col;
+    }
+
+    private void fieldLabel(LinearLayout linearLayout, String str) {
+        MainActivity mainActivityActivity = activity();
+        View viewTv = Ui.tv(mainActivityActivity, str, 11.0f, Ui.DIM, false);
+        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(-1, -2);
+        layoutParams.topMargin = Ui.dp(mainActivityActivity, 12.0f);
+        linearLayout.addView(viewTv, layoutParams);
     }
 
     private void field(LinearLayout linearLayout, String str, View view) {
