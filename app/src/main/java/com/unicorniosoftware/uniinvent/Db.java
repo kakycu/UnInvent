@@ -321,7 +321,7 @@ public class Db extends SQLiteOpenHelper {
         ArrayList arrayList = new ArrayList();
         StringBuilder sb = new StringBuilder("SELECT * FROM products");
         if (str != null && str.trim().length() > 0) {
-            sb.append(" WHERE (name LIKE ? OR category LIKE ? OR barcode LIKE ?)");
+            sb.append(" WHERE (name LIKE ? OR category LIKE ? OR COALESCE(barcode, '') LIKE ?)");
             String str2 = "%" + str.trim() + "%";
             arrayList.add(str2);
             arrayList.add(str2);
@@ -363,7 +363,7 @@ public class Db extends SQLiteOpenHelper {
         if (barcode == null || barcode.trim().isEmpty()) {
             return null;
         }
-        Cursor cursorRawQuery = getReadableDatabase().rawQuery("SELECT * FROM products WHERE barcode=?", new String[]{barcode.trim()});
+        Cursor cursorRawQuery = getReadableDatabase().rawQuery("SELECT * FROM products WHERE COALESCE(barcode, '')=?", new String[]{barcode.trim()});
         try {
             return cursorRawQuery.moveToFirst() ? readProduct(cursorRawQuery) : null;
         } finally {
@@ -405,7 +405,7 @@ public class Db extends SQLiteOpenHelper {
 
     public boolean productBarcodeExists(String barcode, long excludeId) {
         if (barcode == null || barcode.trim().isEmpty()) return false;
-        Cursor c = getReadableDatabase().rawQuery("SELECT COUNT(*) FROM products WHERE TRIM(barcode) = ? AND id != ?", new String[]{barcode.trim(), String.valueOf(excludeId)});
+        Cursor c = getReadableDatabase().rawQuery("SELECT COUNT(*) FROM products WHERE TRIM(COALESCE(barcode, '')) = ? AND id != ?", new String[]{barcode.trim(), String.valueOf(excludeId)});
         try { return c.moveToFirst() && c.getInt(0) > 0; } finally { c.close(); }
     }
 
