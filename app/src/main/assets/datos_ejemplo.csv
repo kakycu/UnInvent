@@ -1,513 +1,513 @@
 Producto,Categoría,Código,Costo,Precio,Stock,Mínimo
-Impresión B/N carta (1 página),Impresión B/N,750100000001,0.02,0.10,43.00,5.00
-Impresión B/N oficio (1 página),Impresión B/N,750100000002,0.03,0.15,44.00,8.00
-Impresión B/N doble cara,Impresión B/N,750100000003,0.04,0.20,39.00,6.00
-Impresión B/N 10 páginas,Impresión B/N,750100000004,0.15,0.80,6.00,6.00
-Impresión B/N 50 páginas,Impresión B/N,750100000005,0.60,3.50,16.00,8.00
-Impresión B/N 100 páginas,Impresión B/N,750100000006,1.10,6.50,45.00,4.00
-Impresión B/N borrador,Impresión B/N,750100000007,0.01,0.05,19.00,5.00
-Impresión color carta (1 página),Impresión Color,750100000008,0.15,0.60,36.00,4.00
-Impresión color oficio (1 página),Impresión Color,750100000009,0.18,0.70,35.00,5.00
-Impresión color doble cara,Impresión Color,750100000010,0.25,1.10,41.00,6.00
-Impresión color 10 páginas,Impresión Color,750100000011,1.20,5.50,13.00,5.00
-Impresión color 50 páginas,Impresión Color,750100000012,5.00,22.00,38.00,4.00
-Impresión color foto 4x6,Impresión Color,750100000013,0.20,0.90,2.00,5.00
-Impresión color foto 5x7,Impresión Color,750100000014,0.30,1.30,20.00,5.00
-Fotocopia B/N carta,Fotocopias,750100000015,0.01,0.05,53.00,5.00
-Fotocopia B/N oficio,Fotocopias,750100000016,0.01,0.06,29.00,6.00
-Fotocopia B/N doble cara,Fotocopias,750100000017,0.02,0.10,13.00,4.00
-Fotocopia B/N 20 copias,Fotocopias,750100000018,0.15,0.80,37.00,4.00
-Fotocopia color carta,Fotocopias,750100000019,0.12,0.50,55.00,8.00
-Fotocopia color oficio,Fotocopias,750100000020,0.14,0.60,36.00,3.00
-Foto carné 4x4 (4 unidades),Fotografías,750100000021,0.60,2.50,50.00,3.00
-Foto carné 3x4 (4 unidades),Fotografías,750100000022,0.55,2.20,3.00,5.00
-Ampliación foto 5x7,Fotografías,750100000023,0.35,1.50,42.00,8.00
-Ampliación foto 8x10,Fotografías,750100000024,0.70,2.80,12.00,4.00
-Foto panorámica 6x12,Fotografías,750100000025,1.10,4.00,31.00,5.00
-Foto para documento (6 unidades),Fotografías,750100000026,0.90,3.50,26.00,6.00
-Encuadernación espiral (hasta 50 hojas),Encuadernación,750100000027,0.80,3.00,11.00,5.00
-Encuadernación espiral (hasta 100 hojas),Encuadernación,750100000028,1.20,4.50,11.00,5.00
-Encuadernación térmica,Encuadernación,750100000029,1.00,3.80,45.00,6.00
-Anillado plástico carta,Encuadernación,750100000030,0.90,3.20,26.00,6.00
-Grapado en esquina,Encuadernación,750100000031,0.05,0.25,47.00,6.00
-Carpeta con broche,Encuadernación,750100000032,1.30,4.80,44.00,8.00
-Plastificado carné,Plastificado,750100000033,0.25,1.00,29.00,5.00
-Plastificado carta,Plastificado,750100000034,0.45,1.80,6.00,4.00
-Plastificado oficio,Plastificado,750100000035,0.55,2.10,40.00,3.00
-Plastificado tamaño A5,Plastificado,750100000036,0.40,1.60,2.00,8.00
-Plastificado tamaño A4,Plastificado,750100000037,0.65,2.50,8.00,8.00
-Laminado menú,Plastificado,750100000038,0.80,3.00,7.00,8.00
-Banner 30x60 cm,Impresión Gran Formato,750100000039,2.50,8.00,44.00,3.00
-Banner 60x90 cm,Impresión Gran Formato,750100000040,4.00,12.00,51.00,3.00
-Vinilo adhesivo (metro),Impresión Gran Formato,750100000041,1.80,6.00,32.00,4.00
-Lona publicitaria (metro),Impresión Gran Formato,750100000042,2.20,7.50,9.00,5.00
-Póster A2,Impresión Gran Formato,750100000043,1.50,5.00,25.00,5.00
-Póster A1,Impresión Gran Formato,750100000044,2.20,7.00,7.00,5.00
-Tarjetas de presentación (100 unidades),Diseño e Impresión Digital,750100000045,2.50,9.00,44.00,4.00
-Volantes a color (100 unidades),Diseño e Impresión Digital,750100000046,3.00,10.00,52.00,5.00
-Afiche A3 a color,Diseño e Impresión Digital,750100000047,1.20,4.50,23.00,3.00
-Tríptico a color (50 unidades),Diseño e Impresión Digital,750100000048,4.00,14.00,48.00,5.00
-Invitaciones impresas (50 unidades),Diseño e Impresión Digital,750100000049,3.80,13.00,4.00,4.00
-Sello autenticado personalizado,Diseño e Impresión Digital,750100000050,2.20,8.50,46.00,5.00
-Camiseta básica algodón M,Camisetas,750100000051,3.00,8.00,12.00,8.00
-Camiseta básica algodón L,Camisetas,750100000052,3.00,8.00,11.00,3.00
-Camiseta deportiva dry-fit,Camisetas,750100000053,4.00,10.50,16.00,5.00
-Camiseta oversize negra,Camisetas,750100000054,4.50,11.00,25.00,6.00
-Camiseta estampada,Camisetas,750100000055,4.00,10.00,30.00,4.00
-Camiseta polo,Camisetas,750100000056,5.00,12.50,42.00,5.00
-Camiseta infantil,Camisetas,750100000057,2.50,7.00,38.00,4.00
-Pantalón jeans clásico,Pantalones,750100000058,7.00,18.00,21.00,8.00
-Pantalón jeans skinny,Pantalones,750100000059,7.50,19.00,51.00,6.00
-Pantalón deportivo,Pantalones,750100000060,5.50,14.00,34.00,6.00
-Pantalón cargo,Pantalones,750100000061,8.00,20.00,27.00,6.00
-Pantalón de vestir,Pantalones,750100000062,9.00,22.00,25.00,4.00
-Short jeans,Pantalones,750100000063,5.00,12.00,3.00,3.00
-Short deportivo,Pantalones,750100000064,4.00,10.00,54.00,4.00
-Vestido casual floral,Vestidos,750100000065,8.00,20.00,46.00,8.00
-Vestido de fiesta,Vestidos,750100000066,14.00,35.00,54.00,8.00
-Vestido negro corto,Vestidos,750100000067,9.00,22.00,53.00,6.00
-Vestido largo,Vestidos,750100000068,12.00,30.00,29.00,6.00
-Vestido de playa,Vestidos,750100000069,7.00,18.00,10.00,5.00
-Vestido infantil,Vestidos,750100000070,5.00,13.00,43.00,8.00
-Falda plisada,Faldas,750100000071,5.00,13.00,33.00,3.00
-Falda jeans,Faldas,750100000072,6.00,15.00,34.00,5.00
-Falda lápiz,Faldas,750100000073,6.50,16.00,40.00,5.00
-Falda larga,Faldas,750100000074,7.00,17.00,51.00,8.00
-Falda deportiva,Faldas,750100000075,4.00,10.00,1.00,4.00
-Falda infantil,Faldas,750100000076,4.50,11.00,55.00,5.00
-Blusa de gasa,Blusas,750100000077,5.00,13.00,21.00,6.00
-Blusa manga corta,Blusas,750100000078,4.00,10.50,27.00,4.00
-Blusa manga larga,Blusas,750100000079,5.50,14.00,52.00,3.00
-Blusa estampada,Blusas,750100000080,4.50,12.00,50.00,5.00
-Blusa con volantes,Blusas,750100000081,6.00,15.00,18.00,6.00
-Top básico,Blusas,750100000082,3.00,8.00,41.00,5.00
-Chaqueta de mezclilla,Chaquetas,750100000083,12.00,28.00,34.00,3.00
-Chaqueta deportiva,Chaquetas,750100000084,9.00,22.00,38.00,3.00
-Chaqueta impermeable,Chaquetas,750100000085,13.00,32.00,23.00,5.00
-Chaqueta con capucha,Chaquetas,750100000086,10.00,25.00,36.00,4.00
-Chaqueta de vestir,Chaquetas,750100000087,15.00,36.00,18.00,3.00
-Chaqueta infantil,Chaquetas,750100000088,8.00,19.00,46.00,6.00
-Paquete de calzoncillos (3 uds),Ropa Interior,750100000089,4.00,10.00,3.00,6.00
-Paquete de bragas (3 uds),Ropa Interior,750100000090,3.50,9.00,18.00,6.00
-Pijama de algodón,Ropa Interior,750100000091,7.00,17.00,46.00,5.00
-Camiseta interior,Ropa Interior,750100000092,2.00,5.50,42.00,3.00
-Medias deportivas (3 pares),Ropa Interior,750100000093,2.50,6.50,44.00,5.00
-Conjunto de encaje,Ropa Interior,750100000094,6.00,15.00,16.00,6.00
-Conjunto deportivo,Ropa Deportiva,750100000095,11.00,26.00,39.00,4.00
-Licra deportiva,Ropa Deportiva,750100000096,6.00,15.00,20.00,5.00
-Sudadera deportiva,Ropa Deportiva,750100000097,9.00,22.00,40.00,6.00
-Camiseta de fútbol,Ropa Deportiva,750100000098,7.00,17.00,36.00,3.00
-Pantalón de fútbol,Ropa Deportiva,750100000099,7.00,17.00,55.00,8.00
-Top deportivo,Ropa Deportiva,750100000100,4.50,11.00,46.00,5.00
-Zapato de vestir cuero negro,Zapatos de Vestir,750100000101,18.00,42.00,12.00,3.00
-Zapato de vestir marrón,Zapatos de Vestir,750100000102,18.00,42.00,1.00,6.00
-Zapato mocasín,Zapatos de Vestir,750100000103,15.00,36.00,19.00,6.00
-Zapato de charol,Zapatos de Vestir,750100000104,16.00,38.00,42.00,4.00
-Tenis deportivos running,Tenis Deportivos,750100000105,16.00,38.00,55.00,6.00
-Tenis deportivos casual,Tenis Deportivos,750100000106,14.00,33.00,38.00,6.00
-Tenis de fútbol,Tenis Deportivos,750100000107,15.00,35.00,49.00,5.00
-Tenis de béisbol,Tenis Deportivos,750100000108,15.00,34.00,25.00,4.00
-Sandalias de cuero,Sandalias,750100000109,8.00,20.00,35.00,3.00
-Sandalias de playa,Sandalias,750100000110,4.00,10.00,35.00,5.00
-Sandalias con plataforma,Sandalias,750100000111,9.00,22.00,40.00,5.00
-Botas de cuero,Botas,750100000112,20.00,46.00,49.00,4.00
-Botas militares,Botas,750100000113,17.00,40.00,4.00,5.00
-Botas de lluvia,Botas,750100000114,11.00,26.00,17.00,6.00
-Zapatillas de casa,Zapatillas,750100000115,3.00,8.00,24.00,4.00
-Zapatillas de lona,Zapatillas,750100000116,6.00,15.00,34.00,6.00
-Zapatillas infantiles,Zapatillas,750100000117,5.00,12.50,23.00,4.00
-Tenis infantiles escolares,Calzado Infantil,750100000118,9.00,21.00,25.00,3.00
-Zapatos escolares infantiles,Calzado Infantil,750100000119,10.00,23.00,45.00,4.00
-Sandalias infantiles,Calzado Infantil,750100000120,5.00,12.00,50.00,5.00
-Detergente en polvo 1 kg,Detergentes,750100000121,2.20,4.50,49.00,3.00
-Detergente en polvo 500 g,Detergentes,750100000122,1.30,2.80,48.00,5.00
-Detergente líquido 1 L,Detergentes,750100000123,2.40,5.00,27.00,5.00
-Jabón en polvo 1 kg,Detergentes,750100000124,2.00,4.20,51.00,5.00
-Jabón de baño 3 unidades,Jabones,750100000125,1.60,3.50,47.00,3.00
-Jabón antibacteriano,Jabones,750100000126,1.10,2.40,3.00,3.00
-Jabón líquido de manos,Jabones,750100000127,1.40,3.00,18.00,8.00
-Jabón de coco,Jabones,750100000128,1.20,2.60,15.00,8.00
-Desinfectante multiuso 1 L,Desinfectantes,750100000129,1.80,3.80,22.00,5.00
-Limpia pisos desinfectante 1 L,Desinfectantes,750100000130,1.70,3.60,15.00,5.00
-Alcohol al 70 % 500 mL,Desinfectantes,750100000131,1.20,2.60,49.00,5.00
-Hipoclorito 1 L,Desinfectantes,750100000132,1.00,2.20,25.00,4.00
-Limpiador multiusos en crema,Limpiadores,750100000133,1.30,2.80,44.00,8.00
-Limpiador de baño 500 mL,Limpiadores,750100000134,1.40,3.00,55.00,8.00
-Limpiador de vidrios 500 mL,Limpiadores,750100000135,1.20,2.60,23.00,5.00
-Desengrasante cocina 500 mL,Limpiadores,750100000136,1.50,3.20,41.00,5.00
-Papel higiénico 4 rollos,Papel y Toallas,750100000137,1.80,3.80,2.00,6.00
-Toallas de papel 2 rollos,Papel y Toallas,750100000138,1.60,3.40,35.00,4.00
-Servilletas de papel,Papel y Toallas,750100000139,0.80,1.80,8.00,6.00
-Papel toalla de cocina,Papel y Toallas,750100000140,1.20,2.60,23.00,4.00
-Gel de ducha 500 mL,Cuidado Personal,750100000141,2.00,4.20,13.00,5.00
-Shampoo 500 mL,Cuidado Personal,750100000142,2.20,4.60,16.00,3.00
-Acondicionador 500 mL,Cuidado Personal,750100000143,2.20,4.60,40.00,3.00
-Crema corporal 250 mL,Cuidado Personal,750100000144,1.80,3.80,42.00,5.00
-Escoba plástica,Accesorios de Limpieza,750100000145,2.00,4.50,2.00,5.00
-Trapeador de microfibra,Accesorios de Limpieza,750100000146,2.60,5.50,49.00,5.00
-Set de paños de microfibra,Accesorios de Limpieza,750100000147,2.20,4.80,23.00,8.00
-Ambientador en aerosol,Ambientadores,750100000148,1.80,3.80,28.00,3.00
-Bloque aromatizante,Ambientadores,750100000149,1.00,2.20,22.00,5.00
-Velas aromáticas,Ambientadores,750100000150,1.50,3.20,24.00,3.00
+"Impresión B/N carta (1 página)","Impresión B/N",750100000001,0.02,0.10,43.00,5.00
+"Impresión B/N oficio (1 página)","Impresión B/N",750100000002,0.03,0.15,44.00,8.00
+"Impresión B/N doble cara","Impresión B/N",750100000003,0.04,0.20,39.00,6.00
+"Impresión B/N 10 páginas","Impresión B/N",750100000004,0.15,0.80,6.00,6.00
+"Impresión B/N 50 páginas","Impresión B/N",750100000005,0.60,3.50,16.00,8.00
+"Impresión B/N 100 páginas","Impresión B/N",750100000006,1.10,6.50,45.00,4.00
+"Impresión B/N borrador","Impresión B/N",750100000007,0.01,0.05,19.00,5.00
+"Impresión color carta (1 página)","Impresión Color",750100000008,0.15,0.60,36.00,4.00
+"Impresión color oficio (1 página)","Impresión Color",750100000009,0.18,0.70,35.00,5.00
+"Impresión color doble cara","Impresión Color",750100000010,0.25,1.10,41.00,6.00
+"Impresión color 10 páginas","Impresión Color",750100000011,1.20,5.50,13.00,5.00
+"Impresión color 50 páginas","Impresión Color",750100000012,5.00,22.00,38.00,4.00
+"Impresión color foto 4x6","Impresión Color",750100000013,0.20,0.90,2.00,5.00
+"Impresión color foto 5x7","Impresión Color",750100000014,0.30,1.30,20.00,5.00
+"Fotocopia B/N carta",Fotocopias,750100000015,0.01,0.05,53.00,5.00
+"Fotocopia B/N oficio",Fotocopias,750100000016,0.01,0.06,29.00,6.00
+"Fotocopia B/N doble cara",Fotocopias,750100000017,0.02,0.10,13.00,4.00
+"Fotocopia B/N 20 copias",Fotocopias,750100000018,0.15,0.80,37.00,4.00
+"Fotocopia color carta",Fotocopias,750100000019,0.12,0.50,55.00,8.00
+"Fotocopia color oficio",Fotocopias,750100000020,0.14,0.60,36.00,3.00
+"Foto carné 4x4 (4 unidades)",Fotografías,750100000021,0.60,2.50,50.00,3.00
+"Foto carné 3x4 (4 unidades)",Fotografías,750100000022,0.55,2.20,3.00,5.00
+"Ampliación foto 5x7",Fotografías,750100000023,0.35,1.50,42.00,8.00
+"Ampliación foto 8x10",Fotografías,750100000024,0.70,2.80,12.00,4.00
+"Foto panorámica 6x12",Fotografías,750100000025,1.10,4.00,31.00,5.00
+"Foto para documento (6 unidades)",Fotografías,750100000026,0.90,3.50,26.00,6.00
+"Encuadernación espiral (hasta 50 hojas)",Encuadernación,750100000027,0.80,3.00,11.00,5.00
+"Encuadernación espiral (hasta 100 hojas)",Encuadernación,750100000028,1.20,4.50,11.00,5.00
+"Encuadernación térmica",Encuadernación,750100000029,1.00,3.80,45.00,6.00
+"Anillado plástico carta",Encuadernación,750100000030,0.90,3.20,26.00,6.00
+"Grapado en esquina",Encuadernación,750100000031,0.05,0.25,47.00,6.00
+"Carpeta con broche",Encuadernación,750100000032,1.30,4.80,44.00,8.00
+"Plastificado carné",Plastificado,750100000033,0.25,1.00,29.00,5.00
+"Plastificado carta",Plastificado,750100000034,0.45,1.80,6.00,4.00
+"Plastificado oficio",Plastificado,750100000035,0.55,2.10,40.00,3.00
+"Plastificado tamaño A5",Plastificado,750100000036,0.40,1.60,2.00,8.00
+"Plastificado tamaño A4",Plastificado,750100000037,0.65,2.50,8.00,8.00
+"Laminado menú",Plastificado,750100000038,0.80,3.00,7.00,8.00
+"Banner 30x60 cm","Impresión Gran Formato",750100000039,2.50,8.00,44.00,3.00
+"Banner 60x90 cm","Impresión Gran Formato",750100000040,4.00,12.00,51.00,3.00
+"Vinilo adhesivo (metro)","Impresión Gran Formato",750100000041,1.80,6.00,32.00,4.00
+"Lona publicitaria (metro)","Impresión Gran Formato",750100000042,2.20,7.50,9.00,5.00
+"Póster A2","Impresión Gran Formato",750100000043,1.50,5.00,25.00,5.00
+"Póster A1","Impresión Gran Formato",750100000044,2.20,7.00,7.00,5.00
+"Tarjetas de presentación (100 unidades)","Diseño e Impresión Digital",750100000045,2.50,9.00,44.00,4.00
+"Volantes a color (100 unidades)","Diseño e Impresión Digital",750100000046,3.00,10.00,52.00,5.00
+"Afiche A3 a color","Diseño e Impresión Digital",750100000047,1.20,4.50,23.00,3.00
+"Tríptico a color (50 unidades)","Diseño e Impresión Digital",750100000048,4.00,14.00,48.00,5.00
+"Invitaciones impresas (50 unidades)","Diseño e Impresión Digital",750100000049,3.80,13.00,4.00,4.00
+"Sello autenticado personalizado","Diseño e Impresión Digital",750100000050,2.20,8.50,46.00,5.00
+"Camiseta básica algodón M",Camisetas,750100000051,3.00,8.00,12.00,8.00
+"Camiseta básica algodón L",Camisetas,750100000052,3.00,8.00,11.00,3.00
+"Camiseta deportiva dry-fit",Camisetas,750100000053,4.00,10.50,16.00,5.00
+"Camiseta oversize negra",Camisetas,750100000054,4.50,11.00,25.00,6.00
+"Camiseta estampada",Camisetas,750100000055,4.00,10.00,30.00,4.00
+"Camiseta polo",Camisetas,750100000056,5.00,12.50,42.00,5.00
+"Camiseta infantil",Camisetas,750100000057,2.50,7.00,38.00,4.00
+"Pantalón jeans clásico",Pantalones,750100000058,7.00,18.00,21.00,8.00
+"Pantalón jeans skinny",Pantalones,750100000059,7.50,19.00,51.00,6.00
+"Pantalón deportivo",Pantalones,750100000060,5.50,14.00,34.00,6.00
+"Pantalón cargo",Pantalones,750100000061,8.00,20.00,27.00,6.00
+"Pantalón de vestir",Pantalones,750100000062,9.00,22.00,25.00,4.00
+"Short jeans",Pantalones,750100000063,5.00,12.00,3.00,3.00
+"Short deportivo",Pantalones,750100000064,4.00,10.00,54.00,4.00
+"Vestido casual floral",Vestidos,750100000065,8.00,20.00,46.00,8.00
+"Vestido de fiesta",Vestidos,750100000066,14.00,35.00,54.00,8.00
+"Vestido negro corto",Vestidos,750100000067,9.00,22.00,53.00,6.00
+"Vestido largo",Vestidos,750100000068,12.00,30.00,29.00,6.00
+"Vestido de playa",Vestidos,750100000069,7.00,18.00,10.00,5.00
+"Vestido infantil",Vestidos,750100000070,5.00,13.00,43.00,8.00
+"Falda plisada",Faldas,750100000071,5.00,13.00,33.00,3.00
+"Falda jeans",Faldas,750100000072,6.00,15.00,34.00,5.00
+"Falda lápiz",Faldas,750100000073,6.50,16.00,40.00,5.00
+"Falda larga",Faldas,750100000074,7.00,17.00,51.00,8.00
+"Falda deportiva",Faldas,750100000075,4.00,10.00,1.00,4.00
+"Falda infantil",Faldas,750100000076,4.50,11.00,55.00,5.00
+"Blusa de gasa",Blusas,750100000077,5.00,13.00,21.00,6.00
+"Blusa manga corta",Blusas,750100000078,4.00,10.50,27.00,4.00
+"Blusa manga larga",Blusas,750100000079,5.50,14.00,52.00,3.00
+"Blusa estampada",Blusas,750100000080,4.50,12.00,50.00,5.00
+"Blusa con volantes",Blusas,750100000081,6.00,15.00,18.00,6.00
+"Top básico",Blusas,750100000082,3.00,8.00,41.00,5.00
+"Chaqueta de mezclilla",Chaquetas,750100000083,12.00,28.00,34.00,3.00
+"Chaqueta deportiva",Chaquetas,750100000084,9.00,22.00,38.00,3.00
+"Chaqueta impermeable",Chaquetas,750100000085,13.00,32.00,23.00,5.00
+"Chaqueta con capucha",Chaquetas,750100000086,10.00,25.00,36.00,4.00
+"Chaqueta de vestir",Chaquetas,750100000087,15.00,36.00,18.00,3.00
+"Chaqueta infantil",Chaquetas,750100000088,8.00,19.00,46.00,6.00
+"Paquete de calzoncillos (3 uds)","Ropa Interior",750100000089,4.00,10.00,3.00,6.00
+"Paquete de bragas (3 uds)","Ropa Interior",750100000090,3.50,9.00,18.00,6.00
+"Pijama de algodón","Ropa Interior",750100000091,7.00,17.00,46.00,5.00
+"Camiseta interior","Ropa Interior",750100000092,2.00,5.50,42.00,3.00
+"Medias deportivas (3 pares)","Ropa Interior",750100000093,2.50,6.50,44.00,5.00
+"Conjunto de encaje","Ropa Interior",750100000094,6.00,15.00,16.00,6.00
+"Conjunto deportivo","Ropa Deportiva",750100000095,11.00,26.00,39.00,4.00
+"Licra deportiva","Ropa Deportiva",750100000096,6.00,15.00,20.00,5.00
+"Sudadera deportiva","Ropa Deportiva",750100000097,9.00,22.00,40.00,6.00
+"Camiseta de fútbol","Ropa Deportiva",750100000098,7.00,17.00,36.00,3.00
+"Pantalón de fútbol","Ropa Deportiva",750100000099,7.00,17.00,55.00,8.00
+"Top deportivo","Ropa Deportiva",750100000100,4.50,11.00,46.00,5.00
+"Zapato de vestir cuero negro","Zapatos de Vestir",750100000101,18.00,42.00,12.00,3.00
+"Zapato de vestir marrón","Zapatos de Vestir",750100000102,18.00,42.00,1.00,6.00
+"Zapato mocasín","Zapatos de Vestir",750100000103,15.00,36.00,19.00,6.00
+"Zapato de charol","Zapatos de Vestir",750100000104,16.00,38.00,42.00,4.00
+"Tenis deportivos running","Tenis Deportivos",750100000105,16.00,38.00,55.00,6.00
+"Tenis deportivos casual","Tenis Deportivos",750100000106,14.00,33.00,38.00,6.00
+"Tenis de fútbol","Tenis Deportivos",750100000107,15.00,35.00,49.00,5.00
+"Tenis de béisbol","Tenis Deportivos",750100000108,15.00,34.00,25.00,4.00
+"Sandalias de cuero",Sandalias,750100000109,8.00,20.00,35.00,3.00
+"Sandalias de playa",Sandalias,750100000110,4.00,10.00,35.00,5.00
+"Sandalias con plataforma",Sandalias,750100000111,9.00,22.00,40.00,5.00
+"Botas de cuero",Botas,750100000112,20.00,46.00,49.00,4.00
+"Botas militares",Botas,750100000113,17.00,40.00,4.00,5.00
+"Botas de lluvia",Botas,750100000114,11.00,26.00,17.00,6.00
+"Zapatillas de casa",Zapatillas,750100000115,3.00,8.00,24.00,4.00
+"Zapatillas de lona",Zapatillas,750100000116,6.00,15.00,34.00,6.00
+"Zapatillas infantiles",Zapatillas,750100000117,5.00,12.50,23.00,4.00
+"Tenis infantiles escolares","Calzado Infantil",750100000118,9.00,21.00,25.00,3.00
+"Zapatos escolares infantiles","Calzado Infantil",750100000119,10.00,23.00,45.00,4.00
+"Sandalias infantiles","Calzado Infantil",750100000120,5.00,12.00,50.00,5.00
+"Detergente en polvo 1 kg",Detergentes,750100000121,2.20,4.50,49.00,3.00
+"Detergente en polvo 500 g",Detergentes,750100000122,1.30,2.80,48.00,5.00
+"Detergente líquido 1 L",Detergentes,750100000123,2.40,5.00,27.00,5.00
+"Jabón en polvo 1 kg",Detergentes,750100000124,2.00,4.20,51.00,5.00
+"Jabón de baño 3 unidades",Jabones,750100000125,1.60,3.50,47.00,3.00
+"Jabón antibacteriano",Jabones,750100000126,1.10,2.40,3.00,3.00
+"Jabón líquido de manos",Jabones,750100000127,1.40,3.00,18.00,8.00
+"Jabón de coco",Jabones,750100000128,1.20,2.60,15.00,8.00
+"Desinfectante multiuso 1 L",Desinfectantes,750100000129,1.80,3.80,22.00,5.00
+"Limpia pisos desinfectante 1 L",Desinfectantes,750100000130,1.70,3.60,15.00,5.00
+"Alcohol al 70 % 500 mL",Desinfectantes,750100000131,1.20,2.60,49.00,5.00
+"Hipoclorito 1 L",Desinfectantes,750100000132,1.00,2.20,25.00,4.00
+"Limpiador multiusos en crema",Limpiadores,750100000133,1.30,2.80,44.00,8.00
+"Limpiador de baño 500 mL",Limpiadores,750100000134,1.40,3.00,55.00,8.00
+"Limpiador de vidrios 500 mL",Limpiadores,750100000135,1.20,2.60,23.00,5.00
+"Desengrasante cocina 500 mL",Limpiadores,750100000136,1.50,3.20,41.00,5.00
+"Papel higiénico 4 rollos","Papel y Toallas",750100000137,1.80,3.80,2.00,6.00
+"Toallas de papel 2 rollos","Papel y Toallas",750100000138,1.60,3.40,35.00,4.00
+"Servilletas de papel","Papel y Toallas",750100000139,0.80,1.80,8.00,6.00
+"Papel toalla de cocina","Papel y Toallas",750100000140,1.20,2.60,23.00,4.00
+"Gel de ducha 500 mL","Cuidado Personal",750100000141,2.00,4.20,13.00,5.00
+"Shampoo 500 mL","Cuidado Personal",750100000142,2.20,4.60,16.00,3.00
+"Acondicionador 500 mL","Cuidado Personal",750100000143,2.20,4.60,40.00,3.00
+"Crema corporal 250 mL","Cuidado Personal",750100000144,1.80,3.80,42.00,5.00
+"Escoba plástica","Accesorios de Limpieza",750100000145,2.00,4.50,2.00,5.00
+"Trapeador de microfibra","Accesorios de Limpieza",750100000146,2.60,5.50,49.00,5.00
+"Set de paños de microfibra","Accesorios de Limpieza",750100000147,2.20,4.80,23.00,8.00
+"Ambientador en aerosol",Ambientadores,750100000148,1.80,3.80,28.00,3.00
+"Bloque aromatizante",Ambientadores,750100000149,1.00,2.20,22.00,5.00
+"Velas aromáticas",Ambientadores,750100000150,1.50,3.20,24.00,3.00
 
 Fecha,Producto,750100000151,Cantidad,PrecioUnitario,CostoUnitario,Total,Ganancia,Hora
-2026-09-23,Grapado en esquina,2.00,0.25,0.05,0.50,0.40,19:49:31
-2026-10-08,Camiseta básica algodón M,1.00,8.00,3.00,8.00,5.00,12:08:01
-2026-10-09,Vestido de playa,1.00,18.00,7.00,18.00,11.00,08:16:29
-2026-10-10,Foto carné 4x4 (4 unidades),1.00,2.50,0.60,2.50,1.90,13:23:03
-2026-10-11,Sandalias de cuero,1.00,20.00,8.00,20.00,12.00,12:21:05
-2026-10-11,Foto carné 3x4 (4 unidades),10.00,2.20,0.55,22.00,16.50,14:43:31
-2026-10-12,Impresión B/N borrador,5.00,0.05,0.01,0.25,0.20,08:07:02
-2026-10-12,Velas aromáticas,1.00,3.20,1.50,3.20,1.70,11:25:31
-2026-10-13,Jabón en polvo 1 kg,2.00,4.20,2.00,8.40,4.40,08:43:58
-2026-10-13,Conjunto de encaje,2.00,15.00,6.00,30.00,18.00,10:50:02
-2026-10-13,Detergente líquido 1 L,3.00,5.00,2.40,15.00,7.80,15:49:13
-2026-10-13,Vestido negro corto,1.00,22.00,9.00,22.00,13.00,15:55:06
-2026-10-15,Zapatillas de casa,2.00,8.00,3.00,16.00,10.00,08:46:20
-2026-10-15,Impresión B/N carta (1 página),2.00,0.10,0.02,0.20,0.16,17:33:28
-2026-10-16,Impresión color foto 5x7,1.00,1.30,0.30,1.30,1.00,08:39:38
-2026-10-16,Plastificado carné,2.00,1.00,0.25,2.00,1.50,13:41:51
-2026-10-16,Blusa de gasa,1.00,13.00,5.00,13.00,8.00,19:05:04
-2026-10-18,Tenis infantiles escolares,1.00,21.00,9.00,21.00,12.00,13:45:08
-2026-10-19,Medias deportivas (3 pares),1.00,6.50,2.50,6.50,4.00,13:54:02
-2026-10-20,Paquete de calzoncillos (3 uds),2.00,10.00,4.00,20.00,12.00,13:51:56
-2026-10-21,Papel toalla de cocina,1.00,2.60,1.20,2.60,1.40,09:19:00
-2026-10-21,Jabón de coco,3.00,2.60,1.20,7.80,4.20,09:50:26
-2026-10-21,Chaqueta de mezclilla,1.00,28.00,12.00,28.00,16.00,15:56:46
-2026-10-22,Detergente en polvo 1 kg,2.00,4.50,2.20,9.00,4.60,16:07:22
-2026-10-23,Vinilo adhesivo (metro),2.00,6.00,1.80,12.00,8.40,09:53:10
-2026-10-23,Sandalias con plataforma,1.00,22.00,9.00,22.00,13.00,11:00:07
-2026-10-23,Lona publicitaria (metro),1.00,7.50,2.20,7.50,5.30,12:33:27
-2026-10-23,Carpeta con broche,5.00,4.80,1.30,24.00,17.50,17:22:55
-2026-10-24,Zapatos escolares infantiles,1.00,23.00,10.00,23.00,13.00,16:00:03
-2026-10-25,Zapatillas de casa,1.00,8.00,3.00,8.00,5.00,10:44:47
-2026-10-25,Chaqueta impermeable,2.00,32.00,13.00,64.00,38.00,12:40:12
-2026-10-26,Plastificado carné,10.00,1.00,0.25,10.00,7.50,08:05:40
-2026-10-26,Carpeta con broche,10.00,4.80,1.30,48.00,35.00,08:20:22
-2026-10-26,Top deportivo,1.00,11.00,4.50,11.00,6.50,09:52:59
-2026-10-26,Short jeans,1.00,12.00,5.00,12.00,7.00,14:31:13
-2026-10-26,Zapatos escolares infantiles,1.00,23.00,10.00,23.00,13.00,17:32:26
-2026-10-27,Medias deportivas (3 pares),1.00,6.50,2.50,6.50,4.00,09:20:04
-2026-10-28,Vestido negro corto,2.00,22.00,9.00,44.00,26.00,09:31:58
-2026-10-28,Fotocopia color oficio,1.00,0.60,0.14,0.60,0.46,12:07:31
-2026-10-28,Set de paños de microfibra,2.00,4.80,2.20,9.60,5.20,12:24:33
-2026-10-28,Blusa estampada,1.00,12.00,4.50,12.00,7.50,14:32:28
-2026-10-28,Fotocopia color carta,2.00,0.50,0.12,1.00,0.76,14:49:59
-2026-10-29,Vestido de fiesta,1.00,35.00,14.00,35.00,21.00,10:44:13
-2026-10-30,Sandalias con plataforma,1.00,22.00,9.00,22.00,13.00,11:20:03
-2026-10-30,Gel de ducha 500 mL,2.00,4.20,2.00,8.40,4.40,13:18:26
-2026-10-31,Banner 30x60 cm,5.00,8.00,2.50,40.00,27.50,10:20:41
-2026-10-31,Jabón de baño 3 unidades,3.00,3.50,1.60,10.50,5.70,14:37:06
-2026-10-31,Vestido de playa,1.00,18.00,7.00,18.00,11.00,16:23:54
-2026-11-01,Impresión B/N 100 páginas,1.00,6.50,1.10,6.50,5.40,08:29:58
-2026-11-01,Chaqueta impermeable,1.00,32.00,13.00,32.00,19.00,10:47:03
-2026-11-01,Chaqueta impermeable,1.00,32.00,13.00,32.00,19.00,15:37:38
-2026-11-01,Impresión B/N oficio (1 página),1.00,0.15,0.03,0.15,0.12,16:54:56
-2026-11-02,Vestido largo,1.00,30.00,12.00,30.00,18.00,16:15:36
-2026-11-02,Sandalias infantiles,1.00,12.00,5.00,12.00,7.00,16:34:32
-2026-11-03,Tarjetas de presentación (100 unidades),10.00,9.00,2.50,90.00,65.00,08:07:56
-2026-11-03,Zapatos escolares infantiles,1.00,23.00,10.00,23.00,13.00,09:28:13
-2026-11-03,Fotocopia color carta,3.00,0.50,0.12,1.50,1.14,19:39:47
-2026-11-04,Bloque aromatizante,1.00,2.20,1.00,2.20,1.20,13:14:55
-2026-11-04,Falda deportiva,1.00,10.00,4.00,10.00,6.00,13:40:16
-2026-11-04,Hipoclorito 1 L,2.00,2.20,1.00,4.40,2.40,14:56:29
-2026-11-04,Desengrasante cocina 500 mL,1.00,3.20,1.50,3.20,1.70,16:23:32
-2026-11-05,Impresión color foto 4x6,2.00,0.90,0.20,1.80,1.40,09:25:14
-2026-11-05,Pantalón cargo,2.00,20.00,8.00,40.00,24.00,10:36:00
-2026-11-06,Botas de lluvia,1.00,26.00,11.00,26.00,15.00,09:04:35
-2026-11-06,Chaqueta impermeable,1.00,32.00,13.00,32.00,19.00,15:16:06
-2026-11-06,Tenis de béisbol,1.00,34.00,15.00,34.00,19.00,19:28:44
-2026-11-07,Chaqueta de vestir,1.00,36.00,15.00,36.00,21.00,17:48:22
-2026-11-08,Falda lápiz,1.00,16.00,6.50,16.00,9.50,16:47:20
-2026-11-08,Conjunto de encaje,2.00,15.00,6.00,30.00,18.00,17:34:46
-2026-11-09,Impresión B/N doble cara,1.00,0.20,0.04,0.20,0.16,11:31:39
-2026-11-09,Chaqueta impermeable,1.00,32.00,13.00,32.00,19.00,12:43:52
-2026-11-09,Impresión color foto 4x6,1.00,0.90,0.20,0.90,0.70,12:56:28
-2026-11-09,Falda deportiva,2.00,10.00,4.00,20.00,12.00,13:26:36
-2026-11-09,Detergente en polvo 500 g,1.00,2.80,1.30,2.80,1.50,13:48:27
-2026-11-10,Sandalias con plataforma,1.00,22.00,9.00,22.00,13.00,12:45:29
-2026-11-10,Paquete de bragas (3 uds),1.00,9.00,3.50,9.00,5.50,13:00:46
-2026-11-10,Botas de lluvia,1.00,26.00,11.00,26.00,15.00,14:53:19
-2026-11-11,Falda deportiva,1.00,10.00,4.00,10.00,6.00,09:06:27
-2026-11-11,Trapeador de microfibra,2.00,5.50,2.60,11.00,5.80,12:50:15
-2026-11-11,Chaqueta impermeable,1.00,32.00,13.00,32.00,19.00,13:19:39
-2026-11-11,Paquete de bragas (3 uds),1.00,9.00,3.50,9.00,5.50,17:10:01
-2026-11-12,Sandalias de playa,1.00,10.00,4.00,10.00,6.00,10:17:09
-2026-11-12,Póster A1,2.00,7.00,2.20,14.00,9.60,16:08:49
-2026-11-12,Sandalias con plataforma,2.00,22.00,9.00,44.00,26.00,17:09:48
-2026-11-12,Alcohol al 70 % 500 mL,1.00,2.60,1.20,2.60,1.40,18:31:58
-2026-11-12,Sandalias infantiles,1.00,12.00,5.00,12.00,7.00,18:56:05
-2026-11-12,Pantalón jeans skinny,2.00,19.00,7.50,38.00,23.00,19:35:24
-2026-11-13,Detergente líquido 1 L,2.00,5.00,2.40,10.00,5.20,19:27:34
-2026-11-14,Tenis deportivos casual,2.00,33.00,14.00,66.00,38.00,09:40:07
-2026-11-14,Camiseta de fútbol,2.00,17.00,7.00,34.00,20.00,10:03:19
-2026-11-14,Camiseta estampada,1.00,10.00,4.00,10.00,6.00,10:32:46
-2026-11-14,Jabón en polvo 1 kg,1.00,4.20,2.00,4.20,2.20,12:01:02
-2026-11-14,Plastificado tamaño A5,1.00,1.60,0.40,1.60,1.20,13:52:48
-2026-11-14,Pantalón cargo,2.00,20.00,8.00,40.00,24.00,18:24:07
-2026-11-14,Tenis deportivos casual,1.00,33.00,14.00,33.00,19.00,18:34:06
-2026-11-14,Chaqueta infantil,1.00,19.00,8.00,19.00,11.00,19:57:22
-2026-11-15,Bloque aromatizante,3.00,2.20,1.00,6.60,3.60,12:00:25
-2026-11-16,Impresión B/N carta (1 página),2.00,0.10,0.02,0.20,0.16,10:18:00
-2026-11-16,Zapatos escolares infantiles,1.00,23.00,10.00,23.00,13.00,18:21:51
-2026-11-17,Fotocopia B/N 20 copias,2.00,0.80,0.15,1.60,1.30,10:11:26
-2026-11-17,Tenis deportivos running,2.00,38.00,16.00,76.00,44.00,10:33:06
-2026-11-17,Servilletas de papel,1.00,1.80,0.80,1.80,1.00,15:29:11
-2026-11-17,Jabón en polvo 1 kg,1.00,4.20,2.00,4.20,2.20,15:40:00
-2026-11-17,Medias deportivas (3 pares),1.00,6.50,2.50,6.50,4.00,19:30:57
-2026-11-18,Laminado menú,1.00,3.00,0.80,3.00,2.20,08:57:19
-2026-11-18,Zapato mocasín,1.00,36.00,15.00,36.00,21.00,10:34:21
-2026-11-19,Camiseta infantil,1.00,7.00,2.50,7.00,4.50,11:07:28
-2026-11-19,Impresión color oficio (1 página),2.00,0.70,0.18,1.40,1.04,13:58:26
-2026-11-19,Vestido de fiesta,2.00,35.00,14.00,70.00,42.00,16:35:04
-2026-11-20,Camiseta interior,1.00,5.50,2.00,5.50,3.50,10:04:59
-2026-11-20,Camiseta deportiva dry-fit,2.00,10.50,4.00,21.00,13.00,15:05:54
-2026-11-20,Chaqueta deportiva,1.00,22.00,9.00,22.00,13.00,15:53:03
-2026-11-21,Fotocopia color oficio,2.00,0.60,0.14,1.20,0.92,08:39:56
-2026-11-21,Anillado plástico carta,10.00,3.20,0.90,32.00,23.00,11:51:18
-2026-11-21,Zapatillas de lona,1.00,15.00,6.00,15.00,9.00,14:21:03
-2026-11-21,Foto panorámica 6x12,1.00,4.00,1.10,4.00,2.90,14:46:23
-2026-11-21,Fotocopia B/N oficio,5.00,0.06,0.01,0.30,0.25,15:11:45
-2026-11-21,Trapeador de microfibra,1.00,5.50,2.60,5.50,2.90,15:22:42
-2026-11-21,Camiseta de fútbol,1.00,17.00,7.00,17.00,10.00,18:41:13
-2026-11-22,Tarjetas de presentación (100 unidades),1.00,9.00,2.50,9.00,6.50,11:14:12
-2026-11-22,Short jeans,1.00,12.00,5.00,12.00,7.00,14:12:49
-2026-11-22,Blusa de gasa,1.00,13.00,5.00,13.00,8.00,16:37:39
-2026-11-22,Vestido de fiesta,1.00,35.00,14.00,35.00,21.00,18:32:37
-2026-11-22,Papel toalla de cocina,2.00,2.60,1.20,5.20,2.80,19:42:10
-2026-11-23,Tenis deportivos casual,1.00,33.00,14.00,33.00,19.00,08:44:20
-2026-11-23,Limpia pisos desinfectante 1 L,1.00,3.60,1.70,3.60,1.90,09:08:44
-2026-11-23,Pantalón de fútbol,1.00,17.00,7.00,17.00,10.00,10:52:50
-2026-11-23,Ambientador en aerosol,2.00,3.80,1.80,7.60,4.00,11:44:26
-2026-11-23,Medias deportivas (3 pares),2.00,6.50,2.50,13.00,8.00,15:30:43
-2026-11-24,Grapado en esquina,1.00,0.25,0.05,0.25,0.20,09:04:00
-2026-11-24,Impresión B/N 10 páginas,2.00,0.80,0.15,1.60,1.30,10:37:14
-2026-11-24,Top deportivo,2.00,11.00,4.50,22.00,13.00,16:29:36
-2026-11-24,Bloque aromatizante,1.00,2.20,1.00,2.20,1.20,18:35:39
-2026-11-24,Encuadernación espiral (hasta 100 hojas),3.00,4.50,1.20,13.50,9.90,19:25:14
-2026-11-24,Falda deportiva,1.00,10.00,4.00,10.00,6.00,19:28:31
-2026-11-24,Conjunto deportivo,1.00,26.00,11.00,26.00,15.00,19:45:05
-2026-11-25,Impresión color doble cara,2.00,1.10,0.25,2.20,1.70,08:34:44
-2026-11-25,Blusa con volantes,1.00,15.00,6.00,15.00,9.00,09:20:56
-2026-11-25,Impresión B/N carta (1 página),3.00,0.10,0.02,0.30,0.24,09:43:08
-2026-11-25,Chaqueta con capucha,1.00,25.00,10.00,25.00,15.00,09:54:05
-2026-11-25,Camiseta deportiva dry-fit,2.00,10.50,4.00,21.00,13.00,11:16:34
-2026-11-25,Papel toalla de cocina,1.00,2.60,1.20,2.60,1.40,13:15:14
-2026-11-25,Zapato de charol,2.00,38.00,16.00,76.00,44.00,13:20:29
-2026-11-25,Limpia pisos desinfectante 1 L,2.00,3.60,1.70,7.20,3.80,16:15:44
-2026-11-26,Botas militares,1.00,40.00,17.00,40.00,23.00,10:52:15
-2026-11-26,Impresión B/N 100 páginas,3.00,6.50,1.10,19.50,16.20,11:06:50
-2026-11-27,Acondicionador 500 mL,2.00,4.60,2.20,9.20,4.80,10:20:42
-2026-11-27,Limpiador de vidrios 500 mL,3.00,2.60,1.20,7.80,4.20,13:00:21
-2026-11-27,Top deportivo,1.00,11.00,4.50,11.00,6.50,13:47:15
-2026-11-27,Camiseta básica algodón L,2.00,8.00,3.00,16.00,10.00,16:38:28
-2026-11-27,Impresión color 10 páginas,5.00,5.50,1.20,27.50,21.50,18:33:21
-2026-11-28,Impresión color oficio (1 página),5.00,0.70,0.18,3.50,2.60,09:11:00
-2026-11-28,Blusa con volantes,1.00,15.00,6.00,15.00,9.00,10:04:02
-2026-11-28,Zapato de vestir marrón,1.00,42.00,18.00,42.00,24.00,14:48:04
-2026-11-28,Fotocopia color carta,1.00,0.50,0.12,0.50,0.38,15:45:09
-2026-11-28,Falda infantil,1.00,11.00,4.50,11.00,6.50,16:19:49
-2026-11-28,Lona publicitaria (metro),2.00,7.50,2.20,15.00,10.60,16:22:49
-2026-11-29,Zapatillas infantiles,2.00,12.50,5.00,25.00,15.00,09:10:19
-2026-11-29,Servilletas de papel,1.00,1.80,0.80,1.80,1.00,15:42:04
-2026-11-29,Zapatillas infantiles,1.00,12.50,5.00,12.50,7.50,18:28:09
-2026-11-29,Carpeta con broche,1.00,4.80,1.30,4.80,3.50,19:52:55
-2026-11-30,Impresión B/N 50 páginas,2.00,3.50,0.60,7.00,5.80,13:01:59
-2026-11-30,Sudadera deportiva,1.00,22.00,9.00,22.00,13.00,13:38:45
-2026-11-30,Sandalias con plataforma,2.00,22.00,9.00,44.00,26.00,15:19:49
-2026-11-30,Medias deportivas (3 pares),1.00,6.50,2.50,6.50,4.00,15:56:34
-2026-11-30,Camiseta polo,1.00,12.50,5.00,12.50,7.50,16:52:00
-2026-12-01,Tenis deportivos casual,2.00,33.00,14.00,66.00,38.00,09:06:23
-2026-12-01,Impresión B/N doble cara,10.00,0.20,0.04,2.00,1.60,10:55:27
-2026-12-01,Sello autenticado personalizado,1.00,8.50,2.20,8.50,6.30,11:40:05
-2026-12-01,Zapatillas de lona,1.00,15.00,6.00,15.00,9.00,15:12:47
-2026-12-01,Impresión color oficio (1 página),10.00,0.70,0.18,7.00,5.20,16:17:17
-2026-12-01,Limpiador de baño 500 mL,1.00,3.00,1.40,3.00,1.60,17:02:16
-2026-12-01,Chaqueta de mezclilla,2.00,28.00,12.00,56.00,32.00,18:39:14
-2026-12-02,Plastificado carné,2.00,1.00,0.25,2.00,1.50,12:19:10
-2026-12-02,Shampoo 500 mL,2.00,4.60,2.20,9.20,4.80,12:51:13
-2026-12-02,Impresión color oficio (1 página),2.00,0.70,0.18,1.40,1.04,14:18:24
-2026-12-02,Velas aromáticas,3.00,3.20,1.50,9.60,5.10,16:19:01
-2026-12-02,Paquete de bragas (3 uds),1.00,9.00,3.50,9.00,5.50,16:54:54
-2026-12-02,Vestido negro corto,1.00,22.00,9.00,22.00,13.00,18:13:14
-2026-12-03,Chaqueta con capucha,1.00,25.00,10.00,25.00,15.00,09:36:44
-2026-12-03,Impresión color foto 5x7,10.00,1.30,0.30,13.00,10.00,13:53:34
-2026-12-03,Falda lápiz,1.00,16.00,6.50,16.00,9.50,14:08:21
-2026-12-03,Encuadernación espiral (hasta 100 hojas),2.00,4.50,1.20,9.00,6.60,16:23:55
-2026-12-03,Póster A2,5.00,5.00,1.50,25.00,17.50,17:07:36
-2026-12-03,Impresión color 10 páginas,1.00,5.50,1.20,5.50,4.30,17:43:55
-2026-12-04,Short jeans,2.00,12.00,5.00,24.00,14.00,11:22:10
-2026-12-04,Velas aromáticas,1.00,3.20,1.50,3.20,1.70,11:29:56
-2026-12-04,Trapeador de microfibra,1.00,5.50,2.60,5.50,2.90,13:37:36
-2026-12-04,Paquete de bragas (3 uds),2.00,9.00,3.50,18.00,11.00,16:07:08
-2026-12-05,Short jeans,2.00,12.00,5.00,24.00,14.00,10:32:10
-2026-12-05,Impresión B/N carta (1 página),10.00,0.10,0.02,1.00,0.80,14:13:52
-2026-12-05,Anillado plástico carta,2.00,3.20,0.90,6.40,4.60,14:14:05
-2026-12-05,Zapatillas de lona,1.00,15.00,6.00,15.00,9.00,14:20:30
-2026-12-05,Impresión color foto 4x6,5.00,0.90,0.20,4.50,3.50,15:03:13
-2026-12-06,Vestido largo,1.00,30.00,12.00,30.00,18.00,10:36:43
-2026-12-06,Camiseta deportiva dry-fit,1.00,10.50,4.00,10.50,6.50,12:03:17
-2026-12-06,Foto carné 3x4 (4 unidades),1.00,2.20,0.55,2.20,1.65,12:45:22
-2026-12-06,Jabón líquido de manos,3.00,3.00,1.40,9.00,4.80,13:56:02
-2026-12-06,Jabón en polvo 1 kg,1.00,4.20,2.00,4.20,2.20,14:22:31
-2026-12-06,Zapato mocasín,2.00,36.00,15.00,72.00,42.00,14:58:20
-2026-12-06,Ampliación foto 5x7,1.00,1.50,0.35,1.50,1.15,16:11:34
-2026-12-06,Top deportivo,1.00,11.00,4.50,11.00,6.50,16:17:38
-2026-12-06,Camiseta infantil,2.00,7.00,2.50,14.00,9.00,17:45:50
-2026-12-06,Fotocopia B/N 20 copias,3.00,0.80,0.15,2.40,1.95,18:22:32
-2026-12-06,Anillado plástico carta,1.00,3.20,0.90,3.20,2.30,19:21:10
-2026-12-07,Encuadernación espiral (hasta 50 hojas),1.00,3.00,0.80,3.00,2.20,08:27:05
-2026-12-07,Impresión B/N oficio (1 página),5.00,0.15,0.03,0.75,0.60,11:41:06
-2026-12-07,Medias deportivas (3 pares),1.00,6.50,2.50,6.50,4.00,14:18:29
-2026-12-08,Plastificado tamaño A5,2.00,1.60,0.40,3.20,2.40,09:14:25
-2026-12-08,Anillado plástico carta,1.00,3.20,0.90,3.20,2.30,10:56:55
-2026-12-08,Póster A2,1.00,5.00,1.50,5.00,3.50,16:01:13
-2026-12-08,Impresión color carta (1 página),10.00,0.60,0.15,6.00,4.50,16:47:23
-2026-12-08,Gel de ducha 500 mL,2.00,4.20,2.00,8.40,4.40,17:08:55
-2026-12-09,Detergente en polvo 1 kg,1.00,4.50,2.20,4.50,2.30,10:46:36
-2026-12-09,Papel higiénico 4 rollos,1.00,3.80,1.80,3.80,2.00,11:46:54
-2026-12-09,Tenis deportivos casual,1.00,33.00,14.00,33.00,19.00,19:47:35
-2026-12-11,Detergente en polvo 1 kg,1.00,4.50,2.20,4.50,2.30,10:19:16
-2026-12-11,Sudadera deportiva,1.00,22.00,9.00,22.00,13.00,15:45:45
-2026-12-11,Tenis deportivos casual,1.00,33.00,14.00,33.00,19.00,17:15:50
-2026-12-11,Tenis infantiles escolares,1.00,21.00,9.00,21.00,12.00,19:02:44
-2026-12-11,Paquete de bragas (3 uds),2.00,9.00,3.50,18.00,11.00,19:44:08
-2026-12-12,Camiseta estampada,1.00,10.00,4.00,10.00,6.00,09:02:33
-2026-12-12,Impresión B/N 10 páginas,1.00,0.80,0.15,0.80,0.65,15:16:32
-2026-12-13,Laminado menú,1.00,3.00,0.80,3.00,2.20,09:25:41
-2026-12-13,Zapato de vestir cuero negro,1.00,42.00,18.00,42.00,24.00,12:20:37
-2026-12-13,Impresión color oficio (1 página),10.00,0.70,0.18,7.00,5.20,14:42:25
-2026-12-13,Plastificado carta,10.00,1.80,0.45,18.00,13.50,15:08:35
-2026-12-13,Vestido de fiesta,1.00,35.00,14.00,35.00,21.00,16:46:14
-2026-12-13,Paquete de calzoncillos (3 uds),1.00,10.00,4.00,10.00,6.00,18:17:48
-2026-12-14,Fotocopia color oficio,1.00,0.60,0.14,0.60,0.46,09:35:46
-2026-12-14,Shampoo 500 mL,1.00,4.60,2.20,4.60,2.40,12:18:36
-2026-12-14,Tenis infantiles escolares,1.00,21.00,9.00,21.00,12.00,19:07:58
-2026-12-15,Tenis deportivos casual,1.00,33.00,14.00,33.00,19.00,10:53:40
-2026-12-15,Encuadernación espiral (hasta 50 hojas),1.00,3.00,0.80,3.00,2.20,10:55:14
-2026-12-15,Chaqueta impermeable,2.00,32.00,13.00,64.00,38.00,10:55:23
-2026-12-15,Paquete de calzoncillos (3 uds),1.00,10.00,4.00,10.00,6.00,10:58:42
-2026-12-15,Detergente líquido 1 L,1.00,5.00,2.40,5.00,2.60,14:59:39
-2026-12-16,Impresión color 50 páginas,10.00,22.00,5.00,220.00,170.00,11:04:20
-2026-12-16,Pantalón deportivo,2.00,14.00,5.50,28.00,17.00,14:43:00
-2026-12-16,Vestido casual floral,1.00,20.00,8.00,20.00,12.00,16:34:29
-2026-12-16,Zapato de vestir cuero negro,1.00,42.00,18.00,42.00,24.00,18:46:38
-2026-12-17,Vestido de fiesta,1.00,35.00,14.00,35.00,21.00,08:20:54
-2026-12-17,Encuadernación térmica,1.00,3.80,1.00,3.80,2.80,08:50:36
-2026-12-17,Fotocopia B/N doble cara,2.00,0.10,0.02,0.20,0.16,18:13:10
-2026-12-17,Jabón líquido de manos,2.00,3.00,1.40,6.00,3.20,18:39:20
-2026-12-18,Paquete de calzoncillos (3 uds),2.00,10.00,4.00,20.00,12.00,08:16:28
-2026-12-18,Zapatillas de casa,1.00,8.00,3.00,8.00,5.00,15:59:55
-2026-12-18,Blusa manga corta,1.00,10.50,4.00,10.50,6.50,17:25:59
-2026-12-18,Póster A1,5.00,7.00,2.20,35.00,24.00,19:45:13
-2026-12-19,Vestido casual floral,1.00,20.00,8.00,20.00,12.00,18:39:22
+2026-09-23,"Grapado en esquina",2.00,0.25,0.05,0.50,0.40,19:49:31
+2026-10-08,"Camiseta básica algodón M",1.00,8.00,3.00,8.00,5.00,12:08:01
+2026-10-09,"Vestido de playa",1.00,18.00,7.00,18.00,11.00,08:16:29
+2026-10-10,"Foto carné 4x4 (4 unidades)",1.00,2.50,0.60,2.50,1.90,13:23:03
+2026-10-11,"Sandalias de cuero",1.00,20.00,8.00,20.00,12.00,12:21:05
+2026-10-11,"Foto carné 3x4 (4 unidades)",10.00,2.20,0.55,22.00,16.50,14:43:31
+2026-10-12,"Impresión B/N borrador",5.00,0.05,0.01,0.25,0.20,08:07:02
+2026-10-12,"Velas aromáticas",1.00,3.20,1.50,3.20,1.70,11:25:31
+2026-10-13,"Jabón en polvo 1 kg",2.00,4.20,2.00,8.40,4.40,08:43:58
+2026-10-13,"Conjunto de encaje",2.00,15.00,6.00,30.00,18.00,10:50:02
+2026-10-13,"Detergente líquido 1 L",3.00,5.00,2.40,15.00,7.80,15:49:13
+2026-10-13,"Vestido negro corto",1.00,22.00,9.00,22.00,13.00,15:55:06
+2026-10-15,"Zapatillas de casa",2.00,8.00,3.00,16.00,10.00,08:46:20
+2026-10-15,"Impresión B/N carta (1 página)",2.00,0.10,0.02,0.20,0.16,17:33:28
+2026-10-16,"Impresión color foto 5x7",1.00,1.30,0.30,1.30,1.00,08:39:38
+2026-10-16,"Plastificado carné",2.00,1.00,0.25,2.00,1.50,13:41:51
+2026-10-16,"Blusa de gasa",1.00,13.00,5.00,13.00,8.00,19:05:04
+2026-10-18,"Tenis infantiles escolares",1.00,21.00,9.00,21.00,12.00,13:45:08
+2026-10-19,"Medias deportivas (3 pares)",1.00,6.50,2.50,6.50,4.00,13:54:02
+2026-10-20,"Paquete de calzoncillos (3 uds)",2.00,10.00,4.00,20.00,12.00,13:51:56
+2026-10-21,"Papel toalla de cocina",1.00,2.60,1.20,2.60,1.40,09:19:00
+2026-10-21,"Jabón de coco",3.00,2.60,1.20,7.80,4.20,09:50:26
+2026-10-21,"Chaqueta de mezclilla",1.00,28.00,12.00,28.00,16.00,15:56:46
+2026-10-22,"Detergente en polvo 1 kg",2.00,4.50,2.20,9.00,4.60,16:07:22
+2026-10-23,"Vinilo adhesivo (metro)",2.00,6.00,1.80,12.00,8.40,09:53:10
+2026-10-23,"Sandalias con plataforma",1.00,22.00,9.00,22.00,13.00,11:00:07
+2026-10-23,"Lona publicitaria (metro)",1.00,7.50,2.20,7.50,5.30,12:33:27
+2026-10-23,"Carpeta con broche",5.00,4.80,1.30,24.00,17.50,17:22:55
+2026-10-24,"Zapatos escolares infantiles",1.00,23.00,10.00,23.00,13.00,16:00:03
+2026-10-25,"Zapatillas de casa",1.00,8.00,3.00,8.00,5.00,10:44:47
+2026-10-25,"Chaqueta impermeable",2.00,32.00,13.00,64.00,38.00,12:40:12
+2026-10-26,"Plastificado carné",10.00,1.00,0.25,10.00,7.50,08:05:40
+2026-10-26,"Carpeta con broche",10.00,4.80,1.30,48.00,35.00,08:20:22
+2026-10-26,"Top deportivo",1.00,11.00,4.50,11.00,6.50,09:52:59
+2026-10-26,"Short jeans",1.00,12.00,5.00,12.00,7.00,14:31:13
+2026-10-26,"Zapatos escolares infantiles",1.00,23.00,10.00,23.00,13.00,17:32:26
+2026-10-27,"Medias deportivas (3 pares)",1.00,6.50,2.50,6.50,4.00,09:20:04
+2026-10-28,"Vestido negro corto",2.00,22.00,9.00,44.00,26.00,09:31:58
+2026-10-28,"Fotocopia color oficio",1.00,0.60,0.14,0.60,0.46,12:07:31
+2026-10-28,"Set de paños de microfibra",2.00,4.80,2.20,9.60,5.20,12:24:33
+2026-10-28,"Blusa estampada",1.00,12.00,4.50,12.00,7.50,14:32:28
+2026-10-28,"Fotocopia color carta",2.00,0.50,0.12,1.00,0.76,14:49:59
+2026-10-29,"Vestido de fiesta",1.00,35.00,14.00,35.00,21.00,10:44:13
+2026-10-30,"Sandalias con plataforma",1.00,22.00,9.00,22.00,13.00,11:20:03
+2026-10-30,"Gel de ducha 500 mL",2.00,4.20,2.00,8.40,4.40,13:18:26
+2026-10-31,"Banner 30x60 cm",5.00,8.00,2.50,40.00,27.50,10:20:41
+2026-10-31,"Jabón de baño 3 unidades",3.00,3.50,1.60,10.50,5.70,14:37:06
+2026-10-31,"Vestido de playa",1.00,18.00,7.00,18.00,11.00,16:23:54
+2026-11-01,"Impresión B/N 100 páginas",1.00,6.50,1.10,6.50,5.40,08:29:58
+2026-11-01,"Chaqueta impermeable",1.00,32.00,13.00,32.00,19.00,10:47:03
+2026-11-01,"Chaqueta impermeable",1.00,32.00,13.00,32.00,19.00,15:37:38
+2026-11-01,"Impresión B/N oficio (1 página)",1.00,0.15,0.03,0.15,0.12,16:54:56
+2026-11-02,"Vestido largo",1.00,30.00,12.00,30.00,18.00,16:15:36
+2026-11-02,"Sandalias infantiles",1.00,12.00,5.00,12.00,7.00,16:34:32
+2026-11-03,"Tarjetas de presentación (100 unidades)",10.00,9.00,2.50,90.00,65.00,08:07:56
+2026-11-03,"Zapatos escolares infantiles",1.00,23.00,10.00,23.00,13.00,09:28:13
+2026-11-03,"Fotocopia color carta",3.00,0.50,0.12,1.50,1.14,19:39:47
+2026-11-04,"Bloque aromatizante",1.00,2.20,1.00,2.20,1.20,13:14:55
+2026-11-04,"Falda deportiva",1.00,10.00,4.00,10.00,6.00,13:40:16
+2026-11-04,"Hipoclorito 1 L",2.00,2.20,1.00,4.40,2.40,14:56:29
+2026-11-04,"Desengrasante cocina 500 mL",1.00,3.20,1.50,3.20,1.70,16:23:32
+2026-11-05,"Impresión color foto 4x6",2.00,0.90,0.20,1.80,1.40,09:25:14
+2026-11-05,"Pantalón cargo",2.00,20.00,8.00,40.00,24.00,10:36:00
+2026-11-06,"Botas de lluvia",1.00,26.00,11.00,26.00,15.00,09:04:35
+2026-11-06,"Chaqueta impermeable",1.00,32.00,13.00,32.00,19.00,15:16:06
+2026-11-06,"Tenis de béisbol",1.00,34.00,15.00,34.00,19.00,19:28:44
+2026-11-07,"Chaqueta de vestir",1.00,36.00,15.00,36.00,21.00,17:48:22
+2026-11-08,"Falda lápiz",1.00,16.00,6.50,16.00,9.50,16:47:20
+2026-11-08,"Conjunto de encaje",2.00,15.00,6.00,30.00,18.00,17:34:46
+2026-11-09,"Impresión B/N doble cara",1.00,0.20,0.04,0.20,0.16,11:31:39
+2026-11-09,"Chaqueta impermeable",1.00,32.00,13.00,32.00,19.00,12:43:52
+2026-11-09,"Impresión color foto 4x6",1.00,0.90,0.20,0.90,0.70,12:56:28
+2026-11-09,"Falda deportiva",2.00,10.00,4.00,20.00,12.00,13:26:36
+2026-11-09,"Detergente en polvo 500 g",1.00,2.80,1.30,2.80,1.50,13:48:27
+2026-11-10,"Sandalias con plataforma",1.00,22.00,9.00,22.00,13.00,12:45:29
+2026-11-10,"Paquete de bragas (3 uds)",1.00,9.00,3.50,9.00,5.50,13:00:46
+2026-11-10,"Botas de lluvia",1.00,26.00,11.00,26.00,15.00,14:53:19
+2026-11-11,"Falda deportiva",1.00,10.00,4.00,10.00,6.00,09:06:27
+2026-11-11,"Trapeador de microfibra",2.00,5.50,2.60,11.00,5.80,12:50:15
+2026-11-11,"Chaqueta impermeable",1.00,32.00,13.00,32.00,19.00,13:19:39
+2026-11-11,"Paquete de bragas (3 uds)",1.00,9.00,3.50,9.00,5.50,17:10:01
+2026-11-12,"Sandalias de playa",1.00,10.00,4.00,10.00,6.00,10:17:09
+2026-11-12,"Póster A1",2.00,7.00,2.20,14.00,9.60,16:08:49
+2026-11-12,"Sandalias con plataforma",2.00,22.00,9.00,44.00,26.00,17:09:48
+2026-11-12,"Alcohol al 70 % 500 mL",1.00,2.60,1.20,2.60,1.40,18:31:58
+2026-11-12,"Sandalias infantiles",1.00,12.00,5.00,12.00,7.00,18:56:05
+2026-11-12,"Pantalón jeans skinny",2.00,19.00,7.50,38.00,23.00,19:35:24
+2026-11-13,"Detergente líquido 1 L",2.00,5.00,2.40,10.00,5.20,19:27:34
+2026-11-14,"Tenis deportivos casual",2.00,33.00,14.00,66.00,38.00,09:40:07
+2026-11-14,"Camiseta de fútbol",2.00,17.00,7.00,34.00,20.00,10:03:19
+2026-11-14,"Camiseta estampada",1.00,10.00,4.00,10.00,6.00,10:32:46
+2026-11-14,"Jabón en polvo 1 kg",1.00,4.20,2.00,4.20,2.20,12:01:02
+2026-11-14,"Plastificado tamaño A5",1.00,1.60,0.40,1.60,1.20,13:52:48
+2026-11-14,"Pantalón cargo",2.00,20.00,8.00,40.00,24.00,18:24:07
+2026-11-14,"Tenis deportivos casual",1.00,33.00,14.00,33.00,19.00,18:34:06
+2026-11-14,"Chaqueta infantil",1.00,19.00,8.00,19.00,11.00,19:57:22
+2026-11-15,"Bloque aromatizante",3.00,2.20,1.00,6.60,3.60,12:00:25
+2026-11-16,"Impresión B/N carta (1 página)",2.00,0.10,0.02,0.20,0.16,10:18:00
+2026-11-16,"Zapatos escolares infantiles",1.00,23.00,10.00,23.00,13.00,18:21:51
+2026-11-17,"Fotocopia B/N 20 copias",2.00,0.80,0.15,1.60,1.30,10:11:26
+2026-11-17,"Tenis deportivos running",2.00,38.00,16.00,76.00,44.00,10:33:06
+2026-11-17,"Servilletas de papel",1.00,1.80,0.80,1.80,1.00,15:29:11
+2026-11-17,"Jabón en polvo 1 kg",1.00,4.20,2.00,4.20,2.20,15:40:00
+2026-11-17,"Medias deportivas (3 pares)",1.00,6.50,2.50,6.50,4.00,19:30:57
+2026-11-18,"Laminado menú",1.00,3.00,0.80,3.00,2.20,08:57:19
+2026-11-18,"Zapato mocasín",1.00,36.00,15.00,36.00,21.00,10:34:21
+2026-11-19,"Camiseta infantil",1.00,7.00,2.50,7.00,4.50,11:07:28
+2026-11-19,"Impresión color oficio (1 página)",2.00,0.70,0.18,1.40,1.04,13:58:26
+2026-11-19,"Vestido de fiesta",2.00,35.00,14.00,70.00,42.00,16:35:04
+2026-11-20,"Camiseta interior",1.00,5.50,2.00,5.50,3.50,10:04:59
+2026-11-20,"Camiseta deportiva dry-fit",2.00,10.50,4.00,21.00,13.00,15:05:54
+2026-11-20,"Chaqueta deportiva",1.00,22.00,9.00,22.00,13.00,15:53:03
+2026-11-21,"Fotocopia color oficio",2.00,0.60,0.14,1.20,0.92,08:39:56
+2026-11-21,"Anillado plástico carta",10.00,3.20,0.90,32.00,23.00,11:51:18
+2026-11-21,"Zapatillas de lona",1.00,15.00,6.00,15.00,9.00,14:21:03
+2026-11-21,"Foto panorámica 6x12",1.00,4.00,1.10,4.00,2.90,14:46:23
+2026-11-21,"Fotocopia B/N oficio",5.00,0.06,0.01,0.30,0.25,15:11:45
+2026-11-21,"Trapeador de microfibra",1.00,5.50,2.60,5.50,2.90,15:22:42
+2026-11-21,"Camiseta de fútbol",1.00,17.00,7.00,17.00,10.00,18:41:13
+2026-11-22,"Tarjetas de presentación (100 unidades)",1.00,9.00,2.50,9.00,6.50,11:14:12
+2026-11-22,"Short jeans",1.00,12.00,5.00,12.00,7.00,14:12:49
+2026-11-22,"Blusa de gasa",1.00,13.00,5.00,13.00,8.00,16:37:39
+2026-11-22,"Vestido de fiesta",1.00,35.00,14.00,35.00,21.00,18:32:37
+2026-11-22,"Papel toalla de cocina",2.00,2.60,1.20,5.20,2.80,19:42:10
+2026-11-23,"Tenis deportivos casual",1.00,33.00,14.00,33.00,19.00,08:44:20
+2026-11-23,"Limpia pisos desinfectante 1 L",1.00,3.60,1.70,3.60,1.90,09:08:44
+2026-11-23,"Pantalón de fútbol",1.00,17.00,7.00,17.00,10.00,10:52:50
+2026-11-23,"Ambientador en aerosol",2.00,3.80,1.80,7.60,4.00,11:44:26
+2026-11-23,"Medias deportivas (3 pares)",2.00,6.50,2.50,13.00,8.00,15:30:43
+2026-11-24,"Grapado en esquina",1.00,0.25,0.05,0.25,0.20,09:04:00
+2026-11-24,"Impresión B/N 10 páginas",2.00,0.80,0.15,1.60,1.30,10:37:14
+2026-11-24,"Top deportivo",2.00,11.00,4.50,22.00,13.00,16:29:36
+2026-11-24,"Bloque aromatizante",1.00,2.20,1.00,2.20,1.20,18:35:39
+2026-11-24,"Encuadernación espiral (hasta 100 hojas)",3.00,4.50,1.20,13.50,9.90,19:25:14
+2026-11-24,"Falda deportiva",1.00,10.00,4.00,10.00,6.00,19:28:31
+2026-11-24,"Conjunto deportivo",1.00,26.00,11.00,26.00,15.00,19:45:05
+2026-11-25,"Impresión color doble cara",2.00,1.10,0.25,2.20,1.70,08:34:44
+2026-11-25,"Blusa con volantes",1.00,15.00,6.00,15.00,9.00,09:20:56
+2026-11-25,"Impresión B/N carta (1 página)",3.00,0.10,0.02,0.30,0.24,09:43:08
+2026-11-25,"Chaqueta con capucha",1.00,25.00,10.00,25.00,15.00,09:54:05
+2026-11-25,"Camiseta deportiva dry-fit",2.00,10.50,4.00,21.00,13.00,11:16:34
+2026-11-25,"Papel toalla de cocina",1.00,2.60,1.20,2.60,1.40,13:15:14
+2026-11-25,"Zapato de charol",2.00,38.00,16.00,76.00,44.00,13:20:29
+2026-11-25,"Limpia pisos desinfectante 1 L",2.00,3.60,1.70,7.20,3.80,16:15:44
+2026-11-26,"Botas militares",1.00,40.00,17.00,40.00,23.00,10:52:15
+2026-11-26,"Impresión B/N 100 páginas",3.00,6.50,1.10,19.50,16.20,11:06:50
+2026-11-27,"Acondicionador 500 mL",2.00,4.60,2.20,9.20,4.80,10:20:42
+2026-11-27,"Limpiador de vidrios 500 mL",3.00,2.60,1.20,7.80,4.20,13:00:21
+2026-11-27,"Top deportivo",1.00,11.00,4.50,11.00,6.50,13:47:15
+2026-11-27,"Camiseta básica algodón L",2.00,8.00,3.00,16.00,10.00,16:38:28
+2026-11-27,"Impresión color 10 páginas",5.00,5.50,1.20,27.50,21.50,18:33:21
+2026-11-28,"Impresión color oficio (1 página)",5.00,0.70,0.18,3.50,2.60,09:11:00
+2026-11-28,"Blusa con volantes",1.00,15.00,6.00,15.00,9.00,10:04:02
+2026-11-28,"Zapato de vestir marrón",1.00,42.00,18.00,42.00,24.00,14:48:04
+2026-11-28,"Fotocopia color carta",1.00,0.50,0.12,0.50,0.38,15:45:09
+2026-11-28,"Falda infantil",1.00,11.00,4.50,11.00,6.50,16:19:49
+2026-11-28,"Lona publicitaria (metro)",2.00,7.50,2.20,15.00,10.60,16:22:49
+2026-11-29,"Zapatillas infantiles",2.00,12.50,5.00,25.00,15.00,09:10:19
+2026-11-29,"Servilletas de papel",1.00,1.80,0.80,1.80,1.00,15:42:04
+2026-11-29,"Zapatillas infantiles",1.00,12.50,5.00,12.50,7.50,18:28:09
+2026-11-29,"Carpeta con broche",1.00,4.80,1.30,4.80,3.50,19:52:55
+2026-11-30,"Impresión B/N 50 páginas",2.00,3.50,0.60,7.00,5.80,13:01:59
+2026-11-30,"Sudadera deportiva",1.00,22.00,9.00,22.00,13.00,13:38:45
+2026-11-30,"Sandalias con plataforma",2.00,22.00,9.00,44.00,26.00,15:19:49
+2026-11-30,"Medias deportivas (3 pares)",1.00,6.50,2.50,6.50,4.00,15:56:34
+2026-11-30,"Camiseta polo",1.00,12.50,5.00,12.50,7.50,16:52:00
+2026-12-01,"Tenis deportivos casual",2.00,33.00,14.00,66.00,38.00,09:06:23
+2026-12-01,"Impresión B/N doble cara",10.00,0.20,0.04,2.00,1.60,10:55:27
+2026-12-01,"Sello autenticado personalizado",1.00,8.50,2.20,8.50,6.30,11:40:05
+2026-12-01,"Zapatillas de lona",1.00,15.00,6.00,15.00,9.00,15:12:47
+2026-12-01,"Impresión color oficio (1 página)",10.00,0.70,0.18,7.00,5.20,16:17:17
+2026-12-01,"Limpiador de baño 500 mL",1.00,3.00,1.40,3.00,1.60,17:02:16
+2026-12-01,"Chaqueta de mezclilla",2.00,28.00,12.00,56.00,32.00,18:39:14
+2026-12-02,"Plastificado carné",2.00,1.00,0.25,2.00,1.50,12:19:10
+2026-12-02,"Shampoo 500 mL",2.00,4.60,2.20,9.20,4.80,12:51:13
+2026-12-02,"Impresión color oficio (1 página)",2.00,0.70,0.18,1.40,1.04,14:18:24
+2026-12-02,"Velas aromáticas",3.00,3.20,1.50,9.60,5.10,16:19:01
+2026-12-02,"Paquete de bragas (3 uds)",1.00,9.00,3.50,9.00,5.50,16:54:54
+2026-12-02,"Vestido negro corto",1.00,22.00,9.00,22.00,13.00,18:13:14
+2026-12-03,"Chaqueta con capucha",1.00,25.00,10.00,25.00,15.00,09:36:44
+2026-12-03,"Impresión color foto 5x7",10.00,1.30,0.30,13.00,10.00,13:53:34
+2026-12-03,"Falda lápiz",1.00,16.00,6.50,16.00,9.50,14:08:21
+2026-12-03,"Encuadernación espiral (hasta 100 hojas)",2.00,4.50,1.20,9.00,6.60,16:23:55
+2026-12-03,"Póster A2",5.00,5.00,1.50,25.00,17.50,17:07:36
+2026-12-03,"Impresión color 10 páginas",1.00,5.50,1.20,5.50,4.30,17:43:55
+2026-12-04,"Short jeans",2.00,12.00,5.00,24.00,14.00,11:22:10
+2026-12-04,"Velas aromáticas",1.00,3.20,1.50,3.20,1.70,11:29:56
+2026-12-04,"Trapeador de microfibra",1.00,5.50,2.60,5.50,2.90,13:37:36
+2026-12-04,"Paquete de bragas (3 uds)",2.00,9.00,3.50,18.00,11.00,16:07:08
+2026-12-05,"Short jeans",2.00,12.00,5.00,24.00,14.00,10:32:10
+2026-12-05,"Impresión B/N carta (1 página)",10.00,0.10,0.02,1.00,0.80,14:13:52
+2026-12-05,"Anillado plástico carta",2.00,3.20,0.90,6.40,4.60,14:14:05
+2026-12-05,"Zapatillas de lona",1.00,15.00,6.00,15.00,9.00,14:20:30
+2026-12-05,"Impresión color foto 4x6",5.00,0.90,0.20,4.50,3.50,15:03:13
+2026-12-06,"Vestido largo",1.00,30.00,12.00,30.00,18.00,10:36:43
+2026-12-06,"Camiseta deportiva dry-fit",1.00,10.50,4.00,10.50,6.50,12:03:17
+2026-12-06,"Foto carné 3x4 (4 unidades)",1.00,2.20,0.55,2.20,1.65,12:45:22
+2026-12-06,"Jabón líquido de manos",3.00,3.00,1.40,9.00,4.80,13:56:02
+2026-12-06,"Jabón en polvo 1 kg",1.00,4.20,2.00,4.20,2.20,14:22:31
+2026-12-06,"Zapato mocasín",2.00,36.00,15.00,72.00,42.00,14:58:20
+2026-12-06,"Ampliación foto 5x7",1.00,1.50,0.35,1.50,1.15,16:11:34
+2026-12-06,"Top deportivo",1.00,11.00,4.50,11.00,6.50,16:17:38
+2026-12-06,"Camiseta infantil",2.00,7.00,2.50,14.00,9.00,17:45:50
+2026-12-06,"Fotocopia B/N 20 copias",3.00,0.80,0.15,2.40,1.95,18:22:32
+2026-12-06,"Anillado plástico carta",1.00,3.20,0.90,3.20,2.30,19:21:10
+2026-12-07,"Encuadernación espiral (hasta 50 hojas)",1.00,3.00,0.80,3.00,2.20,08:27:05
+2026-12-07,"Impresión B/N oficio (1 página)",5.00,0.15,0.03,0.75,0.60,11:41:06
+2026-12-07,"Medias deportivas (3 pares)",1.00,6.50,2.50,6.50,4.00,14:18:29
+2026-12-08,"Plastificado tamaño A5",2.00,1.60,0.40,3.20,2.40,09:14:25
+2026-12-08,"Anillado plástico carta",1.00,3.20,0.90,3.20,2.30,10:56:55
+2026-12-08,"Póster A2",1.00,5.00,1.50,5.00,3.50,16:01:13
+2026-12-08,"Impresión color carta (1 página)",10.00,0.60,0.15,6.00,4.50,16:47:23
+2026-12-08,"Gel de ducha 500 mL",2.00,4.20,2.00,8.40,4.40,17:08:55
+2026-12-09,"Detergente en polvo 1 kg",1.00,4.50,2.20,4.50,2.30,10:46:36
+2026-12-09,"Papel higiénico 4 rollos",1.00,3.80,1.80,3.80,2.00,11:46:54
+2026-12-09,"Tenis deportivos casual",1.00,33.00,14.00,33.00,19.00,19:47:35
+2026-12-11,"Detergente en polvo 1 kg",1.00,4.50,2.20,4.50,2.30,10:19:16
+2026-12-11,"Sudadera deportiva",1.00,22.00,9.00,22.00,13.00,15:45:45
+2026-12-11,"Tenis deportivos casual",1.00,33.00,14.00,33.00,19.00,17:15:50
+2026-12-11,"Tenis infantiles escolares",1.00,21.00,9.00,21.00,12.00,19:02:44
+2026-12-11,"Paquete de bragas (3 uds)",2.00,9.00,3.50,18.00,11.00,19:44:08
+2026-12-12,"Camiseta estampada",1.00,10.00,4.00,10.00,6.00,09:02:33
+2026-12-12,"Impresión B/N 10 páginas",1.00,0.80,0.15,0.80,0.65,15:16:32
+2026-12-13,"Laminado menú",1.00,3.00,0.80,3.00,2.20,09:25:41
+2026-12-13,"Zapato de vestir cuero negro",1.00,42.00,18.00,42.00,24.00,12:20:37
+2026-12-13,"Impresión color oficio (1 página)",10.00,0.70,0.18,7.00,5.20,14:42:25
+2026-12-13,"Plastificado carta",10.00,1.80,0.45,18.00,13.50,15:08:35
+2026-12-13,"Vestido de fiesta",1.00,35.00,14.00,35.00,21.00,16:46:14
+2026-12-13,"Paquete de calzoncillos (3 uds)",1.00,10.00,4.00,10.00,6.00,18:17:48
+2026-12-14,"Fotocopia color oficio",1.00,0.60,0.14,0.60,0.46,09:35:46
+2026-12-14,"Shampoo 500 mL",1.00,4.60,2.20,4.60,2.40,12:18:36
+2026-12-14,"Tenis infantiles escolares",1.00,21.00,9.00,21.00,12.00,19:07:58
+2026-12-15,"Tenis deportivos casual",1.00,33.00,14.00,33.00,19.00,10:53:40
+2026-12-15,"Encuadernación espiral (hasta 50 hojas)",1.00,3.00,0.80,3.00,2.20,10:55:14
+2026-12-15,"Chaqueta impermeable",2.00,32.00,13.00,64.00,38.00,10:55:23
+2026-12-15,"Paquete de calzoncillos (3 uds)",1.00,10.00,4.00,10.00,6.00,10:58:42
+2026-12-15,"Detergente líquido 1 L",1.00,5.00,2.40,5.00,2.60,14:59:39
+2026-12-16,"Impresión color 50 páginas",10.00,22.00,5.00,220.00,170.00,11:04:20
+2026-12-16,"Pantalón deportivo",2.00,14.00,5.50,28.00,17.00,14:43:00
+2026-12-16,"Vestido casual floral",1.00,20.00,8.00,20.00,12.00,16:34:29
+2026-12-16,"Zapato de vestir cuero negro",1.00,42.00,18.00,42.00,24.00,18:46:38
+2026-12-17,"Vestido de fiesta",1.00,35.00,14.00,35.00,21.00,08:20:54
+2026-12-17,"Encuadernación térmica",1.00,3.80,1.00,3.80,2.80,08:50:36
+2026-12-17,"Fotocopia B/N doble cara",2.00,0.10,0.02,0.20,0.16,18:13:10
+2026-12-17,"Jabón líquido de manos",2.00,3.00,1.40,6.00,3.20,18:39:20
+2026-12-18,"Paquete de calzoncillos (3 uds)",2.00,10.00,4.00,20.00,12.00,08:16:28
+2026-12-18,"Zapatillas de casa",1.00,8.00,3.00,8.00,5.00,15:59:55
+2026-12-18,"Blusa manga corta",1.00,10.50,4.00,10.50,6.50,17:25:59
+2026-12-18,"Póster A1",5.00,7.00,2.20,35.00,24.00,19:45:13
+2026-12-19,"Vestido casual floral",1.00,20.00,8.00,20.00,12.00,18:39:22
 
 Cliente,Teléfono,Nota
-Ana Pérez,+53 5 555 0101,Cliente frecuente
-Luis García,+53 5 555 0102,Vecino del barrio
-María Rodríguez,+53 5 555 0103,Compra al por mayor
-José Hernández,+53 5 555 0104,Cliente de la imprenta
-Carmen López,+53 5 555 0105,Paga puntual
-Carlos Martínez,+53 5 555 0106,Cliente de ropa
-Laura Díaz,+53 5 555 0107,Trabaja en la escuela
-Miguel Sánchez,+53 5 555 0108,Cliente de calzado
-Yolanda Ramírez,+53 5 555 0109,Cliente de aseo
-Jorge Torres,+53 5 555 0110,Encargos por WhatsApp
-Elena Flores,+53 5 555 0111,Cliente frecuente
-Rafael Cruz,+53 5 555 0112,Compra los sábados
-Diana Ortiz,+53 5 555 0113,Cliente de ropa
-Pablo Morales,+53 5 555 0114,Cliente de imprenta
-Teresa Castillo,+53 5 555 0115,Vecina de la cuadra
-Andrés Vega,+53 5 555 0116,Cliente de calzado
-Lucía Romero,+53 5 555 0117,Cliente nueva
-Fernando Núñez,+53 5 555 0118,Cliente mayorista
-Sofía Herrera,+53 5 555 0119,Cliente de aseo
-Ricardo Mendoza,+53 5 555 0120,Cliente frecuente
-Patricia Jiménez,+53 5 555 0121,Encargos por WhatsApp
-Daniel Aguilar,+53 5 555 0122,Cliente de ropa
-Rosa Medina,+53 5 555 0123,Cliente de calzado
-Óscar Rojas,+53 5 555 0124,Cliente de imprenta
-Natalia Castro,+53 5 555 0125,Paga puntual
-Sergio Guzmán,+53 5 555 0126,Cliente mayorista
-Claudia Paredes,+53 5 555 0127,Cliente de aseo
-Iván Salazar,+53 5 555 0128,Vecino del barrio
-Mónica Valdés,+53 5 555 0129,Cliente frecuente
-Héctor Rivas,+53 5 555 0130,Cliente de ropa
+"Ana Pérez","+53 5 555 0101","Cliente frecuente"
+"Luis García","+53 5 555 0102","Vecino del barrio"
+"María Rodríguez","+53 5 555 0103","Compra al por mayor"
+"José Hernández","+53 5 555 0104","Cliente de la imprenta"
+"Carmen López","+53 5 555 0105","Paga puntual"
+"Carlos Martínez","+53 5 555 0106","Cliente de ropa"
+"Laura Díaz","+53 5 555 0107","Trabaja en la escuela"
+"Miguel Sánchez","+53 5 555 0108","Cliente de calzado"
+"Yolanda Ramírez","+53 5 555 0109","Cliente de aseo"
+"Jorge Torres","+53 5 555 0110","Encargos por WhatsApp"
+"Elena Flores","+53 5 555 0111","Cliente frecuente"
+"Rafael Cruz","+53 5 555 0112","Compra los sábados"
+"Diana Ortiz","+53 5 555 0113","Cliente de ropa"
+"Pablo Morales","+53 5 555 0114","Cliente de imprenta"
+"Teresa Castillo","+53 5 555 0115","Vecina de la cuadra"
+"Andrés Vega","+53 5 555 0116","Cliente de calzado"
+"Lucía Romero","+53 5 555 0117","Cliente nueva"
+"Fernando Núñez","+53 5 555 0118","Cliente mayorista"
+"Sofía Herrera","+53 5 555 0119","Cliente de aseo"
+"Ricardo Mendoza","+53 5 555 0120","Cliente frecuente"
+"Patricia Jiménez","+53 5 555 0121","Encargos por WhatsApp"
+"Daniel Aguilar","+53 5 555 0122","Cliente de ropa"
+"Rosa Medina","+53 5 555 0123","Cliente de calzado"
+"Óscar Rojas","+53 5 555 0124","Cliente de imprenta"
+"Natalia Castro","+53 5 555 0125","Paga puntual"
+"Sergio Guzmán","+53 5 555 0126","Cliente mayorista"
+"Claudia Paredes","+53 5 555 0127","Cliente de aseo"
+"Iván Salazar","+53 5 555 0128","Vecino del barrio"
+"Mónica Valdés","+53 5 555 0129","Cliente frecuente"
+"Héctor Rivas","+53 5 555 0130","Cliente de ropa"
 
 Fecha,Cliente,Monto,Abonado,Vence,Nota
-2026-10-14,Héctor Rivas,50.00,0.00,2026-12-09,Deuda vencida
-2026-10-04,José Hernández,18.00,0.00,2026-12-18,Deuda vencida
-2026-09-27,Miguel Sánchez,120.00,0.00,2026-11-20,Deuda vencida
-2026-11-03,Natalia Castro,5.00,0.00,2026-11-23,Deuda vencida
-2026-10-26,Ana Pérez,5.00,0.00,2026-11-27,Deuda vencida
-2026-12-07,Miguel Sánchez,40.00,0.00,2026-12-02,Deuda vencida
-2026-10-03,Sofía Herrera,30.00,0.00,2026-11-26,Deuda vencida
-2026-10-31,Claudia Paredes,12.00,0.00,2026-11-20,Deuda vencida
-2026-11-26,Óscar Rojas,30.00,0.00,2026-11-27,Deuda vencida
-2026-11-28,Lucía Romero,50.00,0.00,2026-11-29,Deuda vencida
-2026-10-27,Daniel Aguilar,5.00,0.00,2026-11-26,Deuda vencida
-2026-12-06,Diana Ortiz,30.00,0.00,2026-12-02,Deuda vencida
-2026-12-06,Yolanda Ramírez,95.00,0.00,2026-12-11,Deuda vencida
-2026-12-15,José Hernández,12.00,0.00,2026-11-30,Deuda vencida
-2026-10-25,Ricardo Mendoza,50.00,0.00,2026-11-30,Deuda vencida
-2026-12-10,Laura Díaz,8.00,0.00,2026-11-27,Deuda vencida
-2026-10-20,Pablo Morales,40.00,0.00,2026-12-15,Deuda vencida
-2026-11-05,Patricia Jiménez,15.00,0.00,2026-11-27,Deuda vencida
-2026-12-15,Rosa Medina,5.00,2.50,2026-11-19,Deuda vencida con abono
-2026-12-13,Laura Díaz,10.00,6.00,2026-12-01,Deuda vencida con abono
-2026-11-27,María Rodríguez,8.00,2.40,2026-12-08,Deuda vencida con abono
-2026-10-24,Teresa Castillo,30.00,15.00,2026-12-03,Deuda vencida con abono
-2026-10-30,Rafael Cruz,20.00,10.00,2026-12-18,Deuda vencida con abono
-2026-09-25,José Hernández,40.00,8.00,2026-11-28,Deuda vencida con abono
-2026-11-18,Héctor Rivas,12.00,7.20,2026-12-07,Deuda vencida con abono
-2026-10-08,Sofía Herrera,120.00,60.00,2026-12-01,Deuda vencida con abono
-2026-10-15,Miguel Sánchez,120.00,36.00,2026-12-07,Deuda vencida con abono
-2026-11-03,José Hernández,30.00,18.00,2026-12-15,Deuda vencida con abono
-2026-10-13,Sergio Guzmán,80.00,48.00,2026-12-02,Deuda vencida con abono
-2026-11-15,Patricia Jiménez,12.00,2.40,2026-12-05,Deuda vencida con abono
-2026-10-28,Ana Pérez,80.00,24.00,2026-12-16,Deuda vencida con abono
-2026-11-04,José Hernández,25.00,5.00,2026-12-18,Deuda vencida con abono
-2026-11-21,Teresa Castillo,20.00,8.00,2026-12-09,Deuda vencida con abono
-2026-12-16,Sofía Herrera,50.00,0.00,2026-12-21,Deuda pendiente
-2026-10-07,Óscar Rojas,10.00,0.00,2027-01-05,Deuda pendiente
-2026-09-29,Patricia Jiménez,120.00,0.00,2026-12-27,Deuda pendiente
-2026-09-26,Andrés Vega,40.00,0.00,2026-12-27,Deuda pendiente
-2026-10-08,Yolanda Ramírez,35.00,0.00,2027-01-01,Deuda pendiente
-2026-10-24,Héctor Rivas,95.00,0.00,2026-12-27,Deuda pendiente
-2026-11-10,Yolanda Ramírez,65.00,0.00,2026-12-21,Deuda pendiente
-2026-11-11,Andrés Vega,5.00,0.00,2027-01-15,Deuda pendiente
-2026-10-21,Sergio Guzmán,10.00,0.00,2026-12-25,Deuda pendiente
-2026-09-20,María Rodríguez,120.00,0.00,2026-12-28,Deuda pendiente
-2026-12-02,Sofía Herrera,65.00,0.00,2027-01-15,Deuda pendiente
-2026-12-16,Pablo Morales,50.00,0.00,2026-12-26,Deuda pendiente
-2026-11-27,Jorge Torres,10.00,0.00,2027-01-01,Deuda pendiente
-2026-10-10,Lucía Romero,35.00,0.00,2027-01-15,Deuda pendiente
-2026-11-27,Lucía Romero,65.00,0.00,2027-01-15,Deuda pendiente
-2026-10-05,Pablo Morales,95.00,47.50,2027-01-10,Deuda pendiente con abono
-2026-11-07,Yolanda Ramírez,40.00,8.00,2026-12-30,Deuda pendiente con abono
-2026-12-07,Luis García,40.00,24.00,2027-01-03,Deuda pendiente con abono
-2026-12-15,Teresa Castillo,18.00,9.00,2027-01-18,Deuda pendiente con abono
-2026-11-03,Rosa Medina,10.00,6.00,2026-12-23,Deuda pendiente con abono
-2026-09-24,Andrés Vega,80.00,32.00,2027-01-03,Deuda pendiente con abono
-2026-09-23,Carmen López,50.00,25.00,2027-01-10,Deuda pendiente con abono
-2026-12-01,Daniel Aguilar,30.00,18.00,2027-01-07,Deuda pendiente con abono
-2026-09-25,Andrés Vega,8.00,4.00,2026-12-22,Deuda pendiente con abono
-2026-11-09,Daniel Aguilar,120.00,72.00,2027-01-17,Deuda pendiente con abono
-2026-11-17,Iván Salazar,50.00,30.00,2027-01-02,Deuda pendiente con abono
-2026-11-14,Laura Díaz,120.00,60.00,2026-12-20,Deuda pendiente con abono
-2026-12-01,Laura Díaz,25.00,25.00,2026-12-05,Deuda pagada
-2026-10-20,Lucía Romero,80.00,80.00,2026-11-30,Deuda pagada
-2026-10-28,Lucía Romero,80.00,80.00,2026-12-23,Deuda pagada
-2026-12-13,Luis García,12.00,12.00,2026-12-14,Deuda pagada
-2026-10-23,Diana Ortiz,95.00,95.00,2026-12-01,Deuda pagada
-2026-10-12,Ana Pérez,12.00,12.00,2026-12-21,Deuda pagada
-2026-11-24,Carmen López,12.00,12.00,2026-12-19,Deuda pagada
-2026-10-23,Andrés Vega,120.00,120.00,2026-12-10,Deuda pagada
-2026-12-13,Héctor Rivas,8.00,8.00,2026-12-16,Deuda pagada
-2026-11-22,Rafael Cruz,40.00,40.00,2026-12-01,Deuda pagada
-2026-12-12,Rafael Cruz,5.00,5.00,2026-12-06,Deuda pagada
-2026-10-07,Jorge Torres,35.00,35.00,2026-12-13,Deuda pagada
-2026-11-01,Jorge Torres,35.00,35.00,2026-12-02,Deuda pagada
-2026-12-15,Yolanda Ramírez,30.00,30.00,2026-12-11,Deuda pagada
-2026-10-19,Rosa Medina,50.00,50.00,2026-12-11,Deuda pagada
+2026-10-14,"Héctor Rivas",50.00,0.00,2026-12-09,"Deuda vencida"
+2026-10-04,"José Hernández",18.00,0.00,2026-12-18,"Deuda vencida"
+2026-09-27,"Miguel Sánchez",120.00,0.00,2026-11-20,"Deuda vencida"
+2026-11-03,"Natalia Castro",5.00,0.00,2026-11-23,"Deuda vencida"
+2026-10-26,"Ana Pérez",5.00,0.00,2026-11-27,"Deuda vencida"
+2026-12-07,"Miguel Sánchez",40.00,0.00,2026-12-02,"Deuda vencida"
+2026-10-03,"Sofía Herrera",30.00,0.00,2026-11-26,"Deuda vencida"
+2026-10-31,"Claudia Paredes",12.00,0.00,2026-11-20,"Deuda vencida"
+2026-11-26,"Óscar Rojas",30.00,0.00,2026-11-27,"Deuda vencida"
+2026-11-28,"Lucía Romero",50.00,0.00,2026-11-29,"Deuda vencida"
+2026-10-27,"Daniel Aguilar",5.00,0.00,2026-11-26,"Deuda vencida"
+2026-12-06,"Diana Ortiz",30.00,0.00,2026-12-02,"Deuda vencida"
+2026-12-06,"Yolanda Ramírez",95.00,0.00,2026-12-11,"Deuda vencida"
+2026-12-15,"José Hernández",12.00,0.00,2026-11-30,"Deuda vencida"
+2026-10-25,"Ricardo Mendoza",50.00,0.00,2026-11-30,"Deuda vencida"
+2026-12-10,"Laura Díaz",8.00,0.00,2026-11-27,"Deuda vencida"
+2026-10-20,"Pablo Morales",40.00,0.00,2026-12-15,"Deuda vencida"
+2026-11-05,"Patricia Jiménez",15.00,0.00,2026-11-27,"Deuda vencida"
+2026-12-15,"Rosa Medina",5.00,2.50,2026-11-19,"Deuda vencida con abono"
+2026-12-13,"Laura Díaz",10.00,6.00,2026-12-01,"Deuda vencida con abono"
+2026-11-27,"María Rodríguez",8.00,2.40,2026-12-08,"Deuda vencida con abono"
+2026-10-24,"Teresa Castillo",30.00,15.00,2026-12-03,"Deuda vencida con abono"
+2026-10-30,"Rafael Cruz",20.00,10.00,2026-12-18,"Deuda vencida con abono"
+2026-09-25,"José Hernández",40.00,8.00,2026-11-28,"Deuda vencida con abono"
+2026-11-18,"Héctor Rivas",12.00,7.20,2026-12-07,"Deuda vencida con abono"
+2026-10-08,"Sofía Herrera",120.00,60.00,2026-12-01,"Deuda vencida con abono"
+2026-10-15,"Miguel Sánchez",120.00,36.00,2026-12-07,"Deuda vencida con abono"
+2026-11-03,"José Hernández",30.00,18.00,2026-12-15,"Deuda vencida con abono"
+2026-10-13,"Sergio Guzmán",80.00,48.00,2026-12-02,"Deuda vencida con abono"
+2026-11-15,"Patricia Jiménez",12.00,2.40,2026-12-05,"Deuda vencida con abono"
+2026-10-28,"Ana Pérez",80.00,24.00,2026-12-16,"Deuda vencida con abono"
+2026-11-04,"José Hernández",25.00,5.00,2026-12-18,"Deuda vencida con abono"
+2026-11-21,"Teresa Castillo",20.00,8.00,2026-12-09,"Deuda vencida con abono"
+2026-12-16,"Sofía Herrera",50.00,0.00,2026-12-21,"Deuda pendiente"
+2026-10-07,"Óscar Rojas",10.00,0.00,2027-01-05,"Deuda pendiente"
+2026-09-29,"Patricia Jiménez",120.00,0.00,2026-12-27,"Deuda pendiente"
+2026-09-26,"Andrés Vega",40.00,0.00,2026-12-27,"Deuda pendiente"
+2026-10-08,"Yolanda Ramírez",35.00,0.00,2027-01-01,"Deuda pendiente"
+2026-10-24,"Héctor Rivas",95.00,0.00,2026-12-27,"Deuda pendiente"
+2026-11-10,"Yolanda Ramírez",65.00,0.00,2026-12-21,"Deuda pendiente"
+2026-11-11,"Andrés Vega",5.00,0.00,2027-01-15,"Deuda pendiente"
+2026-10-21,"Sergio Guzmán",10.00,0.00,2026-12-25,"Deuda pendiente"
+2026-09-20,"María Rodríguez",120.00,0.00,2026-12-28,"Deuda pendiente"
+2026-12-02,"Sofía Herrera",65.00,0.00,2027-01-15,"Deuda pendiente"
+2026-12-16,"Pablo Morales",50.00,0.00,2026-12-26,"Deuda pendiente"
+2026-11-27,"Jorge Torres",10.00,0.00,2027-01-01,"Deuda pendiente"
+2026-10-10,"Lucía Romero",35.00,0.00,2027-01-15,"Deuda pendiente"
+2026-11-27,"Lucía Romero",65.00,0.00,2027-01-15,"Deuda pendiente"
+2026-10-05,"Pablo Morales",95.00,47.50,2027-01-10,"Deuda pendiente con abono"
+2026-11-07,"Yolanda Ramírez",40.00,8.00,2026-12-30,"Deuda pendiente con abono"
+2026-12-07,"Luis García",40.00,24.00,2027-01-03,"Deuda pendiente con abono"
+2026-12-15,"Teresa Castillo",18.00,9.00,2027-01-18,"Deuda pendiente con abono"
+2026-11-03,"Rosa Medina",10.00,6.00,2026-12-23,"Deuda pendiente con abono"
+2026-09-24,"Andrés Vega",80.00,32.00,2027-01-03,"Deuda pendiente con abono"
+2026-09-23,"Carmen López",50.00,25.00,2027-01-10,"Deuda pendiente con abono"
+2026-12-01,"Daniel Aguilar",30.00,18.00,2027-01-07,"Deuda pendiente con abono"
+2026-09-25,"Andrés Vega",8.00,4.00,2026-12-22,"Deuda pendiente con abono"
+2026-11-09,"Daniel Aguilar",120.00,72.00,2027-01-17,"Deuda pendiente con abono"
+2026-11-17,"Iván Salazar",50.00,30.00,2027-01-02,"Deuda pendiente con abono"
+2026-11-14,"Laura Díaz",120.00,60.00,2026-12-20,"Deuda pendiente con abono"
+2026-12-01,"Laura Díaz",25.00,25.00,2026-12-05,"Deuda pagada"
+2026-10-20,"Lucía Romero",80.00,80.00,2026-11-30,"Deuda pagada"
+2026-10-28,"Lucía Romero",80.00,80.00,2026-12-23,"Deuda pagada"
+2026-12-13,"Luis García",12.00,12.00,2026-12-14,"Deuda pagada"
+2026-10-23,"Diana Ortiz",95.00,95.00,2026-12-01,"Deuda pagada"
+2026-10-12,"Ana Pérez",12.00,12.00,2026-12-21,"Deuda pagada"
+2026-11-24,"Carmen López",12.00,12.00,2026-12-19,"Deuda pagada"
+2026-10-23,"Andrés Vega",120.00,120.00,2026-12-10,"Deuda pagada"
+2026-12-13,"Héctor Rivas",8.00,8.00,2026-12-16,"Deuda pagada"
+2026-11-22,"Rafael Cruz",40.00,40.00,2026-12-01,"Deuda pagada"
+2026-12-12,"Rafael Cruz",5.00,5.00,2026-12-06,"Deuda pagada"
+2026-10-07,"Jorge Torres",35.00,35.00,2026-12-13,"Deuda pagada"
+2026-11-01,"Jorge Torres",35.00,35.00,2026-12-02,"Deuda pagada"
+2026-12-15,"Yolanda Ramírez",30.00,30.00,2026-12-11,"Deuda pagada"
+2026-10-19,"Rosa Medina",50.00,50.00,2026-12-11,"Deuda pagada"
 
