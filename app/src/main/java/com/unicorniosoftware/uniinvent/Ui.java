@@ -86,6 +86,9 @@ public final class Ui {
         if (s.equals("sí") || s.equals("si") || s.equals("sí.") || s.equals("si.")) {
             return "\uf00c";
         }
+        if (s.equals("no") || s.equals("no.")) {
+            return "\uf00d";
+        }
         if (s.contains("cerrar")) {
             return "\uf011";
         }
