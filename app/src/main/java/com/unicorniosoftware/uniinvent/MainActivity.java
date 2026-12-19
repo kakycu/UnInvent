@@ -23,6 +23,7 @@ import android.widget.TextView;
 public class MainActivity extends Activity {
     public static final int REQ_IMPORT_CSV = 7101;
     public static final int REQ_EXPORT_CSV = 7102;
+    public static final int REQ_PICK_PDF_FOLDER = 7103;
     private FrameLayout content;
     private View currentScreenView;
     private TextView floatingUp;
@@ -159,6 +160,8 @@ public class MainActivity extends Activity {
                 this.settings.onCsvPicked(intent.getData());
             } else if (i == 7102) {
                 this.settings.onCsvExportPicked(intent.getData());
+            } else if (i == 7103 && intent != null && intent.getData() != null) {
+                this.sales.onPdfFolderPicked(intent.getData());
             }
         }
     }

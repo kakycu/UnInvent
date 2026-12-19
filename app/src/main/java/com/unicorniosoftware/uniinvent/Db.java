@@ -666,7 +666,7 @@ public class Db extends SQLiteOpenHelper {
                 contentValues.put("date", str7);
                 contentValues.put("created_at", nowText());
                 contentValues.put("group_id", Long.valueOf(jNextGroupId));
-                contentValues.put("payment", zEquals ? "fiado" : "efectivo");
+                contentValues.put("payment", str == null ? "efectivo" : str);
                 writableDatabase.insert("sales", null, contentValues);
                 map.put(Long.valueOf(product.id), Double.valueOf(dDoubleValue + next.qty));
                 d += dRound2;

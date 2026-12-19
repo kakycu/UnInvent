@@ -16,6 +16,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.Gravity;
+import android.view.View;
 import android.view.ViewGroup;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.FrameLayout;
@@ -78,6 +79,20 @@ public class SplashActivity extends Activity {
         panel.setPadding(24 * dp, 24 * dp, 24 * dp, 24 * dp);
 
         String year = String.valueOf(java.util.Calendar.getInstance().get(java.util.Calendar.YEAR));
+        TextView enterButton = new TextView(this);
+        enterButton.setText("\uf090  Entrar");
+        enterButton.setTypeface(Ui.fa(this), android.graphics.Typeface.BOLD);
+        enterButton.setTextSize(16);
+        enterButton.setTextColor(0xFFFFFFFF);
+        enterButton.setGravity(Gravity.CENTER);
+        enterButton.setPadding(24 * dp, 12 * dp, 24 * dp, 12 * dp);
+        GradientDrawable enterBg = new GradientDrawable();
+        enterBg.setCornerRadius(12 * dp);
+        enterBg.setColor(0xFF1E88E5);
+        enterButton.setBackground(enterBg);
+        enterButton.setVisibility(View.GONE);
+        panel.addView(enterButton, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         TextView copyright = new TextView(this);
         copyright.setText("Copyright (c) " + year + ". All Right Reserved.");
         copyright.setTextSize(12);
@@ -142,6 +157,12 @@ public class SplashActivity extends Activity {
                 relleno.setFase(animation.getAnimatedFraction());
             }
         });
+        animator.addListener(new android.animation.AnimatorListenerAdapter() {
+            @Override
+            public void onAnimationEnd(android.animation.Animator animation) {
+                enterButton.setVisibility(View.VISIBLE);
+            }
+        });
         relleno.preparar(300 * dp, 16 * dp, 10 * dp);
         animator.start();
         contenedor.post(new Runnable() {
@@ -153,13 +174,13 @@ public class SplashActivity extends Activity {
             }
         });
 
-        new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
+        enterButton.setOnClickListener(new View.OnClickListener() {
             @Override
-            public void run() {
+            public void onClick(View v) {
                 startActivity(new Intent(SplashActivity.this, MainActivity.class));
                 finish();
             }
-        }, 1800);
+        });
     }
 
     private static class ProgresoDrawable extends Drawable {

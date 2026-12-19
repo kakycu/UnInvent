@@ -17,6 +17,7 @@ import java.util.regex.Pattern;
 
 /* JADX INFO: loaded from: classes.dex */
 public final class CsvImport {
+    private static boolean productsHaveBarcode = false;
     private static final Pattern SINGLE = Pattern.compile("-?\\d+(?:\\.\\d+)?");
     private static final Pattern GROUPED = Pattern.compile("-?\\d{1,3}(?:,\\d{3})+(?:\\.\\d+)?");
 
@@ -52,6 +53,7 @@ public final class CsvImport {
                 if (strArr.length != 0) {
                     if (isProductsHeader(strArr)) {
                         c = 1;
+                        productsHaveBarcode = strArr.length >= 3 && (norm(strArr[2]).startsWith("codigo") || norm(strArr[2]).contains("barcode") || norm(strArr[2]).contains("code"));
                     } else if (isSalesHeader(strArr)) {
                         c = 2;
                     } else if (isCustomersHeader(strArr)) {
@@ -183,13 +185,17 @@ public final class CsvImport {
         if (strTrim.length() == 0) {
             return null;
         }
-        double[] dArrNumbers = numbers(strArr, 2, 4);
+        int start = productsHaveBarcode ? 3 : 2;
+        double[] dArrNumbers = numbers(strArr, start, 4);
         if (dArrNumbers.length < 4) {
             return null;
         }
         Db.Product product = new Db.Product();
         product.name = strTrim;
         product.category = strArr[1].trim();
+        if (productsHaveBarcode && strArr.length > 2) {
+            product.barcode = strArr[2].trim();
+        }
         product.cost = Math.max(0.0d, dArrNumbers[0]);
         product.price = Math.max(0.0d, dArrNumbers[1]);
         product.stock = dArrNumbers[2];

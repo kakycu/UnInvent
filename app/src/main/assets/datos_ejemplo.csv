@@ -1,156 +1,156 @@
-Producto,Categoría,Costo,Precio,Stock,Mínimo
-Impresión B/N carta (1 página),Impresión B/N,0.02,0.10,43.00,5.00
-Impresión B/N oficio (1 página),Impresión B/N,0.03,0.15,44.00,8.00
-Impresión B/N doble cara,Impresión B/N,0.04,0.20,39.00,6.00
-Impresión B/N 10 páginas,Impresión B/N,0.15,0.80,6.00,6.00
-Impresión B/N 50 páginas,Impresión B/N,0.60,3.50,16.00,8.00
-Impresión B/N 100 páginas,Impresión B/N,1.10,6.50,45.00,4.00
-Impresión B/N borrador,Impresión B/N,0.01,0.05,19.00,5.00
-Impresión color carta (1 página),Impresión Color,0.15,0.60,36.00,4.00
-Impresión color oficio (1 página),Impresión Color,0.18,0.70,35.00,5.00
-Impresión color doble cara,Impresión Color,0.25,1.10,41.00,6.00
-Impresión color 10 páginas,Impresión Color,1.20,5.50,13.00,5.00
-Impresión color 50 páginas,Impresión Color,5.00,22.00,38.00,4.00
-Impresión color foto 4x6,Impresión Color,0.20,0.90,2.00,5.00
-Impresión color foto 5x7,Impresión Color,0.30,1.30,20.00,5.00
-Fotocopia B/N carta,Fotocopias,0.01,0.05,53.00,5.00
-Fotocopia B/N oficio,Fotocopias,0.01,0.06,29.00,6.00
-Fotocopia B/N doble cara,Fotocopias,0.02,0.10,13.00,4.00
-Fotocopia B/N 20 copias,Fotocopias,0.15,0.80,37.00,4.00
-Fotocopia color carta,Fotocopias,0.12,0.50,55.00,8.00
-Fotocopia color oficio,Fotocopias,0.14,0.60,36.00,3.00
-Foto carné 4x4 (4 unidades),Fotografías,0.60,2.50,50.00,3.00
-Foto carné 3x4 (4 unidades),Fotografías,0.55,2.20,3.00,5.00
-Ampliación foto 5x7,Fotografías,0.35,1.50,42.00,8.00
-Ampliación foto 8x10,Fotografías,0.70,2.80,12.00,4.00
-Foto panorámica 6x12,Fotografías,1.10,4.00,31.00,5.00
-Foto para documento (6 unidades),Fotografías,0.90,3.50,26.00,6.00
-Encuadernación espiral (hasta 50 hojas),Encuadernación,0.80,3.00,11.00,5.00
-Encuadernación espiral (hasta 100 hojas),Encuadernación,1.20,4.50,11.00,5.00
-Encuadernación térmica,Encuadernación,1.00,3.80,45.00,6.00
-Anillado plástico carta,Encuadernación,0.90,3.20,26.00,6.00
-Grapado en esquina,Encuadernación,0.05,0.25,47.00,6.00
-Carpeta con broche,Encuadernación,1.30,4.80,44.00,8.00
-Plastificado carné,Plastificado,0.25,1.00,29.00,5.00
-Plastificado carta,Plastificado,0.45,1.80,6.00,4.00
-Plastificado oficio,Plastificado,0.55,2.10,40.00,3.00
-Plastificado tamaño A5,Plastificado,0.40,1.60,2.00,8.00
-Plastificado tamaño A4,Plastificado,0.65,2.50,8.00,8.00
-Laminado menú,Plastificado,0.80,3.00,7.00,8.00
-Banner 30x60 cm,Impresión Gran Formato,2.50,8.00,44.00,3.00
-Banner 60x90 cm,Impresión Gran Formato,4.00,12.00,51.00,3.00
-Vinilo adhesivo (metro),Impresión Gran Formato,1.80,6.00,32.00,4.00
-Lona publicitaria (metro),Impresión Gran Formato,2.20,7.50,9.00,5.00
-Póster A2,Impresión Gran Formato,1.50,5.00,25.00,5.00
-Póster A1,Impresión Gran Formato,2.20,7.00,7.00,5.00
-Tarjetas de presentación (100 unidades),Diseño e Impresión Digital,2.50,9.00,44.00,4.00
-Volantes a color (100 unidades),Diseño e Impresión Digital,3.00,10.00,52.00,5.00
-Afiche A3 a color,Diseño e Impresión Digital,1.20,4.50,23.00,3.00
-Tríptico a color (50 unidades),Diseño e Impresión Digital,4.00,14.00,48.00,5.00
-Invitaciones impresas (50 unidades),Diseño e Impresión Digital,3.80,13.00,4.00,4.00
-Sello autenticado personalizado,Diseño e Impresión Digital,2.20,8.50,46.00,5.00
-Camiseta básica algodón M,Camisetas,3.00,8.00,12.00,8.00
-Camiseta básica algodón L,Camisetas,3.00,8.00,11.00,3.00
-Camiseta deportiva dry-fit,Camisetas,4.00,10.50,16.00,5.00
-Camiseta oversize negra,Camisetas,4.50,11.00,25.00,6.00
-Camiseta estampada,Camisetas,4.00,10.00,30.00,4.00
-Camiseta polo,Camisetas,5.00,12.50,42.00,5.00
-Camiseta infantil,Camisetas,2.50,7.00,38.00,4.00
-Pantalón jeans clásico,Pantalones,7.00,18.00,21.00,8.00
-Pantalón jeans skinny,Pantalones,7.50,19.00,51.00,6.00
-Pantalón deportivo,Pantalones,5.50,14.00,34.00,6.00
-Pantalón cargo,Pantalones,8.00,20.00,27.00,6.00
-Pantalón de vestir,Pantalones,9.00,22.00,25.00,4.00
-Short jeans,Pantalones,5.00,12.00,3.00,3.00
-Short deportivo,Pantalones,4.00,10.00,54.00,4.00
-Vestido casual floral,Vestidos,8.00,20.00,46.00,8.00
-Vestido de fiesta,Vestidos,14.00,35.00,54.00,8.00
-Vestido negro corto,Vestidos,9.00,22.00,53.00,6.00
-Vestido largo,Vestidos,12.00,30.00,29.00,6.00
-Vestido de playa,Vestidos,7.00,18.00,10.00,5.00
-Vestido infantil,Vestidos,5.00,13.00,43.00,8.00
-Falda plisada,Faldas,5.00,13.00,33.00,3.00
-Falda jeans,Faldas,6.00,15.00,34.00,5.00
-Falda lápiz,Faldas,6.50,16.00,40.00,5.00
-Falda larga,Faldas,7.00,17.00,51.00,8.00
-Falda deportiva,Faldas,4.00,10.00,1.00,4.00
-Falda infantil,Faldas,4.50,11.00,55.00,5.00
-Blusa de gasa,Blusas,5.00,13.00,21.00,6.00
-Blusa manga corta,Blusas,4.00,10.50,27.00,4.00
-Blusa manga larga,Blusas,5.50,14.00,52.00,3.00
-Blusa estampada,Blusas,4.50,12.00,50.00,5.00
-Blusa con volantes,Blusas,6.00,15.00,18.00,6.00
-Top básico,Blusas,3.00,8.00,41.00,5.00
-Chaqueta de mezclilla,Chaquetas,12.00,28.00,34.00,3.00
-Chaqueta deportiva,Chaquetas,9.00,22.00,38.00,3.00
-Chaqueta impermeable,Chaquetas,13.00,32.00,23.00,5.00
-Chaqueta con capucha,Chaquetas,10.00,25.00,36.00,4.00
-Chaqueta de vestir,Chaquetas,15.00,36.00,18.00,3.00
-Chaqueta infantil,Chaquetas,8.00,19.00,46.00,6.00
-Paquete de calzoncillos (3 uds),Ropa Interior,4.00,10.00,3.00,6.00
-Paquete de bragas (3 uds),Ropa Interior,3.50,9.00,18.00,6.00
-Pijama de algodón,Ropa Interior,7.00,17.00,46.00,5.00
-Camiseta interior,Ropa Interior,2.00,5.50,42.00,3.00
-Medias deportivas (3 pares),Ropa Interior,2.50,6.50,44.00,5.00
-Conjunto de encaje,Ropa Interior,6.00,15.00,16.00,6.00
-Conjunto deportivo,Ropa Deportiva,11.00,26.00,39.00,4.00
-Licra deportiva,Ropa Deportiva,6.00,15.00,20.00,5.00
-Sudadera deportiva,Ropa Deportiva,9.00,22.00,40.00,6.00
-Camiseta de fútbol,Ropa Deportiva,7.00,17.00,36.00,3.00
-Pantalón de fútbol,Ropa Deportiva,7.00,17.00,55.00,8.00
-Top deportivo,Ropa Deportiva,4.50,11.00,46.00,5.00
-Zapato de vestir cuero negro,Zapatos de Vestir,18.00,42.00,12.00,3.00
-Zapato de vestir marrón,Zapatos de Vestir,18.00,42.00,1.00,6.00
-Zapato mocasín,Zapatos de Vestir,15.00,36.00,19.00,6.00
-Zapato de charol,Zapatos de Vestir,16.00,38.00,42.00,4.00
-Tenis deportivos running,Tenis Deportivos,16.00,38.00,55.00,6.00
-Tenis deportivos casual,Tenis Deportivos,14.00,33.00,38.00,6.00
-Tenis de fútbol,Tenis Deportivos,15.00,35.00,49.00,5.00
-Tenis de béisbol,Tenis Deportivos,15.00,34.00,25.00,4.00
-Sandalias de cuero,Sandalias,8.00,20.00,35.00,3.00
-Sandalias de playa,Sandalias,4.00,10.00,35.00,5.00
-Sandalias con plataforma,Sandalias,9.00,22.00,40.00,5.00
-Botas de cuero,Botas,20.00,46.00,49.00,4.00
-Botas militares,Botas,17.00,40.00,4.00,5.00
-Botas de lluvia,Botas,11.00,26.00,17.00,6.00
-Zapatillas de casa,Zapatillas,3.00,8.00,24.00,4.00
-Zapatillas de lona,Zapatillas,6.00,15.00,34.00,6.00
-Zapatillas infantiles,Zapatillas,5.00,12.50,23.00,4.00
-Tenis infantiles escolares,Calzado Infantil,9.00,21.00,25.00,3.00
-Zapatos escolares infantiles,Calzado Infantil,10.00,23.00,45.00,4.00
-Sandalias infantiles,Calzado Infantil,5.00,12.00,50.00,5.00
-Detergente en polvo 1 kg,Detergentes,2.20,4.50,49.00,3.00
-Detergente en polvo 500 g,Detergentes,1.30,2.80,48.00,5.00
-Detergente líquido 1 L,Detergentes,2.40,5.00,27.00,5.00
-Jabón en polvo 1 kg,Detergentes,2.00,4.20,51.00,5.00
-Jabón de baño 3 unidades,Jabones,1.60,3.50,47.00,3.00
-Jabón antibacteriano,Jabones,1.10,2.40,3.00,3.00
-Jabón líquido de manos,Jabones,1.40,3.00,18.00,8.00
-Jabón de coco,Jabones,1.20,2.60,15.00,8.00
-Desinfectante multiuso 1 L,Desinfectantes,1.80,3.80,22.00,5.00
-Limpia pisos desinfectante 1 L,Desinfectantes,1.70,3.60,15.00,5.00
-Alcohol al 70 % 500 mL,Desinfectantes,1.20,2.60,49.00,5.00
-Hipoclorito 1 L,Desinfectantes,1.00,2.20,25.00,4.00
-Limpiador multiusos en crema,Limpiadores,1.30,2.80,44.00,8.00
-Limpiador de baño 500 mL,Limpiadores,1.40,3.00,55.00,8.00
-Limpiador de vidrios 500 mL,Limpiadores,1.20,2.60,23.00,5.00
-Desengrasante cocina 500 mL,Limpiadores,1.50,3.20,41.00,5.00
-Papel higiénico 4 rollos,Papel y Toallas,1.80,3.80,2.00,6.00
-Toallas de papel 2 rollos,Papel y Toallas,1.60,3.40,35.00,4.00
-Servilletas de papel,Papel y Toallas,0.80,1.80,8.00,6.00
-Papel toalla de cocina,Papel y Toallas,1.20,2.60,23.00,4.00
-Gel de ducha 500 mL,Cuidado Personal,2.00,4.20,13.00,5.00
-Shampoo 500 mL,Cuidado Personal,2.20,4.60,16.00,3.00
-Acondicionador 500 mL,Cuidado Personal,2.20,4.60,40.00,3.00
-Crema corporal 250 mL,Cuidado Personal,1.80,3.80,42.00,5.00
-Escoba plástica,Accesorios de Limpieza,2.00,4.50,2.00,5.00
-Trapeador de microfibra,Accesorios de Limpieza,2.60,5.50,49.00,5.00
-Set de paños de microfibra,Accesorios de Limpieza,2.20,4.80,23.00,8.00
-Ambientador en aerosol,Ambientadores,1.80,3.80,28.00,3.00
-Bloque aromatizante,Ambientadores,1.00,2.20,22.00,5.00
-Velas aromáticas,Ambientadores,1.50,3.20,24.00,3.00
+Producto,Categoría,Código,Costo,Precio,Stock,Mínimo
+Impresión B/N carta (1 página),Impresión B/N,750100000001,0.02,0.10,43.00,5.00
+Impresión B/N oficio (1 página),Impresión B/N,750100000002,0.03,0.15,44.00,8.00
+Impresión B/N doble cara,Impresión B/N,750100000003,0.04,0.20,39.00,6.00
+Impresión B/N 10 páginas,Impresión B/N,750100000004,0.15,0.80,6.00,6.00
+Impresión B/N 50 páginas,Impresión B/N,750100000005,0.60,3.50,16.00,8.00
+Impresión B/N 100 páginas,Impresión B/N,750100000006,1.10,6.50,45.00,4.00
+Impresión B/N borrador,Impresión B/N,750100000007,0.01,0.05,19.00,5.00
+Impresión color carta (1 página),Impresión Color,750100000008,0.15,0.60,36.00,4.00
+Impresión color oficio (1 página),Impresión Color,750100000009,0.18,0.70,35.00,5.00
+Impresión color doble cara,Impresión Color,750100000010,0.25,1.10,41.00,6.00
+Impresión color 10 páginas,Impresión Color,750100000011,1.20,5.50,13.00,5.00
+Impresión color 50 páginas,Impresión Color,750100000012,5.00,22.00,38.00,4.00
+Impresión color foto 4x6,Impresión Color,750100000013,0.20,0.90,2.00,5.00
+Impresión color foto 5x7,Impresión Color,750100000014,0.30,1.30,20.00,5.00
+Fotocopia B/N carta,Fotocopias,750100000015,0.01,0.05,53.00,5.00
+Fotocopia B/N oficio,Fotocopias,750100000016,0.01,0.06,29.00,6.00
+Fotocopia B/N doble cara,Fotocopias,750100000017,0.02,0.10,13.00,4.00
+Fotocopia B/N 20 copias,Fotocopias,750100000018,0.15,0.80,37.00,4.00
+Fotocopia color carta,Fotocopias,750100000019,0.12,0.50,55.00,8.00
+Fotocopia color oficio,Fotocopias,750100000020,0.14,0.60,36.00,3.00
+Foto carné 4x4 (4 unidades),Fotografías,750100000021,0.60,2.50,50.00,3.00
+Foto carné 3x4 (4 unidades),Fotografías,750100000022,0.55,2.20,3.00,5.00
+Ampliación foto 5x7,Fotografías,750100000023,0.35,1.50,42.00,8.00
+Ampliación foto 8x10,Fotografías,750100000024,0.70,2.80,12.00,4.00
+Foto panorámica 6x12,Fotografías,750100000025,1.10,4.00,31.00,5.00
+Foto para documento (6 unidades),Fotografías,750100000026,0.90,3.50,26.00,6.00
+Encuadernación espiral (hasta 50 hojas),Encuadernación,750100000027,0.80,3.00,11.00,5.00
+Encuadernación espiral (hasta 100 hojas),Encuadernación,750100000028,1.20,4.50,11.00,5.00
+Encuadernación térmica,Encuadernación,750100000029,1.00,3.80,45.00,6.00
+Anillado plástico carta,Encuadernación,750100000030,0.90,3.20,26.00,6.00
+Grapado en esquina,Encuadernación,750100000031,0.05,0.25,47.00,6.00
+Carpeta con broche,Encuadernación,750100000032,1.30,4.80,44.00,8.00
+Plastificado carné,Plastificado,750100000033,0.25,1.00,29.00,5.00
+Plastificado carta,Plastificado,750100000034,0.45,1.80,6.00,4.00
+Plastificado oficio,Plastificado,750100000035,0.55,2.10,40.00,3.00
+Plastificado tamaño A5,Plastificado,750100000036,0.40,1.60,2.00,8.00
+Plastificado tamaño A4,Plastificado,750100000037,0.65,2.50,8.00,8.00
+Laminado menú,Plastificado,750100000038,0.80,3.00,7.00,8.00
+Banner 30x60 cm,Impresión Gran Formato,750100000039,2.50,8.00,44.00,3.00
+Banner 60x90 cm,Impresión Gran Formato,750100000040,4.00,12.00,51.00,3.00
+Vinilo adhesivo (metro),Impresión Gran Formato,750100000041,1.80,6.00,32.00,4.00
+Lona publicitaria (metro),Impresión Gran Formato,750100000042,2.20,7.50,9.00,5.00
+Póster A2,Impresión Gran Formato,750100000043,1.50,5.00,25.00,5.00
+Póster A1,Impresión Gran Formato,750100000044,2.20,7.00,7.00,5.00
+Tarjetas de presentación (100 unidades),Diseño e Impresión Digital,750100000045,2.50,9.00,44.00,4.00
+Volantes a color (100 unidades),Diseño e Impresión Digital,750100000046,3.00,10.00,52.00,5.00
+Afiche A3 a color,Diseño e Impresión Digital,750100000047,1.20,4.50,23.00,3.00
+Tríptico a color (50 unidades),Diseño e Impresión Digital,750100000048,4.00,14.00,48.00,5.00
+Invitaciones impresas (50 unidades),Diseño e Impresión Digital,750100000049,3.80,13.00,4.00,4.00
+Sello autenticado personalizado,Diseño e Impresión Digital,750100000050,2.20,8.50,46.00,5.00
+Camiseta básica algodón M,Camisetas,750100000051,3.00,8.00,12.00,8.00
+Camiseta básica algodón L,Camisetas,750100000052,3.00,8.00,11.00,3.00
+Camiseta deportiva dry-fit,Camisetas,750100000053,4.00,10.50,16.00,5.00
+Camiseta oversize negra,Camisetas,750100000054,4.50,11.00,25.00,6.00
+Camiseta estampada,Camisetas,750100000055,4.00,10.00,30.00,4.00
+Camiseta polo,Camisetas,750100000056,5.00,12.50,42.00,5.00
+Camiseta infantil,Camisetas,750100000057,2.50,7.00,38.00,4.00
+Pantalón jeans clásico,Pantalones,750100000058,7.00,18.00,21.00,8.00
+Pantalón jeans skinny,Pantalones,750100000059,7.50,19.00,51.00,6.00
+Pantalón deportivo,Pantalones,750100000060,5.50,14.00,34.00,6.00
+Pantalón cargo,Pantalones,750100000061,8.00,20.00,27.00,6.00
+Pantalón de vestir,Pantalones,750100000062,9.00,22.00,25.00,4.00
+Short jeans,Pantalones,750100000063,5.00,12.00,3.00,3.00
+Short deportivo,Pantalones,750100000064,4.00,10.00,54.00,4.00
+Vestido casual floral,Vestidos,750100000065,8.00,20.00,46.00,8.00
+Vestido de fiesta,Vestidos,750100000066,14.00,35.00,54.00,8.00
+Vestido negro corto,Vestidos,750100000067,9.00,22.00,53.00,6.00
+Vestido largo,Vestidos,750100000068,12.00,30.00,29.00,6.00
+Vestido de playa,Vestidos,750100000069,7.00,18.00,10.00,5.00
+Vestido infantil,Vestidos,750100000070,5.00,13.00,43.00,8.00
+Falda plisada,Faldas,750100000071,5.00,13.00,33.00,3.00
+Falda jeans,Faldas,750100000072,6.00,15.00,34.00,5.00
+Falda lápiz,Faldas,750100000073,6.50,16.00,40.00,5.00
+Falda larga,Faldas,750100000074,7.00,17.00,51.00,8.00
+Falda deportiva,Faldas,750100000075,4.00,10.00,1.00,4.00
+Falda infantil,Faldas,750100000076,4.50,11.00,55.00,5.00
+Blusa de gasa,Blusas,750100000077,5.00,13.00,21.00,6.00
+Blusa manga corta,Blusas,750100000078,4.00,10.50,27.00,4.00
+Blusa manga larga,Blusas,750100000079,5.50,14.00,52.00,3.00
+Blusa estampada,Blusas,750100000080,4.50,12.00,50.00,5.00
+Blusa con volantes,Blusas,750100000081,6.00,15.00,18.00,6.00
+Top básico,Blusas,750100000082,3.00,8.00,41.00,5.00
+Chaqueta de mezclilla,Chaquetas,750100000083,12.00,28.00,34.00,3.00
+Chaqueta deportiva,Chaquetas,750100000084,9.00,22.00,38.00,3.00
+Chaqueta impermeable,Chaquetas,750100000085,13.00,32.00,23.00,5.00
+Chaqueta con capucha,Chaquetas,750100000086,10.00,25.00,36.00,4.00
+Chaqueta de vestir,Chaquetas,750100000087,15.00,36.00,18.00,3.00
+Chaqueta infantil,Chaquetas,750100000088,8.00,19.00,46.00,6.00
+Paquete de calzoncillos (3 uds),Ropa Interior,750100000089,4.00,10.00,3.00,6.00
+Paquete de bragas (3 uds),Ropa Interior,750100000090,3.50,9.00,18.00,6.00
+Pijama de algodón,Ropa Interior,750100000091,7.00,17.00,46.00,5.00
+Camiseta interior,Ropa Interior,750100000092,2.00,5.50,42.00,3.00
+Medias deportivas (3 pares),Ropa Interior,750100000093,2.50,6.50,44.00,5.00
+Conjunto de encaje,Ropa Interior,750100000094,6.00,15.00,16.00,6.00
+Conjunto deportivo,Ropa Deportiva,750100000095,11.00,26.00,39.00,4.00
+Licra deportiva,Ropa Deportiva,750100000096,6.00,15.00,20.00,5.00
+Sudadera deportiva,Ropa Deportiva,750100000097,9.00,22.00,40.00,6.00
+Camiseta de fútbol,Ropa Deportiva,750100000098,7.00,17.00,36.00,3.00
+Pantalón de fútbol,Ropa Deportiva,750100000099,7.00,17.00,55.00,8.00
+Top deportivo,Ropa Deportiva,750100000100,4.50,11.00,46.00,5.00
+Zapato de vestir cuero negro,Zapatos de Vestir,750100000101,18.00,42.00,12.00,3.00
+Zapato de vestir marrón,Zapatos de Vestir,750100000102,18.00,42.00,1.00,6.00
+Zapato mocasín,Zapatos de Vestir,750100000103,15.00,36.00,19.00,6.00
+Zapato de charol,Zapatos de Vestir,750100000104,16.00,38.00,42.00,4.00
+Tenis deportivos running,Tenis Deportivos,750100000105,16.00,38.00,55.00,6.00
+Tenis deportivos casual,Tenis Deportivos,750100000106,14.00,33.00,38.00,6.00
+Tenis de fútbol,Tenis Deportivos,750100000107,15.00,35.00,49.00,5.00
+Tenis de béisbol,Tenis Deportivos,750100000108,15.00,34.00,25.00,4.00
+Sandalias de cuero,Sandalias,750100000109,8.00,20.00,35.00,3.00
+Sandalias de playa,Sandalias,750100000110,4.00,10.00,35.00,5.00
+Sandalias con plataforma,Sandalias,750100000111,9.00,22.00,40.00,5.00
+Botas de cuero,Botas,750100000112,20.00,46.00,49.00,4.00
+Botas militares,Botas,750100000113,17.00,40.00,4.00,5.00
+Botas de lluvia,Botas,750100000114,11.00,26.00,17.00,6.00
+Zapatillas de casa,Zapatillas,750100000115,3.00,8.00,24.00,4.00
+Zapatillas de lona,Zapatillas,750100000116,6.00,15.00,34.00,6.00
+Zapatillas infantiles,Zapatillas,750100000117,5.00,12.50,23.00,4.00
+Tenis infantiles escolares,Calzado Infantil,750100000118,9.00,21.00,25.00,3.00
+Zapatos escolares infantiles,Calzado Infantil,750100000119,10.00,23.00,45.00,4.00
+Sandalias infantiles,Calzado Infantil,750100000120,5.00,12.00,50.00,5.00
+Detergente en polvo 1 kg,Detergentes,750100000121,2.20,4.50,49.00,3.00
+Detergente en polvo 500 g,Detergentes,750100000122,1.30,2.80,48.00,5.00
+Detergente líquido 1 L,Detergentes,750100000123,2.40,5.00,27.00,5.00
+Jabón en polvo 1 kg,Detergentes,750100000124,2.00,4.20,51.00,5.00
+Jabón de baño 3 unidades,Jabones,750100000125,1.60,3.50,47.00,3.00
+Jabón antibacteriano,Jabones,750100000126,1.10,2.40,3.00,3.00
+Jabón líquido de manos,Jabones,750100000127,1.40,3.00,18.00,8.00
+Jabón de coco,Jabones,750100000128,1.20,2.60,15.00,8.00
+Desinfectante multiuso 1 L,Desinfectantes,750100000129,1.80,3.80,22.00,5.00
+Limpia pisos desinfectante 1 L,Desinfectantes,750100000130,1.70,3.60,15.00,5.00
+Alcohol al 70 % 500 mL,Desinfectantes,750100000131,1.20,2.60,49.00,5.00
+Hipoclorito 1 L,Desinfectantes,750100000132,1.00,2.20,25.00,4.00
+Limpiador multiusos en crema,Limpiadores,750100000133,1.30,2.80,44.00,8.00
+Limpiador de baño 500 mL,Limpiadores,750100000134,1.40,3.00,55.00,8.00
+Limpiador de vidrios 500 mL,Limpiadores,750100000135,1.20,2.60,23.00,5.00
+Desengrasante cocina 500 mL,Limpiadores,750100000136,1.50,3.20,41.00,5.00
+Papel higiénico 4 rollos,Papel y Toallas,750100000137,1.80,3.80,2.00,6.00
+Toallas de papel 2 rollos,Papel y Toallas,750100000138,1.60,3.40,35.00,4.00
+Servilletas de papel,Papel y Toallas,750100000139,0.80,1.80,8.00,6.00
+Papel toalla de cocina,Papel y Toallas,750100000140,1.20,2.60,23.00,4.00
+Gel de ducha 500 mL,Cuidado Personal,750100000141,2.00,4.20,13.00,5.00
+Shampoo 500 mL,Cuidado Personal,750100000142,2.20,4.60,16.00,3.00
+Acondicionador 500 mL,Cuidado Personal,750100000143,2.20,4.60,40.00,3.00
+Crema corporal 250 mL,Cuidado Personal,750100000144,1.80,3.80,42.00,5.00
+Escoba plástica,Accesorios de Limpieza,750100000145,2.00,4.50,2.00,5.00
+Trapeador de microfibra,Accesorios de Limpieza,750100000146,2.60,5.50,49.00,5.00
+Set de paños de microfibra,Accesorios de Limpieza,750100000147,2.20,4.80,23.00,8.00
+Ambientador en aerosol,Ambientadores,750100000148,1.80,3.80,28.00,3.00
+Bloque aromatizante,Ambientadores,750100000149,1.00,2.20,22.00,5.00
+Velas aromáticas,Ambientadores,750100000150,1.50,3.20,24.00,3.00
 
-Fecha,Producto,Cantidad,PrecioUnitario,CostoUnitario,Total,Ganancia,Hora
+Fecha,Producto,750100000151,Cantidad,PrecioUnitario,CostoUnitario,Total,Ganancia,Hora
 2026-09-23,Grapado en esquina,2.00,0.25,0.05,0.50,0.40,19:49:31
 2026-10-08,Camiseta básica algodón M,1.00,8.00,3.00,8.00,5.00,12:08:01
 2026-10-09,Vestido de playa,1.00,18.00,7.00,18.00,11.00,08:16:29
@@ -510,3 +510,4 @@ Fecha,Cliente,Monto,Abonado,Vence,Nota
 2026-11-01,Jorge Torres,35.00,35.00,2026-12-02,Deuda pagada
 2026-12-15,Yolanda Ramírez,30.00,30.00,2026-12-11,Deuda pagada
 2026-10-19,Rosa Medina,50.00,50.00,2026-12-11,Deuda pagada
+

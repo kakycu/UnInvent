@@ -25,6 +25,8 @@ import java.util.Map;
 
 /* JADX INFO: loaded from: classes.dex */
 public class SalesScreen extends MainActivity.BaseScreen {
+    private Modal currentSaleDetailDialog;
+    private Db.SaleGroup pendingPdfGroup;
     private static final int MODE_CART = 1;
     private static final int MODE_LIST = 0;
     private final HashMap<Long, TextView> badges;
@@ -315,7 +317,14 @@ public class SalesScreen extends MainActivity.BaseScreen {
         linearLayoutColumn.addView(textViewButton, marginTop(mainActivityActivity, 16));
         ScrollView scrollView = new ScrollView(mainActivityActivity);
         scrollView.addView(linearLayoutColumn);
-        Ui.builder(mainActivityActivity).setTitle("Detalle de la venta").setView(scrollView).setNegativeButton("Cerrar", (DialogInterface.OnClickListener) null).show();
+        this.currentSaleDetailDialog = Ui.builder(mainActivityActivity).setTitle("Detalle de la venta").setView(scrollView).setNegativeButton("Cerrar", (DialogInterface.OnClickListener) null).create();
+        this.currentSaleDetailDialog.setOnDismissListener(new DialogInterface.OnDismissListener() {
+            @Override
+            public void onDismiss(DialogInterface dialogInterface) {
+                SalesScreen.this.currentSaleDetailDialog = null;
+            }
+        });
+        this.currentSaleDetailDialog.show();
     }
 
     private void buildCart() {
@@ -1126,8 +1135,35 @@ public class SalesScreen extends MainActivity.BaseScreen {
     }
 
     private void generateReceiptPdf(Db.SaleGroup saleGroup) {
+        this.pendingPdfGroup = saleGroup;
+        android.content.Intent intent = new android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT_TREE);
+        activity().startActivityForResult(intent, MainActivity.REQ_PICK_PDF_FOLDER);
+    }
+
+    public void onPdfFolderPicked(android.net.Uri treeUri) {
         MainActivity a = activity();
+        Db.SaleGroup saleGroup = this.pendingPdfGroup;
+        this.pendingPdfGroup = null;
+        if (saleGroup == null || treeUri == null) {
+            return;
+        }
         try {
+            int flags = android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION | android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION;
+            a.getContentResolver().takePersistableUriPermission(treeUri, flags);
+        } catch (Exception ignored) {
+        }
+        try {
+            android.provider.DocumentsContract.Document document = null;
+            android.net.Uri newUri = android.provider.DocumentsContract.createDocument(a.getContentResolver(), treeUri, "application/pdf", "recibo-" + saleGroup.groupId + ".pdf");
+            if (newUri == null) {
+                Ui.toast(a, "No se pudo crear el archivo");
+                return;
+            }
+            java.io.OutputStream os = a.getContentResolver().openOutputStream(newUri);
+            if (os == null) {
+                Ui.toast(a, "No se pudo abrir el archivo");
+                return;
+            }
             android.graphics.pdf.PdfDocument doc = new android.graphics.pdf.PdfDocument();
             android.graphics.pdf.PdfDocument.PageInfo pageInfo = new android.graphics.pdf.PdfDocument.PageInfo.Builder(595, 842, 1).create();
             android.graphics.pdf.PdfDocument.Page page = doc.startPage(pageInfo);
@@ -1135,32 +1171,40 @@ public class SalesScreen extends MainActivity.BaseScreen {
             android.graphics.Paint paint = new android.graphics.Paint();
             paint.setTextSize(16);
             int y = 40;
-            canvas.drawText("Recibo de venta", 40, y, paint);
-            y += 30;
+            String business = Db.get(a).business();
+            if (business == null || business.trim().isEmpty()) {
+                business = "Mi negocio";
+            }
+            paint.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+            canvas.drawText(business, 40, y, paint);
+            y += 24;
+            paint.setTypeface(android.graphics.Typeface.DEFAULT);
             paint.setTextSize(12);
+            canvas.drawText("Recibo de venta", 40, y, paint);
+            y += 20;
             canvas.drawText("Fecha: " + saleGroup.date, 40, y, paint);
-            y += 20;
+            y += 18;
             canvas.drawText("Forma de pago: " + paymentLabel(saleGroup.payment), 40, y, paint);
-            y += 20;
-            canvas.drawText("Total: " + Ui.money(a, saleGroup.total), 40, y, paint);
-            y += 20;
-            canvas.drawText("Ganancia: " + Ui.money(a, saleGroup.profit), 40, y, paint);
-            y += 30;
+            y += 24;
+            double subtotal = 0;
             for (Db.Sale sale : saleGroup.lines) {
                 canvas.drawText(sale.productName + "  " + Ui.qty(sale.qty) + " x " + Ui.money(a, sale.unitPrice), 40, y, paint);
-                y += 18;
+                y += 16;
+                subtotal += sale.total;
             }
+            y += 10;
+            canvas.drawText("Subtotal: " + Ui.money(a, subtotal), 40, y, paint);
+            y += 18;
+            canvas.drawText("TOTAL: " + Ui.money(a, saleGroup.total), 40, y, paint);
+            y += 18;
+            canvas.drawText("Pagado con: " + paymentLabel(saleGroup.payment), 40, y, paint);
+            y += 18;
+            canvas.drawText("Cambio: " + Ui.money(a, 0), 40, y, paint);
             doc.finishPage(page);
-            java.io.File dir = a.getExternalFilesDir(android.os.Environment.DIRECTORY_DOCUMENTS);
-            if (dir == null) {
-                dir = a.getCacheDir();
-            }
-            java.io.File file = new java.io.File(dir, "recibo-" + saleGroup.groupId + ".pdf");
-            java.io.FileOutputStream fos = new java.io.FileOutputStream(file);
-            doc.writeTo(fos);
+            doc.writeTo(os);
             doc.close();
-            fos.close();
-            Ui.toast(a, "Recibo guardado: " + file.getAbsolutePath());
+            os.close();
+            Ui.toast(a, "Recibo guardado en la carpeta seleccionada");
         } catch (Exception e) {
             Ui.toast(a, "No se pudo generar PDF: " + e.getMessage());
         }
@@ -1178,6 +1222,10 @@ public class SalesScreen extends MainActivity.BaseScreen {
             public void onClick(DialogInterface dialogInterface, int i) {
                 Db.get(mainActivityActivity).deleteSaleGroup(saleGroup.groupId);
                 Ui.toast(mainActivityActivity, "Venta eliminada");
+                if (SalesScreen.this.currentSaleDetailDialog != null) {
+                    try { SalesScreen.this.currentSaleDetailDialog.dismiss(); } catch (Exception ignored) {}
+                    SalesScreen.this.currentSaleDetailDialog = null;
+                }
                 SalesScreen.this.activity().refreshAll();
             }
         }).setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null).show();
