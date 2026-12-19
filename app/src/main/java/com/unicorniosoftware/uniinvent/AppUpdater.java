@@ -34,7 +34,13 @@ public final class AppUpdater {
     }
 
     public static void check(final Activity activity) {
-        final Modal verifying = Ui.builder(activity).setTitle("Verificando actualizaciones").setMessage("Verificando actualizaciones...").setCancelable(false).create();
+        LinearLayout verifyingView = Ui.column(activity);
+        verifyingView.setPadding(Ui.dp(activity, 20.0f), Ui.dp(activity, 12.0f), Ui.dp(activity, 20.0f), Ui.dp(activity, 12.0f));
+        ProgressBar verifyingBar = new ProgressBar(activity);
+        verifyingBar.setIndeterminate(true);
+        verifyingView.addView(verifyingBar, new LinearLayout.LayoutParams(-1, Ui.dp(activity, 6.0f)));
+        verifyingView.addView(Ui.tv(activity, "Verificando si existen Actualizaciones...", 13.0f, Ui.DIM, false), new LinearLayout.LayoutParams(-1, -2));
+        final Modal verifying = Ui.builder(activity).setTitle("Buscando Actualizaciones").setView(verifyingView).setCancelable(false).create();
         activity.runOnUiThread(new Runnable() {
             @Override
             public void run() {
@@ -94,11 +100,19 @@ public final class AppUpdater {
                         @Override
                         public void run() {
                             try { verifying.dismiss(); } catch (Exception ignored) {}
-                            if (finalApkUrl == null || remoteBuild <= installed) {
-                                Ui.toast(activity, "Ya tienes la última versión.");
+                            if (remoteBuild <= installed) {
+                                Ui.builder(activity)
+                                        .setTitle("Estás al día")
+                                        .setMessage("Versión instalada: " + License.version(activity) + " (Compilación " + installed + ")\nVersión en repositorio: " + tag + " (Compilación " + remoteBuild + ")")
+                                        .setPositiveButton("Cerrar", (DialogInterface.OnClickListener) null)
+                                        .show();
                                 return;
                             }
-                            String message = "Hay una nueva versión (" + tag + "). ¿Deseas descargarla e instalarla?";
+                            if (finalApkUrl == null) {
+                                Ui.toast(activity, "No se encontró un APK para descargar.");
+                                return;
+                            }
+                            String message = "Versión instalada: " + License.version(activity) + " (Compilación " + installed + ")\nNueva versión: " + tag + " (Compilación " + remoteBuild + ")" + (finalApkSize > 0 ? "\nTamaño: " + (finalApkSize / (1024 * 1024)) + " MB" : "") + "\n\n¿Deseas descargarla e instalarla?";
                             if (finalNotes.trim().length() > 0) {
                                 message = message + "\n\n" + finalNotes.trim();
                             }
@@ -163,7 +177,13 @@ public final class AppUpdater {
         pb.setMax(100);
         col.addView(tv);
         col.addView(pb, new LinearLayout.LayoutParams(-1, Ui.dp(activity, 8.0f)));
-        final Modal dialog = Ui.builder(activity).setTitle("Descargando actualización").setView(col).setCancelable(false).create();
+        final Modal dialog = Ui.builder(activity).setTitle("Descargando actualización").setView(col).setCancelable(false)
+                .setNegativeButton("Cancelar", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialogInterface, int i) {
+                        dm.remove(downloadId);
+                    }
+                }).create();
         dialog.show();
 
         final Handler handler = new Handler(Looper.getMainLooper());

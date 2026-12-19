@@ -83,6 +83,15 @@ public final class Ui {
 
     public static String faGlyphFor(String str) {
         String s = str == null ? "" : str.trim().toLowerCase(Locale.US);
+        if (s.contains("descargar") || s.contains("download")) {
+            return "\uf019";
+        }
+        if (s.contains("actualiz")) {
+            return "\uf021";
+        }
+        if (s.contains("sobre")) {
+            return "\uf05a";
+        }
         if (s.startsWith("+")) {
             return "\uf067";
         }
