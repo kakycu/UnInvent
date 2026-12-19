@@ -2,6 +2,8 @@ package com.unicorniosoftware.uniinvent;
 
 import android.app.Activity;
 import android.content.Intent;
+import com.google.zxing.integration.android.IntentIntegrator;
+import com.google.zxing.integration.android.IntentResult;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
@@ -138,6 +140,19 @@ public class MainActivity extends Activity {
 
     @Override // android.app.Activity
     protected void onActivityResult(int i, int i2, Intent intent) {
+        IntentResult result = IntentIntegrator.parseActivityResult(i, i2, intent);
+        if (result != null && result.getContents() != null) {
+            BaseScreen screen = null;
+            if (this.current == 1) {
+                screen = this.inventory;
+            } else if (this.current == 2) {
+                screen = this.sales;
+            }
+            if (screen != null) {
+                screen.onBarcodeScanned(result.getContents());
+            }
+            return;
+        }
         super.onActivityResult(i, i2, intent);
         if (i2 == -1 && intent != null && intent.getData() != null) {
             if (i == 7101) {
@@ -440,6 +455,9 @@ public class MainActivity extends Activity {
 
     public static abstract class BaseScreen extends LinearLayout {
         public abstract void refresh();
+
+        public void onBarcodeScanned(String code) {
+        }
 
         public BaseScreen(Activity activity) {
             super(activity);

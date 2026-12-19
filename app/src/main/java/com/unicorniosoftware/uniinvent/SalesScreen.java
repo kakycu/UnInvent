@@ -92,6 +92,17 @@ public class SalesScreen extends MainActivity.BaseScreen {
         }
     }
 
+    @Override
+    public void onBarcodeScanned(String code) {
+        Db.Product product = Db.get(activity()).productByBarcode(code);
+        if (product != null) {
+            openCartWith(product.id);
+            Ui.toast(activity(), "Producto agregado: " + product.name);
+        } else {
+            Ui.toast(activity(), "No se encontró producto con código " + code);
+        }
+    }
+
     @Override // com.unicorniosoftware.uniinvent.MainActivity.BaseScreen
     public void refresh() {
         removeAllViews();
@@ -368,6 +379,18 @@ public class SalesScreen extends MainActivity.BaseScreen {
             }
         });
         searchRow.addView(clearSearch, new LinearLayout.LayoutParams(Ui.dp(mainActivityActivity, 38.0f), Ui.dp(mainActivityActivity, 38.0f)));
+        TextView scanButton = Ui.faIcon(mainActivityActivity, "\uf02a", Ui.DIM, 14.0f);
+        scanButton.setContentDescription("escanear_codigo");
+        scanButton.setPadding(Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 8.0f), Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 8.0f));
+        scanButton.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 10.0f, 587202559));
+        scanButton.setClickable(true);
+        scanButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                new com.google.zxing.integration.android.IntentIntegrator(activity()).initiateScan();
+            }
+        });
+        searchRow.addView(scanButton, new LinearLayout.LayoutParams(Ui.dp(mainActivityActivity, 38.0f), Ui.dp(mainActivityActivity, 38.0f)));
         editTextInput.addTextChangedListener(new TextWatcher() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.8
             @Override // android.text.TextWatcher
             public void beforeTextChanged(CharSequence charSequence, int i, int i2, int i3) {

@@ -358,6 +358,18 @@ public class Db extends SQLiteOpenHelper {
         }
     }
 
+    public Product productByBarcode(String barcode) {
+        if (barcode == null || barcode.trim().isEmpty()) {
+            return null;
+        }
+        Cursor cursorRawQuery = getReadableDatabase().rawQuery("SELECT * FROM products WHERE barcode=?", new String[]{barcode.trim()});
+        try {
+            return cursorRawQuery.moveToFirst() ? readProduct(cursorRawQuery) : null;
+        } finally {
+            cursorRawQuery.close();
+        }
+    }
+
     private Product readProduct(Cursor cursor) {
         Product product = new Product();
         product.id = cursor.getLong(cursor.getColumnIndexOrThrow("id"));

@@ -30,6 +30,7 @@ import java.util.List;
 
 /* JADX INFO: loaded from: classes.dex */
 public class InventoryScreen extends MainActivity.BaseScreen {
+    private EditText pendingBarcodeInput;
     private ProductAdapter adapter;
     private TextView chipAll;
     private TextView chipLow;
@@ -50,6 +51,13 @@ public class InventoryScreen extends MainActivity.BaseScreen {
     }
 
     @Override // com.unicorniosoftware.uniinvent.MainActivity.BaseScreen
+    public void onBarcodeScanned(String code) {
+        if (pendingBarcodeInput != null) {
+            pendingBarcodeInput.setText(code);
+            pendingBarcodeInput = null;
+        }
+    }
+
     public void refresh() {
         removeAllViews();
         MainActivity mainActivityActivity = activity();
@@ -394,6 +402,15 @@ public class InventoryScreen extends MainActivity.BaseScreen {
             expiryCol.addView(expiryRow, marginTop(mainActivityActivity, 5));
             linearLayoutRow3.addView(expiryCol, expiryLp);
             linearLayoutColumn.addView(linearLayoutRow3, marginTop(mainActivityActivity, 10));
+            TextView scanButton = Ui.button(mainActivityActivity, "Escanear código de barras", false, 40.0f);
+            scanButton.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View view) {
+                    pendingBarcodeInput = editTextBarcode;
+                    new com.google.zxing.integration.android.IntentIntegrator(activity()).initiateScan();
+                }
+            });
+            linearLayoutColumn.addView(scanButton, marginTop(mainActivityActivity, 8));
             linearLayoutColumn.addView(Ui.tv(mainActivityActivity, "El mínimo en 0 usa el valor general de Ajustes.", 10.0f, Ui.DIM, false), marginTop(mainActivityActivity, 10));
             ScrollView scrollView = new ScrollView(mainActivityActivity);
             scrollView.addView(linearLayoutColumn);
