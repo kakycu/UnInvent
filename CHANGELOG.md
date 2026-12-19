@@ -4,6 +4,14 @@ Cada compilación de GitHub tiene su sección. La app abre la sección de la ver
 Si la sección de una compilación no existe todavía, el enlace de NOVEDADES abre la página de esa release.
 Cada build de GitHub añade su propia sección en este archivo, en la rama changelog. La rama main no cambia.
 
+## build-58
+
+- El push a la rama changelog reintenta si otro run se adelanta.
+
+## build-57
+
+- La rama changelog se crea en el primer build con la sección de esa compilación.
+
 ## build-56
 
 - El build de GitHub añade la sección de su compilación en la rama "changelog" antes de la release.

@@ -78,18 +78,26 @@ jobs:
           fi
           cd "$CL"
           git checkout -B changelog
-          python3 "$GITHUB_WORKSPACE/.github/scripts/changelog_section.py" \
-            --tag "$TAG" \
-            --subject-file "$RUNNER_TEMP/subject.txt" \
-            --main-file "$RUNNER_TEMP/changelog_main.md" \
-            --file CHANGELOG.md
-          git add CHANGELOG.md
-          if git diff --cached --quiet; then
-            echo "La seccion $TAG ya existe."
-          else
-            git commit -m "docs: seccion $TAG en el control de cambios [skip ci]"
-          fi
-          git push origin changelog
+          for intento in 1 2 3; do
+            python3 "$GITHUB_WORKSPACE/.github/scripts/changelog_section.py" \
+              --tag "$TAG" \
+              --subject-file "$RUNNER_TEMP/subject.txt" \
+              --main-file "$RUNNER_TEMP/changelog_main.md" \
+              --file CHANGELOG.md
+            git add CHANGELOG.md
+            if git diff --cached --quiet; then
+              echo "La seccion $TAG ya existe."
+            else
+              git commit -q -m "docs: seccion $TAG en el control de cambios [skip ci]"
+            fi
+            if git push origin changelog; then
+              echo "Rama changelog actualizada con $TAG."
+              break
+            fi
+            echo "Push rechazado, se reintenta (intento $intento)."
+            git pull --rebase --quiet origin changelog || git rebase --abort || true
+            sleep 5
+          done
 
       - name: Release on tag
         if: startsWith(github.ref, 'refs/tags/v')
