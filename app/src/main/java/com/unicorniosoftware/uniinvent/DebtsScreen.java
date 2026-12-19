@@ -3,7 +3,10 @@ package com.unicorniosoftware.uniinvent;
 import android.app.Activity;
 import android.content.DialogInterface;
 import android.graphics.drawable.GradientDrawable;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.text.TextUtils;
+import java.util.ArrayList;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
@@ -20,6 +23,9 @@ public class DebtsScreen extends MainActivity.BaseScreen {
     private static final int FILTER_OPEN = 0;
     private static final int FILTER_OVERDUE = 2;
     private int filter;
+    private String debtQuery = "";
+    private LinearLayout debtSection;
+    private EditText debtSearch;
 
     public DebtsScreen(Activity activity) {
         super(activity);
@@ -109,32 +115,35 @@ public class DebtsScreen extends MainActivity.BaseScreen {
         linearLayoutRow3.addView(filterChip("Todas", FILTER_ALL, "\uf03a"), marginLeft(mainActivityActivity, 8));
         horizontalScrollView.addView(linearLayoutRow3);
         linearLayoutColumn.addView(horizontalScrollView, top(mainActivityActivity, 18));
-        int i = FILTER_OPEN;
-        for (Db.Debt debt : listDebts) {
-            if (this.filter != 0 || !debt.isPaid()) {
-                if (this.filter != FILTER_OVERDUE || debt.isOverdue()) {
-                    i += FILTER_ALL;
-                }
+        LinearLayout searchRow = Ui.row(mainActivityActivity);
+        this.debtSearch = Ui.input(mainActivityActivity, "Buscar cliente o nota", this.debtQuery);
+        searchRow.addView(this.debtSearch, new LinearLayout.LayoutParams(0, -2, 1.0f));
+        final TextView clearSearch = Ui.faIcon(mainActivityActivity, "\uf00d", Ui.DIM, 14.0f);
+        clearSearch.setPadding(Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 8.0f), Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 8.0f));
+        clearSearch.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 10.0f, 587202559));
+        clearSearch.setClickable(true);
+        clearSearch.setVisibility(this.debtQuery.length() > 0 ? View.VISIBLE : View.GONE);
+        clearSearch.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                debtQuery = "";
+                if (debtSearch != null) debtSearch.setText("");
             }
-        }
-        LinearLayout linearLayoutRow4 = Ui.row(mainActivityActivity);
-        linearLayoutRow4.addView(Ui.section(mainActivityActivity, "Deudas"), new LinearLayout.LayoutParams(FILTER_OPEN, -2, 1.0f));
-        linearLayoutRow4.addView(Ui.pill(mainActivityActivity, String.valueOf(i), Ui.DIM));
-        linearLayoutColumn.addView(linearLayoutRow4, top(mainActivityActivity, 16));
-        if (i == 0) {
-            LinearLayout linearLayoutCard = Ui.card(mainActivityActivity);
-            linearLayoutCard.addView(Ui.tv(mainActivityActivity, emptyTitle(), 15.0f, Ui.DIM, true));
-            linearLayoutCard.addView(Ui.tv(mainActivityActivity, emptyText(), 11.0f, Ui.DIM, false), top(mainActivityActivity, 4));
-            linearLayoutColumn.addView(linearLayoutCard, top(mainActivityActivity, 8));
-        } else {
-            for (Db.Debt debt2 : listDebts) {
-                if (this.filter != 0 || !debt2.isPaid()) {
-                    if (this.filter != FILTER_OVERDUE || debt2.isOverdue()) {
-                        linearLayoutColumn.addView(debtCard(debt2), top(mainActivityActivity, 8));
-                    }
-                }
+        });
+        searchRow.addView(clearSearch, new LinearLayout.LayoutParams(Ui.dp(mainActivityActivity, 40.0f), Ui.dp(mainActivityActivity, 40.0f)));
+        this.debtSearch.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override public void afterTextChanged(Editable s) {
+                debtQuery = s.toString();
+                clearSearch.setVisibility(s.length() > 0 ? View.VISIBLE : View.GONE);
+                renderDebtSection();
             }
-        }
+        });
+        linearLayoutColumn.addView(searchRow, top(mainActivityActivity, 12));
+        this.debtSection = Ui.column(mainActivityActivity);
+        linearLayoutColumn.addView(this.debtSection, top(mainActivityActivity, 0));
+        renderDebtSection();
         scrollView.addView(linearLayoutColumn);
         addView(scrollView, new LinearLayout.LayoutParams(-1, -1));
     }
@@ -172,6 +181,50 @@ public class DebtsScreen extends MainActivity.BaseScreen {
             }
         });
         return textViewTv;
+    }
+
+    private void renderDebtSection() {
+        if (this.debtSection == null) {
+            return;
+        }
+        this.debtSection.removeAllViews();
+        MainActivity mainActivityActivity = activity();
+        Db db = Db.get(mainActivityActivity);
+        List<Db.Debt> listDebts = db.debts(false);
+        String q = this.debtQuery == null ? "" : this.debtQuery.trim().toLowerCase();
+        List<Db.Debt> filtered = new ArrayList<>();
+        for (Db.Debt debt : listDebts) {
+            if (this.filter != 0 && debt.isPaid()) {
+                continue;
+            }
+            if (this.filter == FILTER_OVERDUE && !debt.isOverdue()) {
+                continue;
+            }
+            if (!q.isEmpty()) {
+                boolean match = debt.customerName != null && debt.customerName.toLowerCase().contains(q);
+                if (!match && debt.note != null) {
+                    match = debt.note.toLowerCase().contains(q);
+                }
+                if (!match) {
+                    continue;
+                }
+            }
+            filtered.add(debt);
+        }
+        LinearLayout row = Ui.row(mainActivityActivity);
+        row.addView(Ui.section(mainActivityActivity, "Deudas"), new LinearLayout.LayoutParams(FILTER_OPEN, -2, 1.0f));
+        row.addView(Ui.pill(mainActivityActivity, String.valueOf(filtered.size()), Ui.DIM));
+        this.debtSection.addView(row, top(mainActivityActivity, 16));
+        if (filtered.isEmpty()) {
+            LinearLayout card = Ui.card(mainActivityActivity);
+            card.addView(Ui.tv(mainActivityActivity, emptyTitle(), 15.0f, Ui.DIM, true));
+            card.addView(Ui.tv(mainActivityActivity, emptyText(), 11.0f, Ui.DIM, false), top(mainActivityActivity, 4));
+            this.debtSection.addView(card, top(mainActivityActivity, 8));
+            return;
+        }
+        for (Db.Debt debt : filtered) {
+            this.debtSection.addView(debtCard(debt), top(mainActivityActivity, 8));
+        }
     }
 
     private View debtCard(final Db.Debt debt) {
