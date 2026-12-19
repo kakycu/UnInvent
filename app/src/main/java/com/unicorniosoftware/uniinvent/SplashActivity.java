@@ -7,6 +7,7 @@ import android.graphics.ColorFilter;
 import android.graphics.LinearGradient;
 import android.graphics.Matrix;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.PixelFormat;
 import android.graphics.RectF;
 import android.graphics.Shader;
@@ -83,35 +84,62 @@ public class SplashActivity extends Activity {
         TextView enterButton = new TextView(this);
         enterButton.setTypeface(null, android.graphics.Typeface.BOLD);
         Ui.iconText(enterButton, "\uf090", "Entrar");
-        enterButton.setTextSize(16);
+        enterButton.setAllCaps(true);
+        enterButton.setLetterSpacing(0.04f);
+        enterButton.setTextSize(14);
         enterButton.setTextColor(0xFFFFFFFF);
         enterButton.setGravity(Gravity.CENTER);
-        enterButton.setPadding(24 * dp, 12 * dp, 24 * dp, 12 * dp);
+        enterButton.setPadding(28 * dp, 12 * dp, 28 * dp, 12 * dp);
         GradientDrawable enterBg = new GradientDrawable();
-        enterBg.setCornerRadius(12 * dp);
-        enterBg.setColor(0xFF1E88E5);
+        enterBg.setCornerRadius(6 * dp);
+        enterBg.setColor(0xFF0D6EFD);
         enterButton.setBackground(enterBg);
+        enterButton.setElevation(2 * dp);
         enterButton.setVisibility(View.GONE);
+        final float densidad = dp;
+        ValueAnimator pulso = ValueAnimator.ofFloat(0f, 1f);
+        pulso.setDuration(2500);
+        pulso.setRepeatCount(ValueAnimator.INFINITE);
+        pulso.setRepeatMode(ValueAnimator.REVERSE);
+        pulso.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
+            @Override
+            public void onAnimationUpdate(ValueAnimator animation) {
+                float v = (Float) animation.getAnimatedValue();
+                enterButton.setElevation((4f + 8f * v) * densidad);
+            }
+        });
+        pulso.start();
+
+        FrameLayout enterWrap = new FrameLayout(this);
+        enterWrap.addView(enterButton, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        ShineView brilloBarrido = new ShineView(this, 6 * dp);
+        enterWrap.addView(brilloBarrido, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
         TextView closeButton = new TextView(this);
         closeButton.setTypeface(null, android.graphics.Typeface.BOLD);
-        Ui.iconText(closeButton, "\uf00d", "Cerrar");
-        closeButton.setTextSize(16);
-        closeButton.setTextColor(0xFFFFFFFF);
+        Ui.iconText(closeButton, "\uf011", "Cerrar");
+        closeButton.setAllCaps(true);
+        closeButton.setLetterSpacing(0.04f);
+        closeButton.setTextSize(14);
+        closeButton.setTextColor(0xFF1A1A1A);
         closeButton.setGravity(Gravity.CENTER);
-        closeButton.setPadding(24 * dp, 12 * dp, 24 * dp, 12 * dp);
+        closeButton.setPadding(28 * dp, 12 * dp, 28 * dp, 12 * dp);
         GradientDrawable closeBg = new GradientDrawable();
-        closeBg.setCornerRadius(12 * dp);
-        closeBg.setColor(0xFF2A3B55);
+        closeBg.setCornerRadius(6 * dp);
+        closeBg.setColor(0xFFD8D8D8);
         closeButton.setBackground(closeBg);
+        closeButton.setElevation(2 * dp);
         closeButton.setVisibility(View.GONE);
         LinearLayout actionRow = new LinearLayout(this);
         actionRow.setOrientation(LinearLayout.HORIZONTAL);
         actionRow.setVisibility(View.GONE);
         LinearLayout.LayoutParams lpEnter = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.0f);
-        lpEnter.rightMargin = 6 * dp;
-        actionRow.addView(enterButton, lpEnter);
+        lpEnter.rightMargin = 7 * dp;
+        actionRow.addView(enterWrap, lpEnter);
         LinearLayout.LayoutParams lpClose = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.0f);
-        lpClose.leftMargin = 6 * dp;
+        lpClose.leftMargin = 7 * dp;
         actionRow.addView(closeButton, lpClose);
         LinearLayout.LayoutParams lpRow = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -199,6 +227,14 @@ public class SplashActivity extends Activity {
                 enterButton.setVisibility(View.VISIBLE);
                 closeButton.setVisibility(View.VISIBLE);
                 actionRow.setVisibility(View.VISIBLE);
+                brilloBarrido.iniciar();
+                contenedor.animate().alpha(0f).setDuration(250)
+                        .withEndAction(new Runnable() {
+                            @Override
+                            public void run() {
+                                contenedor.setVisibility(View.GONE);
+                            }
+                        }).start();
             }
         });
         relleno.preparar(300 * dp, 16 * dp, 10 * dp);
@@ -233,6 +269,69 @@ public class SplashActivity extends Activity {
                         .setNegativeButton("No", (android.content.DialogInterface.OnClickListener) null).show();
             }
         });
+    }
+
+    /** Barrido de luz que recorre el boton Entrar (brillo del diseno HTML). */
+    private static class ShineView extends View {
+        private final Paint pintura = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Path camino = new Path();
+        private final Path recorte = new Path();
+        private final float radio;
+        private float fase;
+        private ValueAnimator animador;
+
+        ShineView(Activity context, float radioPx) {
+            super(context);
+            radio = radioPx;
+            setClickable(false);
+            setFocusable(false);
+            setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        }
+
+        void iniciar() {
+            if (animador != null) return;
+            animador = ValueAnimator.ofFloat(0f, 1f);
+            animador.setDuration(2500);
+            animador.setRepeatCount(ValueAnimator.INFINITE);
+            animador.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
+                @Override
+                public void onAnimationUpdate(ValueAnimator animation) {
+                    fase = (Float) animation.getAnimatedValue();
+                    invalidate();
+                }
+            });
+            animador.start();
+        }
+
+        @Override
+        protected void onDraw(Canvas canvas) {
+            int w = getWidth();
+            int h = getHeight();
+            if (w <= 0 || h <= 0) return;
+            float t = Math.min(fase * 2f, 1f);
+            float izquierda = (-1f + 2f * t) * w;
+            float ancho = w * 0.6f;
+            float inclinacion = h * 0.36f;
+
+            camino.reset();
+            camino.moveTo(izquierda + inclinacion, 0);
+            camino.lineTo(izquierda + ancho + inclinacion, 0);
+            camino.lineTo(izquierda + ancho, h);
+            camino.lineTo(izquierda, h);
+            camino.close();
+
+            LinearGradient grad = new LinearGradient(izquierda, 0, izquierda + ancho, 0,
+                    new int[]{0x00FFFFFF, 0x00FFFFFF, 0x8CFFFFFF, 0x00FFFFFF, 0x00FFFFFF},
+                    new float[]{0f, 0.2f, 0.5f, 0.8f, 1f}, Shader.TileMode.CLAMP);
+            pintura.setShader(grad);
+
+            canvas.save();
+            recorte.reset();
+            recorte.addRoundRect(new RectF(0, 0, w, h), radio, radio, Path.Direction.CW);
+            canvas.clipPath(recorte);
+            canvas.drawPath(camino, pintura);
+            canvas.restore();
+        }
     }
 
     private static class ProgresoDrawable extends Drawable {
