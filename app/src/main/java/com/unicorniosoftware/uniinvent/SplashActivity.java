@@ -91,8 +91,10 @@ public class SplashActivity extends Activity {
         enterBg.setColor(0xFF1E88E5);
         enterButton.setBackground(enterBg);
         enterButton.setVisibility(View.GONE);
-        panel.addView(enterButton, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        LinearLayout.LayoutParams lpEnter = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpEnter.bottomMargin = 12 * dp;
+        panel.addView(enterButton, lpEnter);
         TextView copyright = new TextView(this);
         copyright.setText("Copyright © " + year + ". All Right Reserved.");
         copyright.setTextSize(12);
