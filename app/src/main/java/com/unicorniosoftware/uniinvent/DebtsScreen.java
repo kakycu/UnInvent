@@ -754,7 +754,7 @@ public class DebtsScreen extends MainActivity.BaseScreen {
                             public void onClick(DialogInterface dialogInterface2, int i) {
                                 String strDeleteCustomer = Db.get(AnonymousClass19.this.val$a).deleteCustomer(AnonymousClass19.this.val$cu.id);
                                 if (strDeleteCustomer != null) {
-                                    Ui.toast(AnonymousClass19.this.val$a, strDeleteCustomer);
+                                    Ui.toast(AnonymousClass19.this.val$a, "Error: el cliente tiene deudas, no se puede eliminar.");
                                     return;
                                 }
                                 AnonymousClass19.this.val$dialog.dismiss();
