@@ -77,11 +77,11 @@ public class SplashActivity extends Activity {
 
         LinearLayout panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setGravity(Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        panel.setGravity(Gravity.CENTER_HORIZONTAL);
         panel.setPadding(24 * dp, 24 * dp, 24 * dp, 24 * dp);
 
         String year = String.valueOf(java.util.Calendar.getInstance().get(java.util.Calendar.YEAR));
-        TextView enterButton = new TextView(this);
+        ShineButton enterButton = new ShineButton(this, 6 * dp);
         enterButton.setTypeface(null, android.graphics.Typeface.BOLD);
         Ui.iconText(enterButton, "\uf090", "Entrar");
         enterButton.setAllCaps(true);
@@ -110,12 +110,6 @@ public class SplashActivity extends Activity {
         });
         pulso.start();
 
-        FrameLayout enterWrap = new FrameLayout(this);
-        enterWrap.addView(enterButton, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        ShineView brilloBarrido = new ShineView(this, 6 * dp);
-        enterWrap.addView(brilloBarrido, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         TextView closeButton = new TextView(this);
         closeButton.setTypeface(null, android.graphics.Typeface.BOLD);
@@ -134,10 +128,11 @@ public class SplashActivity extends Activity {
         closeButton.setVisibility(View.GONE);
         LinearLayout actionRow = new LinearLayout(this);
         actionRow.setOrientation(LinearLayout.HORIZONTAL);
+        actionRow.setGravity(Gravity.CENTER_VERTICAL);
         actionRow.setVisibility(View.GONE);
         LinearLayout.LayoutParams lpEnter = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.0f);
         lpEnter.rightMargin = 7 * dp;
-        actionRow.addView(enterWrap, lpEnter);
+        actionRow.addView(enterButton, lpEnter);
         LinearLayout.LayoutParams lpClose = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.0f);
         lpClose.leftMargin = 7 * dp;
         actionRow.addView(closeButton, lpClose);
@@ -195,7 +190,8 @@ public class SplashActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, 16 * dp));
 
         raiz.addView(panel, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
 
         setContentView(raiz);
 
@@ -227,7 +223,7 @@ public class SplashActivity extends Activity {
                 enterButton.setVisibility(View.VISIBLE);
                 closeButton.setVisibility(View.VISIBLE);
                 actionRow.setVisibility(View.VISIBLE);
-                brilloBarrido.iniciar();
+                enterButton.iniciarBarrido();
                 contenedor.animate().alpha(0f).setDuration(250)
                         .withEndAction(new Runnable() {
                             @Override
@@ -271,8 +267,8 @@ public class SplashActivity extends Activity {
         });
     }
 
-    /** Barrido de luz que recorre el boton Entrar (brillo del diseno HTML). */
-    private static class ShineView extends View {
+    /** Boton con barrido de luz que lo recorre (brillo del diseno HTML). */
+    private static class ShineButton extends TextView {
         private final Paint pintura = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Path camino = new Path();
         private final Path recorte = new Path();
@@ -280,15 +276,12 @@ public class SplashActivity extends Activity {
         private float fase;
         private ValueAnimator animador;
 
-        ShineView(Activity context, float radioPx) {
+        ShineButton(Activity context, float radioPx) {
             super(context);
             radio = radioPx;
-            setClickable(false);
-            setFocusable(false);
-            setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         }
 
-        void iniciar() {
+        void iniciarBarrido() {
             if (animador != null) return;
             animador = ValueAnimator.ofFloat(0f, 1f);
             animador.setDuration(2500);
@@ -305,6 +298,7 @@ public class SplashActivity extends Activity {
 
         @Override
         protected void onDraw(Canvas canvas) {
+            super.onDraw(canvas);
             int w = getWidth();
             int h = getHeight();
             if (w <= 0 || h <= 0) return;
