@@ -718,7 +718,7 @@ public class SettingsScreen extends MainActivity.BaseScreen {
     }
 
     private void confirmClose(final Activity activity) {
-        Ui.builder(activity).setTitle("Cerrar aplicación").setMessage("¿Seguro que deseas cerrar UnInvent?").setPositiveButton("Cerrar", new DialogInterface.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.20
+        Ui.builder(activity).setTitle("Cerrar aplicación").setMessage("¿Seguro que desea Cerrar la Aplicación UnInvent de Inventarios y ventas?").setPositiveButton("Cerrar", new DialogInterface.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.20
             @Override // android.content.DialogInterface.OnClickListener
             public void onClick(DialogInterface dialogInterface, int i) {
                 activity.finishAffinity();
