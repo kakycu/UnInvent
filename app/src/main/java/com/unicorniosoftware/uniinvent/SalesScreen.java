@@ -1179,7 +1179,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
     }
 
     public void onPdfFolderPicked(android.net.Uri treeUri) {
-        MainActivity a = activity();
+        final MainActivity a = activity();
         Db.SaleGroup saleGroup = this.pendingPdfGroup;
         this.pendingPdfGroup = null;
         if (saleGroup == null || treeUri == null) {
@@ -1192,7 +1192,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         }
         try {
             android.net.Uri parentUri = android.provider.DocumentsContract.buildDocumentUriUsingTree(treeUri, android.provider.DocumentsContract.getTreeDocumentId(treeUri));
-            android.net.Uri newUri = android.provider.DocumentsContract.createDocument(a.getContentResolver(), parentUri, "application/pdf", "recibo-" + saleGroup.groupId + ".pdf");
+            final android.net.Uri newUri = android.provider.DocumentsContract.createDocument(a.getContentResolver(), parentUri, "application/pdf", "recibo-" + saleGroup.groupId + ".pdf");
             if (newUri == null) {
                 Ui.toast(a, "No se pudo crear el archivo");
                 return;
@@ -1200,8 +1200,9 @@ public class SalesScreen extends MainActivity.BaseScreen {
             final String business = Db.get(a).business() == null || Db.get(a).business().trim().isEmpty() ? "Mi negocio" : Db.get(a).business().trim();
             final String html = buildReceiptHtml(a, saleGroup, business);
             this.pdfWebView = new android.webkit.WebView(a);
-            this.pdfWebView.setLayerType(android.view.View.LAYER_TYPE_SOFTWARE, null);
-            this.pdfWebView.setVisibility(android.view.View.VISIBLE);
+            this.pdfWebView.setVisibility(android.view.View.INVISIBLE);
+            android.view.ViewGroup root = (android.view.ViewGroup) a.findViewById(android.R.id.content);
+            root.addView(this.pdfWebView, new android.view.ViewGroup.LayoutParams(1, 1));
             this.pdfWebView.setWebViewClient(new android.webkit.WebViewClient() {
                 @Override
                 public void onPageFinished(android.webkit.WebView view, String url) {
@@ -1209,32 +1210,46 @@ public class SalesScreen extends MainActivity.BaseScreen {
                         @Override
                         public void run() {
                             try {
-                                int w = 340 * 3;
-                        view.measure(android.view.View.MeasureSpec.makeMeasureSpec(w, android.view.View.MeasureSpec.EXACTLY), android.view.View.MeasureSpec.makeMeasureSpec(0, android.view.View.MeasureSpec.UNSPECIFIED));
-                        int h = view.getMeasuredHeight();
-                        if (h <= 0) h = 2000;
-                        view.layout(0, 0, w, h);
-                        android.graphics.pdf.PdfDocument pdf = new android.graphics.pdf.PdfDocument();
-                        android.graphics.pdf.PdfDocument.PageInfo pi = new android.graphics.pdf.PdfDocument.PageInfo.Builder(w, h, 1).create();
-                        android.graphics.pdf.PdfDocument.Page page = pdf.startPage(pi);
-                        android.graphics.Canvas canvas = page.getCanvas();
-                        android.graphics.Picture picture = view.capturePicture();
-                        if (picture != null && picture.getWidth() > 0) {
-                            canvas.drawPicture(picture);
-                        } else {
-                            view.draw(canvas);
+                                final android.print.PrintDocumentAdapter adapter = view.createPrintDocumentAdapter("Recibo");
+                                android.print.PrintAttributes attrs = new android.print.PrintAttributes.Builder()
+                                        .setMediaSize(android.print.PrintAttributes.MediaSize.ISO_A4)
+                                        .setResolution(new android.print.PrintAttributes.Resolution("pdf", "pdf", 300, 300))
+                                        .setMinMargins(android.print.PrintAttributes.Margins.NO_MARGINS)
+                                        .build();
+                                final android.os.CancellationSignal cancel = new android.os.CancellationSignal();
+                                adapter.onLayout(null, attrs, cancel, new android.print.PdfLayoutCallback() {
+                                    @Override
+                                    public void onLayoutFinished(android.print.PrintDocumentInfo info, boolean changed) {
+                                        try {
+                                            final android.os.ParcelFileDescriptor pfd = a.getContentResolver().openFileDescriptor(newUri, "w");
+                                            adapter.onWrite(new android.print.PageRange[]{android.print.PageRange.ALL_PAGES}, pfd, cancel, new android.print.PdfWriteCallback() {
+                                                @Override
+                                                public void onWriteFinished(android.print.PageRange[] pages) {
+                                                    try { pfd.close(); } catch (Exception ignored) {}
+                                                    try { root.removeView(SalesScreen.this.pdfWebView); } catch (Exception ignored) {}
+                                                    Ui.toast(a, "Recibo guardado en la carpeta seleccionada");
+                                                }
+                                                @Override
+                                                public void onWriteFailed(CharSequence error) {
+                                                    try { pfd.close(); } catch (Exception ignored) {}
+                                                    try { root.removeView(SalesScreen.this.pdfWebView); } catch (Exception ignored) {}
+                                                    Ui.toast(a, "No se pudo generar PDF: " + error);
+                                                }
+                                            });
+                                        } catch (Exception e) {
+                                            Ui.toast(a, "No se pudo generar PDF: " + e.getMessage());
+                                        }
+                                    }
+                                    @Override
+                                    public void onLayoutFailed(CharSequence error) {
+                                        Ui.toast(a, "No se pudo generar PDF: " + error);
+                                    }
+                                }, null);
+                            } catch (Exception e) {
+                                Ui.toast(a, "No se pudo generar PDF: " + e.getMessage());
+                            }
                         }
-                        pdf.finishPage(page);
-                        android.os.ParcelFileDescriptor pfd = a.getContentResolver().openFileDescriptor(newUri, "w");
-                        pdf.writeTo(new java.io.FileOutputStream(pfd.getFileDescriptor()));
-                        pfd.close();
-                        pdf.close();
-                        Ui.toast(a, "Recibo guardado en la carpeta seleccionada");
-                    } catch (Exception e) {
-                        Ui.toast(a, "No se pudo generar PDF: " + e.getMessage());
-                    }
-                }
-            }, 500);
+                    }, 500);
                 }
             });
             this.pdfWebView.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null);

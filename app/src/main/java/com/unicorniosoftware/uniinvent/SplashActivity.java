@@ -94,7 +94,7 @@ public class SplashActivity extends Activity {
         panel.addView(enterButton, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         TextView copyright = new TextView(this);
-        copyright.setText("Copyright (c) " + year + ". All Right Reserved.");
+        copyright.setText("Copyright © " + year + ". All Right Reserved.");
         copyright.setTextSize(12);
         copyright.setTextColor(SUAVE);
         copyright.setGravity(Gravity.CENTER);
