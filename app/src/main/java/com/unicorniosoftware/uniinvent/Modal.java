@@ -23,16 +23,28 @@ import android.widget.TextView;
 
 /* Ventana modal con estilo de aplicación de escritorio (titlebar, cuerpo y pie). */
 public class Modal extends Dialog {
-    private static final int BG = 0xFF232332;
-    private static final int TITLE_BG_TOP = 0xFF2D2D42;
-    private static final int TITLE_BG_BOTTOM = 0xFF26263A;
-    private static final int BORDER = 0xFF3A3A55;
-    private static final int FOOTER_BG = 0xFF20202E;
-    private static final int TITLE_TEXT = 0xFFD6D6E6;
-    private static final int TITLE_ICON_TEXT = 0xFFA0A0B8;
-    private static final int BODY_TEXT = 0xFFC8C8D8;
-    private static final int ITEM_TEXT = 0xFFE4E4E7;
-    private static final int ITEM_ICON = 0xFFA78BFA;
+    private static int BG = 0xFF232332;
+    private static int TITLE_BG_TOP = 0xFF2D2D42;
+    private static int TITLE_BG_BOTTOM = 0xFF26263A;
+    private static int BORDER = 0xFF3A3A55;
+    private static int FOOTER_BG = 0xFF20202E;
+    private static int TITLE_TEXT = 0xFFD6D6E6;
+    private static int TITLE_ICON_TEXT = 0xFFA0A0B8;
+    private static int BODY_TEXT = 0xFFC8C8D8;
+    private static int ITEM_TEXT = 0xFFE4E4E7;
+    private static int ITEM_ICON = 0xFFA78BFA;
+
+    private static void applyTheme(Context context) {
+        if (Ui.isDark(context)) {
+            BG = 0xFF232332; TITLE_BG_TOP = 0xFF2D2D42; TITLE_BG_BOTTOM = 0xFF26263A; BORDER = 0xFF3A3A55;
+            FOOTER_BG = 0xFF20202E; TITLE_TEXT = 0xFFD6D6E6; TITLE_ICON_TEXT = 0xFFA0A0B8; BODY_TEXT = 0xFFC8C8D8;
+            ITEM_TEXT = 0xFFE4E4E7; ITEM_ICON = 0xFFA78BFA;
+        } else {
+            BG = 0xFFFFFFFF; TITLE_BG_TOP = 0xFFF2F2F7; TITLE_BG_BOTTOM = 0xFFE8E8EE; BORDER = 0xFFD1D5DB;
+            FOOTER_BG = 0xFFF2F2F7; TITLE_TEXT = 0xFF1F2937; TITLE_ICON_TEXT = 0xFF6B7280; BODY_TEXT = 0xFF374151;
+            ITEM_TEXT = 0xFF1F2937; ITEM_ICON = 0xFF6D5EFC;
+        }
+    }
 
     private final Builder config;
     private final Button[] buttons = new Button[3];
@@ -40,6 +52,7 @@ public class Modal extends Dialog {
     private Modal(Context context, Builder builder) {
         super(context);
         this.config = builder;
+        applyTheme(context);
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         setCancelable(false);
         setCanceledOnTouchOutside(false);

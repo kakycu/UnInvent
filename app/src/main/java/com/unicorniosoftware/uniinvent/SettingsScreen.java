@@ -152,6 +152,46 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         });
         linearLayoutCard2.addView(textViewCustomers, top(mainActivityActivity, 8));
         linearLayoutColumn.addView(linearLayoutCard2, top(mainActivityActivity, 8));
+        linearLayoutColumn.addView(Ui.section(mainActivityActivity, "Tema"), top(mainActivityActivity, 22));
+        LinearLayout linearLayoutTheme = Ui.card(mainActivityActivity);
+        String currentTheme = Ui.themeMode(mainActivityActivity);
+        LinearLayout linearLayoutThemeRow = Ui.row(mainActivityActivity);
+        TextView btnSystem = Ui.button(mainActivityActivity, "Sistema", "system".equals(currentTheme), 46.0f);
+        btnSystem.setTextSize(2, 13.0f);
+        btnSystem.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                Ui.setThemeMode(mainActivityActivity, "system");
+                Ui.applyTheme(mainActivityActivity);
+                mainActivityActivity.recreate();
+            }
+        });
+        TextView btnLight = Ui.button(mainActivityActivity, "Claro", "light".equals(currentTheme), 46.0f);
+        btnLight.setTextSize(2, 13.0f);
+        btnLight.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                Ui.setThemeMode(mainActivityActivity, "light");
+                Ui.applyTheme(mainActivityActivity);
+                mainActivityActivity.recreate();
+            }
+        });
+        TextView btnDark = Ui.button(mainActivityActivity, "Oscuro", "dark".equals(currentTheme), 46.0f);
+        btnDark.setTextSize(2, 13.0f);
+        btnDark.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                Ui.setThemeMode(mainActivityActivity, "dark");
+                Ui.applyTheme(mainActivityActivity);
+                mainActivityActivity.recreate();
+            }
+        });
+        linearLayoutThemeRow.addView(btnSystem, weight(mainActivityActivity, 1.0f, 0, 4));
+        linearLayoutThemeRow.addView(btnLight, weight(mainActivityActivity, 1.0f, 4, 4));
+        linearLayoutThemeRow.addView(btnDark, weight(mainActivityActivity, 1.0f, 4, 0));
+        linearLayoutTheme.addView(linearLayoutThemeRow);
+        linearLayoutTheme.addView(Ui.tv(mainActivityActivity, "Elige si la app sigue el sistema, o fuerza tema claro u oscuro.", 11.0f, Ui.DIM, false), top(mainActivityActivity, 8));
+        linearLayoutColumn.addView(linearLayoutTheme, top(mainActivityActivity, 8));
         linearLayoutColumn.addView(Ui.section(mainActivityActivity, "Datos"), top(mainActivityActivity, 26));
         LinearLayout linearLayoutCard3 = Ui.card(mainActivityActivity);
         LinearLayout linearLayoutRow2 = Ui.row(mainActivityActivity);

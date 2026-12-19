@@ -40,6 +40,7 @@ public class MainActivity extends Activity {
     @Override // android.app.Activity
     protected void onCreate(Bundle bundle) {
         super.onCreate(bundle);
+        Ui.applyTheme(this);
         Window window = getWindow();
         window.setStatusBarColor(Ui.BG);
         window.setNavigationBarColor(Ui.BG);
@@ -252,7 +253,13 @@ public class MainActivity extends Activity {
                 "Guarda los datos localmente en el dispositivo y permite exportar e importar CSV.";
         Ui.builder(this).setTitle("Sobre UnInvent")
                 .setMessage("UnInvent " + License.version(this) + "\n\nAutor: UnicornioSoftware\n\n" + summary)
-                .setPositiveButton("Cerrar", (android.content.DialogInterface.OnClickListener) null).show();
+                .setPositiveButton("Buscar actualizaciones", new android.content.DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(android.content.DialogInterface dialogInterface, int i) {
+                        AppUpdater.check(MainActivity.this);
+                    }
+                })
+                .setNegativeButton("Cerrar", (android.content.DialogInterface.OnClickListener) null).show();
     }
 
     private void scrollCurrent(boolean toTop) {

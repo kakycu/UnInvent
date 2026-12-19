@@ -1,6 +1,8 @@
 package com.unicorniosoftware.uniinvent;
 
 import android.content.Context;
+import android.content.SharedPreferences;
+import android.content.res.Configuration;
 import android.content.DialogInterface;
 import android.content.res.ColorStateList;
 import android.graphics.Typeface;
@@ -27,18 +29,18 @@ import java.util.Locale;
 
 /* JADX INFO: loaded from: classes.dex */
 public final class Ui {
-    public static final int ACCENT = -12877066;
-    public static final int AMBER = -680437;
-    public static final int BG = -15855338;
-    public static final int BLUE = 0xFF3B82F6;
-    public static final int CARD = -15262426;
-    public static final int CARD2 = -14669772;
-    public static final int DIM = -7695194;
-    public static final int GREEN = -14498466;
-    public static final int HAIR = 536870911;
-    public static final int LINE = -14011584;
-    public static final int RED = -1096636;
-    public static final int TEXT = -1;
+    public static int ACCENT = -12877066;
+    public static int AMBER = -680437;
+    public static int BG = -15855338;
+    public static int BLUE = 0xFF3B82F6;
+    public static int CARD = -15262426;
+    public static int CARD2 = -14669772;
+    public static int DIM = -7695194;
+    public static int GREEN = -14498466;
+    public static int HAIR = 536870911;
+    public static int LINE = -14011584;
+    public static int RED = -1096636;
+    public static int TEXT = -1;
     private static final DecimalFormat FMT = new DecimalFormat("#,##0.00", new DecimalFormatSymbols(Locale.US));
     private static final DecimalFormat CSV_FMT = new DecimalFormat("0.##", new DecimalFormatSymbols(Locale.US));
     private static Typeface FA_TYPEFACE;
@@ -525,6 +527,49 @@ public final class Ui {
             return formatted;
         } catch (Exception e) {
             return str;
+        }
+    }
+
+    private static SharedPreferences prefs(Context context) {
+        return context.getSharedPreferences("uniinvent_prefs", Context.MODE_PRIVATE);
+    }
+
+    public static String themeMode(Context context) {
+        return prefs(context).getString("theme_mode", "system");
+    }
+
+    public static void setThemeMode(Context context, String mode) {
+        prefs(context).edit().putString("theme_mode", mode).apply();
+    }
+
+    public static boolean isDark(Context context) {
+        String mode = themeMode(context);
+        if ("light".equals(mode)) {
+            return false;
+        }
+        if ("dark".equals(mode)) {
+            return true;
+        }
+        return (context.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    public static void applyTheme(Context context) {
+        if (isDark(context)) {
+            BG = -15855338;
+            CARD = -15262426;
+            CARD2 = -14669772;
+            DIM = -7695194;
+            TEXT = -1;
+            LINE = -14011584;
+            HAIR = 536870911;
+        } else {
+            BG = 0xFFF5F7FA;
+            CARD = 0xFFFFFFFF;
+            CARD2 = 0xFFE8EDF5;
+            DIM = 0xFF6B7280;
+            TEXT = 0xFF1F2937;
+            LINE = 0xFFD1D5DB;
+            HAIR = 0x1F000000;
         }
     }
 }
