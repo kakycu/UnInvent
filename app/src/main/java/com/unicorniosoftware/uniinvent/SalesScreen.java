@@ -255,7 +255,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         boolean z = true;
         linearLayoutCard.addView(Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, saleGroup.total), 26.0f, Ui.TEXT, true));
         float f = 12.0f;
-        linearLayoutCard.addView(Ui.tv(mainActivityActivity, "Fecha: " + Ui.prettyShortDate(saleGroup.date) + (timeText(saleGroup.createdAt).length() > 0 ? "  -  " + timeText(saleGroup.createdAt) : "") + "\nForma de pago: " + ("fiado".equals(saleGroup.payment) ? "Fiado" : "Efectivo") + "\nGanancia: " + Ui.money(mainActivityActivity, saleGroup.profit), 12.0f, Ui.DIM, false), marginTop(mainActivityActivity, 6));
+        linearLayoutCard.addView(Ui.tv(mainActivityActivity, "Fecha: " + Ui.prettyShortDate(saleGroup.date) + (timeText(saleGroup.createdAt).length() > 0 ? "  -  " + timeText(saleGroup.createdAt) : "") + "\nForma de pago: " + paymentLabel(saleGroup.payment) + "\nGanancia: " + Ui.money(mainActivityActivity, saleGroup.profit), 12.0f, Ui.DIM, false), marginTop(mainActivityActivity, 6));
         linearLayoutColumn.addView(linearLayoutCard);
         linearLayoutColumn.addView(Ui.section(mainActivityActivity, "Productos"), marginTop(mainActivityActivity, 14));
         for (Db.Sale sale : saleGroup.lines) {
@@ -833,12 +833,13 @@ public class SalesScreen extends MainActivity.BaseScreen {
         linearLayoutCard.addView(linearLayoutRow2);
         linearLayoutColumn.addView(linearLayoutCard);
         linearLayoutColumn.addView(Ui.section(mainActivityActivity, "Forma de pago"), marginTop(mainActivityActivity, 16));
-        final TextView textViewPayChip = payChip("Efectivo", true, "\uf0d6");
-        final TextView textViewPayChip2 = payChip("Fiado", false, "\uf4c0");
-        LinearLayout linearLayoutRow3 = Ui.row(mainActivityActivity);
-        linearLayoutRow3.addView(textViewPayChip, weight(mainActivityActivity, 1.0f, 0, 5));
-        linearLayoutRow3.addView(textViewPayChip2, weight(mainActivityActivity, 1.0f, 5, 0));
-        linearLayoutColumn.addView(linearLayoutRow3, marginTop(mainActivityActivity, 7));
+        final String[] paymentKeys = {"efectivo", "transferencia", "cheque", "pago en linea", "fiado"};
+        final String[] paymentLabels = {"Efectivo", "Transferencia", "Cheque", "Pago en Línea", "Fiado"};
+        final TextView paymentButton = Ui.tv(mainActivityActivity, "Forma de pago: Efectivo", 13.0f, Ui.TEXT, true);
+        paymentButton.setPadding(Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, 10.0f));
+        paymentButton.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 10.0f, 587202559));
+        paymentButton.setClickable(true);
+        linearLayoutColumn.addView(paymentButton, marginTop(mainActivityActivity, 7));
         final LinearLayout linearLayoutColumn2 = Ui.column(mainActivityActivity);
         final EditText editTextNumber = Ui.number(mainActivityActivity, "Opcional", "");
         final TextView textViewTv2 = Ui.tv(mainActivityActivity, "Cambio: —", 12.0f, Ui.DIM, true);
@@ -903,7 +904,38 @@ public class SalesScreen extends MainActivity.BaseScreen {
         dueRow.addView(calBtn, new LinearLayout.LayoutParams(Ui.dp(mainActivityActivity, 40.0f), Ui.dp(mainActivityActivity, 40.0f)));
         final EditText editTextInput3 = Ui.input(mainActivityActivity, "Ej: fiado de la semana", "");
         editTextInput.setContentDescription("campo_cliente_venta");
-        field(linearLayoutColumn3, "Cliente", editTextInput);
+        LinearLayout customerRow = Ui.row(mainActivityActivity);
+        customerRow.addView(editTextInput, new LinearLayout.LayoutParams(0, -2, 1.0f));
+        TextView customerBtn = Ui.faIcon(mainActivityActivity, "\uf078", Ui.DIM, 14.0f);
+        customerBtn.setPadding(Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 8.0f), Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 8.0f));
+        customerBtn.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 10.0f, 587202559));
+        customerBtn.setClickable(true);
+        customerBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                List<Db.Customer> customers = Db.get(mainActivityActivity).customers();
+                if (customers.isEmpty()) {
+                    Ui.toast(mainActivityActivity, "No hay clientes");
+                    return;
+                }
+                String[] names = new String[customers.size()];
+                for (int i = 0; i < customers.size(); i++) {
+                    names[i] = customers.get(i).name;
+                }
+                Ui.builder(mainActivityActivity).setTitle("Seleccionar cliente").setItems(names, new android.content.DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(android.content.DialogInterface dialogInterface, int i) {
+                        Db.Customer c = customers.get(i);
+                        jArr[0] = c.id;
+                        editTextInput.setText(c.name);
+                        EditText e = editTextInput;
+                        e.setSelection(e.getText().length());
+                    }
+                }).setNegativeButton("Cerrar", (android.content.DialogInterface.OnClickListener) null).show();
+            }
+        });
+        customerRow.addView(customerBtn, new LinearLayout.LayoutParams(Ui.dp(mainActivityActivity, 40.0f), Ui.dp(mainActivityActivity, 40.0f)));
+        field(linearLayoutColumn3, "Cliente", customerRow);
         linearLayoutColumn3.addView(customerChips(editTextInput, jArr), marginTop(mainActivityActivity, 7));
         field(linearLayoutColumn3, "Vence (opcional)", dueRow);
         field(linearLayoutColumn3, "Nota (opcional)", editTextInput3);
@@ -912,27 +944,32 @@ public class SalesScreen extends MainActivity.BaseScreen {
         final Runnable runnable = new Runnable() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.21
             @Override // java.lang.Runnable
             public void run() {
-                boolean zEquals = "efectivo".equals(strArr[0]);
-                SalesScreen.this.paintPayChip(textViewPayChip, zEquals, Ui.GREEN);
-                SalesScreen.this.paintPayChip(textViewPayChip2, !zEquals, Ui.AMBER);
-                linearLayoutColumn2.setVisibility(zEquals ? 0 : 8);
-                linearLayoutColumn3.setVisibility(zEquals ? 8 : 0);
+                boolean isFiado = "fiado".equals(strArr[0]);
+                linearLayoutColumn2.setVisibility(isFiado ? 8 : 0);
+                linearLayoutColumn3.setVisibility(isFiado ? 0 : 8);
+                String label = strArr[0];
+                for (int i = 0; i < paymentKeys.length; i++) {
+                    if (paymentKeys[i].equals(strArr[0])) {
+                        label = paymentLabels[i];
+                        break;
+                    }
+                }
+                paymentButton.setText("Forma de pago: " + label);
             }
         };
-        textViewPayChip.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.22
-            @Override // android.view.View.OnClickListener
+        paymentButton.setOnClickListener(new View.OnClickListener() {
+            @Override
             public void onClick(View view) {
-                strArr[0] = "efectivo";
-                runnable.run();
+                Ui.builder(mainActivityActivity).setTitle("Forma de pago").setItems(paymentLabels, new android.content.DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(android.content.DialogInterface dialogInterface, int i) {
+                        strArr[0] = paymentKeys[i];
+                        runnable.run();
+                    }
+                }).setNegativeButton("Cerrar", (android.content.DialogInterface.OnClickListener) null).show();
             }
         });
-        textViewPayChip2.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.23
-            @Override // android.view.View.OnClickListener
-            public void onClick(View view) {
-                strArr[0] = "fiado";
-                runnable.run();
-            }
-        });
+        runnable.run();
         ScrollView scrollView = new ScrollView(mainActivityActivity);
         scrollView.addView(linearLayoutColumn);
         final Modal alertDialogCreate = Ui.builder(mainActivityActivity).setTitle("Cobrar venta").setView(scrollView).setPositiveButton("Registrar venta", (DialogInterface.OnClickListener) null).setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null).create();
@@ -1010,6 +1047,15 @@ public class SalesScreen extends MainActivity.BaseScreen {
     }
 
     /* JADX INFO: Access modifiers changed from: private */
+    private String paymentLabel(String key) {
+        if (key == null) return "Efectivo";
+        if (key.equals("transferencia")) return "Transferencia";
+        if (key.equals("cheque")) return "Cheque";
+        if (key.equals("pago en linea")) return "Pago en Línea";
+        if (key.equals("fiado")) return "Fiado";
+        return "Efectivo";
+    }
+
     public void paintPayChip(TextView textView, boolean z, int color) {
         MainActivity mainActivityActivity = activity();
         textView.setTextColor(z ? -1 : color);

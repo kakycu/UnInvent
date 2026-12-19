@@ -376,7 +376,23 @@ public class InventoryScreen extends MainActivity.BaseScreen {
             linearLayoutRow3.addView(fieldColumn("Código de barras", editTextBarcode), new LinearLayout.LayoutParams(0, -2, 1.0f));
             LinearLayout.LayoutParams expiryLp = new LinearLayout.LayoutParams(0, -2, 1.0f);
             expiryLp.leftMargin = Ui.dp(mainActivityActivity, 10.0f);
-            linearLayoutRow3.addView(fieldColumn("Vencimiento", editTextExpiry), expiryLp);
+            LinearLayout expiryCol = Ui.column(mainActivityActivity);
+            expiryCol.addView(Ui.tv(mainActivityActivity, "Vencimiento", 11.0f, Ui.DIM, false));
+            LinearLayout expiryRow = Ui.row(mainActivityActivity);
+            expiryRow.addView(editTextExpiry, new LinearLayout.LayoutParams(0, -2, 1.0f));
+            TextView expiryCal = Ui.faIcon(mainActivityActivity, "\uf073", Ui.ACCENT, 16.0f);
+            expiryCal.setPadding(Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 8.0f), Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 8.0f));
+            expiryCal.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 10.0f, 587202559));
+            expiryCal.setClickable(true);
+            expiryCal.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View view) {
+                    Ui.openDatePicker(mainActivityActivity, editTextExpiry);
+                }
+            });
+            expiryRow.addView(expiryCal, new LinearLayout.LayoutParams(Ui.dp(mainActivityActivity, 40.0f), Ui.dp(mainActivityActivity, 40.0f)));
+            expiryCol.addView(expiryRow, marginTop(mainActivityActivity, 5));
+            linearLayoutRow3.addView(expiryCol, expiryLp);
             linearLayoutColumn.addView(linearLayoutRow3, marginTop(mainActivityActivity, 10));
             linearLayoutColumn.addView(Ui.tv(mainActivityActivity, "El mínimo en 0 usa el valor general de Ajustes.", 10.0f, Ui.DIM, false), marginTop(mainActivityActivity, 10));
             ScrollView scrollView = new ScrollView(mainActivityActivity);
@@ -386,6 +402,9 @@ public class InventoryScreen extends MainActivity.BaseScreen {
                 negativeButton.setNeutralButton("Eliminar", (DialogInterface.OnClickListener) null);
             }
             final Modal alertDialogCreate = negativeButton.create();
+            if (alertDialogCreate.getWindow() != null) {
+                alertDialogCreate.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+            }
             alertDialogCreate.setOnShowListener(new DialogInterface.OnShowListener() { // from class: com.unicorniosoftware.uniinvent.InventoryScreen.5
                 @Override // android.content.DialogInterface.OnShowListener
                 public void onShow(DialogInterface dialogInterface) {

@@ -117,7 +117,15 @@ public class MainActivity extends Activity {
         closeBox.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                finishAffinity();
+                Ui.builder(MainActivity.this).setTitle("Cerrar aplicación")
+                        .setMessage("¿Seguro que desea cerrar?")
+                        .setPositiveButton("Sí", new android.content.DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(android.content.DialogInterface dialogInterface, int i) {
+                                finishAffinity();
+                            }
+                        })
+                        .setNegativeButton("No", (android.content.DialogInterface.OnClickListener) null).show();
             }
         });
         linearLayout2.addView(closeBox, new LinearLayout.LayoutParams(0, -2, 1.0f));
