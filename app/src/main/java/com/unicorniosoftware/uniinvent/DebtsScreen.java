@@ -43,7 +43,9 @@ public class DebtsScreen extends MainActivity.BaseScreen {
         linearLayoutColumn.setPadding(Ui.dp(mainActivityActivity, 2.0f), Ui.dp(mainActivityActivity, 2.0f), Ui.dp(mainActivityActivity, 2.0f), Ui.dp(mainActivityActivity, 28.0f));
         LinearLayout linearLayoutRow = Ui.row(mainActivityActivity);
         LinearLayout linearLayoutColumn2 = Ui.column(mainActivityActivity);
-        linearLayoutColumn2.addView(Ui.title(mainActivityActivity, "Deudas"));
+        TextView titleDebts = Ui.title(mainActivityActivity, "Deudas");
+        Ui.iconText(titleDebts, "\uf4c0", "Deudas");
+        linearLayoutColumn2.addView(titleDebts);
         linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, "Cuentas por cobrar y abonos", 12.0f, Ui.DIM, false));
         linearLayoutRow.addView(linearLayoutColumn2, new LinearLayout.LayoutParams(FILTER_OPEN, -2, 1.0f));
         TextView textViewTv = Ui.tv(mainActivityActivity, "Clientes", 12.0f, Ui.ACCENT, true);

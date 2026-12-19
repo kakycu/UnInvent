@@ -55,7 +55,9 @@ public class InventoryScreen extends MainActivity.BaseScreen {
         Db.get(mainActivityActivity);
         LinearLayout linearLayoutRow = Ui.row(mainActivityActivity);
         LinearLayout linearLayoutColumn = Ui.column(mainActivityActivity);
-        linearLayoutColumn.addView(Ui.title(mainActivityActivity, "Inventario"));
+        TextView titleInv = Ui.title(mainActivityActivity, "Inventario");
+        Ui.iconText(titleInv, "\uf466", "Inventario");
+        linearLayoutColumn.addView(titleInv);
         TextView textViewTv = Ui.tv(mainActivityActivity, "", 12.0f, Ui.DIM, false);
         this.summary = textViewTv;
         linearLayoutColumn.addView(textViewTv);

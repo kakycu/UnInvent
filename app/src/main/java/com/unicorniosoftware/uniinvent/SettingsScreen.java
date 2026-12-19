@@ -51,7 +51,9 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         scrollView.setClipToPadding(false);
         LinearLayout linearLayoutColumn = Ui.column(mainActivityActivity);
         linearLayoutColumn.setPadding(Ui.dp(mainActivityActivity, 2.0f), Ui.dp(mainActivityActivity, 2.0f), Ui.dp(mainActivityActivity, 2.0f), Ui.dp(mainActivityActivity, 28.0f));
-        linearLayoutColumn.addView(Ui.title(mainActivityActivity, "Ajustes"));
+        TextView titleSettings = Ui.title(mainActivityActivity, "Ajustes");
+        Ui.iconText(titleSettings, "\uf013", "Ajustes");
+        linearLayoutColumn.addView(titleSettings);
         linearLayoutColumn.addView(Ui.tv(mainActivityActivity, "Configura tu negocio y tus datos", 12.0f, Ui.DIM, false), top(mainActivityActivity, 2));
         linearLayoutColumn.addView(Ui.section(mainActivityActivity, "Negocio"), top(mainActivityActivity, 22));
         LinearLayout linearLayoutCard = Ui.card(mainActivityActivity);

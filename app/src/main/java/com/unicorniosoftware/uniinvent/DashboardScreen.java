@@ -31,6 +31,7 @@ public class DashboardScreen extends MainActivity.BaseScreen {
         LinearLayout row = Ui.row(mainActivityActivity);
         LinearLayout linearLayoutColumn = Ui.column(mainActivityActivity);
         TextView textViewTitle = Ui.title(mainActivityActivity, db.business().isEmpty() ? "Mi negocio" : db.business());
+        Ui.iconText(textViewTitle, "\uf015", db.business().isEmpty() ? "Mi negocio" : db.business());
         textViewTitle.setSingleLine(true);
         textViewTitle.setEllipsize(TextUtils.TruncateAt.END);
         linearLayoutColumn.addView(textViewTitle);

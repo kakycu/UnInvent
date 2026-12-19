@@ -168,9 +168,16 @@ public class MainActivity extends Activity {
         this.floatingDown.setContentDescription("ir_final");
         this.floatingDown.setGravity(17);
         GradientDrawable bgDown = new GradientDrawable();
-        bgDown.setColor(Ui.ACCENT);
+        bgDown.setColor(Ui.CARD2);
         bgDown.setCornerRadius(size / 2.0f);
-        this.floatingDown.setBackground(new RippleDrawable(android.content.res.ColorStateList.valueOf(0x33FFFFFF), bgDown, null));
+        bgDown.setStroke(Ui.dp(a, 1.0f), Ui.HAIR);
+        GradientDrawable bgDownPressed = new GradientDrawable();
+        bgDownPressed.setColor(Ui.ACCENT);
+        bgDownPressed.setCornerRadius(size / 2.0f);
+        android.graphics.drawable.StateListDrawable contentDown = new android.graphics.drawable.StateListDrawable();
+        contentDown.addState(new int[]{android.R.attr.state_pressed}, bgDownPressed);
+        contentDown.addState(new int[]{}, bgDown);
+        this.floatingDown.setBackground(new RippleDrawable(android.content.res.ColorStateList.valueOf(0x33FFFFFF), contentDown, null));
         this.floatingDown.setClickable(true);
         this.floatingDown.setFocusable(true);
         this.floatingDown.setOnClickListener(new View.OnClickListener() {
@@ -192,7 +199,13 @@ public class MainActivity extends Activity {
         bgUp.setColor(Ui.CARD2);
         bgUp.setCornerRadius(size / 2.0f);
         bgUp.setStroke(Ui.dp(a, 1.0f), Ui.HAIR);
-        this.floatingUp.setBackground(new RippleDrawable(android.content.res.ColorStateList.valueOf(0x22FFFFFF), bgUp, null));
+        GradientDrawable bgUpPressed = new GradientDrawable();
+        bgUpPressed.setColor(Ui.ACCENT);
+        bgUpPressed.setCornerRadius(size / 2.0f);
+        android.graphics.drawable.StateListDrawable contentUp = new android.graphics.drawable.StateListDrawable();
+        contentUp.addState(new int[]{android.R.attr.state_pressed}, bgUpPressed);
+        contentUp.addState(new int[]{}, bgUp);
+        this.floatingUp.setBackground(new RippleDrawable(android.content.res.ColorStateList.valueOf(0x33FFFFFF), contentUp, null));
         this.floatingUp.setClickable(true);
         this.floatingUp.setFocusable(true);
         this.floatingUp.setOnClickListener(new View.OnClickListener() {
