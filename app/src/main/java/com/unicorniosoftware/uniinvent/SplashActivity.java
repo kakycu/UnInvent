@@ -163,6 +163,7 @@ public class SplashActivity extends Activity {
             @Override
             public void onAnimationEnd(android.animation.Animator animation) {
                 enterButton.setVisibility(View.VISIBLE);
+                estado.setText("Aplicación Cargada. Presione Entrar.");
             }
         });
         relleno.preparar(300 * dp, 16 * dp, 10 * dp);
