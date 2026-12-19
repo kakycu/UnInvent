@@ -429,8 +429,7 @@ public final class AppUpdater {
             if (lineaBaja.contains("full ch") || lineaBaja.contains("changelog")) {
                 if (enlaceMostrado) continue;
                 enlaceMostrado = true;
-                String url = extraerUrl(linea);
-                final String destino = url == null ? urlCambios : url;
+                final String destino = urlCambios;
                 LinearLayout linkRow = new LinearLayout(activity);
                 linkRow.setOrientation(LinearLayout.HORIZONTAL);
                 linkRow.setGravity(Gravity.CENTER_VERTICAL);
@@ -991,11 +990,6 @@ public final class AppUpdater {
             return "";
         }
         return s;
-    }
-
-    private static String extraerUrl(String texto) {
-        Matcher m = Pattern.compile("https?://[^\\s)\\]]+").matcher(texto == null ? "" : texto);
-        return m.find() ? m.group() : null;
     }
 
     private static void abrirEnlace(Activity activity, String url) {
