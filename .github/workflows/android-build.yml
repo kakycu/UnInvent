@@ -67,6 +67,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git fetch origin main
+          git show origin/main:CHANGELOG.md > "$RUNNER_TEMP/changelog_main.md"
+          git log -1 --pretty=%s origin/main > "$RUNNER_TEMP/subject.txt"
           CL="$RUNNER_TEMP/changelog"
           rm -rf "$CL"
           if git rev-parse --verify --quiet refs/remotes/origin/changelog >/dev/null; then
@@ -76,27 +78,17 @@ jobs:
           fi
           cd "$CL"
           git checkout -B changelog
-          if grep -q "^## $TAG$" CHANGELOG.md; then
-            echo "La seccion $TAG ya existe."
-            exit 0
-          fi
-          git log -1 --pretty=%s origin/main > "$RUNNER_TEMP/subject.txt"
-          cat > "$RUNNER_TEMP/section.py" <<'PY'
-          import io, os, re
-          tag = os.environ["TAG"]
-          subject = io.open(os.path.join(os.environ["RUNNER_TEMP"], "subject.txt"), encoding="utf-8").read().strip()
-          subject = subject or "Cambios de esta compilacion."
-          path = "CHANGELOG.md"
-          text = io.open(path, encoding="utf-8").read()
-          block = "## " + tag + "\n\n- " + subject + "\n\n"
-          match = re.search(r"(?m)^## ", text)
-          new = (text[:match.start()] + block + text[match.start():]) if match else (text.rstrip() + "\n\n" + block)
-          io.open(path, "w", encoding="utf-8", newline="\n").write(new.rstrip() + "\n")
-          PY
-          sed -i 's/^[[:space:]]*//' "$RUNNER_TEMP/section.py"
-          TAG="$TAG" python3 "$RUNNER_TEMP/section.py"
+          python3 "$GITHUB_WORKSPACE/.github/scripts/changelog_section.py" \
+            --tag "$TAG" \
+            --subject-file "$RUNNER_TEMP/subject.txt" \
+            --main-file "$RUNNER_TEMP/changelog_main.md" \
+            --file CHANGELOG.md
           git add CHANGELOG.md
-          git commit -m "docs: seccion $TAG en el control de cambios [skip ci]"
+          if git diff --cached --quiet; then
+            echo "La seccion $TAG ya existe."
+          else
+            git commit -m "docs: seccion $TAG en el control de cambios [skip ci]"
+          fi
           git push origin changelog
 
       - name: Release on tag
