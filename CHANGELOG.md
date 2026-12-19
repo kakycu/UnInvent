@@ -1,0 +1,58 @@
+# Control de cambios de UnInvent®
+
+Cada compilación de GitHub tiene su sección. La app abre la sección de la versión instalada.
+
+## build-54
+
+- Nuevo archivo de control de cambios en el repositorio.
+- El enlace de NOVEDADES abre este archivo, en la sección de la versión.
+
+## build-53
+
+- El enlace de NOVEDADES abre la página de la versión.
+
+## build-52
+
+- Nombre de la app en el lanzador: "Sistema Control Ventas e Inventarios".
+
+## build-51
+
+- Iconos visibles en los botones ENTRAR y CERRAR del splash.
+- Novedades sin marcas de Markdown (sin "What's Changed", "* " ni "@usuario").
+- Nuevo botón "Control de cambios" en Ajustes.
+
+## build-50
+
+- Splash: botones con tamaño y posición correctos.
+- El brillo del botón Entrar se dibuja dentro del botón.
+
+## build-49
+
+- Novedades: enlace clicable "Ver todos los cambios en GitHub".
+
+## build-48
+
+- Splash: la barra de progreso se oculta al llegar al 100%.
+- Botón Entrar con pulso y barrido de luz.
+- Estilos nuevos de los botones Entrar y Cerrar.
+
+## build-47
+
+- La compilación del modal Acerca de es el número real del APK instalado.
+- Botón "Actualizar".
+
+## build-46
+
+- ESC en la pantalla INICIO pide confirmación para cerrar.
+- El botón Cerrar del splash pide confirmación.
+- Solo el icono usa la fuente Font Awesome.
+
+## build-45
+
+- Modal Acerca de con estilo de ventana de Windows 11 y tema claro/oscuro.
+
+## build-44
+
+- Botón Cerrar en el splash, junto a Entrar.
+- Versión en el título del modal Acerca de.
+- Símbolo ® después de UnInvent.

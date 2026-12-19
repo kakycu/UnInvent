@@ -417,7 +417,7 @@ public final class AppUpdater {
         lpCL.bottomMargin = Ui.dp(activity, 26);
         content.addView(changelog, lpCL);
 
-        final String urlCambios = "https://github.com/kakycu/UnInvent/releases/tag/" + tag;
+        final String urlCambios = "https://github.com/kakycu/UnInvent/blob/main/CHANGELOG.md#" + tag;
         String[] noteLines = (notes != null && notes.trim().length() > 0)
                 ? notes.trim().split("\n")
                 : new String[]{"Mejoras y correcciones."};
