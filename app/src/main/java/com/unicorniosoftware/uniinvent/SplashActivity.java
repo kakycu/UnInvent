@@ -81,8 +81,8 @@ public class SplashActivity extends Activity {
 
         String year = String.valueOf(java.util.Calendar.getInstance().get(java.util.Calendar.YEAR));
         TextView enterButton = new TextView(this);
-        enterButton.setText("\uf090  Entrar");
-        enterButton.setTypeface(Ui.fa(this), android.graphics.Typeface.BOLD);
+        enterButton.setTypeface(null, android.graphics.Typeface.BOLD);
+        Ui.iconText(enterButton, "\uf090", "Entrar");
         enterButton.setTextSize(16);
         enterButton.setTextColor(0xFFFFFFFF);
         enterButton.setGravity(Gravity.CENTER);
@@ -93,8 +93,8 @@ public class SplashActivity extends Activity {
         enterButton.setBackground(enterBg);
         enterButton.setVisibility(View.GONE);
         TextView closeButton = new TextView(this);
-        closeButton.setText("\uf00d  Cerrar");
-        closeButton.setTypeface(Ui.fa(this), android.graphics.Typeface.BOLD);
+        closeButton.setTypeface(null, android.graphics.Typeface.BOLD);
+        Ui.iconText(closeButton, "\uf00d", "Cerrar");
         closeButton.setTextSize(16);
         closeButton.setTextColor(0xFFFFFFFF);
         closeButton.setGravity(Gravity.CENTER);
@@ -222,7 +222,15 @@ public class SplashActivity extends Activity {
         closeButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                finishAffinity();
+                Ui.builder(SplashActivity.this).setTitle("Cerrar aplicación")
+                        .setMessage("¿Seguro que desea Cerrar la Aplicación UnInvent® de Inventarios y ventas?")
+                        .setPositiveButton("Sí", new android.content.DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(android.content.DialogInterface dialogInterface, int i) {
+                                finishAffinity();
+                            }
+                        })
+                        .setNegativeButton("No", (android.content.DialogInterface.OnClickListener) null).show();
             }
         });
     }

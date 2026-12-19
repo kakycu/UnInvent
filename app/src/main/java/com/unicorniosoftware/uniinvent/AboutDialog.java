@@ -228,14 +228,14 @@ final class AboutDialog {
         footer.addView(buttons, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        TextView btnUpdate = button(activity, "\uf002  Buscar Actualizaciones",
+        TextView btnUpdate = button(activity, "\uf002", "Buscar Actualizaciones",
                 secondaryBtnBg, secondaryBtnBorder, textColor, false);
         LinearLayout.LayoutParams lpUpd = new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         lpUpd.rightMargin = Ui.dp(activity, 10);
         buttons.addView(btnUpdate, lpUpd);
 
-        TextView btnClose = button(activity, "\uf011  Cerrar", blue, blue, 0xFFFFFFFF, true);
+        TextView btnClose = button(activity, "\uf011", "Cerrar", blue, blue, 0xFFFFFFFF, true);
         buttons.addView(btnClose, new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
@@ -300,11 +300,10 @@ final class AboutDialog {
         return gd;
     }
 
-    private static TextView button(Activity activity, String text, int bg, int border,
+    private static TextView button(Activity activity, String glyph, String text, int bg, int border,
             int textColor, boolean filled) {
         TextView btn = new TextView(activity);
-        btn.setText(text);
-        btn.setTypeface(Ui.fa(activity));
+        Ui.iconText(btn, glyph, text);
         btn.setTextSize(12.5f);
         btn.setTextColor(textColor);
         btn.setGravity(Gravity.CENTER);

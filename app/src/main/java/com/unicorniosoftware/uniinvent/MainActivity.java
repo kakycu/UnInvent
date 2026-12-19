@@ -122,15 +122,7 @@ public class MainActivity extends Activity {
         closeBox.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                Ui.builder(MainActivity.this).setTitle("Cerrar aplicación")
-                        .setMessage("¿Seguro que desea Cerrar la Aplicación UnInvent® de Inventarios y ventas?")
-                        .setPositiveButton("Sí", new android.content.DialogInterface.OnClickListener() {
-                            @Override
-                            public void onClick(android.content.DialogInterface dialogInterface, int i) {
-                                finishAffinity();
-                            }
-                        })
-                        .setNegativeButton("No", (android.content.DialogInterface.OnClickListener) null).show();
+                confirmExit();
             }
         });
         linearLayout2.addView(closeBox, new LinearLayout.LayoutParams(0, -2, 1.0f));
@@ -212,8 +204,20 @@ public class MainActivity extends Activity {
         if (this.current != 0) {
             show(0);
         } else {
-            super.onBackPressed();
+            confirmExit();
         }
+    }
+
+    private void confirmExit() {
+        Ui.builder(this).setTitle("Cerrar aplicación")
+                .setMessage("¿Seguro que desea Cerrar la Aplicación UnInvent® de Inventarios y ventas?")
+                .setPositiveButton("Sí", new android.content.DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(android.content.DialogInterface dialogInterface, int i) {
+                        finishAffinity();
+                    }
+                })
+                .setNegativeButton("No", (android.content.DialogInterface.OnClickListener) null).show();
     }
 
     public void show(int i) {
