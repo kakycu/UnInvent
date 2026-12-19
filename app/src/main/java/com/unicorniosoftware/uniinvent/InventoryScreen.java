@@ -79,6 +79,21 @@ public class InventoryScreen extends MainActivity.BaseScreen {
         drawable.setColorFilter(Ui.DIM, PorterDuff.Mode.SRC_IN);
         this.search.setCompoundDrawablesWithIntrinsicBounds(drawable, (Drawable) null, (Drawable) null, (Drawable) null);
         this.search.setCompoundDrawablePadding(Ui.dp(mainActivityActivity, 10.0f));
+        LinearLayout searchRow = Ui.row(mainActivityActivity);
+        searchRow.addView(this.search, new LinearLayout.LayoutParams(0, -2, 1.0f));
+        final TextView clearSearch = Ui.faIcon(mainActivityActivity, "\uf00d", Ui.DIM, 14.0f);
+        clearSearch.setContentDescription("limpiar_filtro");
+        clearSearch.setPadding(Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 8.0f), Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 8.0f));
+        clearSearch.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 10.0f, 587202559));
+        clearSearch.setClickable(true);
+        clearSearch.setVisibility(this.search.getText().length() > 0 ? View.VISIBLE : View.GONE);
+        clearSearch.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.InventoryScreen.2b
+            @Override
+            public void onClick(View view) {
+                InventoryScreen.this.search.setText("");
+            }
+        });
+        searchRow.addView(clearSearch, new LinearLayout.LayoutParams(Ui.dp(mainActivityActivity, 38.0f), Ui.dp(mainActivityActivity, 38.0f)));
         this.search.addTextChangedListener(new TextWatcher() { // from class: com.unicorniosoftware.uniinvent.InventoryScreen.2
             @Override // android.text.TextWatcher
             public void beforeTextChanged(CharSequence charSequence, int i, int i2, int i3) {
@@ -90,10 +105,11 @@ public class InventoryScreen extends MainActivity.BaseScreen {
 
             @Override // android.text.TextWatcher
             public void afterTextChanged(Editable editable) {
+                clearSearch.setVisibility(editable.length() > 0 ? View.VISIBLE : View.GONE);
                 InventoryScreen.this.load();
             }
         });
-        addView(this.search, marginTop(mainActivityActivity, 14));
+        addView(searchRow, marginTop(mainActivityActivity, 14));
         HorizontalScrollView horizontalScrollView = new HorizontalScrollView(mainActivityActivity);
         horizontalScrollView.setHorizontalScrollBarEnabled(false);
         LinearLayout linearLayoutRow2 = Ui.row(mainActivityActivity);
@@ -182,9 +198,9 @@ public class InventoryScreen extends MainActivity.BaseScreen {
     public void updateChips() {
         MainActivity mainActivityActivity = activity();
         boolean z = this.lowOnly;
-        this.chipAll.setTextColor(z ? Ui.BLUE : -1);
+        this.chipAll.setTextColor(z ? Ui.BLUE : (Ui.isDark(mainActivityActivity) ? -1 : Ui.TEXT));
         this.chipAll.setBackground(z ? Ui.ripple(mainActivityActivity, Ui.CARD2, 20.0f, 587202559) : Ui.ripple(mainActivityActivity, Ui.BLUE, 20.0f, 0x33FFFFFF));
-        this.chipLow.setTextColor(z ? -1 : Ui.RED);
+        this.chipLow.setTextColor(z ? (Ui.isDark(mainActivityActivity) ? -1 : Ui.TEXT) : Ui.RED);
         this.chipLow.setBackground(z ? Ui.ripple(mainActivityActivity, Ui.RED, 20.0f, 0x33FFFFFF) : Ui.ripple(mainActivityActivity, Ui.CARD2, 20.0f, 587202559));
     }
 

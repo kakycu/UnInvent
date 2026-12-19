@@ -6,6 +6,9 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.os.Build;
+import android.provider.Settings;
 import android.net.Uri;
 import android.os.Environment;
 import android.os.Handler;
@@ -197,6 +200,16 @@ public final class AppUpdater {
                 .setPositiveButton("Instalar", new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialogInterface, int i) {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !activity.getPackageManager().canRequestPackageInstalls()) {
+                            Intent settingsIntent = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES);
+                            settingsIntent.setData(Uri.parse("package:" + activity.getPackageName()));
+                            try {
+                                activity.startActivity(settingsIntent);
+                            } catch (Exception ignored) {
+                            }
+                            Ui.toast(activity, "Activa la instalación de apps desconocidas y vuelve a intentar");
+                            return;
+                        }
                         prefs.edit().putInt(KEY_BUILD, remoteBuild).apply();
                         Intent intent = new Intent(Intent.ACTION_VIEW);
                         intent.setDataAndType(fileUri, "application/vnd.android.package-archive");

@@ -574,7 +574,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         final EditText editText = new EditText(mainActivityActivity);
         editText.setText(Ui.qty(cartLine.qty));
         editText.setTextSize(2, 14.0f);
-        editText.setTextColor(-1);
+        editText.setTextColor(Ui.TEXT);
         editText.setGravity(17);
         editText.setBackground(Ui.bg(mainActivityActivity, 0, 10.0f));
         editText.setSingleLine(true);
@@ -616,7 +616,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         editText2.setHint("0");
         editText2.setHintTextColor(Ui.DIM);
         editText2.setTextSize(2, 15.0f);
-        editText2.setTextColor(-1);
+        editText2.setTextColor(Ui.TEXT);
         editText2.setGravity(16);
         editText2.setBackground(Ui.bg(mainActivityActivity, Ui.CARD2, 10.0f));
         editText2.setPadding(Ui.dp(mainActivityActivity, 10.0f), 0, Ui.dp(mainActivityActivity, 10.0f), 0);
