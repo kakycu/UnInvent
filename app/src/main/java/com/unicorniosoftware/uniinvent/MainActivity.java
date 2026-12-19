@@ -1,4 +1,4 @@
-package com.x3devs.inventario;
+package com.unicorniosoftware.uniinvent;
 
 import android.app.Activity;
 import android.content.Intent;
@@ -22,9 +22,9 @@ public class MainActivity extends Activity {
     private SalesScreen sales;
     private SettingsScreen settings;
     private static final String[] TAB_LABELS = {"Inicio", "Inventario", "Ventas", "Deudas", "Ajustes"};
-    private static final int[] TAB_ICONS = {R.drawable.ic_home, R.drawable.ic_box, R.drawable.ic_cart, R.drawable.ic_credit, R.drawable.ic_gear};
+    private static final String[] TAB_ICONS = {"\uf015", "\uf466", "\uf07a", "\uf4c0", "\uf013"};
     private final TextView[] tabs = new TextView[5];
-    private final ImageView[] icons = new ImageView[5];
+    private final TextView[] icons = new TextView[5];
     private final LinearLayout[] tabBoxes = new LinearLayout[5];
     private int current = 0;
 
@@ -65,7 +65,7 @@ public class MainActivity extends Activity {
             linearLayoutColumn.setPadding(0, Ui.dp(this, 7.0f), 0, Ui.dp(this, 5.0f));
             linearLayoutColumn.setClickable(true);
             linearLayoutColumn.setFocusable(true);
-            ImageView imageViewIcon = Ui.icon(this, TAB_ICONS[i], Ui.DIM, 22.0f);
+            TextView imageViewIcon = Ui.faIcon(this, TAB_ICONS[i], Ui.DIM, 20.0f);
             linearLayoutColumn.addView(imageViewIcon);
             TextView textView = new TextView(this);
             textView.setText(strArr[i]);
@@ -75,7 +75,7 @@ public class MainActivity extends Activity {
             layoutParams.topMargin = Ui.dp(this, 3.0f);
             linearLayoutColumn.addView(textView, layoutParams);
             final int tabIndex = i;
-            linearLayoutColumn.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.MainActivity.1
+            linearLayoutColumn.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.MainActivity.1
                 @Override // android.view.View.OnClickListener
                 public void onClick(View view2) {
                     MainActivity.this.show(tabIndex);
@@ -161,11 +161,11 @@ public class MainActivity extends Activity {
                 int i2 = Ui.ACCENT;
                 textView.setTextColor(z ? Ui.ACCENT : Ui.DIM);
                 this.tabs[i].setTypeface(Typeface.create(z ? "sans-serif-medium" : "sans-serif", 0));
-                ImageView imageView = this.icons[i];
+                TextView imageView = this.icons[i];
                 if (!z) {
                     i2 = Ui.DIM;
                 }
-                imageView.setColorFilter(i2);
+                imageView.setTextColor(i2);
                 LinearLayout linearLayout = this.tabBoxes[i];
                 if (z) {
                     rippleDrawableRipple = Ui.ripple(this, 440107766, 14.0f, 587202559);

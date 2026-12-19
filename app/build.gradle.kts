@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace = "com.x3devs.inventario"
+    namespace = "com.unicorniosoftware.uniinvent"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.x3devs.inventario"
+        applicationId = "com.unicorniosoftware.uniinvent"
         minSdk = 21
         targetSdk = 30
         versionCode = 4
@@ -21,6 +21,12 @@ android {
             keyAlias = "androiddebugkey"
             keyPassword = "android"
         }
+        create("release") {
+            storeFile = file("release.keystore")
+            storePassword = "UnicornioSoftware-2026"
+            keyAlias = "uniinvent"
+            keyPassword = "UnicornioSoftware-2026"
+        }
     }
 
     buildTypes {
@@ -33,12 +39,16 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    lint {
+        disable += "ExpiredTargetSdkVersion"
     }
 }

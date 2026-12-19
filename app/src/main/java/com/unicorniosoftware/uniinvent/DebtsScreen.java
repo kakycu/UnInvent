@@ -1,4 +1,4 @@
-package com.x3devs.inventario;
+package com.unicorniosoftware.uniinvent;
 
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -27,7 +27,7 @@ public class DebtsScreen extends MainActivity.BaseScreen {
         this.filter = FILTER_OPEN;
     }
 
-    @Override // com.x3devs.inventario.MainActivity.BaseScreen
+    @Override // com.unicorniosoftware.uniinvent.MainActivity.BaseScreen
     public void refresh() {
         GradientDrawable gradientDrawableGradient;
         removeAllViews();
@@ -51,7 +51,7 @@ public class DebtsScreen extends MainActivity.BaseScreen {
         textViewTv.setPadding(Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, 9.0f), Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, 9.0f));
         textViewTv.setBackground(Ui.ripple(mainActivityActivity, 523993846, 12.0f, 587202559));
         textViewTv.setClickable(true);
-        textViewTv.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.DebtsScreen.1
+        textViewTv.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.DebtsScreen.1
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
                 DebtsScreen.this.manageCustomers();
@@ -83,14 +83,14 @@ public class DebtsScreen extends MainActivity.BaseScreen {
         linearLayoutColumn.addView(linearLayoutColumn3, top(mainActivityActivity, 16));
         LinearLayout linearLayoutRow2 = Ui.row(mainActivityActivity);
         TextView textViewButton = Ui.button(mainActivityActivity, "+ Nueva deuda", true, 48.0f);
-        textViewButton.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.DebtsScreen.2
+        textViewButton.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.DebtsScreen.2
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
                 DebtsScreen.this.debtForm(0L, 0L);
             }
         });
         TextView textViewButton2 = Ui.button(mainActivityActivity, "+ Cliente", false, 48.0f);
-        textViewButton2.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.DebtsScreen.3
+        textViewButton2.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.DebtsScreen.3
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
                 DebtsScreen.this.customerForm(0L);
@@ -160,7 +160,7 @@ public class DebtsScreen extends MainActivity.BaseScreen {
         textViewTv.setPadding(Ui.dp(mainActivityActivity, 16.0f), Ui.dp(mainActivityActivity, 9.0f), Ui.dp(mainActivityActivity, 16.0f), Ui.dp(mainActivityActivity, 9.0f));
         textViewTv.setBackground(z ? Ui.ripple(mainActivityActivity, Ui.ACCENT, 20.0f, 1157627903) : Ui.ripple(mainActivityActivity, Ui.CARD2, 20.0f, 587202559));
         textViewTv.setClickable(true);
-        textViewTv.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.DebtsScreen.4
+        textViewTv.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.DebtsScreen.4
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
                 DebtsScreen.this.filter = i;
@@ -216,7 +216,7 @@ public class DebtsScreen extends MainActivity.BaseScreen {
             textViewTv2.setEllipsize(TextUtils.TruncateAt.END);
             linearLayoutColumn.addView(textViewTv2, top(mainActivityActivity, 5));
         }
-        linearLayoutColumn.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.DebtsScreen.5
+        linearLayoutColumn.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.DebtsScreen.5
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
                 DebtsScreen.this.debtDetail(debt.id);
@@ -288,7 +288,7 @@ public class DebtsScreen extends MainActivity.BaseScreen {
                 linearLayoutRow3.addView(linearLayoutColumn2, new LinearLayout.LayoutParams(FILTER_OPEN, -2, 1.0f));
                 linearLayoutRow3.addView(Ui.tv(mainActivityActivity, "+" + Ui.money(mainActivityActivity, payment.amount), 13.0f, Ui.GREEN, true));
                 linearLayoutRow3.setLongClickable(true);
-                linearLayoutRow3.setOnLongClickListener(new View.OnLongClickListener() { // from class: com.x3devs.inventario.DebtsScreen.6
+                linearLayoutRow3.setOnLongClickListener(new View.OnLongClickListener() { // from class: com.unicorniosoftware.uniinvent.DebtsScreen.6
                     @Override // android.view.View.OnLongClickListener
                     public boolean onLongClick(View view) {
                         DebtsScreen.this.confirmDeletePayment(payment);
@@ -306,7 +306,7 @@ public class DebtsScreen extends MainActivity.BaseScreen {
         } else {
             TextView textViewButton = Ui.button(mainActivityActivity, "Abonar", true, 48.0f);
             alertDialogArr = alertDialogArr2;
-            textViewButton.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.DebtsScreen.7
+            textViewButton.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.DebtsScreen.7
                 @Override // android.view.View.OnClickListener
                 public void onClick(View view) {
                     alertDialogArr[DebtsScreen.FILTER_OPEN].dismiss();
@@ -315,7 +315,7 @@ public class DebtsScreen extends MainActivity.BaseScreen {
             });
             linearLayoutColumn.addView(textViewButton, top(mainActivityActivity, 16));
             TextView textViewButton2 = Ui.button(mainActivityActivity, "Cobrar todo (" + Ui.money(mainActivityActivity, debt.balance()) + ")", false, 46.0f);
-            textViewButton2.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.DebtsScreen.8
+            textViewButton2.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.DebtsScreen.8
                 @Override // android.view.View.OnClickListener
                 public void onClick(View view) {
                     alertDialogArr[DebtsScreen.FILTER_OPEN].dismiss();
@@ -325,7 +325,7 @@ public class DebtsScreen extends MainActivity.BaseScreen {
             linearLayoutColumn.addView(textViewButton2, top(mainActivityActivity, 8));
         }
         TextView textViewButton3 = Ui.button(mainActivityActivity, "Editar deuda", false, 46.0f);
-        textViewButton3.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.DebtsScreen.9
+        textViewButton3.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.DebtsScreen.9
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
                 alertDialogArr[DebtsScreen.FILTER_OPEN].dismiss();
@@ -335,7 +335,7 @@ public class DebtsScreen extends MainActivity.BaseScreen {
         linearLayoutColumn.addView(textViewButton3, top(mainActivityActivity, 8));
         TextView textViewButton4 = Ui.button(mainActivityActivity, "Eliminar deuda", false, 46.0f);
         textViewButton4.setTextColor(Ui.RED);
-        textViewButton4.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.DebtsScreen.10
+        textViewButton4.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.DebtsScreen.10
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
                 alertDialogArr[DebtsScreen.FILTER_OPEN].dismiss();
@@ -345,9 +345,10 @@ public class DebtsScreen extends MainActivity.BaseScreen {
         linearLayoutColumn.addView(textViewButton4, top(mainActivityActivity, 8));
         ScrollView scrollView = new ScrollView(mainActivityActivity);
         scrollView.addView(linearLayoutColumn);
-        AlertDialog alertDialogCreate = new AlertDialog.Builder(mainActivityActivity).setTitle("Detalle de deuda").setView(scrollView).setNegativeButton("Cerrar", (DialogInterface.OnClickListener) null).create();
+        AlertDialog alertDialogCreate = Ui.builder(mainActivityActivity).setTitle("Detalle de deuda").setView(scrollView).setNegativeButton("Cerrar", (DialogInterface.OnClickListener) null).create();
         alertDialogArr[FILTER_OPEN] = alertDialogCreate;
         alertDialogCreate.show();
+        Ui.decorateDialog(alertDialogCreate);
     }
 
     private View detailStat(String str, String str2, int i) {
@@ -363,7 +364,7 @@ public class DebtsScreen extends MainActivity.BaseScreen {
     /* JADX INFO: Access modifiers changed from: private */
     public void confirmDeletePayment(final Db.Payment payment) {
         final MainActivity mainActivityActivity = activity();
-        new AlertDialog.Builder(mainActivityActivity).setTitle("Eliminar abono").setMessage("Se quitará el abono de " + Ui.money(mainActivityActivity, payment.amount) + " del " + Ui.prettyShortDate(payment.date) + ".").setPositiveButton("Eliminar", new DialogInterface.OnClickListener() { // from class: com.x3devs.inventario.DebtsScreen.11
+        Ui.builder(mainActivityActivity).setTitle("Eliminar abono").setMessage("Se quitará el abono de " + Ui.money(mainActivityActivity, payment.amount) + " del " + Ui.prettyShortDate(payment.date) + ".").setPositiveButton("Eliminar", new DialogInterface.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.DebtsScreen.11
             @Override // android.content.DialogInterface.OnClickListener
             public void onClick(DialogInterface dialogInterface, int i) {
                 Db.get(mainActivityActivity).deletePayment(payment.id);
@@ -376,7 +377,7 @@ public class DebtsScreen extends MainActivity.BaseScreen {
     /* JADX INFO: Access modifiers changed from: private */
     public void confirmDeleteDebt(final Db.Debt debt) {
         final MainActivity mainActivityActivity = activity();
-        new AlertDialog.Builder(mainActivityActivity).setTitle("Eliminar deuda").setMessage("Se borrará la deuda de " + debt.customerName + " por " + Ui.money(mainActivityActivity, debt.amount) + " y todos sus abonos. La venta original no se modifica.").setPositiveButton("Eliminar", new DialogInterface.OnClickListener() { // from class: com.x3devs.inventario.DebtsScreen.12
+        Ui.builder(mainActivityActivity).setTitle("Eliminar deuda").setMessage("Se borrará la deuda de " + debt.customerName + " por " + Ui.money(mainActivityActivity, debt.amount) + " y todos sus abonos. La venta original no se modifica.").setPositiveButton("Eliminar", new DialogInterface.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.DebtsScreen.12
             @Override // android.content.DialogInterface.OnClickListener
             public void onClick(DialogInterface dialogInterface, int i) {
                 Db.get(mainActivityActivity).deleteDebt(debt.id);
@@ -418,7 +419,7 @@ public class DebtsScreen extends MainActivity.BaseScreen {
             double[] dArr2 = dArr;
             textViewTv.setPadding(Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 8.0f), Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 8.0f));
             textViewTv.setClickable(true);
-            textViewTv.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.DebtsScreen.13
+            textViewTv.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.DebtsScreen.13
                 @Override // android.view.View.OnClickListener
                 public void onClick(View view) {
                     editTextNumber.setText(Ui.num(d));
@@ -440,11 +441,11 @@ public class DebtsScreen extends MainActivity.BaseScreen {
         field(linearLayoutColumn, "Nota (opcional)", editTextInput2);
         ScrollView scrollView = new ScrollView(mainActivityActivity);
         scrollView.addView(linearLayoutColumn);
-        final AlertDialog alertDialogCreate = new AlertDialog.Builder(mainActivityActivity).setTitle("Registrar abono").setView(scrollView).setPositiveButton("Abonar", (DialogInterface.OnClickListener) null).setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null).create();
-        alertDialogCreate.setOnShowListener(new DialogInterface.OnShowListener() { // from class: com.x3devs.inventario.DebtsScreen.14
+        final AlertDialog alertDialogCreate = Ui.builder(mainActivityActivity).setTitle("Registrar abono").setView(scrollView).setPositiveButton("Abonar", (DialogInterface.OnClickListener) null).setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null).create();
+        alertDialogCreate.setOnShowListener(new DialogInterface.OnShowListener() { // from class: com.unicorniosoftware.uniinvent.DebtsScreen.14
             @Override // android.content.DialogInterface.OnShowListener
             public void onShow(DialogInterface dialogInterface) {
-                alertDialogCreate.getButton(-1).setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.DebtsScreen.14.1
+                alertDialogCreate.getButton(-1).setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.DebtsScreen.14.1
                     @Override // android.view.View.OnClickListener
                     public void onClick(View view) {
                         double d2 = Ui.parse(editTextNumber.getText().toString());
@@ -470,6 +471,7 @@ public class DebtsScreen extends MainActivity.BaseScreen {
             }
         });
         alertDialogCreate.show();
+        Ui.decorateDialog(alertDialogCreate);
     }
 
     /* JADX INFO: Access modifiers changed from: private */
@@ -511,12 +513,12 @@ public class DebtsScreen extends MainActivity.BaseScreen {
         }
         ScrollView scrollView = new ScrollView(mainActivityActivity);
         scrollView.addView(linearLayoutColumn);
-        final AlertDialog alertDialogCreate = new AlertDialog.Builder(mainActivityActivity).setTitle(z ? "Nueva deuda" : "Editar deuda").setView(scrollView).setPositiveButton("Guardar", (DialogInterface.OnClickListener) null).setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null).create();
+        final AlertDialog alertDialogCreate = Ui.builder(mainActivityActivity).setTitle(z ? "Nueva deuda" : "Editar deuda").setView(scrollView).setPositiveButton("Guardar", (DialogInterface.OnClickListener) null).setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null).create();
         final boolean z2 = z;
-        alertDialogCreate.setOnShowListener(new DialogInterface.OnShowListener() { // from class: com.x3devs.inventario.DebtsScreen.15
+        alertDialogCreate.setOnShowListener(new DialogInterface.OnShowListener() { // from class: com.unicorniosoftware.uniinvent.DebtsScreen.15
             @Override // android.content.DialogInterface.OnShowListener
             public void onShow(DialogInterface dialogInterface) {
-                alertDialogCreate.getButton(-1).setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.DebtsScreen.15.1
+                alertDialogCreate.getButton(-1).setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.DebtsScreen.15.1
                     @Override // android.view.View.OnClickListener
                     public void onClick(View view) {
                         String strTrim = editTextInput.getText().toString().trim();
@@ -566,6 +568,7 @@ public class DebtsScreen extends MainActivity.BaseScreen {
             }
         });
         alertDialogCreate.show();
+        Ui.decorateDialog(alertDialogCreate);
     }
 
     private View customerChips(final EditText editText, final long[] jArr) {
@@ -584,7 +587,7 @@ public class DebtsScreen extends MainActivity.BaseScreen {
             textViewTv.setClickable(true);
             LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(-2, -2);
             layoutParams.rightMargin = Ui.dp(mainActivityActivity, 8.0f);
-            textViewTv.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.DebtsScreen.16
+            textViewTv.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.DebtsScreen.16
                 @Override // android.view.View.OnClickListener
                 public void onClick(View view) {
                     jArr[DebtsScreen.FILTER_OPEN] = customer.id;
@@ -632,7 +635,7 @@ public class DebtsScreen extends MainActivity.BaseScreen {
             }
             linearLayoutRow.addView(linearLayoutColumn3);
             linearLayoutRow.setClickable(true);
-            linearLayoutRow.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.DebtsScreen.17
+            linearLayoutRow.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.DebtsScreen.17
                 @Override // android.view.View.OnClickListener
                 public void onClick(View view) {
                     DebtsScreen.this.customerForm(customer.id);
@@ -643,7 +646,7 @@ public class DebtsScreen extends MainActivity.BaseScreen {
         }
         ScrollView scrollView = new ScrollView(mainActivityActivity);
         scrollView.addView(linearLayoutColumn);
-        new AlertDialog.Builder(mainActivityActivity).setTitle("Clientes").setView(scrollView).setPositiveButton("Nuevo", new DialogInterface.OnClickListener() { // from class: com.x3devs.inventario.DebtsScreen.18
+        Ui.builder(mainActivityActivity).setTitle("Clientes").setView(scrollView).setPositiveButton("Nuevo", new DialogInterface.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.DebtsScreen.18
             @Override // android.content.DialogInterface.OnClickListener
             public void onClick(DialogInterface dialogInterface, int i) {
                 DebtsScreen.this.customerForm(0L);
@@ -679,16 +682,17 @@ public class DebtsScreen extends MainActivity.BaseScreen {
         }
         ScrollView scrollView = new ScrollView(mainActivityActivity);
         scrollView.addView(linearLayoutColumn);
-        AlertDialog.Builder negativeButton = new AlertDialog.Builder(mainActivityActivity).setTitle(z ? "Nuevo cliente" : "Editar cliente").setView(scrollView).setPositiveButton("Guardar", (DialogInterface.OnClickListener) null).setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null);
+        AlertDialog.Builder negativeButton = Ui.builder(mainActivityActivity).setTitle(z ? "Nuevo cliente" : "Editar cliente").setView(scrollView).setPositiveButton("Guardar", (DialogInterface.OnClickListener) null).setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null);
         if (!z) {
             negativeButton.setNeutralButton("Eliminar", (DialogInterface.OnClickListener) null);
         }
         AlertDialog alertDialogCreate = negativeButton.create();
         alertDialogCreate.setOnShowListener(new AnonymousClass19(alertDialogCreate, editTextInput, mainActivityActivity, customer, editTextInput2, editTextInput3, z));
         alertDialogCreate.show();
+        Ui.decorateDialog(alertDialogCreate);
     }
 
-    /* JADX INFO: renamed from: com.x3devs.inventario.DebtsScreen$19, reason: invalid class name */
+    /* JADX INFO: renamed from: com.unicorniosoftware.uniinvent.DebtsScreen$19, reason: invalid class name */
     class AnonymousClass19 implements DialogInterface.OnShowListener {
         final /* synthetic */ Activity val$a;
         final /* synthetic */ Db.Customer val$cu;
@@ -710,7 +714,7 @@ public class DebtsScreen extends MainActivity.BaseScreen {
 
         @Override // android.content.DialogInterface.OnShowListener
         public void onShow(DialogInterface dialogInterface) {
-            this.val$dialog.getButton(-1).setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.DebtsScreen.19.1
+            this.val$dialog.getButton(-1).setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.DebtsScreen.19.1
                 @Override // android.view.View.OnClickListener
                 public void onClick(View view) {
                     String strTrim = AnonymousClass19.this.val$fName.getText().toString().trim();
@@ -734,10 +738,10 @@ public class DebtsScreen extends MainActivity.BaseScreen {
             });
             Button button = this.val$dialog.getButton(-3);
             if (button != null) {
-                button.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.DebtsScreen.19.2
+                button.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.DebtsScreen.19.2
                     @Override // android.view.View.OnClickListener
                     public void onClick(View view) {
-                        new AlertDialog.Builder(AnonymousClass19.this.val$a).setTitle("Eliminar cliente").setMessage("Se eliminará \"" + AnonymousClass19.this.val$cu.name + "\". Solo es posible si no tiene deudas.").setPositiveButton("Eliminar", new DialogInterface.OnClickListener() { // from class: com.x3devs.inventario.DebtsScreen.19.2.1
+                        Ui.builder(AnonymousClass19.this.val$a).setTitle("Eliminar cliente").setMessage("Se eliminará \"" + AnonymousClass19.this.val$cu.name + "\". Solo es posible si no tiene deudas.").setPositiveButton("Eliminar", new DialogInterface.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.DebtsScreen.19.2.1
                             @Override // android.content.DialogInterface.OnClickListener
                             public void onClick(DialogInterface dialogInterface2, int i) {
                                 String strDeleteCustomer = Db.get(AnonymousClass19.this.val$a).deleteCustomer(AnonymousClass19.this.val$cu.id);

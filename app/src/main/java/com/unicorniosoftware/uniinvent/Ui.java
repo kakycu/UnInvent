@@ -1,11 +1,18 @@
-package com.x3devs.inventario;
+package com.unicorniosoftware.uniinvent;
 
+import android.app.AlertDialog;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.content.res.ColorStateList;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
+import android.text.TextPaint;
+import android.text.style.MetricAffectingSpan;
 import android.util.TypedValue;
+import android.widget.Button;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
@@ -33,8 +40,198 @@ public final class Ui {
     public static final int TEXT = -1;
     private static final DecimalFormat FMT = new DecimalFormat("#,##0.##", new DecimalFormatSymbols(Locale.US));
     private static final DecimalFormat CSV_FMT = new DecimalFormat("0.##", new DecimalFormatSymbols(Locale.US));
+    private static Typeface FA_TYPEFACE;
 
     private Ui() {
+    }
+
+    public static Typeface fa(Context context) {
+        if (FA_TYPEFACE == null) {
+            try {
+                FA_TYPEFACE = Typeface.createFromAsset(context.getApplicationContext().getAssets(), "fonts/fa-solid-900.ttf");
+            } catch (Exception e) {
+                FA_TYPEFACE = Typeface.DEFAULT;
+            }
+        }
+        return FA_TYPEFACE;
+    }
+
+    private static class FaSpan extends MetricAffectingSpan {
+        private final Typeface typeface;
+
+        FaSpan(Typeface typeface) {
+            this.typeface = typeface;
+        }
+
+        @Override // android.text.style.MetricAffectingSpan
+        public void updateMeasureState(TextPaint textPaint) {
+            textPaint.setTypeface(this.typeface);
+        }
+
+        @Override // android.text.style.CharacterStyle
+        public void updateDrawState(TextPaint textPaint) {
+            textPaint.setTypeface(this.typeface);
+        }
+    }
+
+    public static String faGlyphFor(String str) {
+        String s = str == null ? "" : str.trim().toLowerCase(Locale.US);
+        if (s.startsWith("+")) {
+            s = s.substring(1).trim();
+        }
+        if (s.contains("eliminar") || s.contains("borrar")) {
+            return "\uf2ed";
+        }
+        if (s.contains("exportar")) {
+            return "\uf56e";
+        }
+        if (s.contains("importar")) {
+            return "\uf56f";
+        }
+        if (s.contains("no acepto") || s.contains("cancelar") || s.contains("cerrar")) {
+            return "\uf00d";
+        }
+        if (s.contains("acept")) {
+            return "\uf00c";
+        }
+        if (s.contains("guardar") || s.contains("registrar") || s.contains("actualizar")) {
+            return "\uf0c7";
+        }
+        if (s.contains("cobrar")) {
+            return "\uf155";
+        }
+        if (s.contains("abonar")) {
+            return "\uf0d6";
+        }
+        if (s.contains("nuev") || s.contains("crear") || s.contains("agregar")) {
+            return "\uf067";
+        }
+        if (s.contains("editar")) {
+            return "\uf044";
+        }
+        if (s.contains("reponer")) {
+            return "\uf2f1";
+        }
+        if (s.contains("categor")) {
+            return "\uf02c";
+        }
+        if (s.contains("cliente")) {
+            return "\uf007";
+        }
+        if (s.contains("deuda") || s.contains("fiado")) {
+            return "\uf4c0";
+        }
+        if (s.contains("venta")) {
+            return "\uf07a";
+        }
+        if (s.contains("producto") || s.contains("inventario") || s.contains("stock")) {
+            return "\uf468";
+        }
+        if (s.contains("licencia")) {
+            return "\uf56c";
+        }
+        if (s.contains("aviso")) {
+            return "\uf071";
+        }
+        if (s.contains("hoy")) {
+            return "\uf073";
+        }
+        if (s.contains("ver") || s.contains("detalle")) {
+            return "\uf06e";
+        }
+        if (s.contains("ajuste")) {
+            return "\uf013";
+        }
+        return "\uf054";
+    }
+
+    public static void iconText(TextView textView, String glyph, String text) {
+        SpannableStringBuilder spannableStringBuilder = new SpannableStringBuilder();
+        spannableStringBuilder.append(glyph);
+        spannableStringBuilder.setSpan(new FaSpan(fa(textView.getContext())), 0, glyph.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        if (text != null && text.length() > 0) {
+            spannableStringBuilder.append("  ").append(text);
+        }
+        textView.setText(spannableStringBuilder);
+    }
+
+    private static boolean isFaIcon(String s) {
+        return s != null && s.length() > 0 && s.charAt(0) >= 0xE000 && s.charAt(0) <= 0xF8FF;
+    }
+
+    public static void applyButtonIcon(TextView textView) {
+        if (textView == null) {
+            return;
+        }
+        CharSequence charSequence = textView.getText();
+        if (charSequence == null) {
+            return;
+        }
+        String s = charSequence.toString();
+        if (s.trim().isEmpty() || isFaIcon(s)) {
+            return;
+        }
+        String glyph = faGlyphFor(s);
+        String text = s.trim();
+        if ("\uf067".equals(glyph) && text.startsWith("+")) {
+            text = text.substring(1).trim();
+        }
+        iconText(textView, glyph, text);
+    }
+
+    public static TextView faIcon(Context context, String glyph, int i, float f) {
+        TextView textViewTv = tv(context, glyph, f, i, false);
+        textViewTv.setTypeface(fa(context));
+        textViewTv.setGravity(17);
+        textViewTv.setIncludeFontPadding(false);
+        return textViewTv;
+    }
+
+    public static AlertDialog.Builder builder(Context context) {
+        return new DialogBuilder(context);
+    }
+
+    private static class DialogBuilder extends AlertDialog.Builder {
+        DialogBuilder(Context context) {
+            super(context);
+        }
+
+        @Override // android.app.AlertDialog.Builder
+        public AlertDialog show() {
+            AlertDialog alertDialogShow = super.show();
+            decorateDialog(alertDialogShow);
+            return alertDialogShow;
+        }
+    }
+
+    public static void decorateDialog(AlertDialog alertDialog) {
+        if (alertDialog == null) {
+            return;
+        }
+        decorateDialogButton(alertDialog, -1);
+        decorateDialogButton(alertDialog, -2);
+        decorateDialogButton(alertDialog, -3);
+    }
+
+    private static void decorateDialogButton(AlertDialog alertDialog, int i) {
+        try {
+            Button button = alertDialog.getButton(i);
+            if (button == null || button.getText() == null || button.getText().length() == 0) {
+                return;
+            }
+            String s = button.getText().toString();
+            if (isFaIcon(s)) {
+                return;
+            }
+            button.setAllCaps(false);
+            String glyph = faGlyphFor(s);
+            String text = s;
+            if ("\uf067".equals(glyph) && text.startsWith("+")) {
+                text = text.substring(1).trim();
+            }
+            iconText(button, glyph, text);
+        } catch (Exception e) {
+        }
     }
 
     public static int dp(Context context, float f) {
@@ -101,7 +298,24 @@ public final class Ui {
 
     public static TextView tv(Context context, String str, float f, int i, boolean z) {
         TextView textView = new TextView(context);
-        textView.setText(str);
+        String glyph = null;
+        if ("<".equals(str)) {
+            glyph = "\uf053";
+        } else if (">".equals(str)) {
+            glyph = "\uf054";
+        } else if ("+".equals(str)) {
+            glyph = "\uf067";
+        } else if ("-".equals(str)) {
+            glyph = "\uf068";
+        } else if ("x".equals(str) || "X".equals(str) || "×".equals(str)) {
+            glyph = "\uf00d";
+        }
+        if (glyph != null) {
+            textView.setText(glyph);
+            textView.setTypeface(fa(context));
+        } else {
+            textView.setText(str);
+        }
         textView.setTextSize(2, f);
         textView.setTextColor(i);
         textView.setTypeface(Typeface.create(z ? "sans-serif-medium" : "sans-serif", 0));
@@ -167,6 +381,7 @@ public final class Ui {
         textViewTv.setClickable(true);
         textViewTv.setFocusable(true);
         textViewTv.setMinHeight(dp(context, f));
+        applyButtonIcon(textViewTv);
         return textViewTv;
     }
 

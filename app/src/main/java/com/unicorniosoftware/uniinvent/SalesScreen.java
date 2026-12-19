@@ -1,4 +1,4 @@
-package com.x3devs.inventario;
+package com.unicorniosoftware.uniinvent;
 
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -93,7 +93,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         }
     }
 
-    @Override // com.x3devs.inventario.MainActivity.BaseScreen
+    @Override // com.unicorniosoftware.uniinvent.MainActivity.BaseScreen
     public void refresh() {
         removeAllViews();
         this.cartBox = null;
@@ -125,7 +125,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         if (!this.date.equals(Db.today())) {
             TextView textViewButton = Ui.button(mainActivityActivity, "Hoy", false, 38.0f);
             textViewButton.setPadding(Ui.dp(mainActivityActivity, 14.0f), 0, Ui.dp(mainActivityActivity, 14.0f), 0);
-            textViewButton.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SalesScreen.1
+            textViewButton.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.1
                 @Override // android.view.View.OnClickListener
                 public void onClick(View view) {
                     SalesScreen.this.date = Db.today();
@@ -148,7 +148,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         linearLayoutCard.addView(stat("Ventas", String.valueOf(listSaleGroupsForDate.size()), Ui.ACCENT), weight(mainActivityActivity, 1.0f));
         linearLayoutColumn.addView(linearLayoutCard, marginTop(mainActivityActivity, 8));
         TextView textViewButton2 = Ui.button(mainActivityActivity, "+  Nueva venta", true, 50.0f);
-        textViewButton2.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SalesScreen.2
+        textViewButton2.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.2
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
                 SalesScreen.this.mode = SalesScreen.MODE_CART;
@@ -224,13 +224,13 @@ public class SalesScreen extends MainActivity.BaseScreen {
         linearLayoutRow3.addView(Ui.tv(mainActivityActivity, "Ver detalle >", 10.0f, Ui.ACCENT, true));
         linearLayoutColumn.addView(linearLayoutRow3);
         linearLayoutColumn.setClickable(true);
-        linearLayoutColumn.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SalesScreen.3
+        linearLayoutColumn.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.3
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
                 SalesScreen.this.groupDetail(saleGroup);
             }
         });
-        linearLayoutColumn.setOnLongClickListener(new View.OnLongClickListener() { // from class: com.x3devs.inventario.SalesScreen.4
+        linearLayoutColumn.setOnLongClickListener(new View.OnLongClickListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.4
             @Override // android.view.View.OnLongClickListener
             public boolean onLongClick(View view) {
                 SalesScreen.this.confirmDeleteGroup(saleGroup);
@@ -284,7 +284,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         }
         TextView textViewButton = Ui.button(mainActivityActivity, "Eliminar venta", false, 46.0f);
         textViewButton.setTextColor(Ui.RED);
-        textViewButton.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SalesScreen.5
+        textViewButton.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.5
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
                 SalesScreen.this.confirmDeleteGroup(saleGroup);
@@ -293,7 +293,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         linearLayoutColumn.addView(textViewButton, marginTop(mainActivityActivity, 16));
         ScrollView scrollView = new ScrollView(mainActivityActivity);
         scrollView.addView(linearLayoutColumn);
-        new AlertDialog.Builder(mainActivityActivity).setTitle("Detalle de la venta").setView(scrollView).setNegativeButton("Cerrar", (DialogInterface.OnClickListener) null).show();
+        Ui.builder(mainActivityActivity).setTitle("Detalle de la venta").setView(scrollView).setNegativeButton("Cerrar", (DialogInterface.OnClickListener) null).show();
     }
 
     private void buildCart() {
@@ -304,7 +304,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         textViewTv.setGravity(17);
         textViewTv.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 12.0f, 587202559));
         textViewTv.setClickable(true);
-        textViewTv.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SalesScreen.6
+        textViewTv.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.6
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
                 SalesScreen.this.mode = 0;
@@ -323,7 +323,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         TextView textViewTv3 = Ui.tv(mainActivityActivity, "Vaciar", 13.0f, Ui.RED, true);
         textViewTv3.setPadding(Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 10.0f));
         textViewTv3.setClickable(true);
-        textViewTv3.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SalesScreen.7
+        textViewTv3.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.7
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
                 if (SalesScreen.this.cart.isEmpty()) {
@@ -341,7 +341,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         drawable.setColorFilter(Ui.DIM, PorterDuff.Mode.SRC_IN);
         editTextInput.setCompoundDrawablesWithIntrinsicBounds(drawable, (Drawable) null, (Drawable) null, (Drawable) null);
         editTextInput.setCompoundDrawablePadding(Ui.dp(mainActivityActivity, 10.0f));
-        editTextInput.addTextChangedListener(new TextWatcher() { // from class: com.x3devs.inventario.SalesScreen.8
+        editTextInput.addTextChangedListener(new TextWatcher() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.8
             @Override // android.text.TextWatcher
             public void beforeTextChanged(CharSequence charSequence, int i, int i2, int i3) {
             }
@@ -371,7 +371,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         TextView textViewTv4 = Ui.tv(mainActivityActivity, "+ Nuevo", 11.0f, Ui.ACCENT, true);
         textViewTv4.setPadding(Ui.dp(mainActivityActivity, 8.0f), Ui.dp(mainActivityActivity, 4.0f), Ui.dp(mainActivityActivity, 4.0f), Ui.dp(mainActivityActivity, 4.0f));
         textViewTv4.setClickable(true);
-        textViewTv4.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SalesScreen.9
+        textViewTv4.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.9
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
                 SalesScreen.this.activity().newProduct();
@@ -398,7 +398,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         TextView textViewButton = Ui.button(mainActivityActivity, "Cobrar", true, 52.0f);
         this.mCheckout = textViewButton;
         textViewButton.setPadding(Ui.dp(mainActivityActivity, 26.0f), 0, Ui.dp(mainActivityActivity, 26.0f), 0);
-        this.mCheckout.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SalesScreen.10
+        this.mCheckout.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.10
             @Override // android.view.View.OnClickListener
             public void onClick(View view2) {
                 SalesScreen.this.checkoutDialog();
@@ -436,7 +436,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         TextView textViewTv = Ui.tv(mainActivityActivity, "Vaciar carrito", 11.0f, Ui.RED, true);
         textViewTv.setPadding(Ui.dp(mainActivityActivity, 4.0f), Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 4.0f), Ui.dp(mainActivityActivity, 4.0f));
         textViewTv.setClickable(true);
-        textViewTv.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SalesScreen.11
+        textViewTv.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.11
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
                 SalesScreen.this.cart.clear();
@@ -506,7 +506,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         textViewTv3.setBackground(Ui.ripple(mainActivityActivity, Ui.ACCENT, 9.0f, 1157627903));
         linearLayoutRow2.addView(textViewTv3, new LinearLayout.LayoutParams(Ui.dp(mainActivityActivity, 28.0f), Ui.dp(mainActivityActivity, 28.0f)));
         linearLayoutColumn.addView(linearLayoutRow2);
-        View.OnClickListener onClickListener = new View.OnClickListener() { // from class: com.x3devs.inventario.SalesScreen.12
+        View.OnClickListener onClickListener = new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.12
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
                 SalesScreen.this.addLine(product);
@@ -533,7 +533,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         textViewTv3.setGravity(17);
         textViewTv3.setBackground(Ui.ripple(mainActivityActivity, 0, 10.0f, 587202559));
         textViewTv3.setClickable(true);
-        textViewTv3.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SalesScreen.13
+        textViewTv3.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.13
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
                 SalesScreen.this.cart.remove(cartLine);
@@ -558,7 +558,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         editText.setSelectAllOnFocus(true);
         editText.setInputType(8194);
         editText.setContentDescription("cantidad_" + cartLine.product.id);
-        textViewStepButton.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SalesScreen.14
+        textViewStepButton.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.14
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
                 CartLine cartLine2 = cartLine;
@@ -569,7 +569,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
                 SalesScreen.this.updateLineTotal(cartLine, textViewTv);
             }
         });
-        textViewStepButton2.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SalesScreen.15
+        textViewStepButton2.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.15
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
                 cartLine.qty += 1.0d;
@@ -614,7 +614,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
             textViewTv5.setClickable(true);
             LinearLayout.LayoutParams layoutParams3 = new LinearLayout.LayoutParams(-2, -2);
             layoutParams3.leftMargin = Ui.dp(mainActivityActivity, 10.0f);
-            textViewTv5.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SalesScreen.16
+            textViewTv5.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.16
                 @Override // android.view.View.OnClickListener
                 public void onClick(View view) {
                     cartLine.price = dDefaultPrice;
@@ -627,7 +627,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
             linearLayoutRow3.addView(textViewTv5, layoutParams3);
         }
         linearLayoutColumn.addView(linearLayoutRow3);
-        editText.addTextChangedListener(new TextWatcher() { // from class: com.x3devs.inventario.SalesScreen.17
+        editText.addTextChangedListener(new TextWatcher() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.17
             @Override // android.text.TextWatcher
             public void beforeTextChanged(CharSequence charSequence, int i, int i2, int i3) {
             }
@@ -642,7 +642,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
                 SalesScreen.this.updateLineTotal(cartLine, textViewTv);
             }
         });
-        editText2.addTextChangedListener(new TextWatcher() { // from class: com.x3devs.inventario.SalesScreen.18
+        editText2.addTextChangedListener(new TextWatcher() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.18
             @Override // android.text.TextWatcher
             public void beforeTextChanged(CharSequence charSequence, int i, int i2, int i3) {
             }
@@ -682,6 +682,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         TextView textView2 = this.mCheckout;
         if (textView2 != null) {
             textView2.setText(this.cart.isEmpty() ? "Cobrar" : "Cobrar " + Ui.money(activity(), cartTotal()));
+            Ui.applyButtonIcon(textView2);
             this.mCheckout.setAlpha(this.cart.isEmpty() ? 0.55f : 1.0f);
         }
     }
@@ -823,7 +824,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         textViewTv3.setPadding(Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 6.0f), Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 6.0f));
         textViewTv3.setBackground(Ui.ripple(mainActivityActivity, 523993846, 10.0f, 587202559));
         textViewTv3.setClickable(true);
-        textViewTv3.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SalesScreen.19
+        textViewTv3.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.19
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
                 editTextNumber.setText(Ui.num(dCartTotal));
@@ -834,7 +835,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         linearLayoutRow4.addView(textViewTv3);
         linearLayoutColumn2.addView(linearLayoutRow4, marginTop(mainActivityActivity, 6));
         linearLayoutColumn2.addView(textViewTv2, marginTop(mainActivityActivity, 8));
-        editTextNumber.addTextChangedListener(new TextWatcher() { // from class: com.x3devs.inventario.SalesScreen.20
+        editTextNumber.addTextChangedListener(new TextWatcher() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.20
             @Override // android.text.TextWatcher
             public void beforeTextChanged(CharSequence charSequence, int i, int i2, int i3) {
             }
@@ -870,7 +871,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         field(linearLayoutColumn3, "Nota (opcional)", editTextInput3);
         linearLayoutColumn3.setVisibility(8);
         linearLayoutColumn.addView(linearLayoutColumn3, marginTop(mainActivityActivity, 4));
-        final Runnable runnable = new Runnable() { // from class: com.x3devs.inventario.SalesScreen.21
+        final Runnable runnable = new Runnable() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.21
             @Override // java.lang.Runnable
             public void run() {
                 boolean zEquals = "efectivo".equals(strArr[0]);
@@ -880,14 +881,14 @@ public class SalesScreen extends MainActivity.BaseScreen {
                 linearLayoutColumn3.setVisibility(zEquals ? 8 : 0);
             }
         };
-        textViewPayChip.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SalesScreen.22
+        textViewPayChip.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.22
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
                 strArr[0] = "efectivo";
                 runnable.run();
             }
         });
-        textViewPayChip2.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SalesScreen.23
+        textViewPayChip2.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.23
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
                 strArr[0] = "fiado";
@@ -896,11 +897,11 @@ public class SalesScreen extends MainActivity.BaseScreen {
         });
         ScrollView scrollView = new ScrollView(mainActivityActivity);
         scrollView.addView(linearLayoutColumn);
-        final AlertDialog alertDialogCreate = new AlertDialog.Builder(mainActivityActivity).setTitle("Cobrar venta").setView(scrollView).setPositiveButton("Registrar venta", (DialogInterface.OnClickListener) null).setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null).create();
-        alertDialogCreate.setOnShowListener(new DialogInterface.OnShowListener() { // from class: com.x3devs.inventario.SalesScreen.24
+        final AlertDialog alertDialogCreate = Ui.builder(mainActivityActivity).setTitle("Cobrar venta").setView(scrollView).setPositiveButton("Registrar venta", (DialogInterface.OnClickListener) null).setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null).create();
+        alertDialogCreate.setOnShowListener(new DialogInterface.OnShowListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.24
             @Override // android.content.DialogInterface.OnShowListener
             public void onShow(DialogInterface dialogInterface) {
-                alertDialogCreate.getButton(-1).setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SalesScreen.24.1
+                alertDialogCreate.getButton(-1).setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.24.1
                     @Override // android.view.View.OnClickListener
                     public void onClick(View view) {
                         boolean zEquals = "fiado".equals(strArr[0]);
@@ -951,6 +952,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
             }
         });
         alertDialogCreate.show();
+        Ui.decorateDialog(alertDialogCreate);
     }
 
     private TextView payChip(String str, boolean z) {
@@ -986,7 +988,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
             textViewTv.setClickable(true);
             LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(-2, -2);
             layoutParams.rightMargin = Ui.dp(mainActivityActivity, 8.0f);
-            textViewTv.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SalesScreen.25
+            textViewTv.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.25
                 @Override // android.view.View.OnClickListener
                 public void onClick(View view) {
                     jArr[0] = customer.id;
@@ -1008,7 +1010,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         if (saleGroup.debtId > 0) {
             str = str + "\n\nTambién se eliminará la deuda asociada y sus abonos.";
         }
-        new AlertDialog.Builder(mainActivityActivity).setTitle("Eliminar venta").setMessage(str).setPositiveButton("Eliminar", new DialogInterface.OnClickListener() { // from class: com.x3devs.inventario.SalesScreen.26
+        Ui.builder(mainActivityActivity).setTitle("Eliminar venta").setMessage(str).setPositiveButton("Eliminar", new DialogInterface.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.26
             @Override // android.content.DialogInterface.OnClickListener
             public void onClick(DialogInterface dialogInterface, int i) {
                 Db.get(mainActivityActivity).deleteSaleGroup(saleGroup.groupId);
@@ -1072,14 +1074,14 @@ public class SalesScreen extends MainActivity.BaseScreen {
         textViewTv2.setGravity(17);
         textViewTv.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 9.0f, 587202559));
         textViewTv2.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 9.0f, 587202559));
-        textViewTv.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SalesScreen.27
+        textViewTv.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.27
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
                 SalesScreen.this.shiftMonth(-1);
                 SalesScreen.this.refresh();
             }
         });
-        textViewTv2.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SalesScreen.28
+        textViewTv2.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.28
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
                 SalesScreen.this.shiftMonth(SalesScreen.MODE_CART);
@@ -1091,7 +1093,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         TextView textViewTv4 = Ui.tv(mainActivityActivity, this.showCalendar ? "Ocultar" : "Ver calendario", 11.0f, Ui.ACCENT, true);
         textViewTv4.setPadding(Ui.dp(mainActivityActivity, 8.0f), Ui.dp(mainActivityActivity, 6.0f), Ui.dp(mainActivityActivity, 8.0f), Ui.dp(mainActivityActivity, 6.0f));
         textViewTv4.setClickable(true);
-        textViewTv4.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SalesScreen.29
+        textViewTv4.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.29
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
                 SalesScreen salesScreen = SalesScreen.this;
@@ -1179,7 +1181,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
             layoutParams.topMargin = Ui.dp(mainActivityActivity, 1.0f);
             linearLayoutColumn.addView(view, layoutParams);
         }
-        linearLayoutColumn.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SalesScreen.30
+        linearLayoutColumn.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.30
             @Override // android.view.View.OnClickListener
             public void onClick(View view2) {
                 SalesScreen.this.date = str;
@@ -1203,7 +1205,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
             return "";
         }
         try {
-            return new SimpleDateFormat("HH:mm", Locale.US).format(new Date(j));
+            return new SimpleDateFormat("hh:mm:ss a", Locale.US).format(new Date(j));
         } catch (Exception e) {
             return "";
         }

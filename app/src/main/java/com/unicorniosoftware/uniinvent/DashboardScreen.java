@@ -1,4 +1,4 @@
-package com.x3devs.inventario;
+package com.unicorniosoftware.uniinvent;
 
 import android.app.Activity;
 import android.text.TextUtils;
@@ -15,7 +15,7 @@ public class DashboardScreen extends MainActivity.BaseScreen {
         super(activity);
     }
 
-    @Override // com.x3devs.inventario.MainActivity.BaseScreen
+    @Override // com.unicorniosoftware.uniinvent.MainActivity.BaseScreen
     public void refresh() {
         removeAllViews();
         MainActivity mainActivityActivity = activity();
@@ -49,7 +49,7 @@ public class DashboardScreen extends MainActivity.BaseScreen {
         column2.addView(linearLayoutRow);
         column2.addView(Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, dArr2[1]), 30.0f, -1, true), topMargin(mainActivityActivity, 4));
         column2.addView(Ui.tv(mainActivityActivity, Ui.qty(dArr2[0]) + (dArr2[0] == 1.0d ? " venta" : " ventas") + "   -   ganancia " + Ui.money(mainActivityActivity, dArr2[2]) + "   -   recuperado " + Ui.money(mainActivityActivity, dArr2[4]), 12.0f, -855638017, false), topMargin(mainActivityActivity, 3));
-        column2.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.DashboardScreen.1
+        column2.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.DashboardScreen.1
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
                 DashboardScreen.this.activity().goToSalesList();
@@ -58,14 +58,14 @@ public class DashboardScreen extends MainActivity.BaseScreen {
         column.addView(column2, topMargin(mainActivityActivity, 16));
         LinearLayout linearLayoutRow2 = Ui.row(mainActivityActivity);
         TextView textViewButton = Ui.button(mainActivityActivity, "Registrar venta", true, 48.0f);
-        textViewButton.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.DashboardScreen.2
+        textViewButton.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.DashboardScreen.2
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
                 DashboardScreen.this.activity().goToSales();
             }
         });
         TextView textViewButton2 = Ui.button(mainActivityActivity, "Nuevo producto", false, 48.0f);
-        textViewButton2.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.DashboardScreen.3
+        textViewButton2.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.DashboardScreen.3
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
                 DashboardScreen.this.activity().newProduct();
@@ -101,7 +101,7 @@ public class DashboardScreen extends MainActivity.BaseScreen {
         linearLayoutRow6.addView(linearLayoutColumn2, layoutParams);
         linearLayoutRow6.addView(Ui.tv(mainActivityActivity, "Ver >", 12.0f, Ui.ACCENT, true));
         linearLayoutRow6.setClickable(true);
-        linearLayoutRow6.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.DashboardScreen.4
+        linearLayoutRow6.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.DashboardScreen.4
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
                 DashboardScreen.this.activity().goToDebts();
@@ -138,7 +138,7 @@ public class DashboardScreen extends MainActivity.BaseScreen {
                 textViewTv2.setBackground(Ui.ripple(mainActivityActivity, 523993846, 10.0f, 587202559));
                 textViewTv2.setPadding(Ui.dp(mainActivityActivity, 14.0f), Ui.dp(mainActivityActivity, 7.0f), Ui.dp(mainActivityActivity, 14.0f), Ui.dp(mainActivityActivity, 7.0f));
                 textViewTv2.setClickable(true);
-                textViewTv2.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.DashboardScreen.5
+                textViewTv2.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.DashboardScreen.5
                     @Override // android.view.View.OnClickListener
                     public void onClick(View view) {
                         DashboardScreen.this.activity().restock(product.id);
@@ -153,7 +153,7 @@ public class DashboardScreen extends MainActivity.BaseScreen {
                 linearLayoutCard.addView(Ui.tv(mainActivityActivity, str, 12.0f, Ui.DIM, false), topMargin(mainActivityActivity, 6));
             }
             TextView textViewButton3 = Ui.button(mainActivityActivity, "Ver todos los avisos", false, 42.0f);
-            textViewButton3.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.DashboardScreen.6
+            textViewButton3.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.DashboardScreen.6
                 @Override // android.view.View.OnClickListener
                 public void onClick(View view) {
                     DashboardScreen.this.activity().goToInventory(true);

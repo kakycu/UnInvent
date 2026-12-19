@@ -1,4 +1,4 @@
-package com.x3devs.inventario;
+package com.unicorniosoftware.uniinvent;
 
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -47,7 +47,7 @@ public class InventoryScreen extends MainActivity.BaseScreen {
         this.lowOnly = z;
     }
 
-    @Override // com.x3devs.inventario.MainActivity.BaseScreen
+    @Override // com.unicorniosoftware.uniinvent.MainActivity.BaseScreen
     public void refresh() {
         removeAllViews();
         MainActivity mainActivityActivity = activity();
@@ -61,7 +61,7 @@ public class InventoryScreen extends MainActivity.BaseScreen {
         linearLayoutRow.addView(linearLayoutColumn, new LinearLayout.LayoutParams(0, -2, 1.0f));
         TextView textViewButton = Ui.button(mainActivityActivity, "+ Nuevo", true, 44.0f);
         textViewButton.setPadding(Ui.dp(mainActivityActivity, 16.0f), 0, Ui.dp(mainActivityActivity, 16.0f), 0);
-        textViewButton.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.InventoryScreen.1
+        textViewButton.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.InventoryScreen.1
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
                 InventoryScreen.this.openNewProduct();
@@ -76,7 +76,7 @@ public class InventoryScreen extends MainActivity.BaseScreen {
         drawable.setColorFilter(Ui.DIM, PorterDuff.Mode.SRC_IN);
         this.search.setCompoundDrawablesWithIntrinsicBounds(drawable, (Drawable) null, (Drawable) null, (Drawable) null);
         this.search.setCompoundDrawablePadding(Ui.dp(mainActivityActivity, 10.0f));
-        this.search.addTextChangedListener(new TextWatcher() { // from class: com.x3devs.inventario.InventoryScreen.2
+        this.search.addTextChangedListener(new TextWatcher() { // from class: com.unicorniosoftware.uniinvent.InventoryScreen.2
             @Override // android.text.TextWatcher
             public void beforeTextChanged(CharSequence charSequence, int i, int i2, int i3) {
             }
@@ -126,7 +126,7 @@ public class InventoryScreen extends MainActivity.BaseScreen {
         this.emptyBox.addView(textViewTv3, marginTop(mainActivityActivity, 4));
         TextView textViewButton2 = Ui.button(mainActivityActivity, "Crear producto", true, 44.0f);
         textViewButton2.setPadding(Ui.dp(mainActivityActivity, 22.0f), 0, Ui.dp(mainActivityActivity, 22.0f), 0);
-        textViewButton2.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.InventoryScreen.3
+        textViewButton2.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.InventoryScreen.3
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
                 InventoryScreen.this.openNewProduct();
@@ -211,7 +211,7 @@ public class InventoryScreen extends MainActivity.BaseScreen {
         textViewTv.setPadding(Ui.dp(mainActivityActivity, 16.0f), Ui.dp(mainActivityActivity, 9.0f), Ui.dp(mainActivityActivity, 16.0f), Ui.dp(mainActivityActivity, 9.0f));
         textViewTv.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 20.0f, 587202559));
         textViewTv.setClickable(true);
-        textViewTv.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.InventoryScreen.4
+        textViewTv.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.InventoryScreen.4
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
                 InventoryScreen.this.lowOnly = z;
@@ -283,7 +283,7 @@ public class InventoryScreen extends MainActivity.BaseScreen {
             imageViewIcon.setContentDescription("menu_" + product.id);
             LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(Ui.dp(mainActivityActivity, 38.0f), Ui.dp(mainActivityActivity, 38.0f));
             layoutParams.leftMargin = Ui.dp(mainActivityActivity, 6.0f);
-            imageViewIcon.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.InventoryScreen.ProductAdapter.1
+            imageViewIcon.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.InventoryScreen.ProductAdapter.1
                 @Override // android.view.View.OnClickListener
                 public void onClick(View view2) {
                     InventoryScreen.this.productMenu(product);
@@ -291,13 +291,13 @@ public class InventoryScreen extends MainActivity.BaseScreen {
             });
             linearLayoutRow.addView(imageViewIcon, layoutParams);
             linearLayoutColumn.addView(linearLayoutRow, new LinearLayout.LayoutParams(-1, -2));
-            linearLayoutRow.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.InventoryScreen.ProductAdapter.2
+            linearLayoutRow.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.InventoryScreen.ProductAdapter.2
                 @Override // android.view.View.OnClickListener
                 public void onClick(View view2) {
                     InventoryScreen.this.productDialog(product.id);
                 }
             });
-            linearLayoutRow.setOnLongClickListener(new View.OnLongClickListener() { // from class: com.x3devs.inventario.InventoryScreen.ProductAdapter.3
+            linearLayoutRow.setOnLongClickListener(new View.OnLongClickListener() { // from class: com.unicorniosoftware.uniinvent.InventoryScreen.ProductAdapter.3
                 @Override // android.view.View.OnLongClickListener
                 public boolean onLongClick(View view2) {
                     InventoryScreen.this.productMenu(product);
@@ -351,15 +351,15 @@ public class InventoryScreen extends MainActivity.BaseScreen {
             linearLayoutColumn.addView(Ui.tv(mainActivityActivity, "El mínimo en 0 usa el valor general de Ajustes.", 10.0f, Ui.DIM, false), marginTop(mainActivityActivity, 10));
             ScrollView scrollView = new ScrollView(mainActivityActivity);
             scrollView.addView(linearLayoutColumn);
-            AlertDialog.Builder negativeButton = new AlertDialog.Builder(mainActivityActivity).setTitle(z ? "Nuevo producto" : "Editar producto").setView(scrollView).setPositiveButton("Guardar", (DialogInterface.OnClickListener) null).setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null);
+            AlertDialog.Builder negativeButton = Ui.builder(mainActivityActivity).setTitle(z ? "Nuevo producto" : "Editar producto").setView(scrollView).setPositiveButton("Guardar", (DialogInterface.OnClickListener) null).setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null);
             if (!z) {
                 negativeButton.setNeutralButton("Eliminar", (DialogInterface.OnClickListener) null);
             }
             final AlertDialog alertDialogCreate = negativeButton.create();
-            alertDialogCreate.setOnShowListener(new DialogInterface.OnShowListener() { // from class: com.x3devs.inventario.InventoryScreen.5
+            alertDialogCreate.setOnShowListener(new DialogInterface.OnShowListener() { // from class: com.unicorniosoftware.uniinvent.InventoryScreen.5
                 @Override // android.content.DialogInterface.OnShowListener
                 public void onShow(DialogInterface dialogInterface) {
-                    alertDialogCreate.getButton(-1).setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.InventoryScreen.5.1
+                    alertDialogCreate.getButton(-1).setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.InventoryScreen.5.1
                         @Override // android.view.View.OnClickListener
                         public void onClick(View view) {
                             String strTrim = editTextInput.getText().toString().trim();
@@ -393,7 +393,7 @@ public class InventoryScreen extends MainActivity.BaseScreen {
                     });
                     Button button = alertDialogCreate.getButton(-3);
                     if (button != null) {
-                        button.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.InventoryScreen.5.2
+                        button.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.InventoryScreen.5.2
                             @Override // android.view.View.OnClickListener
                             public void onClick(View view) {
                                 InventoryScreen.this.confirmDelete(product2, alertDialogCreate);
@@ -403,13 +403,14 @@ public class InventoryScreen extends MainActivity.BaseScreen {
                 }
             });
             alertDialogCreate.show();
+        Ui.decorateDialog(alertDialogCreate);
         }
     }
 
     /* JADX INFO: Access modifiers changed from: private */
     public void confirmDelete(final Db.Product product, final AlertDialog alertDialog) {
         final MainActivity mainActivityActivity = activity();
-        new AlertDialog.Builder(mainActivityActivity).setTitle("Eliminar producto").setMessage("Se borrará \"" + product.name + "\" del inventario. Las ventas ya registradas se conservan.").setPositiveButton("Eliminar", new DialogInterface.OnClickListener() { // from class: com.x3devs.inventario.InventoryScreen.6
+        Ui.builder(mainActivityActivity).setTitle("Eliminar producto").setMessage("Se borrará \"" + product.name + "\" del inventario. Las ventas ya registradas se conservan.").setPositiveButton("Eliminar", new DialogInterface.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.InventoryScreen.6
             @Override // android.content.DialogInterface.OnClickListener
             public void onClick(DialogInterface dialogInterface, int i) {
                 Db.get(mainActivityActivity).deleteProduct(product.id);
@@ -425,7 +426,7 @@ public class InventoryScreen extends MainActivity.BaseScreen {
 
     /* JADX INFO: Access modifiers changed from: private */
     public void productMenu(final Db.Product product) {
-        new AlertDialog.Builder(activity()).setTitle(product.name).setItems(new String[]{"Editar producto", "Agregar stock", "Vender", "Eliminar"}, new DialogInterface.OnClickListener() { // from class: com.x3devs.inventario.InventoryScreen.7
+        Ui.builder(activity()).setTitle(product.name).setItems(new String[]{"Editar producto", "Agregar stock", "Vender", "Eliminar"}, new DialogInterface.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.InventoryScreen.7
             @Override // android.content.DialogInterface.OnClickListener
             public void onClick(DialogInterface dialogInterface, int i) {
                 switch (i) {
@@ -469,7 +470,7 @@ public class InventoryScreen extends MainActivity.BaseScreen {
             textViewTv.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 10.0f, 587202559));
             textViewTv.setPadding(Ui.dp(mainActivityActivity, f), Ui.dp(mainActivityActivity, 8.0f), Ui.dp(mainActivityActivity, f), Ui.dp(mainActivityActivity, 8.0f));
             textViewTv.setClickable(true);
-            textViewTv.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.InventoryScreen.8
+            textViewTv.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.InventoryScreen.8
                 @Override // android.view.View.OnClickListener
                 public void onClick(View view) {
                     editTextNumber.setText(Ui.qty(Ui.parse(editTextNumber.getText().toString()) + ((double) i2)));
@@ -488,7 +489,7 @@ public class InventoryScreen extends MainActivity.BaseScreen {
         linearLayoutColumn.addView(linearLayoutRow, marginTop(mainActivityActivity, 10));
         ScrollView scrollView = new ScrollView(mainActivityActivity);
         scrollView.addView(linearLayoutColumn);
-        new AlertDialog.Builder(mainActivityActivity).setTitle("Reponer stock").setView(scrollView).setPositiveButton("Agregar", new DialogInterface.OnClickListener() { // from class: com.x3devs.inventario.InventoryScreen.9
+        Ui.builder(mainActivityActivity).setTitle("Reponer stock").setView(scrollView).setPositiveButton("Agregar", new DialogInterface.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.InventoryScreen.9
             @Override // android.content.DialogInterface.OnClickListener
             public void onClick(DialogInterface dialogInterface, int i3) {
                 double d = Ui.parse(editTextNumber.getText().toString());
@@ -519,7 +520,7 @@ public class InventoryScreen extends MainActivity.BaseScreen {
             textViewTv.setClickable(true);
             LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(-2, -2);
             layoutParams.rightMargin = Ui.dp(mainActivityActivity, 8.0f);
-            textViewTv.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.InventoryScreen.10
+            textViewTv.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.InventoryScreen.10
                 @Override // android.view.View.OnClickListener
                 public void onClick(View view) {
                     editText.setText(category.name);

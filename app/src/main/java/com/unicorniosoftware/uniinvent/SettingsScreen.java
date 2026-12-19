@@ -1,4 +1,4 @@
-package com.x3devs.inventario;
+package com.unicorniosoftware.uniinvent;
 
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -35,7 +35,7 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         super(activity);
     }
 
-    @Override // com.x3devs.inventario.MainActivity.BaseScreen
+    @Override // com.unicorniosoftware.uniinvent.MainActivity.BaseScreen
     public void refresh() {
         removeAllViews();
         final MainActivity mainActivityActivity = activity();
@@ -82,7 +82,7 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         layoutParams2.topMargin = Ui.dp(mainActivityActivity, 12.0f);
         linearLayoutCard2.addView(linearLayoutRow, layoutParams2);
         TextView textViewButton = Ui.button(mainActivityActivity, "Gestionar categorías (" + db.categoryCount() + ")", false, 46.0f);
-        textViewButton.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SettingsScreen.1
+        textViewButton.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.1
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
                 SettingsScreen settingsScreen = SettingsScreen.this;
@@ -102,7 +102,7 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         layoutParams3.topMargin = Ui.dp(mainActivityActivity, 13.0f);
         linearLayoutCard3.addView(viewDivider2, layoutParams3);
         TextView textViewButton2 = Ui.button(mainActivityActivity, "Exportar CSV", false, 46.0f);
-        textViewButton2.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SettingsScreen.2
+        textViewButton2.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.2
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
                 SettingsScreen.this.exportCsv(mainActivityActivity);
@@ -111,7 +111,7 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         linearLayoutCard3.addView(textViewButton2, top(mainActivityActivity, 13));
         TextView textViewButton3 = Ui.button(mainActivityActivity, "Importar CSV", false, 46.0f);
         textViewButton3.setContentDescription("importar_csv");
-        textViewButton3.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SettingsScreen.3
+        textViewButton3.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.3
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
                 SettingsScreen.this.pickCsv(mainActivityActivity);
@@ -120,7 +120,7 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         linearLayoutCard3.addView(textViewButton3, top(mainActivityActivity, 8));
         TextView textViewButton4 = Ui.button(mainActivityActivity, "Borrar todos los datos", false, 46.0f);
         textViewButton4.setTextColor(Ui.RED);
-        textViewButton4.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SettingsScreen.4
+        textViewButton4.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.4
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
                 SettingsScreen.this.confirmWipe(mainActivityActivity);
@@ -133,7 +133,7 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         LinearLayout linearLayoutRow3 = Ui.row(mainActivityActivity);
         linearLayoutRow3.addView(Ui.icon(mainActivityActivity, R.drawable.ic_box, Ui.ACCENT, 26.0f));
         LinearLayout linearLayoutColumn3 = Ui.column(mainActivityActivity);
-        linearLayoutColumn3.addView(Ui.tv(mainActivityActivity, "Inventario " + License.version(mainActivityActivity), 16.0f, -1, true));
+        linearLayoutColumn3.addView(Ui.tv(mainActivityActivity, "UniInvent " + License.version(mainActivityActivity), 16.0f, -1, true));
         linearLayoutColumn3.addView(Ui.tv(mainActivityActivity, License.COPYRIGHT, 11.0f, Ui.DIM, false), top(mainActivityActivity, 3));
         LinearLayout.LayoutParams layoutParams4 = new LinearLayout.LayoutParams(0, -2, 1.0f);
         layoutParams4.leftMargin = Ui.dp(mainActivityActivity, 12.0f);
@@ -141,14 +141,14 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         linearLayoutCard4.addView(linearLayoutRow3);
         TextView textViewButton5 = Ui.button(mainActivityActivity, "Ver acuerdo de licencia", false, 46.0f);
         textViewButton5.setContentDescription("ver_licencia");
-        textViewButton5.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SettingsScreen.5
+        textViewButton5.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.5
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
                 License.show(SettingsScreen.this.activity(), false);
             }
         });
         linearLayoutCard4.addView(textViewButton5, top(mainActivityActivity, 13));
-        linearLayoutCard4.addView(Ui.tv(mainActivityActivity, "Producto registrado a nombre de x3devs. El uso de esta aplicación implica la aceptación del acuerdo de licencia.", 10.0f, Ui.DIM, false), top(mainActivityActivity, 10));
+        linearLayoutCard4.addView(Ui.tv(mainActivityActivity, "Producto registrado a nombre de UnicornioSoftware. El uso de esta aplicación implica la aceptación del acuerdo de licencia.", 10.0f, Ui.DIM, false), top(mainActivityActivity, 10));
         linearLayoutColumn.addView(linearLayoutCard4, top(mainActivityActivity, 8));
         scrollView.addView(linearLayoutColumn);
         addView(scrollView, new LinearLayout.LayoutParams(-1, 0, 1.0f));
@@ -156,7 +156,7 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         LinearLayout linearLayoutRow4 = Ui.row(mainActivityActivity);
         linearLayoutRow4.setPadding(0, Ui.dp(mainActivityActivity, 9.0f), 0, Ui.dp(mainActivityActivity, 10.0f));
         TextView textViewButton6 = Ui.button(mainActivityActivity, "Guardar ajustes", true, 50.0f);
-        textViewButton6.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SettingsScreen.6
+        textViewButton6.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.6
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
                 SettingsScreen.this.saveSettings(mainActivityActivity);
@@ -200,7 +200,7 @@ public class SettingsScreen extends MainActivity.BaseScreen {
             linearLayoutRow.addView(linearLayoutColumn2, new LinearLayout.LayoutParams(0, -2, 1.0f));
             linearLayoutRow.addView(Ui.tv(activity, ">", 14.0f, Ui.DIM, true));
             linearLayoutRow.setClickable(true);
-            linearLayoutRow.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SettingsScreen.7
+            linearLayoutRow.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.7
                 @Override // android.view.View.OnClickListener
                 public void onClick(View view) {
                     SettingsScreen.this.categoryDialog(activity, category.id);
@@ -210,7 +210,7 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         }
         ScrollView scrollView = new ScrollView(activity);
         scrollView.addView(linearLayoutColumn);
-        new AlertDialog.Builder(activity).setTitle("Categorias").setView(scrollView).setPositiveButton("Nueva", new DialogInterface.OnClickListener() { // from class: com.x3devs.inventario.SettingsScreen.8
+        Ui.builder(activity).setTitle("Categorias").setView(scrollView).setPositiveButton("Nueva", new DialogInterface.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.8
             @Override // android.content.DialogInterface.OnClickListener
             public void onClick(DialogInterface dialogInterface, int i) {
                 SettingsScreen.this.categoryDialog(activity, 0L);
@@ -251,16 +251,17 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         linearLayoutColumn.addView(Ui.tv(activity, "Al guardar, los productos de esta categoría toman estos precios (el stock no cambia).", 10.0f, Ui.DIM, false), top(activity, 10));
         ScrollView scrollView = new ScrollView(activity);
         scrollView.addView(linearLayoutColumn);
-        AlertDialog.Builder negativeButton = new AlertDialog.Builder(activity).setTitle(z ? "Nueva categoria" : "Editar categoria").setView(scrollView).setPositiveButton("Guardar", (DialogInterface.OnClickListener) null).setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null);
+        AlertDialog.Builder negativeButton = Ui.builder(activity).setTitle(z ? "Nueva categoria" : "Editar categoria").setView(scrollView).setPositiveButton("Guardar", (DialogInterface.OnClickListener) null).setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null);
         if (!z) {
             negativeButton.setNeutralButton("Eliminar", (DialogInterface.OnClickListener) null);
         }
         AlertDialog alertDialogCreate = negativeButton.create();
         alertDialogCreate.setOnShowListener(new AnonymousClass9(alertDialogCreate, editTextInput, activity, category, editTextNumber, editTextNumber2, z, db));
         alertDialogCreate.show();
+        Ui.decorateDialog(alertDialogCreate);
     }
 
-    /* JADX INFO: renamed from: com.x3devs.inventario.SettingsScreen$9, reason: invalid class name */
+    /* JADX INFO: renamed from: com.unicorniosoftware.uniinvent.SettingsScreen$9, reason: invalid class name */
     class AnonymousClass9 implements DialogInterface.OnShowListener {
         final /* synthetic */ Activity val$a;
         final /* synthetic */ Db.Category val$c;
@@ -284,7 +285,7 @@ public class SettingsScreen extends MainActivity.BaseScreen {
 
         @Override // android.content.DialogInterface.OnShowListener
         public void onShow(DialogInterface dialogInterface) {
-            this.val$dialog.getButton(-1).setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SettingsScreen.9.1
+            this.val$dialog.getButton(-1).setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.9.1
                 @Override // android.view.View.OnClickListener
                 public void onClick(View view) {
                     String strTrim = AnonymousClass9.this.val$fName.getText().toString().trim();
@@ -307,10 +308,10 @@ public class SettingsScreen extends MainActivity.BaseScreen {
             });
             Button button = this.val$dialog.getButton(-3);
             if (button != null) {
-                button.setOnClickListener(new View.OnClickListener() { // from class: com.x3devs.inventario.SettingsScreen.9.2
+                button.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.9.2
                     @Override // android.view.View.OnClickListener
                     public void onClick(View view) {
-                        new AlertDialog.Builder(AnonymousClass9.this.val$a).setTitle("Eliminar categoría").setMessage("Los productos de \"" + AnonymousClass9.this.val$c.name + "\" se conservan, pero quedan sin categoría.").setPositiveButton("Eliminar", new DialogInterface.OnClickListener() { // from class: com.x3devs.inventario.SettingsScreen.9.2.1
+                        Ui.builder(AnonymousClass9.this.val$a).setTitle("Eliminar categoría").setMessage("Los productos de \"" + AnonymousClass9.this.val$c.name + "\" se conservan, pero quedan sin categoría.").setPositiveButton("Eliminar", new DialogInterface.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.9.2.1
                             @Override // android.content.DialogInterface.OnClickListener
                             public void onClick(DialogInterface dialogInterface2, int i) {
                                 AnonymousClass9.this.val$db.deleteCategory(AnonymousClass9.this.val$c.id);
@@ -377,12 +378,12 @@ public class SettingsScreen extends MainActivity.BaseScreen {
             }
         }
         final String fileName = name;
-        new AlertDialog.Builder(mainActivityActivity).setTitle("Importar CSV").setMessage((fileName == null ? "" : "Archivo: " + fileName + "\n\n") + "Reemplazar: borra los productos, ventas, clientes y deudas actuales y restaura el archivo.\n\nAgregar: conserva lo actual y añade lo nuevo. Los productos con el mismo nombre no se duplican.").setPositiveButton("Reemplazar", new DialogInterface.OnClickListener() { // from class: com.x3devs.inventario.SettingsScreen.11
+        Ui.builder(mainActivityActivity).setTitle("Importar CSV").setMessage((fileName == null ? "" : "Archivo: " + fileName + "\n\n") + "Reemplazar: borra los productos, ventas, clientes y deudas actuales y restaura el archivo.\n\nAgregar: conserva lo actual y añade lo nuevo. Los productos con el mismo nombre no se duplican.").setPositiveButton("Reemplazar", new DialogInterface.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.11
             @Override // android.content.DialogInterface.OnClickListener
             public void onClick(DialogInterface dialogInterface, int i) {
                 SettingsScreen.this.doImport(mainActivityActivity, uri, true);
             }
-        }).setNeutralButton("Agregar", new DialogInterface.OnClickListener() { // from class: com.x3devs.inventario.SettingsScreen.10
+        }).setNeutralButton("Agregar", new DialogInterface.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.10
             @Override // android.content.DialogInterface.OnClickListener
             public void onClick(DialogInterface dialogInterface, int i) {
                 SettingsScreen.this.doImport(mainActivityActivity, uri, false);
@@ -399,9 +400,9 @@ public class SettingsScreen extends MainActivity.BaseScreen {
             if (resultImportFrom.skipped > 0) {
                 str = str + "\n\nFilas omitidas: " + resultImportFrom.skipped;
             }
-            new AlertDialog.Builder(activity).setTitle("Importación completada").setMessage(str).setPositiveButton("Aceptar", (DialogInterface.OnClickListener) null).show();
+            Ui.builder(activity).setTitle("Importación completada").setMessage(str).setPositiveButton("Aceptar", (DialogInterface.OnClickListener) null).show();
         } catch (Exception e) {
-            new AlertDialog.Builder(activity).setTitle("No se pudo importar").setMessage(e.getMessage() == null ? "El archivo no es válido." : e.getMessage()).setPositiveButton("Cerrar", (DialogInterface.OnClickListener) null).show();
+            Ui.builder(activity).setTitle("No se pudo importar").setMessage(e.getMessage() == null ? "El archivo no es válido." : e.getMessage()).setPositiveButton("Cerrar", (DialogInterface.OnClickListener) null).show();
         }
     }
 
@@ -413,7 +414,7 @@ public class SettingsScreen extends MainActivity.BaseScreen {
             if (externalFilesDir == null) {
                 externalFilesDir = activity.getFilesDir();
             }
-            File file = new File(externalFilesDir, "inventario_" + new SimpleDateFormat("yyyyMMdd_HHmm", Locale.US).format(new Date()) + ".csv");
+            File file = new File(externalFilesDir, "uniinvent_" + new SimpleDateFormat("yyyyMMdd_HHmm", Locale.US).format(new Date()) + ".csv");
             OutputStreamWriter outputStreamWriter = new OutputStreamWriter(new FileOutputStream(file), "UTF-8");
             outputStreamWriter.write(65279);
             outputStreamWriter.write("Producto,Categoría,Costo,Precio,Stock,Mínimo\n");
@@ -434,7 +435,7 @@ public class SettingsScreen extends MainActivity.BaseScreen {
             }
             outputStreamWriter.close();
             final String absolutePath = file.getAbsolutePath();
-            new AlertDialog.Builder(activity).setTitle("CSV exportado").setMessage(absolutePath).setPositiveButton("Copiar ruta", new DialogInterface.OnClickListener() { // from class: com.x3devs.inventario.SettingsScreen.12
+            Ui.builder(activity).setTitle("CSV exportado").setMessage(absolutePath).setPositiveButton("Copiar ruta", new DialogInterface.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.12
                 @Override // android.content.DialogInterface.OnClickListener
                 public void onClick(DialogInterface dialogInterface, int i) {
                     ClipboardManager clipboardManager = (ClipboardManager) SettingsScreen.this.activity().getSystemService("clipboard");
@@ -451,7 +452,7 @@ public class SettingsScreen extends MainActivity.BaseScreen {
 
     /* JADX INFO: Access modifiers changed from: private */
     public void confirmWipe(final Activity activity) {
-        new AlertDialog.Builder(activity).setTitle("Borrar todos los datos").setMessage("Se eliminarán todos los productos, ventas, clientes y deudas. Esta acción no se puede deshacer.").setPositiveButton("Borrar todo", new DialogInterface.OnClickListener() { // from class: com.x3devs.inventario.SettingsScreen.13
+        Ui.builder(activity).setTitle("Borrar todos los datos").setMessage("Se eliminarán todos los productos, ventas, clientes y deudas. Esta acción no se puede deshacer.").setPositiveButton("Borrar todo", new DialogInterface.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.13
             @Override // android.content.DialogInterface.OnClickListener
             public void onClick(DialogInterface dialogInterface, int i) {
                 Db.get(activity).clearAll();

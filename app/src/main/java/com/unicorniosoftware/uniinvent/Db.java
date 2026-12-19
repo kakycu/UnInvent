@@ -1,4 +1,4 @@
-package com.x3devs.inventario;
+package com.unicorniosoftware.uniinvent;
 
 import android.content.ContentValues;
 import android.content.Context;
@@ -28,7 +28,7 @@ public class Db extends SQLiteOpenHelper {
     private static final String CREATE_PRODUCTS = "CREATE TABLE IF NOT EXISTS products (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,category TEXT,cost REAL NOT NULL DEFAULT 0,price REAL NOT NULL DEFAULT 0,stock REAL NOT NULL DEFAULT 0,min_stock REAL NOT NULL DEFAULT 0,created_at INTEGER NOT NULL DEFAULT 0)";
     private static final String CREATE_SALES = "CREATE TABLE IF NOT EXISTS sales (id INTEGER PRIMARY KEY AUTOINCREMENT,product_id INTEGER,product_name TEXT,qty REAL NOT NULL,unit_price REAL NOT NULL,unit_cost REAL NOT NULL,total REAL NOT NULL,profit REAL NOT NULL,date TEXT NOT NULL,created_at INTEGER NOT NULL DEFAULT 0,group_id INTEGER NOT NULL DEFAULT 0,payment TEXT NOT NULL DEFAULT 'efectivo')";
     private static final String DEBT_SELECT = "SELECT d.id, d.customer_id, d.customer_name, d.group_id, d.date, IFNULL(d.due_date,''), d.amount, IFNULL((SELECT SUM(p.amount) FROM debt_payments p WHERE p.debt_id=d.id),0) AS paid, IFNULL(d.note,'') FROM debts d ";
-    private static final String NAME = "inventario.db";
+    private static final String NAME = "uniinvent.db";
     private static final int VERSION = 3;
     private static Db instance;
     private final SharedPreferences prefs;
@@ -1036,7 +1036,7 @@ public class Db extends SQLiteOpenHelper {
             }
         }
         cursorRawQuery.close();
-        Collections.sort(arrayList, new Comparator<Debt>() { // from class: com.x3devs.inventario.Db.1
+        Collections.sort(arrayList, new Comparator<Debt>() { // from class: com.unicorniosoftware.uniinvent.Db.1
             @Override // java.util.Comparator
             public int compare(Debt debt2, Debt debt3) {
                 boolean zIsPaid = debt2.isPaid();
