@@ -157,6 +157,35 @@ public class SettingsScreen extends MainActivity.BaseScreen {
             }
         });
         linearLayoutCard2.addView(textViewReports, top(mainActivityActivity, 13));
+        TextView textViewMargins = Ui.button(mainActivityActivity, "Margen por categoría", false, 46.0f);
+        textViewMargins.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                Db db = Db.get(activity());
+                java.util.Map<String, double[]> map = new java.util.HashMap<>();
+                for (Db.Product p : db.products("", false)) {
+                    String cat = (p.category == null || p.category.isEmpty()) ? "General" : p.category;
+                    if (!map.containsKey(cat)) {
+                        map.put(cat, new double[]{0.0, 0.0});
+                    }
+                    double[] v = map.get(cat);
+                    v[0] += 1.0;
+                    if (p.price > 0.0) {
+                        v[1] += (p.price - p.cost) / p.price * 100.0;
+                    }
+                }
+                StringBuilder sb = new StringBuilder();
+                for (java.util.Map.Entry<String, double[]> e : map.entrySet()) {
+                    double avg = e.getValue()[0] > 0 ? e.getValue()[1] / e.getValue()[0] : 0.0;
+                    sb.append(e.getKey()).append(": ").append(String.format(java.util.Locale.getDefault(), "%.1f", avg)).append("%\n");
+                }
+                if (sb.length() == 0) {
+                    sb.append("Sin productos");
+                }
+                Ui.builder(activity()).setTitle("Margen por categoría").setMessage(sb.toString()).setPositiveButton("Cerrar", (android.content.DialogInterface.OnClickListener) null).show();
+            }
+        });
+        linearLayoutCard2.addView(textViewMargins, top(mainActivityActivity, 13));
         textViewCustomers.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.21
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
