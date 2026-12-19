@@ -407,7 +407,12 @@ public class InventoryScreen extends MainActivity.BaseScreen {
                 @Override
                 public void onClick(View view) {
                     pendingBarcodeInput = editTextBarcode;
-                    new com.google.zxing.integration.android.IntentIntegrator(activity()).initiateScan();
+                    activity().requestCamera(new Runnable() {
+                        @Override
+                        public void run() {
+                            new com.google.zxing.integration.android.IntentIntegrator(activity()).initiateScan();
+                        }
+                    });
                 }
             });
             linearLayoutColumn.addView(scanButton, marginTop(mainActivityActivity, 8));

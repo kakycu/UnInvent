@@ -396,7 +396,12 @@ public class SalesScreen extends MainActivity.BaseScreen {
         scanButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                new com.google.zxing.integration.android.IntentIntegrator(activity()).initiateScan();
+                activity().requestCamera(new Runnable() {
+                    @Override
+                    public void run() {
+                        new com.google.zxing.integration.android.IntentIntegrator(activity()).initiateScan();
+                    }
+                });
             }
         });
         searchRow.addView(scanButton, new LinearLayout.LayoutParams(Ui.dp(mainActivityActivity, 38.0f), Ui.dp(mainActivityActivity, 38.0f)));

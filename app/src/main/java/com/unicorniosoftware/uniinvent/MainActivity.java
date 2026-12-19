@@ -24,12 +24,14 @@ public class MainActivity extends Activity {
     public static final int REQ_IMPORT_CSV = 7101;
     public static final int REQ_EXPORT_CSV = 7102;
     public static final int REQ_PICK_PDF_FOLDER = 7103;
+    public static final int REQ_CAMERA = 7104;
     private FrameLayout content;
     private View currentScreenView;
     private TextView floatingUp;
     private TextView floatingDown;
     private DashboardScreen dashboard;
     private DebtsScreen debts;
+    private Runnable pendingCameraAction;
     private InventoryScreen inventory;
     private SalesScreen sales;
     private SettingsScreen settings;
@@ -139,7 +141,31 @@ public class MainActivity extends Activity {
         }
     }
 
-    @Override // android.app.Activity
+    public void requestCamera(Runnable onGranted) {
+        if (android.content.pm.PackageManager.PERMISSION_GRANTED == checkSelfPermission(android.Manifest.permission.CAMERA)) {
+            if (onGranted != null) {
+                onGranted.run();
+            }
+            return;
+        }
+        this.pendingCameraAction = onGranted;
+        requestPermissions(new String[]{android.Manifest.permission.CAMERA}, REQ_CAMERA);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQ_CAMERA && grantResults.length > 0 && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            if (this.pendingCameraAction != null) {
+                this.pendingCameraAction.run();
+                this.pendingCameraAction = null;
+            }
+        } else if (requestCode == REQ_CAMERA) {
+            this.pendingCameraAction = null;
+            Ui.toast(this, "Se necesita permiso de cámara para escanear.");
+        }
+    }
+
     protected void onActivityResult(int i, int i2, Intent intent) {
         IntentResult result = IntentIntegrator.parseActivityResult(i, i2, intent);
         if (result != null && result.getContents() != null) {
