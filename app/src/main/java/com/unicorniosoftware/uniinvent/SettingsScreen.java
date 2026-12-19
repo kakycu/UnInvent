@@ -27,6 +27,11 @@ import java.util.Locale;
 public class SettingsScreen extends MainActivity.BaseScreen {
     private EditText fBusiness;
     private EditText fCurrency;
+    private EditText fAddress;
+    private EditText fPhone;
+    private EditText fEmail;
+    private EditText fWhatsapp;
+    private EditText fWaMessage;
     private EditText fMin;
     private Switch fNegative;
 
@@ -52,11 +57,56 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         EditText editTextInput = Ui.input(mainActivityActivity, "Símbolo (ej: $, S/, EUR)", db.currency());
         this.fCurrency = editTextInput;
         editTextInput.setFilters(new InputFilter[]{new InputFilter.LengthFilter(4)});
+        this.fAddress = Ui.input(mainActivityActivity, "Dirección física del negocio", db.address());
+        this.fPhone = Ui.input(mainActivityActivity, "Ej: +53 5 555 1234", db.phone());
+        this.fPhone.setInputType(android.text.InputType.TYPE_CLASS_PHONE);
+        this.fEmail = Ui.input(mainActivityActivity, "Ej: contacto@negocio.com", db.email());
+        this.fEmail.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
+        this.fWhatsapp = Ui.input(mainActivityActivity, "Ej: +5355551234", db.whatsapp());
+        this.fWhatsapp.setInputType(android.text.InputType.TYPE_CLASS_PHONE);
         this.fBusiness.setContentDescription("campo_negocio");
         this.fCurrency.setContentDescription("campo_moneda");
+        this.fAddress.setContentDescription("campo_direccion");
+        this.fPhone.setContentDescription("campo_telefono");
+        this.fEmail.setContentDescription("campo_correo");
+        this.fWhatsapp.setContentDescription("campo_whatsapp");
         field(linearLayoutCard, "Nombre", this.fBusiness);
         field(linearLayoutCard, "Moneda", this.fCurrency);
+        field(linearLayoutCard, "Dirección física", this.fAddress);
+        field(linearLayoutCard, "Teléfono", this.fPhone);
+        field(linearLayoutCard, "Correo electrónico", this.fEmail);
+        field(linearLayoutCard, "Número de WhatsApp", this.fWhatsapp);
         linearLayoutColumn.addView(linearLayoutCard, top(mainActivityActivity, 8));
+        linearLayoutColumn.addView(Ui.section(mainActivityActivity, "WhatsApp"), top(mainActivityActivity, 22));
+        LinearLayout linearLayoutWa = Ui.card(mainActivityActivity);
+        linearLayoutWa.addView(Ui.tv(mainActivityActivity, "Personaliza el mensaje. Usa {negocio}, {direccion}, {telefono}, {correo} y {whatsapp} para insertar los datos automáticamente.", 11.0f, Ui.DIM, false));
+        this.fWaMessage = Ui.textArea(mainActivityActivity, "Mensaje para WhatsApp", db.waMessage());
+        this.fWaMessage.setContentDescription("campo_mensaje_wa");
+        linearLayoutWa.addView(this.fWaMessage, top(mainActivityActivity, 8));
+        LinearLayout linearLayoutWaRow = Ui.row(mainActivityActivity);
+        TextView textViewWaCopy = Ui.button(mainActivityActivity, "Copiar mensaje", false, 46.0f);
+        textViewWaCopy.setTextSize(2, 13.0f);
+        textViewWaCopy.setContentDescription("copiar_wa");
+        textViewWaCopy.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.14
+            @Override // android.view.View.OnClickListener
+            public void onClick(View view) {
+                SettingsScreen.this.copyWaMessage();
+            }
+        });
+        TextView textViewWaSend = Ui.button(mainActivityActivity, "Enviar a WhatsApp", true, 46.0f);
+        textViewWaSend.setTextSize(2, 13.0f);
+        textViewWaSend.setContentDescription("enviar_wa");
+        textViewWaSend.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.15
+            @Override // android.view.View.OnClickListener
+            public void onClick(View view) {
+                SettingsScreen.this.sendWhatsApp();
+            }
+        });
+        linearLayoutWaRow.addView(textViewWaCopy, weight(mainActivityActivity, 1.0f, 0, 4));
+        linearLayoutWaRow.addView(textViewWaSend, weight(mainActivityActivity, 1.0f, 4, 0));
+        linearLayoutWa.addView(linearLayoutWaRow, top(mainActivityActivity, 10));
+        linearLayoutWa.addView(Ui.tv(mainActivityActivity, "El botón abre WhatsApp con el mensaje listo para enviar.", 10.0f, Ui.DIM, false), top(mainActivityActivity, 8));
+        linearLayoutColumn.addView(linearLayoutWa, top(mainActivityActivity, 8));
         linearLayoutColumn.addView(Ui.section(mainActivityActivity, "Inventario"), top(mainActivityActivity, 22));
         LinearLayout linearLayoutCard2 = Ui.card(mainActivityActivity);
         EditText editTextNumber = Ui.number(mainActivityActivity, "5", Ui.qty(db.defaultMinStock()));
@@ -100,15 +150,18 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         LinearLayout.LayoutParams layoutParams3 = new LinearLayout.LayoutParams(-1, Ui.dp(mainActivityActivity, 1.0f));
         layoutParams3.topMargin = Ui.dp(mainActivityActivity, 13.0f);
         linearLayoutCard3.addView(viewDivider2, layoutParams3);
+        LinearLayout linearLayoutCsv = Ui.row(mainActivityActivity);
         TextView textViewButton2 = Ui.button(mainActivityActivity, "Exportar CSV", false, 46.0f);
+        textViewButton2.setTextSize(2, 13.0f);
+        textViewButton2.setContentDescription("exportar_csv");
         textViewButton2.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.2
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
                 SettingsScreen.this.exportCsv(mainActivityActivity);
             }
         });
-        linearLayoutCard3.addView(textViewButton2, top(mainActivityActivity, 13));
         TextView textViewButton3 = Ui.button(mainActivityActivity, "Importar CSV", false, 46.0f);
+        textViewButton3.setTextSize(2, 13.0f);
         textViewButton3.setContentDescription("importar_csv");
         textViewButton3.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.3
             @Override // android.view.View.OnClickListener
@@ -116,7 +169,9 @@ public class SettingsScreen extends MainActivity.BaseScreen {
                 SettingsScreen.this.pickCsv(mainActivityActivity);
             }
         });
-        linearLayoutCard3.addView(textViewButton3, top(mainActivityActivity, 8));
+        linearLayoutCsv.addView(textViewButton2, weight(mainActivityActivity, 1.0f, 0, 4));
+        linearLayoutCsv.addView(textViewButton3, weight(mainActivityActivity, 1.0f, 4, 0));
+        linearLayoutCard3.addView(linearLayoutCsv, top(mainActivityActivity, 13));
         TextView textViewButton4 = Ui.button(mainActivityActivity, "Borrar todos los datos", false, 46.0f);
         textViewButton4.setTextColor(Ui.RED);
         textViewButton4.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.4
@@ -132,7 +187,7 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         LinearLayout linearLayoutRow3 = Ui.row(mainActivityActivity);
         linearLayoutRow3.addView(Ui.faIcon(mainActivityActivity, "\uf466", Ui.ACCENT, 26.0f));
         LinearLayout linearLayoutColumn3 = Ui.column(mainActivityActivity);
-        linearLayoutColumn3.addView(Ui.tv(mainActivityActivity, "UniInvent " + License.version(mainActivityActivity), 16.0f, -1, true));
+        linearLayoutColumn3.addView(Ui.tv(mainActivityActivity, "UnInvent " + License.version(mainActivityActivity), 16.0f, -1, true));
         linearLayoutColumn3.addView(Ui.tv(mainActivityActivity, License.COPYRIGHT, 11.0f, Ui.DIM, false), top(mainActivityActivity, 3));
         LinearLayout.LayoutParams layoutParams4 = new LinearLayout.LayoutParams(0, -2, 1.0f);
         layoutParams4.leftMargin = Ui.dp(mainActivityActivity, 12.0f);
@@ -335,10 +390,61 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         }
         db.setBusiness(strTrim);
         db.setCurrency(strTrim2);
+        db.setAddress(this.fAddress.getText().toString().trim());
+        db.setPhone(this.fPhone.getText().toString().trim());
+        db.setEmail(this.fEmail.getText().toString().trim());
+        db.setWhatsapp(this.fWhatsapp.getText().toString().trim());
+        db.setWaMessage(this.fWaMessage.getText().toString());
         db.setDefaultMinStock(Math.max(0.0d, d));
         db.setAllowNegative(this.fNegative.isChecked());
         Ui.toast(activity, "Ajustes guardados");
         activity().refreshAll();
+    }
+
+    private static String textOf(EditText editText) {
+        return editText == null ? "" : editText.getText().toString().trim();
+    }
+
+    private String buildWaMessage() {
+        String template = this.fWaMessage == null ? "" : this.fWaMessage.getText().toString();
+        if (template.trim().isEmpty()) {
+            template = Db.DEFAULT_WA_MESSAGE;
+        }
+        return template.replace("{negocio}", textOf(this.fBusiness))
+                .replace("{direccion}", textOf(this.fAddress))
+                .replace("{telefono}", textOf(this.fPhone))
+                .replace("{correo}", textOf(this.fEmail))
+                .replace("{whatsapp}", textOf(this.fWhatsapp));
+    }
+
+    private void copyWaMessage() {
+        MainActivity mainActivityActivity = activity();
+        ClipboardManager clipboardManager = (ClipboardManager) mainActivityActivity.getSystemService("clipboard");
+        if (clipboardManager == null) {
+            return;
+        }
+        clipboardManager.setPrimaryClip(ClipData.newPlainText("Mensaje WhatsApp", buildWaMessage()));
+        Ui.toast(mainActivityActivity, "Mensaje copiado");
+    }
+
+    private void sendWhatsApp() {
+        MainActivity mainActivityActivity = activity();
+        String digits = textOf(this.fWhatsapp).replaceAll("[^0-9]", "");
+        if (digits.isEmpty()) {
+            Ui.toast(mainActivityActivity, "Escribe el número de WhatsApp");
+            return;
+        }
+        String message = buildWaMessage();
+        if (message.trim().isEmpty()) {
+            Ui.toast(mainActivityActivity, "Escribe un mensaje para WhatsApp");
+            return;
+        }
+        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/" + digits + "?text=" + Uri.encode(message)));
+        try {
+            mainActivityActivity.startActivity(intent);
+        } catch (Exception e) {
+            Ui.toast(mainActivityActivity, "No se pudo abrir WhatsApp");
+        }
     }
 
     /* JADX INFO: Access modifiers changed from: private */
@@ -413,7 +519,7 @@ public class SettingsScreen extends MainActivity.BaseScreen {
             if (externalFilesDir == null) {
                 externalFilesDir = activity.getFilesDir();
             }
-            File file = new File(externalFilesDir, "uniinvent_" + new SimpleDateFormat("yyyyMMdd_HHmm", Locale.US).format(new Date()) + ".csv");
+            File file = new File(externalFilesDir, "uninvent_" + new SimpleDateFormat("yyyyMMdd_HHmm", Locale.US).format(new Date()) + ".csv");
             OutputStreamWriter outputStreamWriter = new OutputStreamWriter(new FileOutputStream(file), "UTF-8");
             outputStreamWriter.write(65279);
             outputStreamWriter.write("Producto,Categoría,Costo,Precio,Stock,Mínimo\n");

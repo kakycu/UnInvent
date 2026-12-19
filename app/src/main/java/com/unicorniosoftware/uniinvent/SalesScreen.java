@@ -882,8 +882,8 @@ public class SalesScreen extends MainActivity.BaseScreen {
             @Override // java.lang.Runnable
             public void run() {
                 boolean zEquals = "efectivo".equals(strArr[0]);
-                SalesScreen.this.paintPayChip(textViewPayChip, zEquals);
-                SalesScreen.this.paintPayChip(textViewPayChip2, !zEquals);
+                SalesScreen.this.paintPayChip(textViewPayChip, zEquals, Ui.GREEN);
+                SalesScreen.this.paintPayChip(textViewPayChip2, !zEquals, Ui.AMBER);
                 linearLayoutColumn2.setVisibility(zEquals ? 0 : 8);
                 linearLayoutColumn3.setVisibility(zEquals ? 8 : 0);
             }
@@ -964,20 +964,21 @@ public class SalesScreen extends MainActivity.BaseScreen {
 
     private TextView payChip(String str, boolean z, String glyph) {
         MainActivity mainActivityActivity = activity();
-        TextView textViewTv = Ui.tv(mainActivityActivity, str, 14.0f, z ? -1 : Ui.DIM, true);
+        int color = "Efectivo".equals(str) ? Ui.GREEN : Ui.AMBER;
+        TextView textViewTv = Ui.tv(mainActivityActivity, str, 14.0f, z ? -1 : color, true);
         Ui.iconText(textViewTv, glyph, str);
         textViewTv.setGravity(17);
         textViewTv.setPadding(0, Ui.dp(mainActivityActivity, 12.0f), 0, Ui.dp(mainActivityActivity, 12.0f));
-        paintPayChip(textViewTv, z);
+        paintPayChip(textViewTv, z, color);
         textViewTv.setClickable(true);
         return textViewTv;
     }
 
     /* JADX INFO: Access modifiers changed from: private */
-    public void paintPayChip(TextView textView, boolean z) {
+    public void paintPayChip(TextView textView, boolean z, int color) {
         MainActivity mainActivityActivity = activity();
-        textView.setTextColor(z ? -1 : Ui.DIM);
-        textView.setBackground(z ? Ui.ripple(mainActivityActivity, Ui.ACCENT, 12.0f, 1157627903) : Ui.ripple(mainActivityActivity, Ui.CARD2, 12.0f, 587202559));
+        textView.setTextColor(z ? -1 : color);
+        textView.setBackground(z ? Ui.ripple(mainActivityActivity, color, 12.0f, 0x33FFFFFF) : Ui.ripple(mainActivityActivity, Ui.CARD2, 12.0f, 587202559));
     }
 
     private View customerChips(final EditText editText, final long[] jArr) {

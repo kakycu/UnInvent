@@ -1,8 +1,8 @@
-# UniInvent
+# UnInvent
 
 ¿Tienes un negocio y quieres saber con certeza cuánto estás ganando realmente?
 
-UniInvent es una aplicación ligera, veloz y totalmente offline que transforma tu teléfono en el centro de mando de tu negocio: productos, existencias, ventas diarias, ganancias y recuperación de la inversión, todo concentrado en una sola pantalla.
+UnInvent es una aplicación ligera, veloz y totalmente offline que transforma tu teléfono en el centro de mando de tu negocio: productos, existencias, ventas diarias, ganancias y recuperación de la inversión, todo concentrado en una sola pantalla.
 
 Desarrollada por **UnicornioSoftware**. Copyright © 2026 UnicornioSoftware. Todos los derechos reservados.
 
@@ -13,8 +13,9 @@ Desarrollada por **UnicornioSoftware**. Copyright © 2026 UnicornioSoftware. Tod
 - Consultar tus ventas por día en un calendario y revisar el resumen de cada fecha.
 - Ver tus cifras con claridad: ganancia real, ingresos del día, ventas del mes e inversión recuperada.
 - Recibir avisos cuando las existencias estén bajas para no quedarte sin mercancía.
-- Exportar e importar tus datos en CSV para respaldarlos o transferirlos entre dispositivos.
+- Exportar e importar tus datos en CSV para respaldarlos o transferirlos entre dispositivos (botones lado a lado en Ajustes).
 - Personalizar la aplicación: nombre del negocio, moneda, nivel mínimo de existencias y un tema oscuro cómodo para usar de noche.
+- Compartir tus datos por WhatsApp: enlace directo a la conversación con un mensaje personalizable que incluye nombre del negocio, dirección, teléfono, correo y número de WhatsApp, con botones para copiar el mensaje o enviarlo.
 
 ## Pensada para el día a día
 
@@ -36,6 +37,11 @@ Desarrollada por **UnicornioSoftware**. Copyright © 2026 UnicornioSoftware. Tod
 - Exportación CSV mejorada para compartir y respaldar tu información.
 - Hora de las ventas en formato de 12 horas (hh:mm:ss AM/PM).
 - Nombre, paquete y firma propios de UnicornioSoftware.
+- Avisos (toasts) propios con barra de título por tipo (Notificación, Información, Éxito, Advertencia, Error), botón de cerrar y barra de progreso de 8 segundos, al estilo de ventana de escritorio.
+- Filtros con color: Pendientes azul, Vencidas rojo y Todas verde en Deudas; Todos azul y Stock bajo rojo en Inventario; Efectivo verde y Fiado ámbar en Ventas.
+- En Ajustes: datos del negocio ampliados (dirección, teléfono, correo y WhatsApp) y sección WhatsApp con mensaje personalizable y botones «Copiar mensaje» y «Enviar a WhatsApp».
+- Importar CSV y Exportar CSV aparecen uno al lado del otro en Ajustes.
+- Datos de ejemplo y esquema de base de datos incluidos en el repositorio (`datos_ejemplo.csv`, `univent_demo.db` y `estructura_bd.txt`).
 
 ## Ideal para tiendas, bodegas, cafeterías, emprendedores y cualquier negocio que quiera dejar de adivinar y empezar a tomar el control.
 
@@ -58,9 +64,27 @@ Desarrollada por **UnicornioSoftware**. Copyright © 2026 UnicornioSoftware. Tod
   - `DashboardScreen`, `InventoryScreen`, `SalesScreen`, `DebtsScreen`, `SettingsScreen`: pantallas.
   - `Db`: base SQLite y lógica de negocio.
   - `Csv`, `CsvImport`: exportar e importar CSV.
-  - `Ui`, `Modal`, `License`: interfaz, iconos, ventanas modales y acuerdo de licencia.
+  - `Ui`, `Modal`, `AppToast`, `License`: interfaz, iconos, ventanas modales, avisos y acuerdo de licencia.
 - `app/src/main/assets/fonts/fa-solid-900.ttf`: fuente Font Awesome Free (licencia en `FontAwesome-LICENSE.txt`).
 - `app/src/main/res/`: iconos, tema y colores.
+- `.github/workflows/android-build.yml`: compilación automática del APK en GitHub Actions.
+- `estructura_bd.txt`: estructura de la base de datos SQLite (tablas, columnas, índices y DDL).
+- `datos_ejemplo.csv`: datos de ejemplo compatibles con Ajustes > Importar CSV (150 productos de impresión, ropa, calzado y aseo; 30 categorías; 30 clientes; 250 ventas y 28 deudas).
+- `univent_demo.db`: base SQLite de demostración con esos mismos datos.
+
+## Control de versiones y compilación automática
+
+Cada `git push` a `main` ejecuta el workflow **Android Build (UnInvent)** en GitHub Actions:
+
+1. Prepara JDK 17 y Android SDK (plataforma 36 y build-tools 36).
+2. Compila el APK release con la clave de producción incluida en el repositorio privado.
+3. Sube el APK como artefacto del workflow.
+4. Publica una **prerelease** en GitHub con el tag `build-<número de ejecución>`.
+
+También se ejecuta en cada Pull Request (solo compila y sube el artefacto) y se puede lanzar a mano con **Run workflow**.
+Para una versión estable, crea y sube un tag `vX.Y.Z` (por ejemplo `v1.0.3`): el workflow publica una release con el APK adjunto.
+
+El APK local se genera con `./gradlew assembleRelease`; el de GitHub queda en la ejecución del workflow y en las Releases.
 
 ## Compilar
 
@@ -83,12 +107,12 @@ sdk.dir=C:/Users/kakyc/AppData/Local/Android/Sdk
 ## Firma de producción
 
 La clave de producción está en `app/release.keystore` y se guarda en este repositorio
-privado para no perderla. Úsala siempre para publicar actualizaciones de UniInvent.
+privado para no perderla. Úsala siempre para publicar actualizaciones de UnInvent.
 
 - Archivo: `app/release.keystore`
 - Alias: `uniinvent`
 - Contraseña del almacén y de la clave: `UnicornioSoftware-2026`
-- Titular: `CN=UnicornioSoftware, OU=UniInvent, O=UnicornioSoftware, C=CU`
+- Titular: `CN=UnicornioSoftware, OU=UnInvent, O=UnicornioSoftware, C=CU`
 - SHA-256: `58:AD:79:28:C3:15:F8:6A:52:41:74:C9:06:7F:F9:11:BB:8D:9A:3F:C1:6B:26:AE:86:D2:F7:8A:4D:FE:AB:EF`
 
 No cambies esta clave ni la compartas: las actualizaciones deben firmarse con la misma.

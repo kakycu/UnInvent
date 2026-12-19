@@ -97,7 +97,7 @@ public final class CsvImport {
                 }
             }
             if (c == 0 || (arrayList.isEmpty() && arrayList2.isEmpty() && arrayList3.isEmpty() && arrayList4.isEmpty())) {
-                throw new Exception("El archivo no contiene un respaldo válido de UniInvent.");
+                throw new Exception("El archivo no contiene un respaldo válido de UnInvent.");
             }
             int[] iArrImportData = Db.get(context).importData(arrayList, arrayList2, new ArrayList(linkedHashMap.values()), arrayList3, arrayList4, z);
             result.products = iArrImportData[0];

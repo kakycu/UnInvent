@@ -25,10 +25,9 @@ public final class Csv {
             }
             char c = (char) i;
             if (z) {
+                z = false;
                 if (c == 65279) {
-                    z = false;
-                } else {
-                    z = false;
+                    continue;
                 }
             }
             if (z2) {

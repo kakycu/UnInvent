@@ -30,6 +30,7 @@ public final class Ui {
     public static final int ACCENT = -12877066;
     public static final int AMBER = -680437;
     public static final int BG = -15855338;
+    public static final int BLUE = 0xFF3B82F6;
     public static final int CARD = -15262426;
     public static final int CARD2 = -14669772;
     public static final int DIM = -7695194;
@@ -99,6 +100,9 @@ public final class Ui {
         }
         if (s.contains("copiar")) {
             return "\uf0c5";
+        }
+        if (s.contains("enviar") || s.contains("whatsapp")) {
+            return "\uf1d8";
         }
         if (s.contains("vaciar")) {
             return "\uf51a";
@@ -443,6 +447,17 @@ public final class Ui {
         return editTextInput;
     }
 
+    public static EditText textArea(Context context, String str, String str2) {
+        EditText editText = input(context, str, str2);
+        editText.setSingleLine(false);
+        editText.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+        editText.setMinLines(5);
+        editText.setGravity(android.view.Gravity.TOP | android.view.Gravity.START);
+        editText.setHorizontallyScrolling(false);
+        editText.setPadding(dp(context, 14.0f), dp(context, 10.0f), dp(context, 14.0f), dp(context, 10.0f));
+        return editText;
+    }
+
     public static LinearLayout.LayoutParams lp(int i, int i2) {
         return new LinearLayout.LayoutParams(i, i2);
     }
@@ -459,7 +474,7 @@ public final class Ui {
     }
 
     public static void toast(Context context, String str) {
-        Toast.makeText(context, str, 0).show();
+        AppToast.show(context, str);
     }
 
     public static double parse(String str) {

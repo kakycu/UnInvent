@@ -156,10 +156,11 @@ public class DebtsScreen extends MainActivity.BaseScreen {
     private TextView filterChip(String str, final int i, String glyph) {
         MainActivity mainActivityActivity = activity();
         boolean z = this.filter == i;
-        TextView textViewTv = Ui.tv(mainActivityActivity, str, 12.0f, z ? -1 : Ui.DIM, true);
+        int color = i == FILTER_OVERDUE ? Ui.RED : i == FILTER_ALL ? Ui.GREEN : Ui.BLUE;
+        TextView textViewTv = Ui.tv(mainActivityActivity, str, 12.0f, z ? -1 : color, true);
         Ui.iconText(textViewTv, glyph, str);
         textViewTv.setPadding(Ui.dp(mainActivityActivity, 16.0f), Ui.dp(mainActivityActivity, 9.0f), Ui.dp(mainActivityActivity, 16.0f), Ui.dp(mainActivityActivity, 9.0f));
-        textViewTv.setBackground(z ? Ui.ripple(mainActivityActivity, Ui.ACCENT, 20.0f, 1157627903) : Ui.ripple(mainActivityActivity, Ui.CARD2, 20.0f, 587202559));
+        textViewTv.setBackground(z ? Ui.ripple(mainActivityActivity, color, 20.0f, 0x33FFFFFF) : Ui.ripple(mainActivityActivity, Ui.CARD2, 20.0f, 587202559));
         textViewTv.setClickable(true);
         textViewTv.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.DebtsScreen.4
             @Override // android.view.View.OnClickListener

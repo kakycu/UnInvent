@@ -117,7 +117,7 @@ public class Modal extends Dialog {
         windowBox.addView(titlebar, new LinearLayout.LayoutParams(-1, dp(42.0f)));
 
         TextView iconView = new TextView(context);
-        String title = this.config.title == null ? "UniInvent" : this.config.title;
+        String title = this.config.title == null ? "UnInvent" : this.config.title;
         String glyph = this.config.icon != null ? this.config.icon : Ui.titleGlyph(title);
         iconView.setText(glyph);
         iconView.setTypeface(Ui.fa(context));

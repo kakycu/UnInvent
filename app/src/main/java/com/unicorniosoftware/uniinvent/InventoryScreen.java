@@ -176,32 +176,12 @@ public class InventoryScreen extends MainActivity.BaseScreen {
 
     /* JADX INFO: Access modifiers changed from: private */
     public void updateChips() {
-        RippleDrawable rippleDrawableRipple;
-        RippleDrawable rippleDrawableRipple2;
         MainActivity mainActivityActivity = activity();
-        TextView textView = this.chipAll;
         boolean z = this.lowOnly;
-        int i = Ui.DIM;
-        textView.setTextColor(z ? Ui.DIM : -1);
-        TextView textView2 = this.chipAll;
-        if (this.lowOnly) {
-            rippleDrawableRipple = Ui.ripple(mainActivityActivity, Ui.CARD2, 20.0f, 587202559);
-        } else {
-            rippleDrawableRipple = Ui.ripple(mainActivityActivity, Ui.ACCENT, 20.0f, 1157627903);
-        }
-        textView2.setBackground(rippleDrawableRipple);
-        TextView textView3 = this.chipLow;
-        if (this.lowOnly) {
-            i = -1;
-        }
-        textView3.setTextColor(i);
-        TextView textView4 = this.chipLow;
-        if (this.lowOnly) {
-            rippleDrawableRipple2 = Ui.ripple(mainActivityActivity, Ui.ACCENT, 20.0f, 1157627903);
-        } else {
-            rippleDrawableRipple2 = Ui.ripple(mainActivityActivity, Ui.CARD2, 20.0f, 587202559);
-        }
-        textView4.setBackground(rippleDrawableRipple2);
+        this.chipAll.setTextColor(z ? Ui.BLUE : -1);
+        this.chipAll.setBackground(z ? Ui.ripple(mainActivityActivity, Ui.CARD2, 20.0f, 587202559) : Ui.ripple(mainActivityActivity, Ui.BLUE, 20.0f, 0x33FFFFFF));
+        this.chipLow.setTextColor(z ? -1 : Ui.RED);
+        this.chipLow.setBackground(z ? Ui.ripple(mainActivityActivity, Ui.RED, 20.0f, 0x33FFFFFF) : Ui.ripple(mainActivityActivity, Ui.CARD2, 20.0f, 587202559));
     }
 
     private TextView chip(String str, final boolean z, String glyph) {

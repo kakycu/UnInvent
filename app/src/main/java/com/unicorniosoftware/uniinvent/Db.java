@@ -29,6 +29,7 @@ public class Db extends SQLiteOpenHelper {
     private static final String CREATE_SALES = "CREATE TABLE IF NOT EXISTS sales (id INTEGER PRIMARY KEY AUTOINCREMENT,product_id INTEGER,product_name TEXT,qty REAL NOT NULL,unit_price REAL NOT NULL,unit_cost REAL NOT NULL,total REAL NOT NULL,profit REAL NOT NULL,date TEXT NOT NULL,created_at INTEGER NOT NULL DEFAULT 0,group_id INTEGER NOT NULL DEFAULT 0,payment TEXT NOT NULL DEFAULT 'efectivo')";
     private static final String DEBT_SELECT = "SELECT d.id, d.customer_id, d.customer_name, d.group_id, d.date, IFNULL(d.due_date,''), d.amount, IFNULL((SELECT SUM(p.amount) FROM debt_payments p WHERE p.debt_id=d.id),0) AS paid, IFNULL(d.note,'') FROM debts d ";
     private static final String NAME = "uniinvent.db";
+    public static final String DEFAULT_WA_MESSAGE = "¡Hola!\n\nSomos {negocio}.\nDirección: {direccion}\nTeléfono: {telefono}\nCorreo: {correo}\nWhatsApp: {whatsapp}\n\n¡Gracias por tu preferencia!";
     private static final int VERSION = 3;
     private static Db instance;
     private final SharedPreferences prefs;
@@ -216,6 +217,47 @@ public class Db extends SQLiteOpenHelper {
 
     public void setCurrency(String str) {
         this.prefs.edit().putString("currency", str == null ? "" : str.trim()).apply();
+    }
+
+    public String address() {
+        return this.prefs.getString("address", "");
+    }
+
+    public void setAddress(String str) {
+        this.prefs.edit().putString("address", str == null ? "" : str.trim()).apply();
+    }
+
+    public String phone() {
+        return this.prefs.getString("phone", "");
+    }
+
+    public void setPhone(String str) {
+        this.prefs.edit().putString("phone", str == null ? "" : str.trim()).apply();
+    }
+
+    public String email() {
+        return this.prefs.getString("email", "");
+    }
+
+    public void setEmail(String str) {
+        this.prefs.edit().putString("email", str == null ? "" : str.trim()).apply();
+    }
+
+    public String whatsapp() {
+        return this.prefs.getString("whatsapp", "");
+    }
+
+    public void setWhatsapp(String str) {
+        this.prefs.edit().putString("whatsapp", str == null ? "" : str.trim()).apply();
+    }
+
+    public String waMessage() {
+        return this.prefs.getString("wa_message", DEFAULT_WA_MESSAGE);
+    }
+
+    public void setWaMessage(String str) {
+        String value = str == null ? "" : str.trim();
+        this.prefs.edit().putString("wa_message", value.isEmpty() ? DEFAULT_WA_MESSAGE : str).apply();
     }
 
     public double defaultMinStock() {
@@ -1530,18 +1572,15 @@ public class Db extends SQLiteOpenHelper {
                             ContentValues contentValues6 = new ContentValues();
                             HashMap map9 = map7;
                             int i17 = i2;
+                            str7 = str16;
                             contentValues6.put("customer_id", Long.valueOf(jInsert2));
                             contentValues6.put("customer_name", strTrim2);
-                            String str29 = str26;
-                            contentValues6.put(str29, (Integer) 0);
-                            String str30 = str27;
-                            contentValues6.put(str30, next5.date);
-                            String str31 = str7;
-                            contentValues6.put("due_date", next5.dueDate == null ? str31 : next5.dueDate);
-                            String str32 = str15;
-                            contentValues6.put(str32, Double.valueOf(round2(next5.amount)));
-                            contentValues6.put("note", next5.note == null ? str31 : next5.note);
-                            contentValues6.put(str8, Long.valueOf(jCurrentTimeMillis));
+                            contentValues6.put("group_id", Integer.valueOf(0));
+                            contentValues6.put("date", next5.date);
+                            contentValues6.put("due_date", next5.dueDate == null ? str7 : next5.dueDate);
+                            contentValues6.put("amount", Double.valueOf(round2(next5.amount)));
+                            contentValues6.put("note", next5.note == null ? str7 : next5.note);
+                            contentValues6.put("created_at", Long.valueOf(jCurrentTimeMillis));
                             String str33 = str22;
                             str11 = str11;
                             long jInsert3 = writableDatabase.insert(str11, null, contentValues6);
@@ -1555,12 +1594,12 @@ public class Db extends SQLiteOpenHelper {
                                 if (dMin > 0.0d) {
                                     ContentValues contentValues7 = new ContentValues();
                                     contentValues7.put("debt_id", Long.valueOf(jInsert3));
-                                    contentValues7.put(str32, Double.valueOf(dMin));
-                                    contentValues7.put(str30, next5.date);
+                                    contentValues7.put("amount", Double.valueOf(dMin));
+                                    contentValues7.put("date", next5.date);
                                     contentValues7.put("note", "Abono importado");
-                                    contentValues7.put(str8, Long.valueOf(jCurrentTimeMillis));
+                                    contentValues7.put("created_at", Long.valueOf(jCurrentTimeMillis));
                                     str9 = str12;
-                                    writableDatabase.insert(str9, null, contentValues7);
+                                    writableDatabase.insert("debt_payments", null, contentValues7);
                                 } else {
                                     str9 = str12;
                                 }
@@ -1570,15 +1609,10 @@ public class Db extends SQLiteOpenHelper {
                             }
                             it8 = it;
                             i15 = i17;
-                            str27 = str30;
                             str12 = str9;
                             map8 = map;
                             map7 = map9;
-                            str16 = str31;
-                            str26 = str29;
                             str22 = str33;
-                            str15 = str32;
-                            str2 = str8;
                             str23 = str6;
                         } catch (Throwable th6) {
                             cursorRawQuery5.close();
