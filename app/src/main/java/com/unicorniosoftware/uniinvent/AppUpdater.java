@@ -154,7 +154,7 @@ public final class AppUpdater {
         request.setTitle("UnInvent");
         request.setDescription("Descargando actualización...");
         request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE);
-        request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "UnInvent-update.apk");
+        request.setDestinationInExternalFilesDir(activity, Environment.DIRECTORY_DOWNLOADS, "UnInvent-update.apk");
         final long downloadId = dm.enqueue(request);
 
         LinearLayout col = Ui.column(activity);
