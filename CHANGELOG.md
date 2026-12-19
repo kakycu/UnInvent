@@ -2,6 +2,7 @@
 
 Cada compilación de GitHub tiene su sección. La app abre la sección de la versión instalada.
 Si la sección de una compilación no existe todavía, el enlace de NOVEDADES abre la página de esa release.
+Cada build de GitHub añade su propia sección en este archivo, en la rama changelog. La rama main no cambia.
 
 ## build-56
 
