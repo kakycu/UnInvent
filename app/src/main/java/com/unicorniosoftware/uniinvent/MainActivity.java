@@ -101,7 +101,6 @@ public class MainActivity extends Activity {
         }
         setContentView(linearLayout);
         show(bundle != null ? bundle.getInt("tab", 0) : 0);
-        addFooterAboutButton(linearLayout2);
         if (!Db.get(this).licenseAccepted()) {
             License.show(this, true);
         }
@@ -248,11 +247,11 @@ public class MainActivity extends Activity {
         footer.addView(box, new LinearLayout.LayoutParams(0, -2, 1.0f));
     }
 
-    private void showAbout() {
+    public void showAbout() {
         String summary = "UnInvent ayuda a gestionar inventario, ventas, deudas y clientes de un negocio. " +
                 "Guarda los datos localmente en el dispositivo y permite exportar e importar CSV.";
         Ui.builder(this).setTitle("Sobre UnInvent")
-                .setMessage("UnInvent " + License.version(this) + "\n\nAutor: UnicornioSoftware\n\n" + summary)
+                .setMessage("UnInvent " + License.version(this) + " (Compilación " + AppUpdater.CURRENT_BUILD + ")\n\nAutor: UnicornioSoftware\n\n" + summary)
                 .setPositiveButton("Buscar actualizaciones", new android.content.DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(android.content.DialogInterface dialogInterface, int i) {

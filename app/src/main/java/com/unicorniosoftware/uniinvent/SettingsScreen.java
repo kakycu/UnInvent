@@ -259,6 +259,15 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         layoutParams4.leftMargin = Ui.dp(mainActivityActivity, 12.0f);
         linearLayoutRow3.addView(linearLayoutColumn3, layoutParams4);
         linearLayoutCard4.addView(linearLayoutRow3);
+        TextView textViewAbout = Ui.button(mainActivityActivity, "Sobre y Actualiz.", false, 46.0f);
+        textViewAbout.setContentDescription("sobre_y_actualizar");
+        textViewAbout.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.22
+            @Override
+            public void onClick(View view) {
+                SettingsScreen.this.activity().showAbout();
+            }
+        });
+        linearLayoutCard4.addView(textViewAbout, top(mainActivityActivity, 13));
         TextView textViewButton5 = Ui.button(mainActivityActivity, "Ver acuerdo de licencia", false, 46.0f);
         textViewButton5.setContentDescription("ver_licencia");
         textViewButton5.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.5
