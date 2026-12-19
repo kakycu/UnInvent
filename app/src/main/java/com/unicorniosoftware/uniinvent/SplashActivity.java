@@ -83,8 +83,7 @@ public class SplashActivity extends Activity {
         String year = String.valueOf(java.util.Calendar.getInstance().get(java.util.Calendar.YEAR));
         ShineButton enterButton = new ShineButton(this, 6 * dp);
         enterButton.setTypeface(null, android.graphics.Typeface.BOLD);
-        Ui.iconText(enterButton, "\uf090", "Entrar");
-        enterButton.setAllCaps(true);
+        Ui.iconText(enterButton, "\uf090", "ENTRAR");
         enterButton.setLetterSpacing(0.04f);
         enterButton.setTextSize(14);
         enterButton.setTextColor(0xFFFFFFFF);
@@ -113,8 +112,7 @@ public class SplashActivity extends Activity {
 
         TextView closeButton = new TextView(this);
         closeButton.setTypeface(null, android.graphics.Typeface.BOLD);
-        Ui.iconText(closeButton, "\uf011", "Cerrar");
-        closeButton.setAllCaps(true);
+        Ui.iconText(closeButton, "\uf011", "CERRAR");
         closeButton.setLetterSpacing(0.04f);
         closeButton.setTextSize(14);
         closeButton.setTextColor(0xFF1A1A1A);

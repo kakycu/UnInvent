@@ -107,6 +107,9 @@ public final class Ui {
         if (s.contains("sobre")) {
             return "\uf05a";
         }
+        if (s.contains("control de cambios") || s.contains("cambios")) {
+            return "\uf1da";
+        }
         if (s.startsWith("+")) {
             return "\uf067";
         }

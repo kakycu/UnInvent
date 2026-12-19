@@ -310,6 +310,21 @@ public class SettingsScreen extends MainActivity.BaseScreen {
             }
         });
         linearLayoutCard4.addView(textViewAbout, top(mainActivityActivity, 13));
+        TextView textViewChangelog = Ui.button(mainActivityActivity, "Control de cambios", false, 46.0f);
+        textViewChangelog.setContentDescription("control_de_cambios");
+        textViewChangelog.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                try {
+                    Intent intent = new Intent(Intent.ACTION_VIEW,
+                            android.net.Uri.parse("https://github.com/kakycu/UnInvent/releases"));
+                    SettingsScreen.this.activity().startActivity(intent);
+                } catch (Exception e) {
+                    Ui.toast(SettingsScreen.this.activity(), "No se pudo abrir el navegador.");
+                }
+            }
+        });
+        linearLayoutCard4.addView(textViewChangelog, top(mainActivityActivity, 13));
         TextView textViewButton5 = Ui.button(mainActivityActivity, "Ver acuerdo de licencia", false, 46.0f);
         textViewButton5.setContentDescription("ver_licencia");
         textViewButton5.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.5

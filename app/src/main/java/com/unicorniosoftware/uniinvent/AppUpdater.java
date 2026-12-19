@@ -467,6 +467,8 @@ public final class AppUpdater {
                 linkText.setOnClickListener(abrir);
                 continue;
             }
+            String limpia = limpiarNota(linea);
+            if (limpia.isEmpty()) continue;
             LinearLayout row = new LinearLayout(activity);
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(Gravity.CENTER_VERTICAL);
@@ -486,7 +488,7 @@ public final class AppUpdater {
             row.addView(check, lpCheck);
 
             TextView noteText = new TextView(activity);
-            noteText.setText(note.trim());
+            noteText.setText(limpia);
             noteText.setTextSize(14);
             noteText.setTextColor(0xFFC3CFDD);
             noteText.setLineSpacing(0, 1.4f);
@@ -966,6 +968,29 @@ public final class AppUpdater {
             return BuildConfig.APP_BUILD;
         }
         return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY_BUILD, CURRENT_BUILD);
+    }
+
+    /** Quita las marcas de Markdown de GitHub y deja el texto limpio. */
+    private static String limpiarNota(String linea) {
+        if (linea == null) return "";
+        String s = linea.trim();
+        s = s.replace("**", "").replace("__", "").replace("`", "");
+        s = s.replaceAll("^[#>*\\-\\s]+", "");
+        s = s.replaceAll("(?i)\\s+by\\s+@\\S+\\s+in\\s+https?://\\S+", "");
+        s = s.replaceAll("(?i)\\s+by\\s+@\\S+", "");
+        s = s.replaceAll("(?i)\\s+in\\s+https?://\\S+", "");
+        s = s.replaceAll("@([A-Za-z0-9_\\-]+)", "$1");
+        s = s.replaceAll("https?://\\S+", "");
+        s = s.replaceAll("\\s{2,}", " ").trim();
+        String baja = s.toLowerCase(java.util.Locale.US);
+        if (s.isEmpty()
+                || baja.equals("what's changed") || baja.equals("whats changed")
+                || baja.equals("new contributors") || baja.equals("contributors")
+                || baja.equals("full changelog") || baja.equals("changelog")
+                || baja.contains("made their first contribution")) {
+            return "";
+        }
+        return s;
     }
 
     private static String extraerUrl(String texto) {
