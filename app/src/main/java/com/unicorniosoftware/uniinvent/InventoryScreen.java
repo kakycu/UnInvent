@@ -1,7 +1,6 @@
 package com.unicorniosoftware.uniinvent;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.graphics.PorterDuff;
 import android.graphics.drawable.ColorDrawable;
@@ -94,8 +93,8 @@ public class InventoryScreen extends MainActivity.BaseScreen {
         HorizontalScrollView horizontalScrollView = new HorizontalScrollView(mainActivityActivity);
         horizontalScrollView.setHorizontalScrollBarEnabled(false);
         LinearLayout linearLayoutRow2 = Ui.row(mainActivityActivity);
-        this.chipAll = chip("Todos", false);
-        this.chipLow = chip("Stock bajo", true);
+        this.chipAll = chip("Todos", false, "\uf03a");
+        this.chipLow = chip("Stock bajo", true, "\uf071");
         linearLayoutRow2.addView(this.chipAll);
         linearLayoutRow2.addView(this.chipLow, marginLeft(mainActivityActivity, 8));
         horizontalScrollView.addView(linearLayoutRow2);
@@ -116,7 +115,7 @@ public class InventoryScreen extends MainActivity.BaseScreen {
         this.emptyBox = linearLayoutColumn2;
         linearLayoutColumn2.setGravity(17);
         this.emptyBox.setPadding(0, Ui.dp(mainActivityActivity, 36.0f), 0, 0);
-        this.emptyBox.addView(Ui.icon(mainActivityActivity, R.drawable.ic_box, Ui.LINE, 56.0f));
+        this.emptyBox.addView(Ui.faIcon(mainActivityActivity, "\uf466", Ui.LINE, 56.0f));
         TextView textViewTv2 = Ui.tv(mainActivityActivity, "No hay productos", 16.0f, Ui.DIM, true);
         this.empty = textViewTv2;
         textViewTv2.setGravity(17);
@@ -171,7 +170,7 @@ public class InventoryScreen extends MainActivity.BaseScreen {
         }
         TextView textView2 = this.chipLow;
         if (textView2 != null) {
-            textView2.setText("Stock bajo (" + db.lowStockCount() + ")");
+            Ui.iconText(textView2, "\uf071", "Stock bajo (" + db.lowStockCount() + ")");
         }
     }
 
@@ -205,9 +204,10 @@ public class InventoryScreen extends MainActivity.BaseScreen {
         textView4.setBackground(rippleDrawableRipple2);
     }
 
-    private TextView chip(String str, final boolean z) {
+    private TextView chip(String str, final boolean z, String glyph) {
         MainActivity mainActivityActivity = activity();
         TextView textViewTv = Ui.tv(mainActivityActivity, str, 12.0f, Ui.DIM, true);
+        Ui.iconText(textViewTv, glyph, str);
         textViewTv.setPadding(Ui.dp(mainActivityActivity, 16.0f), Ui.dp(mainActivityActivity, 9.0f), Ui.dp(mainActivityActivity, 16.0f), Ui.dp(mainActivityActivity, 9.0f));
         textViewTv.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 20.0f, 587202559));
         textViewTv.setClickable(true);
@@ -276,7 +276,7 @@ public class InventoryScreen extends MainActivity.BaseScreen {
             }
             linearLayoutColumn3.addView(Ui.pill(mainActivityActivity, "x " + Ui.qty(product.stock), i2), InventoryScreen.this.marginTop(mainActivityActivity, 5));
             linearLayoutRow.addView(linearLayoutColumn3);
-            ImageView imageViewIcon = Ui.icon(mainActivityActivity, R.drawable.ic_more, Ui.DIM, 20.0f);
+            TextView imageViewIcon = Ui.faIcon(mainActivityActivity, "\uf141", Ui.DIM, 18.0f);
             imageViewIcon.setBackground(Ui.ripple(mainActivityActivity, 0, 10.0f, 587202559));
             imageViewIcon.setClickable(true);
             imageViewIcon.setPadding(Ui.dp(mainActivityActivity, 9.0f), Ui.dp(mainActivityActivity, 9.0f), Ui.dp(mainActivityActivity, 9.0f), Ui.dp(mainActivityActivity, 9.0f));
@@ -351,11 +351,11 @@ public class InventoryScreen extends MainActivity.BaseScreen {
             linearLayoutColumn.addView(Ui.tv(mainActivityActivity, "El mínimo en 0 usa el valor general de Ajustes.", 10.0f, Ui.DIM, false), marginTop(mainActivityActivity, 10));
             ScrollView scrollView = new ScrollView(mainActivityActivity);
             scrollView.addView(linearLayoutColumn);
-            AlertDialog.Builder negativeButton = Ui.builder(mainActivityActivity).setTitle(z ? "Nuevo producto" : "Editar producto").setView(scrollView).setPositiveButton("Guardar", (DialogInterface.OnClickListener) null).setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null);
+            Modal.Builder negativeButton = Ui.builder(mainActivityActivity).setTitle(z ? "Nuevo producto" : "Editar producto").setView(scrollView).setPositiveButton("Guardar", (DialogInterface.OnClickListener) null).setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null);
             if (!z) {
                 negativeButton.setNeutralButton("Eliminar", (DialogInterface.OnClickListener) null);
             }
-            final AlertDialog alertDialogCreate = negativeButton.create();
+            final Modal alertDialogCreate = negativeButton.create();
             alertDialogCreate.setOnShowListener(new DialogInterface.OnShowListener() { // from class: com.unicorniosoftware.uniinvent.InventoryScreen.5
                 @Override // android.content.DialogInterface.OnShowListener
                 public void onShow(DialogInterface dialogInterface) {
@@ -408,13 +408,13 @@ public class InventoryScreen extends MainActivity.BaseScreen {
     }
 
     /* JADX INFO: Access modifiers changed from: private */
-    public void confirmDelete(final Db.Product product, final AlertDialog alertDialog) {
+    public void confirmDelete(final Db.Product product, final Modal alertDialog) {
         final MainActivity mainActivityActivity = activity();
         Ui.builder(mainActivityActivity).setTitle("Eliminar producto").setMessage("Se borrará \"" + product.name + "\" del inventario. Las ventas ya registradas se conservan.").setPositiveButton("Eliminar", new DialogInterface.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.InventoryScreen.6
             @Override // android.content.DialogInterface.OnClickListener
             public void onClick(DialogInterface dialogInterface, int i) {
                 Db.get(mainActivityActivity).deleteProduct(product.id);
-                AlertDialog alertDialog2 = alertDialog;
+                Modal alertDialog2 = alertDialog;
                 if (alertDialog2 != null) {
                     alertDialog2.dismiss();
                 }
@@ -466,6 +466,7 @@ public class InventoryScreen extends MainActivity.BaseScreen {
         while (i < 4) {
             final int i2 = iArr[i];
             TextView textViewTv = Ui.tv(mainActivityActivity, "+" + i2, 13.0f, Ui.ACCENT, true);
+            Ui.iconText(textViewTv, "\uf067", String.valueOf(i2));
             textViewTv.setGravity(17);
             textViewTv.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 10.0f, 587202559));
             textViewTv.setPadding(Ui.dp(mainActivityActivity, f), Ui.dp(mainActivityActivity, 8.0f), Ui.dp(mainActivityActivity, f), Ui.dp(mainActivityActivity, 8.0f));
@@ -515,6 +516,7 @@ public class InventoryScreen extends MainActivity.BaseScreen {
         LinearLayout linearLayoutRow = Ui.row(mainActivityActivity);
         for (final Db.Category category : listCategories) {
             TextView textViewTv = Ui.tv(mainActivityActivity, category.name + "  " + Ui.money(mainActivityActivity, category.price), 11.0f, -1, false);
+            Ui.iconText(textViewTv, "\uf02c", category.name + "  " + Ui.money(mainActivityActivity, category.price));
             textViewTv.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 14.0f, 587202559));
             textViewTv.setPadding(Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, 7.0f), Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, 7.0f));
             textViewTv.setClickable(true);

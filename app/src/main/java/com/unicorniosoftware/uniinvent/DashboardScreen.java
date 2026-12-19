@@ -45,7 +45,9 @@ public class DashboardScreen extends MainActivity.BaseScreen {
         TextView textViewTv = Ui.tv(mainActivityActivity, "VENTAS DE HOY", 11.0f, -855638017, true);
         textViewTv.setLetterSpacing(0.14f);
         linearLayoutRow.addView(textViewTv, new LinearLayout.LayoutParams(0, -2, 1.0f));
-        linearLayoutRow.addView(Ui.tv(mainActivityActivity, "Ver detalle >", 11.0f, -855638017, true));
+        TextView textViewDetail = Ui.tv(mainActivityActivity, "Ver detalle", 11.0f, -855638017, true);
+        Ui.iconText(textViewDetail, "\uf06e", "Ver detalle");
+        linearLayoutRow.addView(textViewDetail);
         column2.addView(linearLayoutRow);
         column2.addView(Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, dArr2[1]), 30.0f, -1, true), topMargin(mainActivityActivity, 4));
         column2.addView(Ui.tv(mainActivityActivity, Ui.qty(dArr2[0]) + (dArr2[0] == 1.0d ? " venta" : " ventas") + "   -   ganancia " + Ui.money(mainActivityActivity, dArr2[2]) + "   -   recuperado " + Ui.money(mainActivityActivity, dArr2[4]), 12.0f, -855638017, false), topMargin(mainActivityActivity, 3));
@@ -91,7 +93,7 @@ public class DashboardScreen extends MainActivity.BaseScreen {
         LinearLayout linearLayoutRow6 = Ui.row(mainActivityActivity);
         linearLayoutRow6.setBackground(Ui.rippleOutline(mainActivityActivity, d > 0.0d ? -14476789 : Ui.CARD, d > 0.0d ? 1727372811 : Ui.HAIR, 16.0f, 1));
         linearLayoutRow6.setPadding(Ui.dp(mainActivityActivity, 14.0f), Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, 14.0f), Ui.dp(mainActivityActivity, 12.0f));
-        linearLayoutRow6.addView(Ui.icon(mainActivityActivity, R.drawable.ic_credit, d > 0.0d ? Ui.AMBER : Ui.DIM, 26.0f));
+        linearLayoutRow6.addView(Ui.faIcon(mainActivityActivity, "\uf4c0", d > 0.0d ? Ui.AMBER : Ui.DIM, 26.0f));
         LinearLayout linearLayoutColumn2 = Ui.column(mainActivityActivity);
         linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, "DEUDAS POR COBRAR", 10.0f, d > 0.0d ? Ui.AMBER : Ui.DIM, true));
         linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, d), 20.0f, d > 0.0d ? Ui.AMBER : -1, true), topMargin(mainActivityActivity, 3));
@@ -99,7 +101,9 @@ public class DashboardScreen extends MainActivity.BaseScreen {
         LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(0, -2, 1.0f);
         layoutParams.leftMargin = Ui.dp(mainActivityActivity, 12.0f);
         linearLayoutRow6.addView(linearLayoutColumn2, layoutParams);
-        linearLayoutRow6.addView(Ui.tv(mainActivityActivity, "Ver >", 12.0f, Ui.ACCENT, true));
+        TextView textViewSee = Ui.tv(mainActivityActivity, "Ver", 12.0f, Ui.ACCENT, true);
+        Ui.iconText(textViewSee, "\uf06e", "Ver");
+        linearLayoutRow6.addView(textViewSee);
         linearLayoutRow6.setClickable(true);
         linearLayoutRow6.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.DashboardScreen.4
             @Override // android.view.View.OnClickListener
@@ -114,7 +118,7 @@ public class DashboardScreen extends MainActivity.BaseScreen {
             linearLayoutCard = Ui.card(mainActivityActivity);
             linearLayoutCard.setBackground(Ui.stroke(mainActivityActivity, -15656427, 1143129438, 18.0f, 1.0f));
             LinearLayout linearLayoutRow7 = Ui.row(mainActivityActivity);
-            linearLayoutRow7.addView(Ui.icon(mainActivityActivity, R.drawable.ic_box, Ui.GREEN, 20.0f));
+            linearLayoutRow7.addView(Ui.faIcon(mainActivityActivity, "\uf058", Ui.GREEN, 20.0f));
             linearLayoutRow7.addView(Ui.tv(mainActivityActivity, "Todo en orden", 16.0f, Ui.GREEN, true), marginLeft(mainActivityActivity, 8));
             linearLayoutCard.addView(linearLayoutRow7);
             linearLayoutCard.addView(Ui.tv(mainActivityActivity, "Ningún producto está por debajo de su mínimo.", 12.0f, Ui.DIM, false), topMargin(mainActivityActivity, 4));
@@ -134,6 +138,7 @@ public class DashboardScreen extends MainActivity.BaseScreen {
                 linearLayoutColumn3.addView(Ui.tv(mainActivityActivity, "quedan " + Ui.qty(product.stock) + "  -  mínimo " + Ui.qty(product.minStock > 0.0d ? product.minStock : db.defaultMinStock()), 11.0f, Ui.RED, false), topMargin(mainActivityActivity, 2));
                 linearLayoutRow8.addView(linearLayoutColumn3, new LinearLayout.LayoutParams(0, -2, 1.0f));
                 TextView textViewTv2 = Ui.tv(mainActivityActivity, "Reponer", 12.0f, Ui.ACCENT, true);
+                Ui.iconText(textViewTv2, "\uf2f1", "Reponer");
                 textViewTv2.setGravity(17);
                 textViewTv2.setBackground(Ui.ripple(mainActivityActivity, 523993846, 10.0f, 587202559));
                 textViewTv2.setPadding(Ui.dp(mainActivityActivity, 14.0f), Ui.dp(mainActivityActivity, 7.0f), Ui.dp(mainActivityActivity, 14.0f), Ui.dp(mainActivityActivity, 7.0f));

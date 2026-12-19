@@ -1,6 +1,5 @@
 package com.unicorniosoftware.uniinvent;
 
-import android.app.AlertDialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.res.ColorStateList;
@@ -11,6 +10,7 @@ import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.TextPaint;
 import android.text.style.MetricAffectingSpan;
+import android.text.style.StyleSpan;
 import android.util.TypedValue;
 import android.widget.Button;
 import android.view.View;
@@ -38,7 +38,7 @@ public final class Ui {
     public static final int LINE = -14011584;
     public static final int RED = -1096636;
     public static final int TEXT = -1;
-    private static final DecimalFormat FMT = new DecimalFormat("#,##0.##", new DecimalFormatSymbols(Locale.US));
+    private static final DecimalFormat FMT = new DecimalFormat("#,##0.00", new DecimalFormatSymbols(Locale.US));
     private static final DecimalFormat CSV_FMT = new DecimalFormat("0.##", new DecimalFormatSymbols(Locale.US));
     private static Typeface FA_TYPEFACE;
 
@@ -77,10 +77,19 @@ public final class Ui {
     public static String faGlyphFor(String str) {
         String s = str == null ? "" : str.trim().toLowerCase(Locale.US);
         if (s.startsWith("+")) {
-            s = s.substring(1).trim();
+            return "\uf067";
         }
         if (s.contains("eliminar") || s.contains("borrar")) {
             return "\uf2ed";
+        }
+        if (s.contains("no acepto") || s.contains("cancelar") || s.contains("cerrar")) {
+            return "\uf00d";
+        }
+        if (s.contains("acept") || s.contains("exacto")) {
+            return "\uf00c";
+        }
+        if (s.contains("reemplazar")) {
+            return "\uf021";
         }
         if (s.contains("exportar")) {
             return "\uf56e";
@@ -88,32 +97,41 @@ public final class Ui {
         if (s.contains("importar")) {
             return "\uf56f";
         }
-        if (s.contains("no acepto") || s.contains("cancelar") || s.contains("cerrar")) {
-            return "\uf00d";
+        if (s.contains("copiar")) {
+            return "\uf0c5";
         }
-        if (s.contains("acept")) {
-            return "\uf00c";
+        if (s.contains("vaciar")) {
+            return "\uf51a";
         }
-        if (s.contains("guardar") || s.contains("registrar") || s.contains("actualizar")) {
-            return "\uf0c7";
+        if (s.contains("nuev") || s.contains("crear") || s.contains("nueva")) {
+            return "\uf067";
         }
         if (s.contains("cobrar")) {
             return "\uf155";
         }
-        if (s.contains("abonar")) {
+        if (s.contains("abonar") || s.contains("abono")) {
             return "\uf0d6";
         }
-        if (s.contains("nuev") || s.contains("crear") || s.contains("agregar")) {
+        if (s.contains("registrar venta") || s.contains("vender") || s.contains("venta")) {
+            return "\uf07a";
+        }
+        if (s.contains("guardar") || s.contains("registrar") || s.contains("actualizar")) {
+            return "\uf0c7";
+        }
+        if (s.contains("reponer")) {
+            return "\uf2f1";
+        }
+        if (s.contains("agregar")) {
             return "\uf067";
         }
         if (s.contains("editar")) {
             return "\uf044";
         }
-        if (s.contains("reponer")) {
-            return "\uf2f1";
-        }
         if (s.contains("categor")) {
             return "\uf02c";
+        }
+        if (s.contains("clientes")) {
+            return "\uf0c0";
         }
         if (s.contains("cliente")) {
             return "\uf007";
@@ -121,14 +139,17 @@ public final class Ui {
         if (s.contains("deuda") || s.contains("fiado")) {
             return "\uf4c0";
         }
-        if (s.contains("venta")) {
-            return "\uf07a";
-        }
         if (s.contains("producto") || s.contains("inventario") || s.contains("stock")) {
             return "\uf468";
         }
         if (s.contains("licencia")) {
             return "\uf56c";
+        }
+        if (s.contains("calendario")) {
+            return "\uf073";
+        }
+        if (s.contains("ocultar")) {
+            return "\uf070";
         }
         if (s.contains("aviso")) {
             return "\uf071";
@@ -143,6 +164,58 @@ public final class Ui {
             return "\uf013";
         }
         return "\uf054";
+    }
+
+    public static String titleGlyph(String str) {
+        String s = str == null ? "" : str.toLowerCase(Locale.US);
+        if (s.contains("licencia") || s.contains("acuerdo")) {
+            return "\uf56c";
+        }
+        if (s.contains("abono")) {
+            return s.contains("eliminar") ? "\uf2ed" : "\uf0d6";
+        }
+        if (s.contains("deuda")) {
+            return s.contains("eliminar") ? "\uf2ed" : "\uf4c0";
+        }
+        if (s.contains("producto")) {
+            return s.contains("eliminar") ? "\uf2ed" : "\uf468";
+        }
+        if (s.contains("venta")) {
+            return s.contains("eliminar") ? "\uf2ed" : "\uf07a";
+        }
+        if (s.contains("cliente")) {
+            return s.contains("eliminar") ? "\uf2ed" : "\uf0c0";
+        }
+        if (s.contains("categor")) {
+            return s.contains("eliminar") ? "\uf2ed" : "\uf02c";
+        }
+        if (s.contains("reponer")) {
+            return "\uf2f1";
+        }
+        if (s.contains("importar") || s.contains("importaci")) {
+            if (s.contains("completada")) {
+                return "\uf058";
+            }
+            return s.contains("no se pudo") ? "\uf071" : "\uf56f";
+        }
+        if (s.contains("csv exportado")) {
+            return "\uf56e";
+        }
+        if (s.contains("borrar")) {
+            return "\uf2ed";
+        }
+        String glyph = faGlyphFor(str);
+        return "\uf054".equals(glyph) ? "\uf466" : glyph;
+    }
+
+    public static CharSequence boldPrefix(String prefix, String rest) {
+        SpannableStringBuilder spannableStringBuilder = new SpannableStringBuilder();
+        spannableStringBuilder.append(prefix);
+        spannableStringBuilder.setSpan(new StyleSpan(Typeface.BOLD), 0, prefix.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        if (rest != null) {
+            spannableStringBuilder.append(rest);
+        }
+        return spannableStringBuilder;
     }
 
     public static void iconText(TextView textView, String glyph, String text) {
@@ -187,51 +260,11 @@ public final class Ui {
         return textViewTv;
     }
 
-    public static AlertDialog.Builder builder(Context context) {
-        return new DialogBuilder(context);
+    public static Modal.Builder builder(Context context) {
+        return new Modal.Builder(context);
     }
 
-    private static class DialogBuilder extends AlertDialog.Builder {
-        DialogBuilder(Context context) {
-            super(context);
-        }
-
-        @Override // android.app.AlertDialog.Builder
-        public AlertDialog show() {
-            AlertDialog alertDialogShow = super.show();
-            decorateDialog(alertDialogShow);
-            return alertDialogShow;
-        }
-    }
-
-    public static void decorateDialog(AlertDialog alertDialog) {
-        if (alertDialog == null) {
-            return;
-        }
-        decorateDialogButton(alertDialog, -1);
-        decorateDialogButton(alertDialog, -2);
-        decorateDialogButton(alertDialog, -3);
-    }
-
-    private static void decorateDialogButton(AlertDialog alertDialog, int i) {
-        try {
-            Button button = alertDialog.getButton(i);
-            if (button == null || button.getText() == null || button.getText().length() == 0) {
-                return;
-            }
-            String s = button.getText().toString();
-            if (isFaIcon(s)) {
-                return;
-            }
-            button.setAllCaps(false);
-            String glyph = faGlyphFor(s);
-            String text = s;
-            if ("\uf067".equals(glyph) && text.startsWith("+")) {
-                text = text.substring(1).trim();
-            }
-            iconText(button, glyph, text);
-        } catch (Exception e) {
-        }
+    public static void decorateDialog(Modal modal) {
     }
 
     public static int dp(Context context, float f) {
@@ -307,18 +340,21 @@ public final class Ui {
             glyph = "\uf067";
         } else if ("-".equals(str)) {
             glyph = "\uf068";
-        } else if ("x".equals(str) || "X".equals(str) || "×".equals(str)) {
+        } else if ("x".equals(str) || "×".equals(str)) {
             glyph = "\uf00d";
         }
         if (glyph != null) {
             textView.setText(glyph);
-            textView.setTypeface(fa(context));
         } else {
             textView.setText(str);
         }
         textView.setTextSize(2, f);
         textView.setTextColor(i);
-        textView.setTypeface(Typeface.create(z ? "sans-serif-medium" : "sans-serif", 0));
+        if (glyph != null) {
+            textView.setTypeface(fa(context));
+        } else {
+            textView.setTypeface(Typeface.create(z ? "sans-serif-medium" : "sans-serif", 0));
+        }
         return textView;
     }
 

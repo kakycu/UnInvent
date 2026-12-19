@@ -1,7 +1,6 @@
 package com.unicorniosoftware.uniinvent;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.DialogInterface;
@@ -131,7 +130,7 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         linearLayoutColumn.addView(Ui.section(mainActivityActivity, "Acerca de"), top(mainActivityActivity, 26));
         LinearLayout linearLayoutCard4 = Ui.card(mainActivityActivity);
         LinearLayout linearLayoutRow3 = Ui.row(mainActivityActivity);
-        linearLayoutRow3.addView(Ui.icon(mainActivityActivity, R.drawable.ic_box, Ui.ACCENT, 26.0f));
+        linearLayoutRow3.addView(Ui.faIcon(mainActivityActivity, "\uf466", Ui.ACCENT, 26.0f));
         LinearLayout linearLayoutColumn3 = Ui.column(mainActivityActivity);
         linearLayoutColumn3.addView(Ui.tv(mainActivityActivity, "UniInvent " + License.version(mainActivityActivity), 16.0f, -1, true));
         linearLayoutColumn3.addView(Ui.tv(mainActivityActivity, License.COPYRIGHT, 11.0f, Ui.DIM, false), top(mainActivityActivity, 3));
@@ -251,11 +250,11 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         linearLayoutColumn.addView(Ui.tv(activity, "Al guardar, los productos de esta categoría toman estos precios (el stock no cambia).", 10.0f, Ui.DIM, false), top(activity, 10));
         ScrollView scrollView = new ScrollView(activity);
         scrollView.addView(linearLayoutColumn);
-        AlertDialog.Builder negativeButton = Ui.builder(activity).setTitle(z ? "Nueva categoria" : "Editar categoria").setView(scrollView).setPositiveButton("Guardar", (DialogInterface.OnClickListener) null).setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null);
+        Modal.Builder negativeButton = Ui.builder(activity).setTitle(z ? "Nueva categoria" : "Editar categoria").setView(scrollView).setPositiveButton("Guardar", (DialogInterface.OnClickListener) null).setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null);
         if (!z) {
             negativeButton.setNeutralButton("Eliminar", (DialogInterface.OnClickListener) null);
         }
-        AlertDialog alertDialogCreate = negativeButton.create();
+        Modal alertDialogCreate = negativeButton.create();
         alertDialogCreate.setOnShowListener(new AnonymousClass9(alertDialogCreate, editTextInput, activity, category, editTextNumber, editTextNumber2, z, db));
         alertDialogCreate.show();
         Ui.decorateDialog(alertDialogCreate);
@@ -266,13 +265,13 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         final /* synthetic */ Activity val$a;
         final /* synthetic */ Db.Category val$c;
         final /* synthetic */ Db val$db;
-        final /* synthetic */ AlertDialog val$dialog;
+        final /* synthetic */ Modal val$dialog;
         final /* synthetic */ EditText val$fCost;
         final /* synthetic */ EditText val$fName;
         final /* synthetic */ EditText val$fPrice;
         final /* synthetic */ boolean val$isNew;
 
-        AnonymousClass9(AlertDialog alertDialog, EditText editText, Activity activity, Db.Category category, EditText editText2, EditText editText3, boolean z, Db db) {
+        AnonymousClass9(Modal alertDialog, EditText editText, Activity activity, Db.Category category, EditText editText2, EditText editText3, boolean z, Db db) {
             this.val$dialog = alertDialog;
             this.val$fName = editText;
             this.val$a = activity;

@@ -1,7 +1,6 @@
 package com.unicorniosoftware.uniinvent;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.graphics.PorterDuff;
 import android.graphics.drawable.Drawable;
@@ -221,7 +220,9 @@ public class SalesScreen extends MainActivity.BaseScreen {
         LinearLayout linearLayoutRow3 = Ui.row(mainActivityActivity);
         linearLayoutRow3.setPadding(0, Ui.dp(mainActivityActivity, 6.0f), 0, 0);
         linearLayoutRow3.addView(Ui.tv(mainActivityActivity, "Ganancia " + (saleGroup.profit >= 0.0d ? "+" : "") + Ui.money(mainActivityActivity, saleGroup.profit), 10.0f, saleGroup.profit >= 0.0d ? Ui.GREEN : Ui.RED, true), new LinearLayout.LayoutParams(0, -2, 1.0f));
-        linearLayoutRow3.addView(Ui.tv(mainActivityActivity, "Ver detalle >", 10.0f, Ui.ACCENT, true));
+        TextView textViewDetail = Ui.tv(mainActivityActivity, "Ver detalle", 10.0f, Ui.ACCENT, true);
+        Ui.iconText(textViewDetail, "\uf06e", "Ver detalle");
+        linearLayoutRow3.addView(textViewDetail);
         linearLayoutColumn.addView(linearLayoutRow3);
         linearLayoutColumn.setClickable(true);
         linearLayoutColumn.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.3
@@ -300,8 +301,8 @@ public class SalesScreen extends MainActivity.BaseScreen {
         MainActivity mainActivityActivity = activity();
         final Db db = Db.get(mainActivityActivity);
         LinearLayout linearLayoutRow = Ui.row(mainActivityActivity);
-        TextView textViewTv = Ui.tv(mainActivityActivity, "<", 20.0f, -1, true);
-        textViewTv.setGravity(17);
+        TextView textViewTv = Ui.faIcon(mainActivityActivity, "\uf060", -1, 18.0f);
+        textViewTv.setContentDescription("volver");
         textViewTv.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 12.0f, 587202559));
         textViewTv.setClickable(true);
         textViewTv.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.6
@@ -321,6 +322,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         layoutParams.leftMargin = Ui.dp(mainActivityActivity, 12.0f);
         linearLayoutRow.addView(linearLayoutColumn, layoutParams);
         TextView textViewTv3 = Ui.tv(mainActivityActivity, "Vaciar", 13.0f, Ui.RED, true);
+        Ui.iconText(textViewTv3, "\uf51a", "Vaciar");
         textViewTv3.setPadding(Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 10.0f));
         textViewTv3.setClickable(true);
         textViewTv3.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.7
@@ -368,7 +370,8 @@ public class SalesScreen extends MainActivity.BaseScreen {
         linearLayoutColumn2.addView(linearLayoutColumn3, marginTop(mainActivityActivity, 12));
         LinearLayout linearLayoutRow2 = Ui.row(mainActivityActivity);
         linearLayoutRow2.addView(Ui.section(mainActivityActivity, "Productos"), new LinearLayout.LayoutParams(0, -2, 1.0f));
-        TextView textViewTv4 = Ui.tv(mainActivityActivity, "+ Nuevo", 11.0f, Ui.ACCENT, true);
+        TextView textViewTv4 = Ui.tv(mainActivityActivity, "Nuevo", 11.0f, Ui.ACCENT, true);
+        Ui.iconText(textViewTv4, "\uf067", "Nuevo");
         textViewTv4.setPadding(Ui.dp(mainActivityActivity, 8.0f), Ui.dp(mainActivityActivity, 4.0f), Ui.dp(mainActivityActivity, 4.0f), Ui.dp(mainActivityActivity, 4.0f));
         textViewTv4.setClickable(true);
         textViewTv4.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.9
@@ -434,6 +437,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
             this.cartBox.addView(cartRow(this.cart.get(i)), marginTop(mainActivityActivity, 7));
         }
         TextView textViewTv = Ui.tv(mainActivityActivity, "Vaciar carrito", 11.0f, Ui.RED, true);
+        Ui.iconText(textViewTv, "\uf51a", "Vaciar carrito");
         textViewTv.setPadding(Ui.dp(mainActivityActivity, 4.0f), Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 4.0f), Ui.dp(mainActivityActivity, 4.0f));
         textViewTv.setClickable(true);
         textViewTv.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.11
@@ -501,9 +505,10 @@ public class SalesScreen extends MainActivity.BaseScreen {
         LinearLayout linearLayoutRow2 = Ui.row(mainActivityActivity);
         linearLayoutRow2.setPadding(0, Ui.dp(mainActivityActivity, 7.0f), 0, 0);
         linearLayoutRow2.addView(Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, defaultPrice(product)), 14.0f, Ui.ACCENT, true), new LinearLayout.LayoutParams(0, -2, 1.0f));
-        TextView textViewTv3 = Ui.tv(mainActivityActivity, "+", 17.0f, -1, true);
-        textViewTv3.setGravity(17);
+        TextView textViewTv3 = Ui.faIcon(mainActivityActivity, "\uf067", -1, 16.0f);
+        textViewTv3.setContentDescription("agregar_" + product.id);
         textViewTv3.setBackground(Ui.ripple(mainActivityActivity, Ui.ACCENT, 9.0f, 1157627903));
+        textViewTv3.setClickable(true);
         linearLayoutRow2.addView(textViewTv3, new LinearLayout.LayoutParams(Ui.dp(mainActivityActivity, 28.0f), Ui.dp(mainActivityActivity, 28.0f)));
         linearLayoutColumn.addView(linearLayoutRow2);
         View.OnClickListener onClickListener = new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.12
@@ -609,6 +614,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         final double dDefaultPrice = defaultPrice(cartLine.product);
         if (dDefaultPrice > 0.0d && Math.abs(dDefaultPrice - cartLine.price) > 0.005d) {
             TextView textViewTv5 = Ui.tv(mainActivityActivity, "usar " + Ui.money(mainActivityActivity, dDefaultPrice), 10.0f, Ui.ACCENT, true);
+            Ui.iconText(textViewTv5, "\uf02b", "usar " + Ui.money(mainActivityActivity, dDefaultPrice));
             textViewTv5.setBackground(Ui.ripple(mainActivityActivity, 523993846, 8.0f, 587202559));
             textViewTv5.setPadding(Ui.dp(mainActivityActivity, 8.0f), Ui.dp(mainActivityActivity, 4.0f), Ui.dp(mainActivityActivity, 8.0f), Ui.dp(mainActivityActivity, 4.0f));
             textViewTv5.setClickable(true);
@@ -809,8 +815,8 @@ public class SalesScreen extends MainActivity.BaseScreen {
         linearLayoutCard.addView(linearLayoutRow2);
         linearLayoutColumn.addView(linearLayoutCard);
         linearLayoutColumn.addView(Ui.section(mainActivityActivity, "Forma de pago"), marginTop(mainActivityActivity, 16));
-        final TextView textViewPayChip = payChip("Efectivo", true);
-        final TextView textViewPayChip2 = payChip("Fiado", false);
+        final TextView textViewPayChip = payChip("Efectivo", true, "\uf0d6");
+        final TextView textViewPayChip2 = payChip("Fiado", false, "\uf4c0");
         LinearLayout linearLayoutRow3 = Ui.row(mainActivityActivity);
         linearLayoutRow3.addView(textViewPayChip, weight(mainActivityActivity, 1.0f, 0, 5));
         linearLayoutRow3.addView(textViewPayChip2, weight(mainActivityActivity, 1.0f, 5, 0));
@@ -821,6 +827,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         field(linearLayoutColumn2, "Efectivo recibido", editTextNumber);
         LinearLayout linearLayoutRow4 = Ui.row(mainActivityActivity);
         TextView textViewTv3 = Ui.tv(mainActivityActivity, "Exacto (" + Ui.money(mainActivityActivity, dCartTotal) + ")", 11.0f, Ui.ACCENT, true);
+        Ui.iconText(textViewTv3, "\uf058", "Exacto (" + Ui.money(mainActivityActivity, dCartTotal) + ")");
         textViewTv3.setPadding(Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 6.0f), Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 6.0f));
         textViewTv3.setBackground(Ui.ripple(mainActivityActivity, 523993846, 10.0f, 587202559));
         textViewTv3.setClickable(true);
@@ -855,7 +862,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
                     textViewTv2.setText("Cambio: " + Ui.money(mainActivityActivity, Db.round2(d - dCartTotal)));
                 } else {
                     textViewTv2.setTextColor(Ui.RED);
-                    textViewTv2.setText("Falta: " + Ui.money(mainActivityActivity, Db.round2(dCartTotal - d)));
+                    textViewTv2.setText(Ui.boldPrefix("Falta: ", Ui.money(mainActivityActivity, Db.round2(dCartTotal - d))));
                 }
             }
         });
@@ -897,7 +904,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         });
         ScrollView scrollView = new ScrollView(mainActivityActivity);
         scrollView.addView(linearLayoutColumn);
-        final AlertDialog alertDialogCreate = Ui.builder(mainActivityActivity).setTitle("Cobrar venta").setView(scrollView).setPositiveButton("Registrar venta", (DialogInterface.OnClickListener) null).setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null).create();
+        final Modal alertDialogCreate = Ui.builder(mainActivityActivity).setTitle("Cobrar venta").setView(scrollView).setPositiveButton("Registrar venta", (DialogInterface.OnClickListener) null).setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null).create();
         alertDialogCreate.setOnShowListener(new DialogInterface.OnShowListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.24
             @Override // android.content.DialogInterface.OnShowListener
             public void onShow(DialogInterface dialogInterface) {
@@ -955,9 +962,10 @@ public class SalesScreen extends MainActivity.BaseScreen {
         Ui.decorateDialog(alertDialogCreate);
     }
 
-    private TextView payChip(String str, boolean z) {
+    private TextView payChip(String str, boolean z, String glyph) {
         MainActivity mainActivityActivity = activity();
         TextView textViewTv = Ui.tv(mainActivityActivity, str, 14.0f, z ? -1 : Ui.DIM, true);
+        Ui.iconText(textViewTv, glyph, str);
         textViewTv.setGravity(17);
         textViewTv.setPadding(0, Ui.dp(mainActivityActivity, 12.0f), 0, Ui.dp(mainActivityActivity, 12.0f));
         paintPayChip(textViewTv, z);
@@ -983,6 +991,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         LinearLayout linearLayoutRow = Ui.row(mainActivityActivity);
         for (final Db.Customer customer : listCustomers) {
             TextView textViewTv = Ui.tv(mainActivityActivity, customer.name + (customer.balance > 0.0d ? "  " + Ui.money(mainActivityActivity, customer.balance) : ""), 11.0f, customer.balance > 0.0d ? Ui.AMBER : -1, false);
+            Ui.iconText(textViewTv, "\uf007", customer.name + (customer.balance > 0.0d ? "  " + Ui.money(mainActivityActivity, customer.balance) : ""));
             textViewTv.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 14.0f, 587202559));
             textViewTv.setPadding(Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, 7.0f), Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, 7.0f));
             textViewTv.setClickable(true);
@@ -1068,12 +1077,14 @@ public class SalesScreen extends MainActivity.BaseScreen {
         LinearLayout linearLayoutCard = Ui.card(mainActivityActivity);
         linearLayoutCard.setPadding(Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, 10.0f));
         LinearLayout linearLayoutRow = Ui.row(mainActivityActivity);
-        TextView textViewTv = Ui.tv(mainActivityActivity, "<", 16.0f, -1, true);
-        TextView textViewTv2 = Ui.tv(mainActivityActivity, ">", 16.0f, -1, true);
-        textViewTv.setGravity(17);
-        textViewTv2.setGravity(17);
+        TextView textViewTv = Ui.faIcon(mainActivityActivity, "\uf053", -1, 15.0f);
+        TextView textViewTv2 = Ui.faIcon(mainActivityActivity, "\uf054", -1, 15.0f);
+        textViewTv.setContentDescription("mes_anterior");
+        textViewTv2.setContentDescription("mes_siguiente");
         textViewTv.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 9.0f, 587202559));
         textViewTv2.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 9.0f, 587202559));
+        textViewTv.setClickable(true);
+        textViewTv2.setClickable(true);
         textViewTv.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.27
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
@@ -1091,6 +1102,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         TextView textViewTv3 = Ui.tv(mainActivityActivity, monthLabel(), 14.0f, -1, true);
         textViewTv3.setGravity(17);
         TextView textViewTv4 = Ui.tv(mainActivityActivity, this.showCalendar ? "Ocultar" : "Ver calendario", 11.0f, Ui.ACCENT, true);
+        Ui.iconText(textViewTv4, this.showCalendar ? "\uf070" : "\uf073", this.showCalendar ? "Ocultar" : "Ver calendario");
         textViewTv4.setPadding(Ui.dp(mainActivityActivity, 8.0f), Ui.dp(mainActivityActivity, 6.0f), Ui.dp(mainActivityActivity, 8.0f), Ui.dp(mainActivityActivity, 6.0f));
         textViewTv4.setClickable(true);
         textViewTv4.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.29

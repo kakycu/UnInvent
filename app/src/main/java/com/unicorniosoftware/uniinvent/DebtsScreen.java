@@ -1,7 +1,6 @@
 package com.unicorniosoftware.uniinvent;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.graphics.drawable.GradientDrawable;
 import android.text.TextUtils;
@@ -48,6 +47,7 @@ public class DebtsScreen extends MainActivity.BaseScreen {
         linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, "Cuentas por cobrar y abonos", 12.0f, Ui.DIM, false));
         linearLayoutRow.addView(linearLayoutColumn2, new LinearLayout.LayoutParams(FILTER_OPEN, -2, 1.0f));
         TextView textViewTv = Ui.tv(mainActivityActivity, "Clientes", 12.0f, Ui.ACCENT, true);
+        Ui.iconText(textViewTv, "\uf0c0", "Clientes");
         textViewTv.setPadding(Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, 9.0f), Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, 9.0f));
         textViewTv.setBackground(Ui.ripple(mainActivityActivity, 523993846, 12.0f, 587202559));
         textViewTv.setClickable(true);
@@ -102,9 +102,9 @@ public class DebtsScreen extends MainActivity.BaseScreen {
         HorizontalScrollView horizontalScrollView = new HorizontalScrollView(mainActivityActivity);
         horizontalScrollView.setHorizontalScrollBarEnabled(false);
         LinearLayout linearLayoutRow3 = Ui.row(mainActivityActivity);
-        linearLayoutRow3.addView(filterChip("Pendientes", FILTER_OPEN));
-        linearLayoutRow3.addView(filterChip("Vencidas", FILTER_OVERDUE), marginLeft(mainActivityActivity, 8));
-        linearLayoutRow3.addView(filterChip("Todas", FILTER_ALL), marginLeft(mainActivityActivity, 8));
+        linearLayoutRow3.addView(filterChip("Pendientes", FILTER_OPEN, "\uf017"));
+        linearLayoutRow3.addView(filterChip("Vencidas", FILTER_OVERDUE, "\uf071"), marginLeft(mainActivityActivity, 8));
+        linearLayoutRow3.addView(filterChip("Todas", FILTER_ALL, "\uf03a"), marginLeft(mainActivityActivity, 8));
         horizontalScrollView.addView(linearLayoutRow3);
         linearLayoutColumn.addView(horizontalScrollView, top(mainActivityActivity, 18));
         int i = FILTER_OPEN;
@@ -153,10 +153,11 @@ public class DebtsScreen extends MainActivity.BaseScreen {
         return i == 0 ? "No tienes saldos pendientes por cobrar." : "Registra una deuda manual o marca una venta como fiada.";
     }
 
-    private TextView filterChip(String str, final int i) {
+    private TextView filterChip(String str, final int i, String glyph) {
         MainActivity mainActivityActivity = activity();
         boolean z = this.filter == i;
         TextView textViewTv = Ui.tv(mainActivityActivity, str, 12.0f, z ? -1 : Ui.DIM, true);
+        Ui.iconText(textViewTv, glyph, str);
         textViewTv.setPadding(Ui.dp(mainActivityActivity, 16.0f), Ui.dp(mainActivityActivity, 9.0f), Ui.dp(mainActivityActivity, 16.0f), Ui.dp(mainActivityActivity, 9.0f));
         textViewTv.setBackground(z ? Ui.ripple(mainActivityActivity, Ui.ACCENT, 20.0f, 1157627903) : Ui.ripple(mainActivityActivity, Ui.CARD2, 20.0f, 587202559));
         textViewTv.setClickable(true);
@@ -228,7 +229,7 @@ public class DebtsScreen extends MainActivity.BaseScreen {
     /* JADX INFO: Access modifiers changed from: private */
     public void debtDetail(final long j) {
         String str;
-        final AlertDialog[] alertDialogArr;
+        final Modal[] alertDialogArr;
         MainActivity mainActivityActivity = activity();
         Db db = Db.get(mainActivityActivity);
         final Db.Debt debt = db.debt(j);
@@ -237,7 +238,7 @@ public class DebtsScreen extends MainActivity.BaseScreen {
             return;
         }
         List<Db.Payment> listPaymentsForDebt = db.paymentsForDebt(j);
-        AlertDialog[] alertDialogArr2 = new AlertDialog[FILTER_ALL];
+        Modal[] alertDialogArr2 = new Modal[FILTER_ALL];
         LinearLayout linearLayoutColumn = Ui.column(mainActivityActivity);
         linearLayoutColumn.setPadding(Ui.dp(mainActivityActivity, 20.0f), Ui.dp(mainActivityActivity, 4.0f), Ui.dp(mainActivityActivity, 20.0f), FILTER_OPEN);
         LinearLayout linearLayoutCard = Ui.card(mainActivityActivity);
@@ -345,7 +346,7 @@ public class DebtsScreen extends MainActivity.BaseScreen {
         linearLayoutColumn.addView(textViewButton4, top(mainActivityActivity, 8));
         ScrollView scrollView = new ScrollView(mainActivityActivity);
         scrollView.addView(linearLayoutColumn);
-        AlertDialog alertDialogCreate = Ui.builder(mainActivityActivity).setTitle("Detalle de deuda").setView(scrollView).setNegativeButton("Cerrar", (DialogInterface.OnClickListener) null).create();
+        Modal alertDialogCreate = Ui.builder(mainActivityActivity).setTitle("Detalle de deuda").setView(scrollView).setNegativeButton("Cerrar", (DialogInterface.OnClickListener) null).create();
         alertDialogArr[FILTER_OPEN] = alertDialogCreate;
         alertDialogCreate.show();
         Ui.decorateDialog(alertDialogCreate);
@@ -414,6 +415,7 @@ public class DebtsScreen extends MainActivity.BaseScreen {
             final double d = dArr[i];
             String[] strArr2 = strArr;
             TextView textViewTv = Ui.tv(mainActivityActivity, strArr[i] + " (" + Ui.money(mainActivityActivity, d) + ")", 11.0f, Ui.ACCENT, true);
+            Ui.iconText(textViewTv, i == 0 ? "\uf058" : "\uf529", strArr[i] + " (" + Ui.money(mainActivityActivity, d) + ")");
             textViewTv.setGravity(17);
             textViewTv.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 10.0f, 587202559));
             double[] dArr2 = dArr;
@@ -441,7 +443,7 @@ public class DebtsScreen extends MainActivity.BaseScreen {
         field(linearLayoutColumn, "Nota (opcional)", editTextInput2);
         ScrollView scrollView = new ScrollView(mainActivityActivity);
         scrollView.addView(linearLayoutColumn);
-        final AlertDialog alertDialogCreate = Ui.builder(mainActivityActivity).setTitle("Registrar abono").setView(scrollView).setPositiveButton("Abonar", (DialogInterface.OnClickListener) null).setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null).create();
+        final Modal alertDialogCreate = Ui.builder(mainActivityActivity).setTitle("Registrar abono").setView(scrollView).setPositiveButton("Abonar", (DialogInterface.OnClickListener) null).setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null).create();
         alertDialogCreate.setOnShowListener(new DialogInterface.OnShowListener() { // from class: com.unicorniosoftware.uniinvent.DebtsScreen.14
             @Override // android.content.DialogInterface.OnShowListener
             public void onShow(DialogInterface dialogInterface) {
@@ -513,7 +515,7 @@ public class DebtsScreen extends MainActivity.BaseScreen {
         }
         ScrollView scrollView = new ScrollView(mainActivityActivity);
         scrollView.addView(linearLayoutColumn);
-        final AlertDialog alertDialogCreate = Ui.builder(mainActivityActivity).setTitle(z ? "Nueva deuda" : "Editar deuda").setView(scrollView).setPositiveButton("Guardar", (DialogInterface.OnClickListener) null).setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null).create();
+        final Modal alertDialogCreate = Ui.builder(mainActivityActivity).setTitle(z ? "Nueva deuda" : "Editar deuda").setView(scrollView).setPositiveButton("Guardar", (DialogInterface.OnClickListener) null).setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null).create();
         final boolean z2 = z;
         alertDialogCreate.setOnShowListener(new DialogInterface.OnShowListener() { // from class: com.unicorniosoftware.uniinvent.DebtsScreen.15
             @Override // android.content.DialogInterface.OnShowListener
@@ -582,6 +584,7 @@ public class DebtsScreen extends MainActivity.BaseScreen {
         LinearLayout linearLayoutRow = Ui.row(mainActivityActivity);
         for (final Db.Customer customer : listCustomers) {
             TextView textViewTv = Ui.tv(mainActivityActivity, customer.name + (customer.balance > 0.0d ? "  " + Ui.money(mainActivityActivity, customer.balance) : ""), 11.0f, customer.balance > 0.0d ? Ui.AMBER : -1, false);
+            Ui.iconText(textViewTv, "\uf007", customer.name + (customer.balance > 0.0d ? "  " + Ui.money(mainActivityActivity, customer.balance) : ""));
             textViewTv.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 14.0f, 587202559));
             textViewTv.setPadding(Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, 7.0f), Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, 7.0f));
             textViewTv.setClickable(true);
@@ -682,11 +685,11 @@ public class DebtsScreen extends MainActivity.BaseScreen {
         }
         ScrollView scrollView = new ScrollView(mainActivityActivity);
         scrollView.addView(linearLayoutColumn);
-        AlertDialog.Builder negativeButton = Ui.builder(mainActivityActivity).setTitle(z ? "Nuevo cliente" : "Editar cliente").setView(scrollView).setPositiveButton("Guardar", (DialogInterface.OnClickListener) null).setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null);
+        Modal.Builder negativeButton = Ui.builder(mainActivityActivity).setTitle(z ? "Nuevo cliente" : "Editar cliente").setView(scrollView).setPositiveButton("Guardar", (DialogInterface.OnClickListener) null).setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null);
         if (!z) {
             negativeButton.setNeutralButton("Eliminar", (DialogInterface.OnClickListener) null);
         }
-        AlertDialog alertDialogCreate = negativeButton.create();
+        Modal alertDialogCreate = negativeButton.create();
         alertDialogCreate.setOnShowListener(new AnonymousClass19(alertDialogCreate, editTextInput, mainActivityActivity, customer, editTextInput2, editTextInput3, z));
         alertDialogCreate.show();
         Ui.decorateDialog(alertDialogCreate);
@@ -696,13 +699,13 @@ public class DebtsScreen extends MainActivity.BaseScreen {
     class AnonymousClass19 implements DialogInterface.OnShowListener {
         final /* synthetic */ Activity val$a;
         final /* synthetic */ Db.Customer val$cu;
-        final /* synthetic */ AlertDialog val$dialog;
+        final /* synthetic */ Modal val$dialog;
         final /* synthetic */ EditText val$fName;
         final /* synthetic */ EditText val$fNote;
         final /* synthetic */ EditText val$fPhone;
         final /* synthetic */ boolean val$isNew;
 
-        AnonymousClass19(AlertDialog alertDialog, EditText editText, Activity activity, Db.Customer customer, EditText editText2, EditText editText3, boolean z) {
+        AnonymousClass19(Modal alertDialog, EditText editText, Activity activity, Db.Customer customer, EditText editText2, EditText editText3, boolean z) {
             this.val$dialog = alertDialog;
             this.val$fName = editText;
             this.val$a = activity;

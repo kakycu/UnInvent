@@ -23,13 +23,17 @@ Desarrollada por **UnicornioSoftware**. Copyright © 2026 UnicornioSoftware. Tod
 - Muy ligera: menos de 1 MB.
 - Interfaz en español, clara y con tema oscuro.
 - Tus datos se guardan únicamente en tu teléfono; tú decides cuándo exportarlos.
-- Botones y diálogos con iconos de Font Awesome.
+- Botones, pestañas, filtros y ventanas modales con iconos de Font Awesome.
 
-## Novedades de la versión 1.3
+## Novedades de la versión 1.0.3
 
+- Ventanas modales con estilo propio de escritorio: barra de título con icono, botón de cerrar, cuerpo desplazable y pie con acciones. No se cierran al tocar fuera; solo con sus botones.
+- Todos los botones, pestañas, filtros y opciones llevan su icono de Font Awesome (calendario, tienda, deudas, efectivo, fiado, categorías, stock y más).
+- Los importes se muestran siempre con dos decimales.
+- Acuerdo de licencia con texto justificado y versión 1.0.3.
+- El texto "Falta:" aparece en negritas en el cobro de ventas.
 - Nuevo sistema de importación CSV: restaura un respaldo o agrega datos sin duplicar productos.
 - Exportación CSV mejorada para compartir y respaldar tu información.
-- Interfaz renovada: iconos de Font Awesome en botones, pestañas, diálogos y avisos.
 - Hora de las ventas en formato de 12 horas (hh:mm:ss AM/PM).
 - Nombre, paquete y firma propios de UnicornioSoftware.
 
@@ -38,7 +42,7 @@ Desarrollada por **UnicornioSoftware**. Copyright © 2026 UnicornioSoftware. Tod
 ## Detalles técnicos
 
 - Paquete: `com.unicorniosoftware.uniinvent`
-- Versión: 1.3 (versionCode 4)
+- Versión: 1.0.3 (versionCode 103)
 - Android mínimo: 5.0 (API 21)
 - Java, sin dependencias externas de terceros (solo Android SDK)
 - Base de datos SQLite local: `uniinvent.db`
@@ -54,7 +58,7 @@ Desarrollada por **UnicornioSoftware**. Copyright © 2026 UnicornioSoftware. Tod
   - `DashboardScreen`, `InventoryScreen`, `SalesScreen`, `DebtsScreen`, `SettingsScreen`: pantallas.
   - `Db`: base SQLite y lógica de negocio.
   - `Csv`, `CsvImport`: exportar e importar CSV.
-  - `Ui`, `License`: interfaz, iconos, diálogos y acuerdo de licencia.
+  - `Ui`, `Modal`, `License`: interfaz, iconos, ventanas modales y acuerdo de licencia.
 - `app/src/main/assets/fonts/fa-solid-900.ttf`: fuente Font Awesome Free (licencia en `FontAwesome-LICENSE.txt`).
 - `app/src/main/res/`: iconos, tema y colores.
 
