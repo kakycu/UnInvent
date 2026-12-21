@@ -1,0 +1,25 @@
+name: Borrado temporal
+
+on:
+  push:
+    branches: [ tool/wipe-images ]
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Aplicar arreglo
+        run: python3 .github/scripts/wipe_tmp.py
+      - name: Commit y push
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -q .github/scripts/wipe_tmp.py
+          git add -A
+          git commit -m "feat: borrar todos los datos tambien borra las fotos"
+          git push origin HEAD:tool/wipe-images
