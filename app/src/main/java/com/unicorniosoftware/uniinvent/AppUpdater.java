@@ -310,7 +310,7 @@ public final class AppUpdater {
         // icono cloud (texto aproximado)
         TextView iconView = new TextView(activity);
         iconView.setText("\u2601");
-        iconView.setTextSize(14);
+        iconView.setTextSize(18);
         iconView.setTextColor(WIN_ACCENT);
         iconView.setShadowLayer(6, 0, 0, WIN_ACCENT);
         LinearLayout.LayoutParams lpIcon = new LinearLayout.LayoutParams(
@@ -332,7 +332,7 @@ public final class AppUpdater {
         // close button
         TextView closeBtn = new TextView(activity);
         closeBtn.setText("\u2715");
-        closeBtn.setTextSize(11);
+        closeBtn.setTextSize(14);
         closeBtn.setTextColor(0xFFE8E8E8);
         closeBtn.setGravity(Gravity.CENTER);
         closeBtn.setPadding(0, 0, 0, 0);
@@ -529,7 +529,7 @@ public final class AppUpdater {
 
         TextView btnRecheck = new TextView(activity);
         btnRecheck.setText("\u21bb  Comprobar de nuevo");
-        btnRecheck.setTextSize(14f);
+        btnRecheck.setTextSize(17f);
         btnRecheck.setTypeface(null, android.graphics.Typeface.BOLD);
         btnRecheck.setTextColor(0xFF04121A);
         btnRecheck.setGravity(Gravity.CENTER);
@@ -545,7 +545,7 @@ public final class AppUpdater {
 
         TextView btnCloseFooter = new TextView(activity);
         btnCloseFooter.setText("\u2715  Cerrar");
-        btnCloseFooter.setTextSize(14f);
+        btnCloseFooter.setTextSize(17f);
         btnCloseFooter.setTypeface(null, android.graphics.Typeface.BOLD);
         btnCloseFooter.setTextColor(0xFFF1F1F1);
         btnCloseFooter.setGravity(Gravity.CENTER);
