@@ -51,12 +51,13 @@ Desarrollada por **Kaky-Franklyn Ramos Lamadrid**. Copyright © 2026 UnicornioSo
 ## Detalles técnicos
 
 - Paquete: `com.unicorniosoftware.uniinvent`
-- Versión: 1.0.3 (versionCode 103)
+- Versión: 1.0.4 (versionCode 104)
 - Android mínimo: 5.0 (API 21)
 - Java, sin dependencias externas de terceros (solo Android SDK)
-- Base de datos SQLite local: `uniinvent.db` (esquema versión 4)
+- Base de datos SQLite local: `uniinvent.db` (esquema versión 5)
   - Tablas: `products`, `categories`, `sales`, `customers`, `debts`, `debt_payments`
   - Índices: `idx_sales_date`, `idx_debts_customer`, `idx_payments_debt`
+  - `products` incluye `barcode` (código de barras en texto, conserva ceros a la izquierda) y `expiry_date` (vencimiento opcional).
   - Fechas guardadas como texto legible: `date` y `due_date` en `YYYY-MM-DD`; `created_at` en `YYYY-MM-DD HH:MM:SS`. Las versiones anteriores migran sus marcas numéricas al abrir la app.
 - 5 pestañas: Inicio, Inventario, Ventas, Deudas y Ajustes.
 - Datos y ajustes solo en el dispositivo. La app no pide permiso de Internet.

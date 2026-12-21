@@ -3,7 +3,7 @@ ESTRUCTURA DE LA BASE DE DATOS - UnInvent
 
 Motor: SQLite
 Archivo en el dispositivo: uniinvent.db
-Versión del esquema: 4
+Versión del esquema: 5
 Paquete Android: com.unicorniosoftware.uniinvent
 
 La base de datos es local y pertenece a la app (carpeta databases/ de la aplicación).
@@ -19,6 +19,8 @@ cost        REAL NOT NULL DEFAULT 0       Costo unitario
 price       REAL NOT NULL DEFAULT 0       Precio de venta
 stock       REAL NOT NULL DEFAULT 0       Existencias actuales
 min_stock   REAL NOT NULL DEFAULT 0       Stock mínimo (0 = usa el mínimo general)
+barcode     TEXT                          Código de barras (texto; conserva ceros a la izquierda)
+expiry_date TEXT                          Fecha de vencimiento (YYYY-MM-DD, opcional)
 created_at  TEXT NOT NULL DEFAULT ''       Fecha de creación (YYYY-MM-DD HH:MM:SS)
 
 
@@ -55,7 +57,7 @@ profit        REAL NOT NULL               Ganancia de la línea (total - qty * u
 date          TEXT NOT NULL               Fecha de la venta (YYYY-MM-DD)
 created_at    TEXT NOT NULL DEFAULT ''     Fecha y hora de la venta (YYYY-MM-DD HH:MM:SS). La exportación CSV la guarda en la columna Hora.
 group_id      INTEGER NOT NULL DEFAULT 0  Grupo de venta (una venta con varios productos)
-payment       TEXT NOT NULL DEFAULT 'efectivo'  Forma de pago: efectivo o fiado
+payment       TEXT NOT NULL DEFAULT 'efectivo'  Forma de pago: efectivo, transferencia, cheque, pago en línea o fiado
 
 
 TABLA: debts (deudas)
@@ -92,7 +94,7 @@ idx_payments_debt     ON debt_payments(debt_id)
 
 DDL COMPLETO (para crear una base desde cero)
 ---------------------------------------------
-CREATE TABLE products (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,category TEXT,cost REAL NOT NULL DEFAULT 0,price REAL NOT NULL DEFAULT 0,stock REAL NOT NULL DEFAULT 0,min_stock REAL NOT NULL DEFAULT 0,created_at TEXT NOT NULL DEFAULT '');
+CREATE TABLE products (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,category TEXT,cost REAL NOT NULL DEFAULT 0,price REAL NOT NULL DEFAULT 0,stock REAL NOT NULL DEFAULT 0,min_stock REAL NOT NULL DEFAULT 0,barcode TEXT,expiry_date TEXT,created_at TEXT NOT NULL DEFAULT '');
 CREATE TABLE sales (id INTEGER PRIMARY KEY AUTOINCREMENT,product_id INTEGER,product_name TEXT,qty REAL NOT NULL,unit_price REAL NOT NULL,unit_cost REAL NOT NULL,total REAL NOT NULL,profit REAL NOT NULL,date TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT '',group_id INTEGER NOT NULL DEFAULT 0,payment TEXT NOT NULL DEFAULT 'efectivo');
 CREATE INDEX idx_sales_date ON sales(date);
 CREATE TABLE categories (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,cost REAL NOT NULL DEFAULT 0,price REAL NOT NULL DEFAULT 0,created_at TEXT NOT NULL DEFAULT '');
@@ -104,6 +106,7 @@ CREATE INDEX idx_payments_debt ON debt_payments(debt_id);
 
 Nota: en onCreate la app ejecuta además "CREATE TABLE IF NOT EXISTS" y "CREATE INDEX IF NOT EXISTS".
 La versión 4 migra los created_at numéricos (milisegundos) a texto "YYYY-MM-DD HH:MM:SS".
+La versión 5 agrega las columnas barcode (código de barras) y expiry_date (vencimiento) a products.
 
 
 PREFERENCIAS (SharedPreferences "config")
@@ -122,9 +125,11 @@ wa_message      Plantilla del mensaje para WhatsApp
 
 ARCHIVOS DE EJEMPLO
 -------------------
-datos_ejemplo.csv    Respaldo CSV compatible con Ajustes > Importar CSV.
-                     150 productos, 30 categorías, 30 clientes, 250 ventas con horas
-                     distintas y 75 deudas de todos los tipos. La sección de ventas
-                     incluye la columna Hora (HH:MM:SS) al final.
-univent_demo.db      Base SQLite de demostración con el esquema anterior y los mismos datos.
+datos_ejemplo.csv    Respaldo CSV compatible con Ajustes > Importar CSV y con la exportación CSV.
+                     Columnas de productos: Producto,Categoría,Código,Costo,Precio,Stock,Mínimo.
+                     150 productos con código de barras, 30 categorías, 30 clientes,
+                     250 ventas con horas distintas y 75 deudas de todos los tipos.
+                     La sección de ventas incluye la columna Hora (HH:MM:SS) al final.
+univent_demo.db      Base SQLite de demostración con el esquema actual (versión 5),
+                     que incluye barcode y expiry_date en products, y los mismos datos.
                      Se puede abrir con cualquier visor SQLite.

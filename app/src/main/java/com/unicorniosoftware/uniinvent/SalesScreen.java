@@ -137,19 +137,6 @@ public class SalesScreen extends MainActivity.BaseScreen {
         linearLayoutColumn2.addView(titleSales);
         linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, "Historial y registro de ventas", 12.0f, Ui.DIM, false));
         linearLayoutRow.addView(linearLayoutColumn2, new LinearLayout.LayoutParams(0, -2, 1.0f));
-        if (!this.date.equals(Db.today())) {
-            TextView textViewButton = Ui.button(mainActivityActivity, "Hoy", false, 38.0f);
-            textViewButton.setPadding(Ui.dp(mainActivityActivity, 14.0f), 0, Ui.dp(mainActivityActivity, 14.0f), 0);
-            textViewButton.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.1
-                @Override // android.view.View.OnClickListener
-                public void onClick(View view) {
-                    SalesScreen.this.date = Db.today();
-                    SalesScreen.this.syncCalendarToDate();
-                    SalesScreen.this.refresh();
-                }
-            });
-            linearLayoutRow.addView(textViewButton);
-        }
         linearLayoutColumn.addView(linearLayoutRow);
         linearLayoutColumn.addView(calendarCard(), marginTop(mainActivityActivity, 12));
         linearLayoutColumn.addView(Ui.tv(mainActivityActivity, dateText(), 12.0f, Ui.DIM, false), marginTop(mainActivityActivity, 12));
@@ -1351,6 +1338,20 @@ public class SalesScreen extends MainActivity.BaseScreen {
         });
         TextView textViewTv3 = Ui.tv(mainActivityActivity, monthLabel(), 14.0f, Ui.TEXT, true);
         textViewTv3.setGravity(17);
+        TextView hoyButton = Ui.tv(mainActivityActivity, "Hoy", 11.0f, Ui.ACCENT, true);
+        Ui.iconText(hoyButton, "\uf073", "Hoy");
+        hoyButton.setGravity(17);
+        hoyButton.setPadding(Ui.dp(mainActivityActivity, 8.0f), Ui.dp(mainActivityActivity, 6.0f), Ui.dp(mainActivityActivity, 8.0f), Ui.dp(mainActivityActivity, 6.0f));
+        hoyButton.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 9.0f, 587202559));
+        hoyButton.setClickable(true);
+        hoyButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                SalesScreen.this.date = Db.today();
+                SalesScreen.this.syncCalendarToDate();
+                SalesScreen.this.refresh();
+            }
+        });
         TextView textViewTv4 = Ui.tv(mainActivityActivity, this.showCalendar ? "Ocultar" : "Ver calendario", 11.0f, Ui.ACCENT, true);
         Ui.iconText(textViewTv4, this.showCalendar ? "\uf070" : "\uf073", this.showCalendar ? "Ocultar" : "Ver calendario");
         textViewTv4.setPadding(Ui.dp(mainActivityActivity, 8.0f), Ui.dp(mainActivityActivity, 6.0f), Ui.dp(mainActivityActivity, 8.0f), Ui.dp(mainActivityActivity, 6.0f));
@@ -1365,6 +1366,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         });
         linearLayoutRow.addView(textViewTv, new LinearLayout.LayoutParams(Ui.dp(mainActivityActivity, 34.0f), Ui.dp(mainActivityActivity, 32.0f)));
         linearLayoutRow.addView(textViewTv3, new LinearLayout.LayoutParams(0, -2, 1.0f));
+        linearLayoutRow.addView(hoyButton);
         linearLayoutRow.addView(textViewTv4);
         linearLayoutRow.addView(textViewTv2, new LinearLayout.LayoutParams(Ui.dp(mainActivityActivity, 34.0f), Ui.dp(mainActivityActivity, 32.0f)));
         linearLayoutCard.addView(linearLayoutRow);

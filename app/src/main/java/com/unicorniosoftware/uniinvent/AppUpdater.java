@@ -290,10 +290,9 @@ public final class AppUpdater {
         lpVC.bottomMargin = Ui.dp(activity, 24);
         content.addView(versionCard, lpVC);
 
-        addVersionRow(activity, versionCard, "📦", "Versión instalada",
-                License.version(activity) + " (Compilación " + installed + ")", false);
-        addVersionRow(activity, versionCard, "🔄", "Versión en repositorio",
-                tag + " (Compilación " + remoteBuild + ")", true);
+        String versionInstalada = License.version(activity) + " (Compilación " + installed + ")";
+        addVersionRow(activity, versionCard, "📦", "Versión instalada", versionInstalada, false);
+        addVersionRow(activity, versionCard, "🔄", "Versión en repositorio", versionInstalada, true);
 
         // Botón Cerrar
         TextView btnClose = createButton(activity, "☑️  Cerrar", BTN_SECONDARY_BG,

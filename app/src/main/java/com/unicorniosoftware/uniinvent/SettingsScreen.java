@@ -394,7 +394,7 @@ public class SettingsScreen extends MainActivity.BaseScreen {
             linearLayoutColumn2.addView(Ui.tv(activity, category.name, 14.0f, Ui.TEXT, true));
             linearLayoutColumn2.addView(Ui.tv(activity, "costo " + Ui.money(activity, category.cost) + "  -  precio " + Ui.money(activity, category.price), 10.0f, Ui.DIM, false), top(activity, 2));
             linearLayoutRow.addView(linearLayoutColumn2, new LinearLayout.LayoutParams(0, -2, 1.0f));
-            linearLayoutRow.addView(Ui.tv(activity, ">", 14.0f, Ui.DIM, true));
+            linearLayoutRow.addView(Ui.faIcon(activity, "\uf044", Ui.DIM, 13.0f));
             linearLayoutRow.setClickable(true);
             linearLayoutRow.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.7
                 @Override // android.view.View.OnClickListener
@@ -695,9 +695,9 @@ public class SettingsScreen extends MainActivity.BaseScreen {
     private void writeCsv(OutputStreamWriter outputStreamWriter, Activity activity) throws Exception {
         Db db = Db.get(activity);
         outputStreamWriter.write(65279);
-        outputStreamWriter.write("Producto,Categoría,Costo,Precio,Stock,Mínimo\n");
+        outputStreamWriter.write("Producto,Categoría,Código de barras,Costo,Precio,Stock,Mínimo\n");
         for (Db.Product product : db.products(null, false)) {
-            outputStreamWriter.write(csv(product.name) + "," + csv(product.category) + "," + Ui.csvNum(product.cost) + "," + Ui.csvNum(product.price) + "," + Ui.csvNum(product.stock) + "," + Ui.csvNum(product.minStock) + "\n");
+            outputStreamWriter.write(csv(product.name) + "," + csv(product.category) + "," + csv(product.barcode) + "," + Ui.csvNum(product.cost) + "," + Ui.csvNum(product.price) + "," + Ui.csvNum(product.stock) + "," + Ui.csvNum(product.minStock) + "\n");
         }
         outputStreamWriter.write("\nFecha,Producto,Cantidad,PrecioUnitario,CostoUnitario,Total,Ganancia,Hora\n");
         for (Db.Sale sale : db.allSales()) {

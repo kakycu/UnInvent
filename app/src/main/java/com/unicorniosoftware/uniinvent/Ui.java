@@ -89,10 +89,43 @@ public final class Ui {
         if (s.equals("no") || s.equals("no.")) {
             return "\uf00d";
         }
+        if (s.equals("sistema")) {
+            return "\uf108";
+        }
+        if (s.equals("claro")) {
+            return "\uf185";
+        }
+        if (s.equals("oscuro")) {
+            return "\uf186";
+        }
+        if (s.equals("todo")) {
+            return "\uf058";
+        }
+        if (s.equals("mitad")) {
+            return "\uf1ec";
+        }
+        if (s.contains("efectivo")) {
+            return "\uf155";
+        }
+        if (s.contains("transferencia")) {
+            return "\uf362";
+        }
+        if (s.contains("cheque")) {
+            return "\uf53c";
+        }
+        if (s.contains("pago en linea") || s.contains("pago en línea") || s.equals("pago")) {
+            return "\uf09d";
+        }
+        if (s.contains("reporte")) {
+            return "\uf201";
+        }
+        if (s.contains("margen")) {
+            return "\uf295";
+        }
         if (s.contains("escanea") || s.contains("escanear") || s.contains("scan") || s.contains("barcode") || s.contains("codigo de barras") || s.contains("código de barras")) {
             return "\uf02a";
         }
-        if (s.contains("cerrar")) {
+        if (s.contains("cerrar aplicación") || s.contains("cerrar aplicacion") || s.contains("cerrar app")) {
             return "\uf011";
         }
         if (s.contains("descargar") || s.contains("download")) {
@@ -136,6 +169,27 @@ public final class Ui {
         }
         if (s.contains("enviar") || s.contains("whatsapp")) {
             return "\uf1d8";
+        }
+        if (s.contains("compartir")) {
+            return "\uf1e0";
+        }
+        if (s.contains("teléfono") || s.contains("telefono")) {
+            return "\uf095";
+        }
+        if (s.contains("correo") || s.contains("email")) {
+            return "\uf0e0";
+        }
+        if (s.contains("dirección") || s.contains("direccion")) {
+            return "\uf3c5";
+        }
+        if (s.contains("nota")) {
+            return "\uf249";
+        }
+        if (s.contains("ejemplo")) {
+            return "\uf0c3";
+        }
+        if (s.contains("saldo") || s.contains("pagar")) {
+            return "\uf0d6";
         }
         if (s.contains("vaciar")) {
             return "\uf51a";
@@ -200,7 +254,7 @@ public final class Ui {
         if (s.contains("ajuste")) {
             return "\uf013";
         }
-        return "\uf054";
+        return "\uf0da";
     }
 
     public static String titleGlyph(String str) {
@@ -241,8 +295,23 @@ public final class Ui {
         if (s.contains("borrar")) {
             return "\uf2ed";
         }
+        if (s.contains("pago")) {
+            return "\uf0d6";
+        }
+        if (s.contains("reporte")) {
+            return "\uf201";
+        }
+        if (s.contains("margen")) {
+            return "\uf295";
+        }
+        if (s.contains("ejemplo")) {
+            return "\uf0c3";
+        }
+        if (s.contains("todo actualizado")) {
+            return "\uf058";
+        }
         String glyph = faGlyphFor(str);
-        return "\uf054".equals(glyph) ? "\uf466" : glyph;
+        return "\uf0da".equals(glyph) ? "\uf466" : glyph;
     }
 
     public static CharSequence boldPrefix(String prefix, String rest) {
@@ -522,12 +591,34 @@ public final class Ui {
             }
         } catch (Exception ignored) {
         }
-        new DatePickerDialog(activity, new DatePickerDialog.OnDateSetListener() {
+        final DatePickerDialog dialog = new DatePickerDialog(activity, new DatePickerDialog.OnDateSetListener() {
             @Override
             public void onDateSet(android.widget.DatePicker datePicker, int year, int month, int dayOfMonth) {
                 editText.setText(String.format(Locale.US, "%04d-%02d-%02d", year, month + 1, dayOfMonth));
             }
-        }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)).show();
+        }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH));
+        dialog.setButton(DialogInterface.BUTTON_NEUTRAL, "Hoy", new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialogInterface, int i) {
+            }
+        });
+        dialog.setOnShowListener(new DialogInterface.OnShowListener() {
+            @Override
+            public void onShow(DialogInterface dialogInterface) {
+                Button todayButton = dialog.getButton(DialogInterface.BUTTON_NEUTRAL);
+                if (todayButton != null) {
+                    todayButton.setOnClickListener(new View.OnClickListener() {
+                        @Override
+                        public void onClick(View view) {
+                            Calendar today = Calendar.getInstance();
+                            dialog.getDatePicker().updateDate(today.get(Calendar.YEAR),
+                                    today.get(Calendar.MONTH), today.get(Calendar.DAY_OF_MONTH));
+                        }
+                    });
+                }
+            }
+        });
+        dialog.show();
     }
 
     public static EditText number(Context context, String str, String str2) {

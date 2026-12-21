@@ -212,7 +212,7 @@ final class AboutDialog {
         devRow.addView(devLine, new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         final TextView devArrow = new TextView(activity);
-        devArrow.setText("\uf054");
+        devArrow.setText("\uf0e0");
         devArrow.setTypeface(Ui.fa(activity));
         devArrow.setTextSize(11f);
         devArrow.setTextColor(blue);

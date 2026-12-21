@@ -11,6 +11,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
+import android.view.WindowManager;
 import android.widget.AbsListView;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
@@ -49,7 +50,8 @@ public class MainActivity extends Activity {
         Window window = getWindow();
         window.setStatusBarColor(Ui.BG);
         window.setNavigationBarColor(Ui.BG);
-        window.setSoftInputMode(3);
+        window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
+                | WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
         this.dashboard = new DashboardScreen(this);
         this.inventory = new InventoryScreen(this);
         this.sales = new SalesScreen(this);

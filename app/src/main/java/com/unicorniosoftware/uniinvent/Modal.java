@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
+import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
@@ -13,6 +14,7 @@ import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 import android.view.Window;
 import android.view.WindowManager;
 import android.widget.Button;
@@ -48,6 +50,8 @@ public class Modal extends Dialog {
 
     private final Builder config;
     private final Button[] buttons = new Button[3];
+    private BoundedScrollView bodyScroll;
+    private View windowBox;
 
     private Modal(Context context, Builder builder) {
         super(context);
@@ -75,6 +79,31 @@ public class Modal extends Dialog {
             window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
             window.setAttributes(lp);
             window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+            final View decor = window.getDecorView();
+            decor.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
+                @Override
+                public void onGlobalLayout() {
+                    fitBodyToVisibleArea(decor);
+                }
+            });
+        }
+    }
+
+    private void fitBodyToVisibleArea(View decor) {
+        if (this.bodyScroll == null || this.windowBox == null) {
+            return;
+        }
+        Rect visible = new Rect();
+        decor.getWindowVisibleDisplayFrame(visible);
+        int available = visible.height();
+        if (available <= 0) {
+            return;
+        }
+        int chrome = this.windowBox.getHeight() - this.bodyScroll.getHeight();
+        int rootPadding = dp(20.0f) * 2;
+        int max = Math.max(dp(120.0f), available - rootPadding - chrome);
+        if (max != this.bodyScroll.getMaxHeight()) {
+            this.bodyScroll.setMaxHeight(max);
         }
     }
 
@@ -114,6 +143,7 @@ public class Modal extends Dialog {
         windowBg.setStroke(dp(1.0f), BORDER);
         windowBox.setBackground(windowBg);
         windowBox.setClipToOutline(true);
+        this.windowBox = windowBox;
         root.addView(windowBox, new FrameLayout.LayoutParams(-1, -2));
 
         // Barra de título
@@ -227,6 +257,15 @@ public class Modal extends Dialog {
         list.setOrientation(LinearLayout.VERTICAL);
         list.setPadding(0, dp(6.0f), 0, dp(6.0f));
         final String[] items = this.config.items;
+        String fallbackGlyph = "\uf0da";
+        String titleLower = this.config.title == null ? "" : this.config.title.toLowerCase(java.util.Locale.US);
+        if (titleLower.contains("cliente")) {
+            fallbackGlyph = "\uf007";
+        } else if (titleLower.contains("categor")) {
+            fallbackGlyph = "\uf02c";
+        } else if (titleLower.contains("pago")) {
+            fallbackGlyph = "\uf0d6";
+        }
         for (int i = 0; i < items.length; i++) {
             if (i > 0) {
                 View line = divider(context);
@@ -244,7 +283,8 @@ public class Modal extends Dialog {
             row.setClickable(true);
 
             TextView icon = new TextView(context);
-            icon.setText(Ui.faGlyphFor(items[i]));
+            String itemGlyph = Ui.faGlyphFor(items[i]);
+            icon.setText("\uf0da".equals(itemGlyph) ? fallbackGlyph : itemGlyph);
             icon.setTypeface(Ui.fa(context));
             icon.setTextColor(ITEM_ICON);
             icon.setTextSize(2, 13.0f);
@@ -258,15 +298,6 @@ public class Modal extends Dialog {
             label.setTextSize(2, 14.0f);
             label.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
             row.addView(label, new LinearLayout.LayoutParams(0, -2, 1.0f));
-
-            TextView chevron = new TextView(context);
-            chevron.setText("\uf054");
-            chevron.setTypeface(Ui.fa(context));
-            chevron.setTextColor(0xFF6B6B85);
-            chevron.setTextSize(2, 11.0f);
-            chevron.setGravity(Gravity.CENTER);
-            chevron.setIncludeFontPadding(false);
-            row.addView(chevron, new LinearLayout.LayoutParams(-2, -2));
 
             row.setOnClickListener(new View.OnClickListener() {
                 @Override
@@ -288,6 +319,7 @@ public class Modal extends Dialog {
         scroll.setFillViewport(false);
         scroll.setClipToPadding(false);
         scroll.setPadding(0, 0, 0, dp(12.0f));
+        this.bodyScroll = scroll;
         ViewGroup parent = (ViewGroup) content.getParent();
         if (parent != null) {
             parent.removeView(content);
@@ -307,11 +339,20 @@ public class Modal extends Dialog {
     }
 
     private static class BoundedScrollView extends ScrollView {
-        private final int maxHeight;
+        private int maxHeight;
 
         BoundedScrollView(Context context, int maxHeight) {
             super(context);
             this.maxHeight = maxHeight;
+        }
+
+        int getMaxHeight() {
+            return this.maxHeight;
+        }
+
+        void setMaxHeight(int maxHeight) {
+            this.maxHeight = Math.max(1, maxHeight);
+            requestLayout();
         }
 
         @Override
