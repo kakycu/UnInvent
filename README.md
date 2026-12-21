@@ -36,12 +36,12 @@ Desarrollada por **Kaky-Franklyn Ramos Lamadrid**. Copyright © 2026 UnicornioSo
 - El modal de crear/editar producto se puede desplazar y se ajusta al espacio visible cuando aparece el teclado en Android.
 - Iconos acordes a cada acción en toda la interfaz: se reemplazaron los «>» genéricos por iconos de editar, correo, calendario y otros según el botón o la opción.
 - La exportación e importación CSV incluye la columna «Código de barras» de los productos y conserva los ceros a la izquierda. La sección de ventas usa la cabecera correcta `Fecha,Producto,Cantidad,PrecioUnitario,CostoUnitario,Total,Ganancia,Hora`.
-- Datos de ejemplo actualizados: 150 productos con códigos de barras únicos, `univent_demo.db` con esquema versión 6 (incluye `barcode` y `expiry_date` en `products`, y los ajustes de venta en `sales`) y `estructura_bd.txt` al día.
+- Datos de ejemplo actualizados: 150 productos con códigos de barras únicos, `univent_demo.db` con esquema versión 7 (incluye `barcode` y `expiry_date` en `products`, y los ajustes de venta en `sales`) y `estructura_bd.txt` al día.
 - Recibo de venta en PDF rediseñado como ticket térmico: incluye dirección, teléfono, correo y WhatsApp del negocio, desglose con Cant, Producto, P. Unit y Total, subtotal y ajustes del cobro, código de barras Code 128 del folio y QR de WhatsApp. En ventas fiadas muestra cliente, estado, saldo pendiente y vencimiento.
 - En el cobro de ventas se pueden aplicar descuento, impuesto (%), propina y redondeo al entero; el total a cobrar, el cambio, la deuda fiada y la ganancia se actualizan en vivo y se guardan con la venta. El recibo y el detalle del historial muestran el desglose.
 - Botón «Reimprimir» en cada venta del historial, además de «Reimprimir / guardar PDF» y envío directo por WhatsApp o correo desde el detalle de la venta.
 - Selector de formato del recibo PDF: un recibo por página, copia cliente + copia negocio (dos por página) o dos recibos iguales por página.
-- Las bases de datos existentes se migran automáticamente al esquema versión 6 al abrir la app, conservando todas las ventas anteriores.
+- Las bases de datos existentes se migran automáticamente al esquema versión 7 al abrir la app, conservando todas las ventas anteriores.
 
 ## Novedades de la versión 1.0.3
 
@@ -71,7 +71,7 @@ Desarrollada por **Kaky-Franklyn Ramos Lamadrid**. Copyright © 2026 UnicornioSo
 - Versión: 1.0.4 (versionCode 104)
 - Android mínimo: 5.0 (API 21)
 - Java; usa AndroidX Core 1.13.1 y ZXing Android Embedded 4.3.0 (escáner de códigos de barras) mediante Gradle.
-- Base de datos SQLite local: `uniinvent.db` (esquema versión 6)
+- Base de datos SQLite local: `uniinvent.db` (esquema versión 7)
   - Tablas: `products`, `categories`, `sales`, `customers`, `debts`, `debt_payments`
   - Índices: `idx_sales_date`, `idx_debts_customer`, `idx_payments_debt`
   - `products` incluye `barcode` (código de barras en texto, conserva ceros a la izquierda) y `expiry_date` (vencimiento opcional).
@@ -95,9 +95,9 @@ Desarrollada por **Kaky-Franklyn Ramos Lamadrid**. Copyright © 2026 UnicornioSo
 - `app/src/main/assets/fonts/fa-solid-900.ttf`: fuente Font Awesome Free (licencia en `FontAwesome-LICENSE.txt`).
 - `app/src/main/res/`: iconos, tema, colores y rutas del `FileProvider` para compartir recibos PDF.
 - `.github/workflows/android-build.yml`: compilación automática del APK en GitHub Actions.
-- `estructura_bd.txt`: estructura de la base de datos SQLite (tablas, columnas, índices y DDL, esquema versión 6).
+- `estructura_bd.txt`: estructura de la base de datos SQLite (tablas, columnas, índices y DDL, esquema versión 7).
 - `datos_ejemplo.csv`: datos de ejemplo compatibles con Ajustes > Importar CSV y con la exportación CSV (150 productos de impresión, ropa, calzado y aseo con código de barras; 30 categorías; 30 clientes; 250 ventas con horas distintas y 75 deudas de todos los tipos). También se incluye en los assets de la app para el botón «Crear Datos de Ejemplo».
-- `univent_demo.db`: base SQLite de demostración con esos mismos datos y el esquema actual (versión 6, con `barcode` y `expiry_date` en `products` y los ajustes de venta en `sales`).
+- `univent_demo.db`: base SQLite de demostración con esos mismos datos y el esquema actual (versión 7, con `barcode` y `expiry_date` en `products` y los ajustes de venta en `sales`).
 
 ## Control de versiones y compilación automática
 

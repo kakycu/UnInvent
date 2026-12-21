@@ -128,7 +128,16 @@ public final class CsvImport {
         Db.Customer customer = new Db.Customer();
         customer.name = strTrim;
         customer.phone = strArr.length > 1 ? strArr[1].trim() : "";
-        customer.note = strArr.length > 2 ? strArr[2].trim() : "";
+        if (strArr.length >= 5) {
+            customer.address = strArr[2].trim();
+            customer.whatsapp = strArr[3].trim();
+            customer.note = strArr[4].trim();
+        } else if (strArr.length == 4) {
+            customer.address = strArr[2].trim();
+            customer.note = strArr[3].trim();
+        } else {
+            customer.note = strArr.length > 2 ? strArr[2].trim() : "";
+        }
         return customer;
     }
 

@@ -22,7 +22,7 @@ import java.util.Map;
 /* JADX INFO: loaded from: classes.dex */
 public class Db extends SQLiteOpenHelper {
     private static final String CREATE_CATEGORIES = "CREATE TABLE IF NOT EXISTS categories (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,cost REAL NOT NULL DEFAULT 0,price REAL NOT NULL DEFAULT 0,created_at TEXT NOT NULL DEFAULT '')";
-    private static final String CREATE_CUSTOMERS = "CREATE TABLE IF NOT EXISTS customers (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,phone TEXT,note TEXT,created_at TEXT NOT NULL DEFAULT '')";
+    private static final String CREATE_CUSTOMERS = "CREATE TABLE IF NOT EXISTS customers (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,phone TEXT,address TEXT,whatsapp TEXT,note TEXT,created_at TEXT NOT NULL DEFAULT '')";
     private static final String CREATE_DEBTS = "CREATE TABLE IF NOT EXISTS debts (id INTEGER PRIMARY KEY AUTOINCREMENT,customer_id INTEGER NOT NULL DEFAULT 0,customer_name TEXT NOT NULL,group_id INTEGER NOT NULL DEFAULT 0,date TEXT NOT NULL,due_date TEXT,amount REAL NOT NULL DEFAULT 0,note TEXT,created_at TEXT NOT NULL DEFAULT '')";
     private static final String CREATE_DEBT_PAYMENTS = "CREATE TABLE IF NOT EXISTS debt_payments (id INTEGER PRIMARY KEY AUTOINCREMENT,debt_id INTEGER NOT NULL,amount REAL NOT NULL DEFAULT 0,date TEXT NOT NULL,note TEXT,created_at TEXT NOT NULL DEFAULT '')";
     private static final String CREATE_PRODUCTS = "CREATE TABLE IF NOT EXISTS products (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,category TEXT,cost REAL NOT NULL DEFAULT 0,price REAL NOT NULL DEFAULT 0,stock REAL NOT NULL DEFAULT 0,min_stock REAL NOT NULL DEFAULT 0,barcode TEXT,expiry_date TEXT,created_at TEXT NOT NULL DEFAULT '')";
@@ -30,7 +30,7 @@ public class Db extends SQLiteOpenHelper {
     private static final String DEBT_SELECT = "SELECT d.id, d.customer_id, d.customer_name, d.group_id, d.date, IFNULL(d.due_date,''), d.amount, IFNULL((SELECT SUM(p.amount) FROM debt_payments p WHERE p.debt_id=d.id),0) AS paid, IFNULL(d.note,'') FROM debts d ";
     private static final String NAME = "uniinvent.db";
     public static final String DEFAULT_WA_MESSAGE = "¡Hola!\n\nSomos {negocio}.\nDirección: {direccion}\nTeléfono: {telefono}\nCorreo: {correo}\nWhatsApp: {whatsapp}\n\n¡Gracias por tu preferencia!";
-    private static final int VERSION = 6;
+    private static final int VERSION = 7;
     private static Db instance;
     private final SharedPreferences prefs;
 
@@ -47,6 +47,8 @@ public class Db extends SQLiteOpenHelper {
         public int openDebts;
         public String name = "";
         public String phone = "";
+        public String address = "";
+        public String whatsapp = "";
         public String note = "";
     }
 
@@ -150,6 +152,10 @@ public class Db extends SQLiteOpenHelper {
             try { sQLiteDatabase.execSQL("ALTER TABLE sales ADD COLUMN tax REAL NOT NULL DEFAULT 0"); } catch (Exception ignored) {}
             try { sQLiteDatabase.execSQL("ALTER TABLE sales ADD COLUMN tip REAL NOT NULL DEFAULT 0"); } catch (Exception ignored) {}
             try { sQLiteDatabase.execSQL("ALTER TABLE sales ADD COLUMN rounding REAL NOT NULL DEFAULT 0"); } catch (Exception ignored) {}
+        }
+        if (i < 7) {
+            try { sQLiteDatabase.execSQL("ALTER TABLE customers ADD COLUMN address TEXT"); } catch (Exception ignored) {}
+            try { sQLiteDatabase.execSQL("ALTER TABLE customers ADD COLUMN whatsapp TEXT"); } catch (Exception ignored) {}
         }
     }
 
@@ -1101,16 +1107,18 @@ public class Db extends SQLiteOpenHelper {
 
     public List<Customer> customers() {
         ArrayList arrayList = new ArrayList();
-        Cursor cursorRawQuery = getReadableDatabase().rawQuery("SELECT c.id, c.name, IFNULL(c.phone,''), IFNULL(c.note,''), IFNULL((SELECT SUM(d.amount) FROM debts d WHERE d.customer_id=c.id),0), IFNULL((SELECT SUM(p.amount) FROM debt_payments p JOIN debts d2 ON d2.id=p.debt_id WHERE d2.customer_id=c.id),0), (SELECT COUNT(*) FROM debts d3 WHERE d3.customer_id=c.id AND d3.amount > IFNULL((SELECT SUM(p2.amount) FROM debt_payments p2 WHERE p2.debt_id=d3.id),0)) FROM customers c ORDER BY c.name COLLATE NOCASE ASC", null);
+        Cursor cursorRawQuery = getReadableDatabase().rawQuery("SELECT c.id, c.name, IFNULL(c.phone,''), IFNULL(c.address,''), IFNULL(c.whatsapp,''), IFNULL(c.note,''), IFNULL((SELECT SUM(d.amount) FROM debts d WHERE d.customer_id=c.id),0), IFNULL((SELECT SUM(p.amount) FROM debt_payments p JOIN debts d2 ON d2.id=p.debt_id WHERE d2.customer_id=c.id),0), (SELECT COUNT(*) FROM debts d3 WHERE d3.customer_id=c.id AND d3.amount > IFNULL((SELECT SUM(p2.amount) FROM debt_payments p2 WHERE p2.debt_id=d3.id),0)) FROM customers c ORDER BY c.name COLLATE NOCASE ASC", null);
         while (cursorRawQuery.moveToNext()) {
             try {
                 Customer customer = new Customer();
                 customer.id = cursorRawQuery.getLong(0);
                 customer.name = cursorRawQuery.getString(1);
                 customer.phone = cursorRawQuery.getString(2);
-                customer.note = cursorRawQuery.getString(3);
-                customer.balance = round2(cursorRawQuery.getDouble(4) - cursorRawQuery.getDouble(5));
-                customer.openDebts = cursorRawQuery.getInt(6);
+                customer.address = cursorRawQuery.getString(3);
+                customer.whatsapp = cursorRawQuery.getString(4);
+                customer.note = cursorRawQuery.getString(5);
+                customer.balance = round2(cursorRawQuery.getDouble(6) - cursorRawQuery.getDouble(7));
+                customer.openDebts = cursorRawQuery.getInt(8);
                 arrayList.add(customer);
             } catch (Throwable th) {
                 cursorRawQuery.close();
@@ -1122,14 +1130,16 @@ public class Db extends SQLiteOpenHelper {
     }
 
     public Customer customer(long j) {
-        Cursor cursorRawQuery = getReadableDatabase().rawQuery("SELECT id, name, IFNULL(phone,''), IFNULL(note,'') FROM customers WHERE id=?", new String[]{String.valueOf(j)});
+        Cursor cursorRawQuery = getReadableDatabase().rawQuery("SELECT id, name, IFNULL(phone,''), IFNULL(address,''), IFNULL(whatsapp,''), IFNULL(note,'') FROM customers WHERE id=?", new String[]{String.valueOf(j)});
         try {
             if (cursorRawQuery.moveToFirst()) {
                 Customer customer = new Customer();
                 customer.id = cursorRawQuery.getLong(0);
                 customer.name = cursorRawQuery.getString(1);
                 customer.phone = cursorRawQuery.getString(2);
-                customer.note = cursorRawQuery.getString(3);
+                customer.address = cursorRawQuery.getString(3);
+                customer.whatsapp = cursorRawQuery.getString(4);
+                customer.note = cursorRawQuery.getString(5);
                 return customer;
             }
             return null;
@@ -1166,6 +1176,8 @@ public class Db extends SQLiteOpenHelper {
             ContentValues contentValues = new ContentValues();
             contentValues.put("name", strTrim);
             contentValues.put("phone", "");
+            contentValues.put("address", "");
+            contentValues.put("whatsapp", "");
             contentValues.put("note", "");
             contentValues.put("created_at", nowText());
             return sQLiteDatabase.insert("customers", null, contentValues);
@@ -1187,6 +1199,8 @@ public class Db extends SQLiteOpenHelper {
         ContentValues contentValues = new ContentValues();
         contentValues.put("name", strTrim);
         contentValues.put("phone", customer.phone == null ? "" : customer.phone.trim());
+        contentValues.put("address", customer.address == null ? "" : customer.address.trim());
+        contentValues.put("whatsapp", customer.whatsapp == null ? "" : customer.whatsapp.trim());
         contentValues.put("note", customer.note != null ? customer.note.trim() : "");
         contentValues.put("created_at", nowText());
         return getWritableDatabase().insert("customers", null, contentValues);
@@ -1204,6 +1218,8 @@ public class Db extends SQLiteOpenHelper {
         ContentValues contentValues = new ContentValues();
         contentValues.put("name", strTrim);
         contentValues.put("phone", customer.phone == null ? "" : customer.phone.trim());
+        contentValues.put("address", customer.address == null ? "" : customer.address.trim());
+        contentValues.put("whatsapp", customer.whatsapp == null ? "" : customer.whatsapp.trim());
         contentValues.put("note", customer.note != null ? customer.note.trim() : "");
         SQLiteDatabase writableDatabase = getWritableDatabase();
         int iUpdate = writableDatabase.update("customers", contentValues, "id=?", new String[]{String.valueOf(customer.id)});

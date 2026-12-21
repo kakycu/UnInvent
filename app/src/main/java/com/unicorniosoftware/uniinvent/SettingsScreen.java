@@ -703,9 +703,9 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         for (Db.Sale sale : db.allSales()) {
             outputStreamWriter.write(sale.date + "," + csv(sale.productName) + "," + Ui.csvNum(sale.qty) + "," + Ui.csvNum(sale.unitPrice) + "," + Ui.csvNum(sale.unitCost) + "," + Ui.csvNum(sale.total) + "," + Ui.csvNum(sale.profit) + "," + timeOf(sale.createdAt) + "\n");
         }
-        outputStreamWriter.write("\nCliente,Teléfono,Nota\n");
+        outputStreamWriter.write("\nCliente,Teléfono,Dirección,WhatsApp,Nota\n");
         for (Db.Customer customer : db.customers()) {
-            outputStreamWriter.write(csv(customer.name) + "," + csv(customer.phone) + "," + csv(customer.note) + "\n");
+            outputStreamWriter.write(csv(customer.name) + "," + csv(customer.phone) + "," + csv(customer.address) + "," + csv(customer.whatsapp) + "," + csv(customer.note) + "\n");
         }
         outputStreamWriter.write("\nFecha,Cliente,Monto,Abonado,Vence,Nota\n");
         for (Db.Debt debt : db.debts(false)) {

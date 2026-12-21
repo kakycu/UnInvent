@@ -771,9 +771,13 @@ public class DebtsScreen extends MainActivity.BaseScreen {
         linearLayoutColumn.setPadding(Ui.dp(mainActivityActivity, 20.0f), Ui.dp(mainActivityActivity, 4.0f), Ui.dp(mainActivityActivity, 20.0f), FILTER_OPEN);
         EditText editTextInput = Ui.input(mainActivityActivity, "Ej: María Pérez", z ? "" : customer.name);
         EditText editTextInput2 = Ui.input(mainActivityActivity, "Opcional", z ? "" : customer.phone);
+        EditText editTextInput4 = Ui.input(mainActivityActivity, "Opcional", z ? "" : customer.address);
+        EditText editTextInput5 = Ui.input(mainActivityActivity, "Opcional", z ? "" : customer.whatsapp);
         EditText editTextInput3 = Ui.input(mainActivityActivity, "Ej: vecina de la cuadra", z ? "" : customer.note);
         field(linearLayoutColumn, "Nombre", editTextInput);
         field(linearLayoutColumn, "Teléfono (opcional)", editTextInput2);
+        field(linearLayoutColumn, "Dirección (opcional)", editTextInput4);
+        field(linearLayoutColumn, "WhatsApp (opcional)", editTextInput5);
         field(linearLayoutColumn, "Nota (opcional)", editTextInput3);
         if (!z) {
             List<Db.Debt> listDebtsForCustomer = db.debtsForCustomer(j);
@@ -791,7 +795,7 @@ public class DebtsScreen extends MainActivity.BaseScreen {
             negativeButton.setNeutralButton("Eliminar", (DialogInterface.OnClickListener) null);
         }
         Modal alertDialogCreate = negativeButton.create();
-        alertDialogCreate.setOnShowListener(new AnonymousClass19(alertDialogCreate, editTextInput, mainActivityActivity, customer, editTextInput2, editTextInput3, z));
+        alertDialogCreate.setOnShowListener(new AnonymousClass19(alertDialogCreate, editTextInput, mainActivityActivity, customer, editTextInput2, editTextInput4, editTextInput5, editTextInput3, z));
         alertDialogCreate.show();
         Ui.decorateDialog(alertDialogCreate);
     }
@@ -801,17 +805,21 @@ public class DebtsScreen extends MainActivity.BaseScreen {
         final /* synthetic */ Activity val$a;
         final /* synthetic */ Db.Customer val$cu;
         final /* synthetic */ Modal val$dialog;
+        final /* synthetic */ EditText val$fAddress;
         final /* synthetic */ EditText val$fName;
         final /* synthetic */ EditText val$fNote;
         final /* synthetic */ EditText val$fPhone;
+        final /* synthetic */ EditText val$fWhatsapp;
         final /* synthetic */ boolean val$isNew;
 
-        AnonymousClass19(Modal alertDialog, EditText editText, Activity activity, Db.Customer customer, EditText editText2, EditText editText3, boolean z) {
+        AnonymousClass19(Modal alertDialog, EditText editText, Activity activity, Db.Customer customer, EditText editText2, EditText editText4, EditText editText5, EditText editText3, boolean z) {
             this.val$dialog = alertDialog;
             this.val$fName = editText;
             this.val$a = activity;
             this.val$cu = customer;
             this.val$fPhone = editText2;
+            this.val$fAddress = editText4;
+            this.val$fWhatsapp = editText5;
             this.val$fNote = editText3;
             this.val$isNew = z;
         }
@@ -828,6 +836,8 @@ public class DebtsScreen extends MainActivity.BaseScreen {
                     }
                     AnonymousClass19.this.val$cu.name = strTrim;
                     AnonymousClass19.this.val$cu.phone = AnonymousClass19.this.val$fPhone.getText().toString().trim();
+                    AnonymousClass19.this.val$cu.address = AnonymousClass19.this.val$fAddress.getText().toString().trim();
+                    AnonymousClass19.this.val$cu.whatsapp = AnonymousClass19.this.val$fWhatsapp.getText().toString().trim();
                     AnonymousClass19.this.val$cu.note = AnonymousClass19.this.val$fNote.getText().toString().trim();
                     if (AnonymousClass19.this.val$isNew) {
                         Db.get(AnonymousClass19.this.val$a).insertCustomer(AnonymousClass19.this.val$cu);
