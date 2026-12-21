@@ -108,11 +108,11 @@ public final class AppToast {
                 WindowManager.LayoutParams lp = window.getAttributes();
                 lp.width = width;
                 lp.height = ViewGroup.LayoutParams.WRAP_CONTENT;
-                lp.gravity = Gravity.TOP | Gravity.START;
+                lp.gravity = Gravity.CENTER;
                 lp.flags |= WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL;
                 lp.dimAmount = 0.0f;
-                lp.x = screenWidth - width - dp(activity, 12.0f);
-                lp.y = dp(activity, 12.0f);
+                lp.x = 0;
+                lp.y = 0;
                 window.setAttributes(lp);
             }
             relayout(activity);
@@ -153,7 +153,9 @@ public final class AppToast {
             }
         } catch (Exception e) {
             try {
-                Toast.makeText(context, text, Toast.LENGTH_LONG).show();
+                Toast r = Toast.makeText(context, text, Toast.LENGTH_LONG);
+                            r.setGravity(Gravity.CENTER, 0, 0);
+                            r.show();
             } catch (Exception ignored) {
             }
         }
@@ -290,20 +292,27 @@ public final class AppToast {
     }
 
     private static void relayout(Context context) {
-        int y = dp(context, 12.0f);
         int gap = dp(context, 12.0f);
+        int total = 0;
         for (Entry entry : ACTIVE) {
+            total += (entry.height > 0 ? entry.height : dp(context, 112.0f)) + gap;
+        }
+        if (!ACTIVE.isEmpty()) {
+            total -= gap;
+        }
+        int y = -total / 2;
+        for (Entry entry : ACTIVE) {
+            int h = entry.height > 0 ? entry.height : dp(context, 112.0f);
             try {
                 Window window = entry.dialog.getWindow();
                 if (window != null) {
                     WindowManager.LayoutParams lp = window.getAttributes();
-                    lp.y = y;
+                    lp.y = y + (h / 2);
                     window.setAttributes(lp);
                 }
-                int h = entry.height > 0 ? entry.height : dp(context, 112.0f);
-                y += h + gap;
             } catch (Exception ignored) {
             }
+            y += h + gap;
         }
     }
 
