@@ -162,12 +162,13 @@ public final class AppToast {
     }
 
     private static LinearLayout buildCard(final Activity activity, int type, String message) {
+        boolean dark = Ui.isDark(activity);
         LinearLayout card = new LinearLayout(activity);
         card.setOrientation(LinearLayout.VERTICAL);
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(0xFF232332);
+        bg.setColor(dark ? 0xFF232332 : 0xFFFFFFFF);
         bg.setCornerRadius(dp(activity, 12.0f));
-        bg.setStroke(dp(activity, 1.0f), 0xFF3A3A55);
+        bg.setStroke(dp(activity, 1.0f), dark ? 0xFF3A3A55 : 0xFFD1D5DB);
         card.setBackground(bg);
         card.setClipToOutline(true);
 
@@ -226,7 +227,7 @@ public final class AppToast {
         // Cuerpo
         TextView body = new TextView(activity);
         body.setText(message);
-        body.setTextColor(0xFFC8C8D8);
+        body.setTextColor(dark ? 0xFFC8C8D8 : 0xFF1F2937);
         body.setTextSize(2, 13.5f);
         body.setLineSpacing(dp(activity, 3.0f), 1.15f);
         body.setPadding(dp(activity, 14.0f), dp(activity, 12.0f), dp(activity, 14.0f), dp(activity, 14.0f));
@@ -234,7 +235,7 @@ public final class AppToast {
 
         // Barra de progreso
         FrameLayout progressBox = new FrameLayout(activity);
-        progressBox.setBackgroundColor(0xFF1A1A28);
+        progressBox.setBackgroundColor(dark ? 0xFF1A1A28 : 0xFFE5E7EB);
         card.addView(progressBox, new LinearLayout.LayoutParams(-1, dp(activity, 3.0f)));
         View bar = new View(activity);
         bar.setTag("uniinvent_toast_bar");
