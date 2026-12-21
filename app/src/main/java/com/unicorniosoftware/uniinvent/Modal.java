@@ -152,7 +152,7 @@ public class Modal extends Dialog {
         if (chrome < 0) {
             chrome = 0;
         }
-        int max = Math.max(dp(140.0f), available - basePadding * 2 - chrome);
+        int max = Math.max(dp(140.0f), Math.min(maxBodyHeight(getContext()), available - basePadding * 2 - chrome));
         if (max != this.bodyScroll.getMaxHeight()) {
             this.bodyScroll.setMaxHeight(max);
         }
