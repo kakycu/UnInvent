@@ -25,7 +25,7 @@ jobs:
               if "uniinvent.db` (esquema versión 7)" in line:
                   line = line.replace("esquema versión 7", "esquema versión 8")
                   cuenta["base"] += 1
-              elif "estructura_bd.txt" in line and "esquema versión 7" in line:
+              elif "estructura de la base de datos SQLite" in line and "esquema versión 7" in line:
                   line = line.replace("esquema versión 7", "esquema versión 8")
                   cuenta["estructura"] += 1
               elif "y `expiry_date` (vencimiento opcional)." in line:
