@@ -1,0 +1,52 @@
+name: README version 8
+
+on:
+  push:
+    branches: [ tool/readme-v8 ]
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parchear README
+        run: |
+          python3 - <<'EOF'
+          import sys
+          from pathlib import Path
+          p = Path("README.md")
+          lines = p.read_text(encoding="utf-8").splitlines()
+          cuenta = {"base": 0, "estructura": 0, "products": 0}
+          out = []
+          for line in lines:
+              if "uniinvent.db` (esquema versión 7)" in line:
+                  line = line.replace("esquema versión 7", "esquema versión 8")
+                  cuenta["base"] += 1
+              elif "estructura_bd.txt" in line and "esquema versión 7" in line:
+                  line = line.replace("esquema versión 7", "esquema versión 8")
+                  cuenta["estructura"] += 1
+              elif "y `expiry_date` (vencimiento opcional)." in line:
+                  line = line.replace(
+                      "y `expiry_date` (vencimiento opcional).",
+                      "y `expiry_date` (vencimiento opcional). `image_path` guarda la ruta relativa de la foto del producto en `files/product_images/`.")
+                  cuenta["products"] += 1
+              out.append(line)
+          print("CAMBIOS", cuenta)
+          for k, v in cuenta.items():
+              if v != 1:
+                  print("ERROR: el cambio %s aparece %d veces" % (k, v))
+                  sys.exit(1)
+          p.write_text("\n".join(out) + "\n", encoding="utf-8")
+          print("README parcheado")
+          EOF
+      - name: Commit a la rama readme-v8
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git commit -m "README: esquema version 8 y columna image_path"
+          git push origin HEAD:readme-v8
