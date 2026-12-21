@@ -2236,26 +2236,39 @@ __TICKETS__
     private void sendWhatsAppReceipt(final Db.SaleGroup saleGroup, final String number) {
         final MainActivity a = activity();
         final String text = buildWhatsAppText(saleGroup);
-        String digits = (number == null) ? "" : number.replaceAll("[^0-9]", "");
-        if (!digits.isEmpty()) {
-            try {
-                android.content.Intent link = new android.content.Intent(android.content.Intent.ACTION_VIEW,
-                    android.net.Uri.parse("https://api.whatsapp.com/send?phone=" + digits + "&text=" + android.net.Uri.encode(text)));
-                a.startActivity(link);
-            } catch (Exception ignored) {
-            }
+        final String digits = (number == null) ? "" : number.replaceAll("[^0-9]", "");
+        if (digits.isEmpty()) {
+            Ui.toast(a, "Número inválido");
+            return;
         }
-        // Luego comparte el PDF en otro mensaje
-        generateReceiptPdfFile(saleGroup, receiptCacheFile(a, saleGroup), new PdfResult() {
-            @Override
-            public void onFinished(File file, String error) {
-                if (error != null) {
-                    Ui.toast(a, "No se pudo generar PDF: " + error);
-                    return;
+        Ui.builder(a).setTitle("¿Qué enviar por WhatsApp?")
+            .setItems(new String[]{"Texto plano", "PDF", "Ambos"}, new android.content.DialogInterface.OnClickListener() {
+                @Override
+                public void onClick(android.content.DialogInterface d, int which) {
+                    if (which == 0 || which == 2) {
+                        try {
+                            android.content.Intent link = new android.content.Intent(android.content.Intent.ACTION_VIEW,
+                                android.net.Uri.parse("https://api.whatsapp.com/send?phone=" + digits + "&text=" + android.net.Uri.encode(text)));
+                            a.startActivity(link);
+                        } catch (Exception ignored) {
+                        }
+                    }
+                    if (which == 1 || which == 2) {
+                        generateReceiptPdfFile(saleGroup, receiptCacheFile(a, saleGroup), new PdfResult() {
+                            @Override
+                            public void onFinished(File file, String error) {
+                                if (error != null) {
+                                    Ui.toast(a, "No se pudo generar PDF: " + error);
+                                    return;
+                                }
+                                sharePdfFile(a, file, saleGroup, "whatsapp", null, null);
+                            }
+                        });
+                    }
                 }
-                sharePdfFile(a, file, saleGroup, "whatsapp", null, null);
-            }
-        });
+            })
+            .setNegativeButton("Cancelar", null)
+            .show();
     }
 
     private String buildWhatsAppText(Db.SaleGroup saleGroup) {
