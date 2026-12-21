@@ -1,0 +1,57 @@
+name: Patch wipe dialog
+on:
+  push:
+    branches:
+      - tool/wipe-modal
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: tool/wipe-modal
+      - name: Patch SettingsScreen
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import re
+          p = 'app/src/main/java/com/unicorniosoftware/uniinvent/SettingsScreen.java'
+          s = open(p, encoding='utf-8').read()
+          body = '''
+          public void confirmWipe(final Activity activity) {
+              ConfirmDialog.show(activity,
+                      "Confirmar operación",
+                      "Esta opción eliminará todo el contenido de las bases de datos incluyendo imágenes de productos existentes.",
+                      "¿Está seguro que desea proceder?",
+                      "Esta operación es irreversible a menos que tenga una copia anterior.",
+                      "Cancelar",
+                      "CONTINUAR",
+                      new Runnable() {
+                          @Override
+                          public void run() {
+                              Db.get(activity).clearAll();
+                              ProductImages.clearAll(activity);
+                              Ui.toast(activity, "Datos borrados");
+                              SettingsScreen.this.activity().refreshAll();
+                          }
+                      });
+          }
+          '''
+          body = body.strip('\n')
+          new = '\n'.join(('    ' + line) if line.strip() else '' for line in body.splitlines()) + '\n'
+          pat = r'    public void confirmWipe\(final Activity activity\) \{.*?\n    \}\n'
+          s2, n = re.subn(pat, new, s, count=1, flags=re.S)
+          assert n == 1, 'confirmWipe not found'
+          open(p, 'w', encoding='utf-8').write(s2)
+          print('patched')
+          PY
+      - name: Commit patch
+        run: |
+          git rm -f .github/workflows/patch-wipe.yml
+          git config user.name "kakycu"
+          git config user.email "kakycu@users.noreply.github.com"
+          git add app/src/main/java/com/unicorniosoftware/uniinvent/SettingsScreen.java
+          git commit -m "Borrar todos los datos usa el modal ConfirmDialog"
+          git push
