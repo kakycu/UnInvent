@@ -133,6 +133,9 @@ public class MainActivity extends Activity {
         if (!Db.get(this).licenseAccepted()) {
             License.show(this, true);
         }
+        if (getIntent().getBooleanExtra("checkUpdates", false)) {
+            AppUpdater.check(this);
+        }
     }
 
     public void requestCamera(Runnable onGranted) {

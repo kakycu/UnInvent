@@ -245,7 +245,9 @@ public class SplashActivity extends Activity {
         enterButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                startActivity(new Intent(SplashActivity.this, MainActivity.class));
+                Intent intent = new Intent(SplashActivity.this, MainActivity.class);
+                intent.putExtra("checkUpdates", AppUpdater.isConnected(SplashActivity.this));
+                startActivity(intent);
                 finish();
             }
         });

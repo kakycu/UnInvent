@@ -7,6 +7,8 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.net.ConnectivityManager;
+import android.net.NetworkInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -76,6 +78,10 @@ public final class AppUpdater {
     // ==================== MODAL 1: BUSCAR ACTUALIZACIONES ====================
 
     public static void check(final Activity activity) {
+        if (!isConnected(activity)) {
+            showNoConnectionConfirm(activity);
+            return;
+        }
         // Crear el modal nativo con diseño HTML
         final FrameLayout card = createCard(activity);
         LinearLayout content = new LinearLayout(activity);
@@ -101,7 +107,7 @@ public final class AppUpdater {
 
         // Mensaje
         TextView msg = new TextView(activity);
-        msg.setText("Verificando si existen Actualizaciones...");
+        msg.setText("Buscando actualizaciones...");
         msg.setTextSize(15);
         msg.setTextColor(TEXT_SECONDARY);
         msg.setGravity(Gravity.CENTER);
@@ -234,6 +240,31 @@ public final class AppUpdater {
         }).start();
     }
 
+
+    public static boolean isConnected(Activity activity) {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) activity.getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm == null) return false;
+            NetworkInfo active = cm.getActiveNetworkInfo();
+            return active != null && active.isConnected();
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private static void showNoConnectionConfirm(final Activity activity) {
+        ConfirmDialog.show(activity, "Sin conexion",
+                "No se pudo conectar con GitHub",
+                null,
+                "Comprueba tu conexion a internet e intenta nuevamente. No se pudo verificar si existen nuevas versiones disponibles.",
+                "Cerrar", "Reintentar",
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        check(activity);
+                    }
+                });
+    }
     // ==================== MODAL 2: YA ACTUALIZADO ====================
 
     private static void showUpToDateDialog(Activity activity, String tag, int remoteBuild, int installed) {
