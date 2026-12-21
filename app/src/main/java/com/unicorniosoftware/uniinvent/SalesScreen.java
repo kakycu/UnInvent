@@ -379,7 +379,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         mailLp.leftMargin = Ui.dp(mainActivityActivity, 5.0f);
         shareRow.addView(emailButton, mailLp);
         linearLayoutColumn.addView(shareRow, marginTop(mainActivityActivity, 8));
-        TextView textViewButton = Ui.button(mainActivityActivity, "Eliminar venta", false, 46.0f);
+        TextView textViewButton = Ui.button(mainActivityActivity, "Anular venta", false, 46.0f);
         textViewButton.setTextColor(Ui.RED);
         textViewButton.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.5
             @Override // android.view.View.OnClickListener
@@ -1734,7 +1734,7 @@ __TICKETS__
             Db db = Db.get(a);
             String business = db.business() == null || db.business().trim().isEmpty() ? "Mi negocio" : db.business().trim();
             String subject = "Recibo de venta #" + saleGroup.groupId + " - " + business;
-            String text = (customText != null && !customText.trim().isEmpty()) ? customText : ("email".equals(target) ? buildWhatsAppText(saleGroup) : (subject + "\nTotal: " + Ui.money(a, saleGroup.total)));
+            String text = (customText != null && !customText.trim().isEmpty()) ? customText : buildWhatsAppText(saleGroup);
             android.content.Intent intent = new android.content.Intent(android.content.Intent.ACTION_SEND);
             intent.setType("application/pdf");
             intent.putExtra(android.content.Intent.EXTRA_STREAM, uri);
@@ -1877,15 +1877,15 @@ __TICKETS__
     /* JADX INFO: Access modifiers changed from: private */
     public void confirmDeleteGroup(final Db.SaleGroup saleGroup) {
         final MainActivity mainActivityActivity = activity();
-        String str = "Se eliminará esta venta de " + Ui.money(mainActivityActivity, saleGroup.total) + " y el stock volverá al inventario.";
+        String str = "Se anulará esta venta de " + Ui.money(mainActivityActivity, saleGroup.total) + " y el stock volverá al inventario.";
         if (saleGroup.debtId > 0) {
             str = str + "\n\nTambién se eliminará la deuda asociada y sus abonos.";
         }
-        Ui.builder(mainActivityActivity).setTitle("Eliminar venta").setMessage(str).setPositiveButton("Eliminar", new android.content.DialogInterface.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.26
+        Ui.builder(mainActivityActivity).setTitle("Anular venta").setMessage(str).setPositiveButton("Anular", new android.content.DialogInterface.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.26
             @Override // android.content.DialogInterface.OnClickListener
             public void onClick(DialogInterface dialogInterface, int i) {
                 Db.get(mainActivityActivity).deleteSaleGroup(saleGroup.groupId);
-                Ui.toast(mainActivityActivity, "Venta eliminada");
+                Ui.toast(mainActivityActivity, "Venta anulada");
                 if (SalesScreen.this.currentSaleDetailDialog != null) {
                     try { SalesScreen.this.currentSaleDetailDialog.dismiss(); } catch (Exception ignored) {}
                     SalesScreen.this.currentSaleDetailDialog = null;
@@ -2298,33 +2298,7 @@ __TICKETS__
     private String safe(String s) { return s == null ? "" : s.trim(); }
 
     private String buildPlainReceipt(Db.SaleGroup sg) {
-        MainActivity a = activity();
-        Db db = Db.get(a);
-        StringBuilder sb = new StringBuilder();
-        sb.append("🧾 Comprobante de venta #").append(sg.groupId).append("\n");
-        sb.append("📅 ").append(Ui.prettyShortDate(sg.date));
-        String t = timeText(sg.createdAt);
-        if (!t.isEmpty()) sb.append("  ⏰ ").append(t);
-        sb.append("\n");
-        sb.append("🏪 ").append(safe(db.business())).append("\n");
-        for (Db.Sale line : sg.lines) {
-            sb.append("• ").append(line.productName).append(" x").append(Ui.qty(line.qty))
-               .append("  ").append(Ui.money(a, line.total)).append("\n");
-        }
-        sb.append("Subtotal: ").append(Ui.money(a, sg.subtotal)).append("\n");
-        if (sg.hasAdjustments()) {
-            if (sg.discount > 0.005d) sb.append("Descuento: -").append(Ui.money(a, sg.discount)).append("\n");
-            if (sg.tax > 0.005d) sb.append("Impuesto: ").append(Ui.money(a, sg.tax)).append("\n");
-            if (sg.tip > 0.005d) sb.append("Propina: ").append(Ui.money(a, sg.tip)).append("\n");
-            if (Math.abs(sg.rounding) > 0.005d) sb.append("Redondeo: ").append(Ui.money(a, sg.rounding)).append("\n");
-        }
-        sb.append("TOTAL: ").append(Ui.money(a, sg.total)).append("\n");
-        sb.append("Pago: ").append(sg.payment).append("\n");
-        if ("fiado".equals(sg.payment)) {
-            sb.append("Estado: Fiado\n");
-        }
-        sb.append("¡Gracias por su compra! 🙏");
-        return sb.toString();
+        return ReceiptText.build(activity(), sg);
     }
 
     private void field(LinearLayout linearLayout, String str, View view) {
