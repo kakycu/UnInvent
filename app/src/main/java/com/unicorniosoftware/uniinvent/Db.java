@@ -25,14 +25,15 @@ public class Db extends SQLiteOpenHelper {
     private static final String CREATE_CUSTOMERS = "CREATE TABLE IF NOT EXISTS customers (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,phone TEXT,address TEXT,whatsapp TEXT,note TEXT,created_at TEXT NOT NULL DEFAULT '')";
     private static final String CREATE_DEBTS = "CREATE TABLE IF NOT EXISTS debts (id INTEGER PRIMARY KEY AUTOINCREMENT,customer_id INTEGER NOT NULL DEFAULT 0,customer_name TEXT NOT NULL,group_id INTEGER NOT NULL DEFAULT 0,date TEXT NOT NULL,due_date TEXT,amount REAL NOT NULL DEFAULT 0,note TEXT,created_at TEXT NOT NULL DEFAULT '')";
     private static final String CREATE_DEBT_PAYMENTS = "CREATE TABLE IF NOT EXISTS debt_payments (id INTEGER PRIMARY KEY AUTOINCREMENT,debt_id INTEGER NOT NULL,amount REAL NOT NULL DEFAULT 0,date TEXT NOT NULL,note TEXT,created_at TEXT NOT NULL DEFAULT '')";
-    private static final String CREATE_PRODUCTS = "CREATE TABLE IF NOT EXISTS products (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,category TEXT,cost REAL NOT NULL DEFAULT 0,price REAL NOT NULL DEFAULT 0,stock REAL NOT NULL DEFAULT 0,min_stock REAL NOT NULL DEFAULT 0,barcode TEXT,expiry_date TEXT,created_at TEXT NOT NULL DEFAULT '')";
+    private static final String CREATE_PRODUCTS = "CREATE TABLE IF NOT EXISTS products (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,category TEXT,cost REAL NOT NULL DEFAULT 0,price REAL NOT NULL DEFAULT 0,stock REAL NOT NULL DEFAULT 0,min_stock REAL NOT NULL DEFAULT 0,barcode TEXT,expiry_date TEXT,image_path TEXT,created_at TEXT NOT NULL DEFAULT '')";
     private static final String CREATE_SALES = "CREATE TABLE IF NOT EXISTS sales (id INTEGER PRIMARY KEY AUTOINCREMENT,product_id INTEGER,product_name TEXT,qty REAL NOT NULL,unit_price REAL NOT NULL,unit_cost REAL NOT NULL,total REAL NOT NULL,profit REAL NOT NULL,date TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT '',group_id INTEGER NOT NULL DEFAULT 0,payment TEXT NOT NULL DEFAULT 'efectivo',discount REAL NOT NULL DEFAULT 0,tax_rate REAL NOT NULL DEFAULT 0,tax REAL NOT NULL DEFAULT 0,tip REAL NOT NULL DEFAULT 0,rounding REAL NOT NULL DEFAULT 0)";
     private static final String DEBT_SELECT = "SELECT d.id, d.customer_id, d.customer_name, d.group_id, d.date, IFNULL(d.due_date,''), d.amount, IFNULL((SELECT SUM(p.amount) FROM debt_payments p WHERE p.debt_id=d.id),0) AS paid, IFNULL(d.note,'') FROM debts d ";
     private static final String NAME = "uniinvent.db";
     public static final String DEFAULT_WA_MESSAGE = "¡Hola!\n\nSomos {negocio}.\nDirección: {direccion}\nTeléfono: {telefono}\nCorreo: {correo}\nWhatsApp: {whatsapp}\n\n¡Gracias por tu preferencia!";
-    private static final int VERSION = 7;
+    private static final int VERSION = 8;
     private static Db instance;
     private final SharedPreferences prefs;
+    private final Context appContext;
 
     public static class Category {
         public double cost;
@@ -106,6 +107,7 @@ public class Db extends SQLiteOpenHelper {
     private Db(Context context) {
         super(context, NAME, (SQLiteDatabase.CursorFactory) null, VERSION);
         this.prefs = context.getSharedPreferences("config", 0);
+        this.appContext = context.getApplicationContext();
     }
 
     @Override // android.database.sqlite.SQLiteOpenHelper
@@ -157,6 +159,9 @@ public class Db extends SQLiteOpenHelper {
             try { sQLiteDatabase.execSQL("ALTER TABLE customers ADD COLUMN address TEXT"); } catch (Exception ignored) {}
             try { sQLiteDatabase.execSQL("ALTER TABLE customers ADD COLUMN whatsapp TEXT"); } catch (Exception ignored) {}
         }
+        if (i < 8) {
+            try { sQLiteDatabase.execSQL("ALTER TABLE products ADD COLUMN image_path TEXT"); } catch (Exception ignored) {}
+        }
     }
 
     public static class Product {
@@ -169,6 +174,7 @@ public class Db extends SQLiteOpenHelper {
         public String category = "";
         public String barcode = "";
         public String expiryDate = "";
+        public String imagePath = "";
 
         public boolean isLow(double d) {
             double d2 = this.minStock;
@@ -458,6 +464,11 @@ public class Db extends SQLiteOpenHelper {
             String expiry = cursor.getString(expiryIndex);
             product.expiryDate = expiry == null ? "" : expiry;
         }
+        int imageIndex = cursor.getColumnIndex("image_path");
+        if (imageIndex >= 0) {
+            String image = cursor.getString(imageIndex);
+            product.imagePath = image == null ? "" : image;
+        }
         return product;
     }
 
@@ -483,6 +494,7 @@ public class Db extends SQLiteOpenHelper {
         contentValues.put("min_stock", Double.valueOf(product.minStock));
         contentValues.put("barcode", product.barcode == null ? "" : product.barcode.trim());
         contentValues.put("expiry_date", product.expiryDate == null ? "" : product.expiryDate.trim());
+        contentValues.put("image_path", product.imagePath == null ? "" : product.imagePath.trim());
         contentValues.put("created_at", nowText());
         return getWritableDatabase().insert("products", null, contentValues);
     }
@@ -497,10 +509,21 @@ public class Db extends SQLiteOpenHelper {
         contentValues.put("min_stock", Double.valueOf(product.minStock));
         contentValues.put("barcode", product.barcode == null ? "" : product.barcode.trim());
         contentValues.put("expiry_date", product.expiryDate == null ? "" : product.expiryDate.trim());
+        contentValues.put("image_path", product.imagePath == null ? "" : product.imagePath.trim());
         getWritableDatabase().update("products", contentValues, "id=?", new String[]{String.valueOf(product.id)});
     }
 
     public void deleteProduct(long j) {
+        Product product = product(j);
+        if (product != null && product.imagePath != null && !product.imagePath.isEmpty()) {
+            try {
+                java.io.File file = new java.io.File(this.appContext.getFilesDir(), product.imagePath);
+                if (file.exists()) {
+                    file.delete();
+                }
+            } catch (Exception ignored) {
+            }
+        }
         getWritableDatabase().delete("products", "id=?", new String[]{String.valueOf(j)});
     }
 
