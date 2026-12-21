@@ -1715,12 +1715,12 @@ __TICKETS__
                     Ui.toast(a, "No se pudo generar PDF: " + error);
                     return;
                 }
-                sharePdfFile(a, file, saleGroup, target, null);
+                sharePdfFile(a, file, saleGroup, target, null, null);
             }
         });
     }
 
-    private void sharePdfFile(MainActivity a, File file, Db.SaleGroup saleGroup, String target, String customText) {
+    private void sharePdfFile(MainActivity a, File file, Db.SaleGroup saleGroup, String target, String customText, String phone) {
         try {
             android.net.Uri uri = androidx.core.content.FileProvider.getUriForFile(a, a.getPackageName() + ".fileprovider", file);
             Db db = Db.get(a);
@@ -1735,8 +1735,12 @@ __TICKETS__
             intent.setClipData(android.content.ClipData.newRawUri("Recibo PDF", uri));
             intent.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
             if ("whatsapp".equals(target)) {
+                String digits = (phone == null) ? "" : phone.replaceAll("[^0-9]", "");
                 android.content.Intent wa = new android.content.Intent(intent);
                 wa.setPackage("com.whatsapp");
+                if (!digits.isEmpty()) {
+                    wa.putExtra("jid", digits + "@s.whatsapp.net");
+                }
                 try {
                     a.startActivity(wa);
                     return;
@@ -1744,6 +1748,9 @@ __TICKETS__
                 }
                 android.content.Intent wab = new android.content.Intent(intent);
                 wab.setPackage("com.whatsapp.w4b");
+                if (!digits.isEmpty()) {
+                    wab.putExtra("jid", digits + "@s.whatsapp.net");
+                }
                 try {
                     a.startActivity(wab);
                     return;
@@ -2158,7 +2165,7 @@ __TICKETS__
                             return;
                         }
                                                     m.dismiss();
-                            sendWhatsAppReceipt(saleGroup);
+                            sendWhatsAppReceipt(saleGroup, num);
                     }
                 });
             }
@@ -2203,7 +2210,7 @@ __TICKETS__
                                 return;
                             }
                             m.dismiss();
-                            sendWhatsAppReceipt(saleGroup);
+                            sendWhatsAppReceipt(saleGroup, num);
                         }
                     });
                     list.addView(item, new LinearLayout.LayoutParams(-1, -2));
@@ -2226,7 +2233,7 @@ __TICKETS__
         Ui.decorateDialog(m);
     }
 
-    private void sendWhatsAppReceipt(final Db.SaleGroup saleGroup) {
+    private void sendWhatsAppReceipt(final Db.SaleGroup saleGroup, final String number) {
         final MainActivity a = activity();
         final String text = buildWhatsAppText(saleGroup);
         generateReceiptPdfFile(saleGroup, receiptCacheFile(a, saleGroup), new PdfResult() {
@@ -2236,7 +2243,7 @@ __TICKETS__
                     Ui.toast(a, "No se pudo generar PDF: " + error);
                     return;
                 }
-                sharePdfFile(a, file, saleGroup, "whatsapp", text);
+                sharePdfFile(a, file, saleGroup, "whatsapp", text, number);
             }
         });
     }
