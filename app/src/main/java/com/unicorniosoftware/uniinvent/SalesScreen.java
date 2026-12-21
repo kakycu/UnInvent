@@ -339,7 +339,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         formatButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                Ui.builder(mainActivityActivity).setTitle("Formato del recibo").setItems(new String[]{"Un recibo por página", "Copia cliente + copia negocio (2 por página)", "Dos recibos iguales por página"}, new DialogInterface.OnClickListener() {
+                Ui.builder(mainActivityActivity).setTitle("Formato del recibo").setItems(new String[]{"Un recibo por página", "Copia cliente + copia negocio (2 por página)", "Dos recibos iguales por página"}, new android.content.DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialogInterface, int which) {
                         db.setReceiptLayout(which);
@@ -362,7 +362,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         whatsappButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                SalesScreen.this.shareReceiptPdf(saleGroup, "whatsapp");
+                SalesScreen.this.promptWhatsAppShare(saleGroup);
             }
         });
         TextView emailButton = Ui.button(mainActivityActivity, "Correo", false, 44.0f);
@@ -1058,7 +1058,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
                 for (int i = 0; i < customers.size(); i++) {
                     names[i] = customers.get(i).name;
                 }
-                Ui.builder(a).setTitle("Seleccionar cliente").setItems(names, new DialogInterface.OnClickListener() {
+                Ui.builder(a).setTitle("Seleccionar cliente").setItems(names, new android.content.DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialogInterface, int i) {
                         Db.Customer c = customers.get(i);
@@ -1197,7 +1197,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         paymentButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                Ui.builder(a).setTitle("Forma de pago").setItems(paymentLabels, new DialogInterface.OnClickListener() {
+                Ui.builder(a).setTitle("Forma de pago").setItems(paymentLabels, new android.content.DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialogInterface, int i) {
                         strArr[0] = paymentKeys[i];
@@ -1212,7 +1212,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         ScrollView scrollView = new ScrollView(a);
         scrollView.addView(linearLayoutColumn);
         final Modal alertDialogCreate = Ui.builder(a).setTitle("Cobrar venta").setView(scrollView).setPositiveButton("Registrar venta", (DialogInterface.OnClickListener) null).setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null).create();
-        alertDialogCreate.setOnShowListener(new DialogInterface.OnShowListener() {
+        alertDialogCreate.setOnShowListener(new android.content.DialogInterface.OnShowListener() {
             @Override
             public void onShow(DialogInterface dialogInterface) {
                 alertDialogCreate.getButton(-1).setOnClickListener(new View.OnClickListener() {
@@ -1715,18 +1715,18 @@ __TICKETS__
                     Ui.toast(a, "No se pudo generar PDF: " + error);
                     return;
                 }
-                sharePdfFile(a, file, saleGroup, target);
+                sharePdfFile(a, file, saleGroup, target, null);
             }
         });
     }
 
-    private void sharePdfFile(MainActivity a, File file, Db.SaleGroup saleGroup, String target) {
+    private void sharePdfFile(MainActivity a, File file, Db.SaleGroup saleGroup, String target, String customText) {
         try {
             android.net.Uri uri = androidx.core.content.FileProvider.getUriForFile(a, a.getPackageName() + ".fileprovider", file);
             Db db = Db.get(a);
             String business = db.business() == null || db.business().trim().isEmpty() ? "Mi negocio" : db.business().trim();
             String subject = "Recibo de venta #" + saleGroup.groupId + " - " + business;
-            String text = subject + "\nTotal: " + Ui.money(a, saleGroup.total);
+            String text = (customText != null && !customText.trim().isEmpty()) ? customText : (subject + "\nTotal: " + Ui.money(a, saleGroup.total));
             android.content.Intent intent = new android.content.Intent(android.content.Intent.ACTION_SEND);
             intent.setType("application/pdf");
             intent.putExtra(android.content.Intent.EXTRA_STREAM, uri);
@@ -1866,7 +1866,7 @@ __TICKETS__
         if (saleGroup.debtId > 0) {
             str = str + "\n\nTambién se eliminará la deuda asociada y sus abonos.";
         }
-        Ui.builder(mainActivityActivity).setTitle("Eliminar venta").setMessage(str).setPositiveButton("Eliminar", new DialogInterface.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.26
+        Ui.builder(mainActivityActivity).setTitle("Eliminar venta").setMessage(str).setPositiveButton("Eliminar", new android.content.DialogInterface.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.26
             @Override // android.content.DialogInterface.OnClickListener
             public void onClick(DialogInterface dialogInterface, int i) {
                 Db.get(mainActivityActivity).deleteSaleGroup(saleGroup.groupId);
@@ -2117,6 +2117,182 @@ __TICKETS__
         LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(-1, -2);
         layoutParams.topMargin = Ui.dp(activity, i);
         return layoutParams;
+    }
+
+    private void promptWhatsAppShare(final Db.SaleGroup saleGroup) {
+        final MainActivity a = activity();
+        Ui.builder(a).setTitle("Enviar por WhatsApp")
+            .setItems(new String[]{"Cliente registrado", "Introducir número"}, new android.content.DialogInterface.OnClickListener() {
+                @Override
+                public void onClick(DialogInterface d, int which) {
+                    if (which == 0) {
+                        showRegisteredCustomersForWhatsApp(saleGroup);
+                    } else {
+                        showEnterNumberDialog(saleGroup);
+                    }
+                }
+            })
+            .setNegativeButton("Cancelar", null)
+            .show();
+    }
+
+    private void showEnterNumberDialog(final Db.SaleGroup saleGroup) {
+        final MainActivity a = activity();
+        LinearLayout col = Ui.column(a);
+        col.setPadding(Ui.dp(a, 20), Ui.dp(a, 4), Ui.dp(a, 20), Ui.dp(a, 4));
+        final EditText input = Ui.input(a, "Número de WhatsApp", "");
+        field(col, "Número", input);
+        ScrollView scroll = new ScrollView(a);
+        scroll.addView(col);
+        Modal m = Ui.builder(a).setTitle("Introducir número").setView(scroll)
+            .setPositiveButton("Enviar", null).setNegativeButton("Cancelar", null).create();
+        m.setOnShowListener(new android.content.DialogInterface.OnShowListener() {
+            @Override
+            public void onShow(DialogInterface di) {
+                m.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        String num = input.getText().toString().trim().replaceAll("[^0-9]", "");
+                        if (num.isEmpty()) {
+                            Ui.toast(a, "Escribe un número");
+                            return;
+                        }
+                        m.dismiss();
+                        sendWhatsAppReceipt(saleGroup, num);
+                    }
+                });
+            }
+        });
+        m.show();
+        Ui.decorateDialog(m);
+    }
+
+    private void showRegisteredCustomersForWhatsApp(final Db.SaleGroup saleGroup) {
+        final MainActivity a = activity();
+        final List<Db.Customer> all = Db.get(a).customers();
+        final LinearLayout col = Ui.column(a);
+        col.setPadding(Ui.dp(a, 20), Ui.dp(a, 4), Ui.dp(a, 20), Ui.dp(a, 4));
+        final EditText filter = Ui.input(a, "Filtrar cliente", "");
+        field(col, "Filtrar", filter);
+        final LinearLayout list = Ui.column(a);
+        col.addView(list, marginTop(a, 8));
+        final ScrollView scroll = new ScrollView(a);
+        scroll.addView(col);
+        final Modal m = Ui.builder(a).setTitle("Cliente registrado").setView(scroll)
+            .setNegativeButton("Cancelar", null).create();
+        final Runnable[] rebuild = new Runnable[1];
+        rebuild[0] = new Runnable() {
+            @Override
+            public void run() {
+                list.removeAllViews();
+                String q = filter.getText().toString().trim().toLowerCase();
+                for (final Db.Customer c : all) {
+                    if (!q.isEmpty() && !c.name.toLowerCase().contains(q)) continue;
+                    TextView item = Ui.tv(a, c.name, 13.0f, Ui.TEXT, false);
+                    Ui.iconText(item, "\uf007", c.name);
+                    item.setPadding(Ui.dp(a, 12), Ui.dp(a, 10), Ui.dp(a, 12), Ui.dp(a, 10));
+                    item.setBackground(Ui.ripple(a, Ui.CARD2, 10.0f, 587202559));
+                    item.setClickable(true);
+                    item.setOnClickListener(new View.OnClickListener() {
+                        @Override
+                        public void onClick(View v) {
+                            String num = (c.whatsapp == null || c.whatsapp.trim().isEmpty()) ? c.phone : c.whatsapp;
+                            num = num.replaceAll("[^0-9]", "");
+                            if (num.isEmpty()) {
+                                Ui.toast(a, "El cliente no tiene número");
+                                return;
+                            }
+                            m.dismiss();
+                            sendWhatsAppReceipt(saleGroup, num);
+                        }
+                    });
+                    list.addView(item, new LinearLayout.LayoutParams(-1, -2));
+                }
+                if (list.getChildCount() == 0) {
+                    list.addView(Ui.tv(a, "Sin clientes", 12.0f, Ui.DIM, false));
+                }
+            }
+        };
+        filter.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) { rebuild[0].run(); }
+            @Override public void afterTextChanged(android.text.Editable s) {}
+        });
+        m.setOnShowListener(new android.content.DialogInterface.OnShowListener() {
+            @Override
+            public void onShow(DialogInterface di) { rebuild[0].run(); }
+        });
+        m.show();
+        Ui.decorateDialog(m);
+    }
+
+    private void sendWhatsAppReceipt(final Db.SaleGroup saleGroup, final String number) {
+        final MainActivity a = activity();
+        final String text = buildWhatsAppText(saleGroup);
+        generateReceiptPdfFile(saleGroup, receiptCacheFile(a, saleGroup), new PdfResult() {
+            @Override
+            public void onFinished(File file, String error) {
+                if (error != null) {
+                    Ui.toast(a, "No se pudo generar PDF: " + error);
+                    return;
+                }
+                sharePdfFile(a, file, saleGroup, "whatsapp", text);
+                // Also open wa.me link with the text
+                try {
+                    android.content.Intent intent = new android.content.Intent(android.content.Intent.ACTION_VIEW,
+                        android.net.Uri.parse("https://wa.me/" + number + "?text=" + android.net.Uri.encode(text)));
+                    a.startActivity(intent);
+                } catch (Exception ignored) {}
+            }
+        });
+    }
+
+    private String buildWhatsAppText(Db.SaleGroup saleGroup) {
+        MainActivity a = activity();
+        Db db = Db.get(a);
+        String template = db.waMessage();
+        String msg = template.replace("{negocio}", safe(db.business()))
+            .replace("{direccion}", safe(db.address()))
+            .replace("{telefono}", safe(db.phone()))
+            .replace("{correo}", safe(db.email()))
+            .replace("{whatsapp}", safe(db.whatsapp()));
+        StringBuilder sb = new StringBuilder();
+        sb.append(msg).append("\n");
+        sb.append("------------------------------\n");
+        sb.append(buildPlainReceipt(saleGroup));
+        return sb.toString();
+    }
+
+    private String safe(String s) { return s == null ? "" : s.trim(); }
+
+    private String buildPlainReceipt(Db.SaleGroup sg) {
+        MainActivity a = activity();
+        Db db = Db.get(a);
+        StringBuilder sb = new StringBuilder();
+        sb.append("🧾 Comprobante de venta #").append(sg.groupId).append("\n");
+        sb.append("📅 ").append(Ui.prettyShortDate(sg.date));
+        String t = timeText(sg.createdAt);
+        if (!t.isEmpty()) sb.append("  ⏰ ").append(t);
+        sb.append("\n");
+        sb.append("🏪 ").append(safe(db.business())).append("\n");
+        for (Db.Sale line : sg.lines) {
+            sb.append("• ").append(line.productName).append(" x").append(Ui.qty(line.qty))
+               .append("  ").append(Ui.money(a, line.total)).append("\n");
+        }
+        sb.append("Subtotal: ").append(Ui.money(a, sg.subtotal)).append("\n");
+        if (sg.hasAdjustments()) {
+            if (sg.discount > 0.005d) sb.append("Descuento: -").append(Ui.money(a, sg.discount)).append("\n");
+            if (sg.tax > 0.005d) sb.append("Impuesto: ").append(Ui.money(a, sg.tax)).append("\n");
+            if (sg.tip > 0.005d) sb.append("Propina: ").append(Ui.money(a, sg.tip)).append("\n");
+            if (Math.abs(sg.rounding) > 0.005d) sb.append("Redondeo: ").append(Ui.money(a, sg.rounding)).append("\n");
+        }
+        sb.append("TOTAL: ").append(Ui.money(a, sg.total)).append("\n");
+        sb.append("Pago: ").append(sg.payment).append("\n");
+        if ("fiado".equals(sg.payment)) {
+            sb.append("Estado: Fiado\n");
+        }
+        sb.append("¡Gracias por su compra! 🙏");
+        return sb.toString();
     }
 
     private void field(LinearLayout linearLayout, String str, View view) {
