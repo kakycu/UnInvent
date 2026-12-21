@@ -2236,16 +2236,18 @@ __TICKETS__
     private void sendWhatsAppReceipt(final Db.SaleGroup saleGroup, final String number) {
         final MainActivity a = activity();
         final String text = buildWhatsAppText(saleGroup);
-        generateReceiptPdfFile(saleGroup, receiptCacheFile(a, saleGroup), new PdfResult() {
-            @Override
-            public void onFinished(File file, String error) {
-                if (error != null) {
-                    Ui.toast(a, "No se pudo generar PDF: " + error);
-                    return;
-                }
-                sharePdfFile(a, file, saleGroup, "whatsapp", text, number);
-            }
-        });
+        String digits = (number == null) ? "" : number.replaceAll("[^0-9]", "");
+        if (digits.isEmpty()) {
+            Ui.toast(a, "Número inválido");
+            return;
+        }
+        try {
+            android.content.Intent intent = new android.content.Intent(android.content.Intent.ACTION_VIEW,
+                android.net.Uri.parse("https://api.whatsapp.com/send?phone=" + digits + "&text=" + android.net.Uri.encode(text)));
+            a.startActivity(intent);
+        } catch (Exception e) {
+            Ui.toast(a, "No se pudo abrir WhatsApp: " + e.getMessage());
+        }
     }
 
     private String buildWhatsAppText(Db.SaleGroup saleGroup) {
