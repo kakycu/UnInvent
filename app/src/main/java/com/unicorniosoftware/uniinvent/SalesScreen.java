@@ -1734,7 +1734,7 @@ __TICKETS__
             Db db = Db.get(a);
             String business = db.business() == null || db.business().trim().isEmpty() ? "Mi negocio" : db.business().trim();
             String subject = "Recibo de venta #" + saleGroup.groupId + " - " + business;
-            String text = (customText != null && !customText.trim().isEmpty()) ? customText : (subject + "\nTotal: " + Ui.money(a, saleGroup.total));
+            String text = (customText != null && !customText.trim().isEmpty()) ? customText : ("email".equals(target) ? buildWhatsAppText(saleGroup) : (subject + "\nTotal: " + Ui.money(a, saleGroup.total)));
             android.content.Intent intent = new android.content.Intent(android.content.Intent.ACTION_SEND);
             intent.setType("application/pdf");
             intent.putExtra(android.content.Intent.EXTRA_STREAM, uri);
