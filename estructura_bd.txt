@@ -3,7 +3,7 @@ ESTRUCTURA DE LA BASE DE DATOS - UnInvent
 
 Motor: SQLite
 Archivo en el dispositivo: uniinvent.db
-Versión del esquema: 5
+Versión del esquema: 6
 Paquete Android: com.unicorniosoftware.uniinvent
 
 La base de datos es local y pertenece a la app (carpeta databases/ de la aplicación).
@@ -52,12 +52,17 @@ product_name  TEXT                        Nombre del producto
 qty           REAL NOT NULL               Cantidad
 unit_price    REAL NOT NULL               Precio unitario de venta
 unit_cost     REAL NOT NULL               Costo unitario
-total         REAL NOT NULL               Total de la línea (qty * unit_price)
-profit        REAL NOT NULL               Ganancia de la línea (total - qty * unit_cost)
+total         REAL NOT NULL               Total final de la línea (incluye descuento, impuesto, propina y redondeo prorrateados)
+profit        REAL NOT NULL               Ganancia de la línea (subtotal - costo - descuento + propina + redondeo; sin impuesto)
 date          TEXT NOT NULL               Fecha de la venta (YYYY-MM-DD)
 created_at    TEXT NOT NULL DEFAULT ''     Fecha y hora de la venta (YYYY-MM-DD HH:MM:SS). La exportación CSV la guarda en la columna Hora.
 group_id      INTEGER NOT NULL DEFAULT 0  Grupo de venta (una venta con varios productos)
 payment       TEXT NOT NULL DEFAULT 'efectivo'  Forma de pago: efectivo, transferencia, cheque, pago en línea o fiado
+discount      REAL NOT NULL DEFAULT 0     Descuento en dinero prorrateado en la línea
+tax_rate      REAL NOT NULL DEFAULT 0     Porcentaje de impuesto aplicado a la venta
+tax           REAL NOT NULL DEFAULT 0     Impuesto en dinero prorrateado en la línea
+tip           REAL NOT NULL DEFAULT 0     Propina en dinero prorrateada en la línea
+rounding      REAL NOT NULL DEFAULT 0     Ajuste de redondeo al entero prorrateado en la línea (puede ser negativo)
 
 
 TABLA: debts (deudas)
@@ -95,7 +100,7 @@ idx_payments_debt     ON debt_payments(debt_id)
 DDL COMPLETO (para crear una base desde cero)
 ---------------------------------------------
 CREATE TABLE products (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,category TEXT,cost REAL NOT NULL DEFAULT 0,price REAL NOT NULL DEFAULT 0,stock REAL NOT NULL DEFAULT 0,min_stock REAL NOT NULL DEFAULT 0,barcode TEXT,expiry_date TEXT,created_at TEXT NOT NULL DEFAULT '');
-CREATE TABLE sales (id INTEGER PRIMARY KEY AUTOINCREMENT,product_id INTEGER,product_name TEXT,qty REAL NOT NULL,unit_price REAL NOT NULL,unit_cost REAL NOT NULL,total REAL NOT NULL,profit REAL NOT NULL,date TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT '',group_id INTEGER NOT NULL DEFAULT 0,payment TEXT NOT NULL DEFAULT 'efectivo');
+CREATE TABLE sales (id INTEGER PRIMARY KEY AUTOINCREMENT,product_id INTEGER,product_name TEXT,qty REAL NOT NULL,unit_price REAL NOT NULL,unit_cost REAL NOT NULL,total REAL NOT NULL,profit REAL NOT NULL,date TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT '',group_id INTEGER NOT NULL DEFAULT 0,payment TEXT NOT NULL DEFAULT 'efectivo',discount REAL NOT NULL DEFAULT 0,tax_rate REAL NOT NULL DEFAULT 0,tax REAL NOT NULL DEFAULT 0,tip REAL NOT NULL DEFAULT 0,rounding REAL NOT NULL DEFAULT 0);
 CREATE INDEX idx_sales_date ON sales(date);
 CREATE TABLE categories (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,cost REAL NOT NULL DEFAULT 0,price REAL NOT NULL DEFAULT 0,created_at TEXT NOT NULL DEFAULT '');
 CREATE TABLE customers (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,phone TEXT,note TEXT,created_at TEXT NOT NULL DEFAULT '');
@@ -107,6 +112,7 @@ CREATE INDEX idx_payments_debt ON debt_payments(debt_id);
 Nota: en onCreate la app ejecuta además "CREATE TABLE IF NOT EXISTS" y "CREATE INDEX IF NOT EXISTS".
 La versión 4 migra los created_at numéricos (milisegundos) a texto "YYYY-MM-DD HH:MM:SS".
 La versión 5 agrega las columnas barcode (código de barras) y expiry_date (vencimiento) a products.
+La versión 6 agrega discount, tax_rate, tax, tip y rounding a sales (las ventas antiguas quedan en 0).
 
 
 PREFERENCIAS (SharedPreferences "config")
@@ -121,6 +127,7 @@ phone           Teléfono del negocio
 email           Correo electrónico
 whatsapp        Número de WhatsApp
 wa_message      Plantilla del mensaje para WhatsApp
+receipt_layout  Formato del recibo PDF (0 = uno por página, 1 = copia cliente + negocio, 2 = dos recibos por página)
 
 
 ARCHIVOS DE EJEMPLO
@@ -130,6 +137,7 @@ datos_ejemplo.csv    Respaldo CSV compatible con Ajustes > Importar CSV y con la
                      150 productos con código de barras, 30 categorías, 30 clientes,
                      250 ventas con horas distintas y 75 deudas de todos los tipos.
                      La sección de ventas incluye la columna Hora (HH:MM:SS) al final.
-univent_demo.db      Base SQLite de demostración con el esquema actual (versión 5),
-                     que incluye barcode y expiry_date en products, y los mismos datos.
+univent_demo.db      Base SQLite de demostración con el esquema actual (versión 6),
+                     que incluye barcode y expiry_date en products, los ajustes de venta
+                     en sales y los mismos datos.
                      Se puede abrir con cualquier visor SQLite.

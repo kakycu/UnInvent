@@ -19,6 +19,10 @@ import com.google.zxing.BarcodeFormat;
 import com.google.zxing.MultiFormatWriter;
 import com.google.zxing.common.BitMatrix;
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -217,7 +221,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
             textViewTv.setSingleLine(z);
             textViewTv.setEllipsize(TextUtils.TruncateAt.END);
             linearLayoutRow2.addView(textViewTv, new LinearLayout.LayoutParams(0, -2, 1.0f));
-            linearLayoutRow2.addView(Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, sale.total), 11.0f, Ui.DIM, false));
+            linearLayoutRow2.addView(Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, sale.subtotal()), 11.0f, Ui.DIM, false));
             linearLayoutColumn.addView(linearLayoutRow2);
             i2 += MODE_CART;
             z = true;
@@ -229,6 +233,19 @@ public class SalesScreen extends MainActivity.BaseScreen {
         LinearLayout linearLayoutRow3 = Ui.row(mainActivityActivity);
         linearLayoutRow3.setPadding(0, Ui.dp(mainActivityActivity, 6.0f), 0, 0);
         linearLayoutRow3.addView(Ui.tv(mainActivityActivity, "Ganancia " + (saleGroup.profit >= 0.0d ? "+" : "") + Ui.money(mainActivityActivity, saleGroup.profit), 10.0f, saleGroup.profit >= 0.0d ? Ui.GREEN : Ui.RED, true), new LinearLayout.LayoutParams(0, -2, 1.0f));
+        TextView reprintButton = Ui.tv(mainActivityActivity, "Reimprimir", 10.0f, Ui.ACCENT, true);
+        Ui.iconText(reprintButton, "\uf1c1", "Reimprimir");
+        reprintButton.setPadding(Ui.dp(mainActivityActivity, 6.0f), Ui.dp(mainActivityActivity, 2.0f), Ui.dp(mainActivityActivity, 6.0f), Ui.dp(mainActivityActivity, 2.0f));
+        reprintButton.setClickable(true);
+        reprintButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                SalesScreen.this.generateReceiptPdf(saleGroup);
+            }
+        });
+        LinearLayout.LayoutParams reprintLp = new LinearLayout.LayoutParams(-2, -2);
+        reprintLp.rightMargin = Ui.dp(mainActivityActivity, 8.0f);
+        linearLayoutRow3.addView(reprintButton, reprintLp);
         TextView textViewDetail = Ui.tv(mainActivityActivity, "Ver detalle", 10.0f, Ui.ACCENT, true);
         Ui.iconText(textViewDetail, "\uf06e", "Ver detalle");
         linearLayoutRow3.addView(textViewDetail);
@@ -262,7 +279,29 @@ public class SalesScreen extends MainActivity.BaseScreen {
         boolean z = true;
         linearLayoutCard.addView(Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, saleGroup.total), 26.0f, Ui.TEXT, true));
         float f = 12.0f;
-        linearLayoutCard.addView(Ui.tv(mainActivityActivity, "Fecha: " + Ui.prettyShortDate(saleGroup.date) + (timeText(saleGroup.createdAt).length() > 0 ? "  -  " + timeText(saleGroup.createdAt) : "") + "\nForma de pago: " + paymentLabel(saleGroup.payment) + "\nGanancia: " + Ui.money(mainActivityActivity, saleGroup.profit), 12.0f, Ui.DIM, false), marginTop(mainActivityActivity, 6));
+        StringBuilder detailInfo = new StringBuilder();
+        detailInfo.append("Fecha: ").append(Ui.prettyShortDate(saleGroup.date));
+        if (timeText(saleGroup.createdAt).length() > 0) {
+            detailInfo.append("  -  ").append(timeText(saleGroup.createdAt));
+        }
+        if (saleGroup.hasAdjustments()) {
+            detailInfo.append("\nSubtotal: ").append(Ui.money(mainActivityActivity, saleGroup.subtotal));
+            if (saleGroup.discount > 0.005d) {
+                detailInfo.append("\nDescuento: -").append(Ui.money(mainActivityActivity, saleGroup.discount));
+            }
+            if (saleGroup.taxRate > 0.005d || saleGroup.tax > 0.005d) {
+                detailInfo.append("\nImpuesto (").append(Ui.qty(saleGroup.taxRate)).append("%): +").append(Ui.money(mainActivityActivity, saleGroup.tax));
+            }
+            if (saleGroup.tip > 0.005d) {
+                detailInfo.append("\nPropina: +").append(Ui.money(mainActivityActivity, saleGroup.tip));
+            }
+            if (Math.abs(saleGroup.rounding) > 0.005d) {
+                detailInfo.append("\nRedondeo: ").append(saleGroup.rounding >= 0.0d ? "+" : "-").append(Ui.money(mainActivityActivity, Math.abs(saleGroup.rounding)));
+            }
+        }
+        detailInfo.append("\nForma de pago: ").append(paymentLabel(saleGroup.payment));
+        detailInfo.append("\nGanancia: ").append(Ui.money(mainActivityActivity, saleGroup.profit));
+        linearLayoutCard.addView(Ui.tv(mainActivityActivity, detailInfo.toString(), 12.0f, Ui.DIM, false), marginTop(mainActivityActivity, 6));
         linearLayoutColumn.addView(linearLayoutCard);
         linearLayoutColumn.addView(Ui.section(mainActivityActivity, "Productos"), marginTop(mainActivityActivity, 14));
         for (Db.Sale sale : saleGroup.lines) {
@@ -273,7 +312,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
             linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, sale.productName, 13.0f, i, z));
             linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, Ui.qty(sale.qty) + " x " + Ui.money(mainActivityActivity, sale.unitPrice) + "  -  costo " + Ui.money(mainActivityActivity, sale.unitCost), 10.0f, Ui.DIM, false), marginTop(mainActivityActivity, 2));
             linearLayoutRow.addView(linearLayoutColumn2, new LinearLayout.LayoutParams(0, -2, 1.0f));
-            linearLayoutRow.addView(Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, sale.total), 13.0f, Ui.TEXT, true));
+            linearLayoutRow.addView(Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, sale.subtotal()), 13.0f, Ui.TEXT, true));
             linearLayoutColumn.addView(linearLayoutRow, marginTop(mainActivityActivity, 6));
             f = 12.0f;
             i = -1;
@@ -292,14 +331,54 @@ public class SalesScreen extends MainActivity.BaseScreen {
             linearLayoutCard2.addView(Ui.tv(mainActivityActivity, str, 10.0f, i2, false), marginTop(mainActivityActivity, 2));
             linearLayoutColumn.addView(linearLayoutCard2, marginTop(mainActivityActivity, 12));
         }
-        TextView pdfButton = Ui.button(mainActivityActivity, "Generar recibo PDF", false, 46.0f);
+        final TextView formatButton = Ui.tv(mainActivityActivity, "Recibo: " + receiptLayoutLabel(db.receiptLayout()), 12.0f, Ui.ACCENT, true);
+        Ui.iconText(formatButton, "\uf1c1", "Recibo: " + receiptLayoutLabel(db.receiptLayout()));
+        formatButton.setPadding(Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 8.0f), Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 8.0f));
+        formatButton.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 10.0f, 587202559));
+        formatButton.setClickable(true);
+        formatButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                Ui.builder(mainActivityActivity).setTitle("Formato del recibo").setItems(new String[]{"Un recibo por página", "Copia cliente + copia negocio (2 por página)", "Dos recibos iguales por página"}, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialogInterface, int which) {
+                        db.setReceiptLayout(which);
+                        Ui.iconText(formatButton, "\uf1c1", "Recibo: " + receiptLayoutLabel(which));
+                    }
+                }).setNegativeButton("Cerrar", (DialogInterface.OnClickListener) null).show();
+            }
+        });
+        linearLayoutColumn.addView(formatButton, marginTop(mainActivityActivity, 10));
+        TextView pdfButton = Ui.button(mainActivityActivity, "Reimprimir / guardar PDF", false, 46.0f);
         pdfButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
                 SalesScreen.this.generateReceiptPdf(saleGroup);
             }
         });
-        linearLayoutColumn.addView(pdfButton, marginTop(mainActivityActivity, 12));
+        linearLayoutColumn.addView(pdfButton, marginTop(mainActivityActivity, 8));
+        LinearLayout shareRow = Ui.row(mainActivityActivity);
+        TextView whatsappButton = Ui.button(mainActivityActivity, "WhatsApp", false, 44.0f);
+        whatsappButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                SalesScreen.this.shareReceiptPdf(saleGroup, "whatsapp");
+            }
+        });
+        TextView emailButton = Ui.button(mainActivityActivity, "Correo", false, 44.0f);
+        emailButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                SalesScreen.this.shareReceiptPdf(saleGroup, "email");
+            }
+        });
+        LinearLayout.LayoutParams waLp = new LinearLayout.LayoutParams(0, -2, 1.0f);
+        waLp.rightMargin = Ui.dp(mainActivityActivity, 5.0f);
+        shareRow.addView(whatsappButton, waLp);
+        LinearLayout.LayoutParams mailLp = new LinearLayout.LayoutParams(0, -2, 1.0f);
+        mailLp.leftMargin = Ui.dp(mainActivityActivity, 5.0f);
+        shareRow.addView(emailButton, mailLp);
+        linearLayoutColumn.addView(shareRow, marginTop(mainActivityActivity, 8));
         TextView textViewButton = Ui.button(mainActivityActivity, "Eliminar venta", false, 46.0f);
         textViewButton.setTextColor(Ui.RED);
         textViewButton.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.5
@@ -789,7 +868,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
     private double cartTotal() {
         double d = 0.0d;
         for (CartLine cartLine : this.cart) {
-            d += cartLine.qty * cartLine.price;
+            d += Db.round2(cartLine.qty * cartLine.price);
         }
         return Db.round2(d);
     }
@@ -830,162 +909,281 @@ public class SalesScreen extends MainActivity.BaseScreen {
 
     /* JADX INFO: Access modifiers changed from: private */
     public void checkoutDialog() {
-        final MainActivity mainActivityActivity = activity();
+        final MainActivity a = activity();
         if (this.cart.isEmpty()) {
-            Ui.toast(mainActivityActivity, "El carrito está vacío");
+            Ui.toast(a, "El carrito está vacío");
             return;
         }
         for (CartLine cartLine : this.cart) {
             if (cartLine.qty <= 0.0d) {
-                Ui.toast(mainActivityActivity, "La cantidad de " + cartLine.product.name + " debe ser mayor que 0");
+                Ui.toast(a, "La cantidad de " + cartLine.product.name + " debe ser mayor que 0");
                 return;
             }
         }
         final double dCartTotal = cartTotal();
         if (dCartTotal <= 0.0d) {
-            Ui.toast(mainActivityActivity, "Escribe el precio de venta de los productos");
+            Ui.toast(a, "Escribe el precio de venta de los productos");
             return;
         }
         final String[] strArr = {"efectivo"};
         final long[] jArr = {0};
-        LinearLayout linearLayoutColumn = Ui.column(mainActivityActivity);
-        linearLayoutColumn.setPadding(Ui.dp(mainActivityActivity, 20.0f), Ui.dp(mainActivityActivity, 4.0f), Ui.dp(mainActivityActivity, 20.0f), 0);
-        LinearLayout linearLayoutCard = Ui.card(mainActivityActivity);
+        LinearLayout linearLayoutColumn = Ui.column(a);
+        linearLayoutColumn.setPadding(Ui.dp(a, 20.0f), Ui.dp(a, 4.0f), Ui.dp(a, 20.0f), 0);
+        LinearLayout linearLayoutCard = Ui.card(a);
         for (CartLine cartLine2 : this.cart) {
-            LinearLayout linearLayoutRow = Ui.row(mainActivityActivity);
-            TextView textViewTv = Ui.tv(mainActivityActivity, Ui.qty(cartLine2.qty) + " x " + cartLine2.product.name, 12.0f, Ui.DIM, false);
+            LinearLayout linearLayoutRow = Ui.row(a);
+            TextView textViewTv = Ui.tv(a, Ui.qty(cartLine2.qty) + " x " + cartLine2.product.name, 12.0f, Ui.DIM, false);
             textViewTv.setSingleLine(true);
             textViewTv.setEllipsize(TextUtils.TruncateAt.END);
             linearLayoutRow.addView(textViewTv, new LinearLayout.LayoutParams(0, -2, 1.0f));
-            linearLayoutRow.addView(Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, Db.round2(cartLine2.qty * cartLine2.price)), 12.0f, Ui.TEXT, true));
-            linearLayoutCard = linearLayoutCard;
-            linearLayoutCard.addView(linearLayoutRow, marginTop(mainActivityActivity, 4));
+            linearLayoutRow.addView(Ui.tv(a, Ui.money(a, Db.round2(cartLine2.qty * cartLine2.price)), 12.0f, Ui.TEXT, true));
+            linearLayoutCard.addView(linearLayoutRow, marginTop(a, 4));
         }
-        View viewDivider = Ui.divider(mainActivityActivity);
-        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(-1, Ui.dp(mainActivityActivity, 1.0f));
-        layoutParams.topMargin = Ui.dp(mainActivityActivity, 9.0f);
+        View viewDivider = Ui.divider(a);
+        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(-1, Ui.dp(a, 1.0f));
+        layoutParams.topMargin = Ui.dp(a, 9.0f);
         linearLayoutCard.addView(viewDivider, layoutParams);
-        LinearLayout linearLayoutRow2 = Ui.row(mainActivityActivity);
-        linearLayoutRow2.setPadding(0, Ui.dp(mainActivityActivity, 9.0f), 0, 0);
-        linearLayoutRow2.addView(Ui.tv(mainActivityActivity, "TOTAL", 11.0f, Ui.DIM, true), new LinearLayout.LayoutParams(0, -2, 1.0f));
-        linearLayoutRow2.addView(Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, dCartTotal), 22.0f, Ui.TEXT, true));
+        LinearLayout linearLayoutRow2 = Ui.row(a);
+        linearLayoutRow2.setPadding(0, Ui.dp(a, 9.0f), 0, 0);
+        linearLayoutRow2.addView(Ui.tv(a, "SUBTOTAL", 11.0f, Ui.DIM, true), new LinearLayout.LayoutParams(0, -2, 1.0f));
+        linearLayoutRow2.addView(Ui.tv(a, Ui.money(a, dCartTotal), 18.0f, Ui.TEXT, true));
         linearLayoutCard.addView(linearLayoutRow2);
         linearLayoutColumn.addView(linearLayoutCard);
-        linearLayoutColumn.addView(Ui.section(mainActivityActivity, "Forma de pago"), marginTop(mainActivityActivity, 16));
+
+        final Db db = Db.get(a);
+        String currency = db.currency() == null ? "" : db.currency();
+        linearLayoutColumn.addView(Ui.section(a, "Descuento, impuesto y propina"), marginTop(a, 16));
+        LinearLayout adjustCard = Ui.card(a);
+        final EditText discountInput = Ui.number(a, "0.00", "");
+        final EditText taxInput = Ui.number(a, "0", "");
+        final EditText tipInput = Ui.number(a, "0.00", "");
+        field(adjustCard, "Descuento (" + currency + ")", discountInput);
+        field(adjustCard, "Impuesto (%)", taxInput);
+        field(adjustCard, "Propina (" + currency + ")", tipInput);
+        final android.widget.Switch roundSwitch = new android.widget.Switch(a);
+        roundSwitch.setText("Redondear el total al entero");
+        roundSwitch.setTextColor(Ui.TEXT);
+        roundSwitch.setTextSize(2, 12.0f);
+        roundSwitch.setPadding(0, Ui.dp(a, 4.0f), 0, Ui.dp(a, 4.0f));
+        adjustCard.addView(roundSwitch, marginTop(a, 10));
+        linearLayoutColumn.addView(adjustCard, marginTop(a, 7));
+
+        LinearLayout summaryCard = Ui.card(a);
+        TextView subtotalLabel = Ui.tv(a, "Subtotal", 12.0f, Ui.DIM, false);
+        final TextView subtotalValue = Ui.tv(a, Ui.money(a, dCartTotal), 12.0f, Ui.TEXT, true);
+        summaryCard.addView(chargeLine(a, subtotalLabel, subtotalValue));
+        final TextView discountLabel = Ui.tv(a, "Descuento", 12.0f, Ui.DIM, false);
+        final TextView discountValue = Ui.tv(a, "", 12.0f, Ui.RED, true);
+        final LinearLayout discountRow = chargeLine(a, discountLabel, discountValue);
+        summaryCard.addView(discountRow);
+        final TextView taxLabel = Ui.tv(a, "Impuesto", 12.0f, Ui.DIM, false);
+        final TextView taxValue = Ui.tv(a, "", 12.0f, Ui.TEXT, true);
+        final LinearLayout taxRow = chargeLine(a, taxLabel, taxValue);
+        summaryCard.addView(taxRow);
+        final TextView tipLabel = Ui.tv(a, "Propina", 12.0f, Ui.DIM, false);
+        final TextView tipValue = Ui.tv(a, "", 12.0f, Ui.TEXT, true);
+        final LinearLayout tipRow = chargeLine(a, tipLabel, tipValue);
+        summaryCard.addView(tipRow);
+        final TextView roundingLabel = Ui.tv(a, "Redondeo", 12.0f, Ui.DIM, false);
+        final TextView roundingValue = Ui.tv(a, "", 12.0f, Ui.TEXT, true);
+        final LinearLayout roundingRow = chargeLine(a, roundingLabel, roundingValue);
+        summaryCard.addView(roundingRow);
+        View summaryDivider = Ui.divider(a);
+        LinearLayout.LayoutParams summaryDividerLp = new LinearLayout.LayoutParams(-1, Ui.dp(a, 1.0f));
+        summaryDividerLp.topMargin = Ui.dp(a, 7.0f);
+        summaryCard.addView(summaryDivider, summaryDividerLp);
+        LinearLayout totalRow = Ui.row(a);
+        totalRow.setPadding(0, Ui.dp(a, 9.0f), 0, 0);
+        totalRow.addView(Ui.tv(a, "TOTAL A COBRAR", 11.0f, Ui.DIM, true), new LinearLayout.LayoutParams(0, -2, 1.0f));
+        final TextView totalValue = Ui.tv(a, Ui.money(a, dCartTotal), 22.0f, Ui.TEXT, true);
+        totalRow.addView(totalValue);
+        summaryCard.addView(totalRow);
+        linearLayoutColumn.addView(summaryCard, marginTop(a, 7));
+
+        linearLayoutColumn.addView(Ui.section(a, "Forma de pago"), marginTop(a, 16));
         final String[] paymentKeys = {"efectivo", "transferencia", "cheque", "pago en linea", "fiado"};
         final String[] paymentLabels = {"Efectivo", "Transferencia", "Cheque", "Pago en Línea", "Fiado"};
-        final TextView paymentButton = Ui.tv(mainActivityActivity, "Forma de pago: Efectivo", 13.0f, Ui.TEXT, true);
-        paymentButton.setPadding(Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, 10.0f));
-        paymentButton.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 10.0f, 587202559));
+        final TextView paymentButton = Ui.tv(a, "Forma de pago: Efectivo", 13.0f, Ui.TEXT, true);
+        paymentButton.setPadding(Ui.dp(a, 12.0f), Ui.dp(a, 10.0f), Ui.dp(a, 12.0f), Ui.dp(a, 10.0f));
+        paymentButton.setBackground(Ui.ripple(a, Ui.CARD2, 10.0f, 587202559));
         paymentButton.setClickable(true);
-        linearLayoutColumn.addView(paymentButton, marginTop(mainActivityActivity, 7));
-        final LinearLayout linearLayoutColumn2 = Ui.column(mainActivityActivity);
-        final EditText editTextNumber = Ui.number(mainActivityActivity, "Opcional", "");
-        final TextView textViewTv2 = Ui.tv(mainActivityActivity, "Cambio: —", 12.0f, Ui.DIM, true);
-        field(linearLayoutColumn2, "Efectivo recibido", editTextNumber);
-        LinearLayout linearLayoutRow4 = Ui.row(mainActivityActivity);
-        TextView textViewTv3 = Ui.tv(mainActivityActivity, "Exacto (" + Ui.money(mainActivityActivity, dCartTotal) + ")", 11.0f, Ui.ACCENT, true);
-        Ui.iconText(textViewTv3, "\uf058", "Exacto (" + Ui.money(mainActivityActivity, dCartTotal) + ")");
-        textViewTv3.setPadding(Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 6.0f), Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 6.0f));
-        textViewTv3.setBackground(Ui.ripple(mainActivityActivity, 523993846, 10.0f, 587202559));
-        textViewTv3.setClickable(true);
-        textViewTv3.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.19
-            @Override // android.view.View.OnClickListener
-            public void onClick(View view) {
-                editTextNumber.setText(Ui.num(dCartTotal));
-                EditText editText = editTextNumber;
-                editText.setSelection(editText.getText().length());
-            }
-        });
-        linearLayoutRow4.addView(textViewTv3);
-        linearLayoutColumn2.addView(linearLayoutRow4, marginTop(mainActivityActivity, 6));
-        linearLayoutColumn2.addView(textViewTv2, marginTop(mainActivityActivity, 8));
-        editTextNumber.addTextChangedListener(new TextWatcher() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.20
-            @Override // android.text.TextWatcher
-            public void beforeTextChanged(CharSequence charSequence, int i, int i2, int i3) {
-            }
-
-            @Override // android.text.TextWatcher
-            public void onTextChanged(CharSequence charSequence, int i, int i2, int i3) {
-            }
-
-            @Override // android.text.TextWatcher
-            public void afterTextChanged(Editable editable) {
-                double d = Ui.parse(editable.toString());
-                if (d <= 0.0d) {
-                    textViewTv2.setTextColor(Ui.DIM);
-                    textViewTv2.setText("Cambio: —");
-                } else if (0.005d + d >= dCartTotal) {
-                    textViewTv2.setTextColor(Ui.GREEN);
-                    textViewTv2.setText("Cambio: " + Ui.money(mainActivityActivity, Db.round2(d - dCartTotal)));
-                } else {
-                    textViewTv2.setTextColor(Ui.RED);
-                    textViewTv2.setText(Ui.boldPrefix("Falta: ", Ui.money(mainActivityActivity, Db.round2(dCartTotal - d))));
-                }
-            }
-        });
-        linearLayoutColumn.addView(linearLayoutColumn2, marginTop(mainActivityActivity, 4));
-        final LinearLayout linearLayoutColumn3 = Ui.column(mainActivityActivity);
-        final EditText editTextInput = Ui.input(mainActivityActivity, "Nombre del cliente", "");
-        final EditText editTextInput2 = Ui.input(mainActivityActivity, "Opcional: AAAA-MM-DD", "");
-        LinearLayout dueRow = Ui.row(mainActivityActivity);
-        dueRow.addView(editTextInput2, new LinearLayout.LayoutParams(0, -2, 1.0f));
-        TextView calBtn = Ui.faIcon(mainActivityActivity, "\uf073", Ui.ACCENT, 16.0f);
-        calBtn.setPadding(Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 8.0f), Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 8.0f));
-        calBtn.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 10.0f, 587202559));
+        linearLayoutColumn.addView(paymentButton, marginTop(a, 7));
+        final LinearLayout cashBox = Ui.column(a);
+        final EditText cashInput = Ui.number(a, "Opcional", "");
+        final TextView changeView = Ui.tv(a, "Cambio: —", 12.0f, Ui.DIM, true);
+        field(cashBox, "Efectivo recibido", cashInput);
+        LinearLayout exactRow = Ui.row(a);
+        final TextView exactButton = Ui.tv(a, "Exacto", 11.0f, Ui.ACCENT, true);
+        Ui.iconText(exactButton, "\uf058", "Exacto (" + Ui.money(a, dCartTotal) + ")");
+        exactButton.setPadding(Ui.dp(a, 10.0f), Ui.dp(a, 6.0f), Ui.dp(a, 10.0f), Ui.dp(a, 6.0f));
+        exactButton.setBackground(Ui.ripple(a, 523993846, 10.0f, 587202559));
+        exactButton.setClickable(true);
+        exactRow.addView(exactButton);
+        cashBox.addView(exactRow, marginTop(a, 6));
+        cashBox.addView(changeView, marginTop(a, 8));
+        linearLayoutColumn.addView(cashBox, marginTop(a, 4));
+        final LinearLayout fiadoBox = Ui.column(a);
+        final EditText customerInput = Ui.input(a, "Nombre del cliente", "");
+        final EditText dueInput = Ui.input(a, "Opcional: AAAA-MM-DD", "");
+        LinearLayout dueRow = Ui.row(a);
+        dueRow.addView(dueInput, new LinearLayout.LayoutParams(0, -2, 1.0f));
+        TextView calBtn = Ui.faIcon(a, "\uf073", Ui.ACCENT, 16.0f);
+        calBtn.setPadding(Ui.dp(a, 10.0f), Ui.dp(a, 8.0f), Ui.dp(a, 10.0f), Ui.dp(a, 8.0f));
+        calBtn.setBackground(Ui.ripple(a, Ui.CARD2, 10.0f, 587202559));
         calBtn.setClickable(true);
         calBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                Ui.openDatePicker(mainActivityActivity, editTextInput2);
+                Ui.openDatePicker(a, dueInput);
             }
         });
-        dueRow.addView(calBtn, new LinearLayout.LayoutParams(Ui.dp(mainActivityActivity, 40.0f), Ui.dp(mainActivityActivity, 40.0f)));
-        final EditText editTextInput3 = Ui.input(mainActivityActivity, "Ej: fiado de la semana", "");
-        editTextInput.setContentDescription("campo_cliente_venta");
-        LinearLayout customerRow = Ui.row(mainActivityActivity);
-        customerRow.addView(editTextInput, new LinearLayout.LayoutParams(0, -2, 1.0f));
-        TextView customerBtn = Ui.faIcon(mainActivityActivity, "\uf078", Ui.DIM, 14.0f);
-        customerBtn.setPadding(Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 8.0f), Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 8.0f));
-        customerBtn.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 10.0f, 587202559));
+        dueRow.addView(calBtn, new LinearLayout.LayoutParams(Ui.dp(a, 40.0f), Ui.dp(a, 40.0f)));
+        final EditText noteInput = Ui.input(a, "Ej: fiado de la semana", "");
+        customerInput.setContentDescription("campo_cliente_venta");
+        LinearLayout customerRow = Ui.row(a);
+        customerRow.addView(customerInput, new LinearLayout.LayoutParams(0, -2, 1.0f));
+        TextView customerBtn = Ui.faIcon(a, "\uf078", Ui.DIM, 14.0f);
+        customerBtn.setPadding(Ui.dp(a, 10.0f), Ui.dp(a, 8.0f), Ui.dp(a, 10.0f), Ui.dp(a, 8.0f));
+        customerBtn.setBackground(Ui.ripple(a, Ui.CARD2, 10.0f, 587202559));
         customerBtn.setClickable(true);
         customerBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                List<Db.Customer> customers = Db.get(mainActivityActivity).customers();
+                List<Db.Customer> customers = Db.get(a).customers();
                 if (customers.isEmpty()) {
-                    Ui.toast(mainActivityActivity, "No hay clientes");
+                    Ui.toast(a, "No hay clientes");
                     return;
                 }
                 String[] names = new String[customers.size()];
                 for (int i = 0; i < customers.size(); i++) {
                     names[i] = customers.get(i).name;
                 }
-                Ui.builder(mainActivityActivity).setTitle("Seleccionar cliente").setItems(names, new android.content.DialogInterface.OnClickListener() {
+                Ui.builder(a).setTitle("Seleccionar cliente").setItems(names, new DialogInterface.OnClickListener() {
                     @Override
-                    public void onClick(android.content.DialogInterface dialogInterface, int i) {
+                    public void onClick(DialogInterface dialogInterface, int i) {
                         Db.Customer c = customers.get(i);
                         jArr[0] = c.id;
-                        editTextInput.setText(c.name);
-                        EditText e = editTextInput;
-                        e.setSelection(e.getText().length());
+                        customerInput.setText(c.name);
+                        customerInput.setSelection(customerInput.getText().length());
                     }
-                }).setNegativeButton("Cerrar", (android.content.DialogInterface.OnClickListener) null).show();
+                }).setNegativeButton("Cerrar", (DialogInterface.OnClickListener) null).show();
             }
         });
-        customerRow.addView(customerBtn, new LinearLayout.LayoutParams(Ui.dp(mainActivityActivity, 40.0f), Ui.dp(mainActivityActivity, 40.0f)));
-        field(linearLayoutColumn3, "Cliente", customerRow);
-        linearLayoutColumn3.addView(customerChips(editTextInput, jArr), marginTop(mainActivityActivity, 7));
-        field(linearLayoutColumn3, "Vence (opcional)", dueRow);
-        field(linearLayoutColumn3, "Nota (opcional)", editTextInput3);
-        linearLayoutColumn3.setVisibility(8);
-        linearLayoutColumn.addView(linearLayoutColumn3, marginTop(mainActivityActivity, 4));
-        final Runnable runnable = new Runnable() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.21
-            @Override // java.lang.Runnable
+        customerRow.addView(customerBtn, new LinearLayout.LayoutParams(Ui.dp(a, 40.0f), Ui.dp(a, 40.0f)));
+        field(fiadoBox, "Cliente", customerRow);
+        fiadoBox.addView(customerChips(customerInput, jArr), marginTop(a, 7));
+        field(fiadoBox, "Vence (opcional)", dueRow);
+        field(fiadoBox, "Nota (opcional)", noteInput);
+        fiadoBox.setVisibility(View.GONE);
+        linearLayoutColumn.addView(fiadoBox, marginTop(a, 4));
+
+        final double[] totalNow = {dCartTotal};
+        final Runnable updateChange = new Runnable() {
+            @Override
+            public void run() {
+                double received = Ui.parse(cashInput.getText().toString());
+                double total = totalNow[0];
+                if (received <= 0.0d) {
+                    changeView.setTextColor(Ui.DIM);
+                    changeView.setText("Cambio: —");
+                } else if (0.005d + received >= total) {
+                    changeView.setTextColor(Ui.GREEN);
+                    changeView.setText("Cambio: " + Ui.money(a, Db.round2(received - total)));
+                } else {
+                    changeView.setTextColor(Ui.RED);
+                    changeView.setText(Ui.boldPrefix("Falta: ", Ui.money(a, Db.round2(total - received))));
+                }
+            }
+        };
+        final Runnable recalc = new Runnable() {
+            @Override
+            public void run() {
+                double discount = Math.max(0.0d, Ui.parse(discountInput.getText().toString()));
+                double taxRate = Math.max(0.0d, Ui.parse(taxInput.getText().toString()));
+                double tip = Math.max(0.0d, Ui.parse(tipInput.getText().toString()));
+                Db.Charges charges = Db.calculateCharges(dCartTotal, discount, taxRate, tip, roundSwitch.isChecked());
+                totalNow[0] = charges.total;
+                subtotalValue.setText(Ui.money(a, charges.subtotal));
+                if (charges.discount > 0.005d) {
+                    discountRow.setVisibility(View.VISIBLE);
+                    discountValue.setText("- " + Ui.money(a, charges.discount));
+                } else {
+                    discountRow.setVisibility(View.GONE);
+                }
+                if (charges.taxRate > 0.005d || charges.tax > 0.005d) {
+                    taxRow.setVisibility(View.VISIBLE);
+                    taxLabel.setText("Impuesto (" + Ui.qty(charges.taxRate) + "%)");
+                    taxValue.setText("+ " + Ui.money(a, charges.tax));
+                } else {
+                    taxRow.setVisibility(View.GONE);
+                }
+                if (charges.tip > 0.005d) {
+                    tipRow.setVisibility(View.VISIBLE);
+                    tipValue.setText("+ " + Ui.money(a, charges.tip));
+                } else {
+                    tipRow.setVisibility(View.GONE);
+                }
+                if (Math.abs(charges.rounding) > 0.005d) {
+                    roundingRow.setVisibility(View.VISIBLE);
+                    roundingValue.setText((charges.rounding >= 0.0d ? "+ " : "- ") + Ui.money(a, Math.abs(charges.rounding)));
+                } else {
+                    roundingRow.setVisibility(View.GONE);
+                }
+                totalValue.setText(Ui.money(a, charges.total));
+                Ui.iconText(exactButton, "\uf058", "Exacto (" + Ui.money(a, charges.total) + ")");
+                updateChange.run();
+            }
+        };
+        final TextWatcher chargesWatcher = new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable editable) {
+                recalc.run();
+            }
+        };
+        discountInput.addTextChangedListener(chargesWatcher);
+        taxInput.addTextChangedListener(chargesWatcher);
+        tipInput.addTextChangedListener(chargesWatcher);
+        roundSwitch.setOnCheckedChangeListener(new android.widget.CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(android.widget.CompoundButton buttonView, boolean isChecked) {
+                recalc.run();
+            }
+        });
+        cashInput.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable editable) {
+                updateChange.run();
+            }
+        });
+        exactButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                cashInput.setText(Ui.num(totalNow[0]));
+                cashInput.setSelection(cashInput.getText().length());
+            }
+        });
+        final Runnable paymentRunnable = new Runnable() {
+            @Override
             public void run() {
                 boolean isFiado = "fiado".equals(strArr[0]);
-                linearLayoutColumn2.setVisibility(isFiado ? 8 : 0);
-                linearLayoutColumn3.setVisibility(isFiado ? 0 : 8);
+                cashBox.setVisibility(isFiado ? View.GONE : View.VISIBLE);
+                fiadoBox.setVisibility(isFiado ? View.VISIBLE : View.GONE);
                 String label = strArr[0];
                 for (int i = 0; i < paymentKeys.length; i++) {
                     if (paymentKeys[i].equals(strArr[0])) {
@@ -999,55 +1197,76 @@ public class SalesScreen extends MainActivity.BaseScreen {
         paymentButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                Ui.builder(mainActivityActivity).setTitle("Forma de pago").setItems(paymentLabels, new android.content.DialogInterface.OnClickListener() {
+                Ui.builder(a).setTitle("Forma de pago").setItems(paymentLabels, new DialogInterface.OnClickListener() {
                     @Override
-                    public void onClick(android.content.DialogInterface dialogInterface, int i) {
+                    public void onClick(DialogInterface dialogInterface, int i) {
                         strArr[0] = paymentKeys[i];
-                        runnable.run();
+                        paymentRunnable.run();
                     }
-                }).setNegativeButton("Cerrar", (android.content.DialogInterface.OnClickListener) null).show();
+                }).setNegativeButton("Cerrar", (DialogInterface.OnClickListener) null).show();
             }
         });
-        runnable.run();
-        ScrollView scrollView = new ScrollView(mainActivityActivity);
+        paymentRunnable.run();
+        recalc.run();
+
+        ScrollView scrollView = new ScrollView(a);
         scrollView.addView(linearLayoutColumn);
-        final Modal alertDialogCreate = Ui.builder(mainActivityActivity).setTitle("Cobrar venta").setView(scrollView).setPositiveButton("Registrar venta", (DialogInterface.OnClickListener) null).setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null).create();
-        alertDialogCreate.setOnShowListener(new DialogInterface.OnShowListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.24
-            @Override // android.content.DialogInterface.OnShowListener
+        final Modal alertDialogCreate = Ui.builder(a).setTitle("Cobrar venta").setView(scrollView).setPositiveButton("Registrar venta", (DialogInterface.OnClickListener) null).setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null).create();
+        alertDialogCreate.setOnShowListener(new DialogInterface.OnShowListener() {
+            @Override
             public void onShow(DialogInterface dialogInterface) {
-                alertDialogCreate.getButton(-1).setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.24.1
-                    @Override // android.view.View.OnClickListener
+                alertDialogCreate.getButton(-1).setOnClickListener(new View.OnClickListener() {
+                    @Override
                     public void onClick(View view) {
                         boolean zEquals = "fiado".equals(strArr[0]);
-                        String strTrim = editTextInput.getText().toString().trim();
-                        String strTrim2 = editTextInput2.getText().toString().trim();
-                        if (zEquals && strTrim.isEmpty()) {
-                            Ui.toast(mainActivityActivity, "Escribe el nombre del cliente");
+                        String customerName = customerInput.getText().toString().trim();
+                        String dueDate = dueInput.getText().toString().trim();
+                        if (zEquals && customerName.isEmpty()) {
+                            Ui.toast(a, "Escribe el nombre del cliente");
                             return;
                         }
-                        if (zEquals && !strTrim2.isEmpty() && !Ui.validDate(strTrim2)) {
-                            Ui.toast(mainActivityActivity, "Vencimiento inválido (AAAA-MM-DD)");
+                        if (zEquals && !dueDate.isEmpty() && !Ui.validDate(dueDate)) {
+                            Ui.toast(a, "Vencimiento inválido (AAAA-MM-DD)");
                             return;
                         }
-                        if (zEquals && !strTrim2.isEmpty() && strTrim2.compareTo(Db.today()) < 0) {
-                            Ui.toast(mainActivityActivity, "El vencimiento no puede ser anterior a la fecha de la venta");
+                        if (zEquals && !dueDate.isEmpty() && dueDate.compareTo(Db.today()) < 0) {
+                            Ui.toast(a, "El vencimiento no puede ser anterior a la fecha de la venta");
                             return;
                         }
+                        double discount = Ui.parse(discountInput.getText().toString());
+                        if (discount < 0.0d) {
+                            Ui.toast(a, "El descuento no puede ser negativo");
+                            return;
+                        }
+                        if (discount > dCartTotal + 0.005d) {
+                            Ui.toast(a, "El descuento no puede superar el subtotal");
+                            return;
+                        }
+                        double taxRate = Ui.parse(taxInput.getText().toString());
+                        if (taxRate < 0.0d || taxRate > 100.0d) {
+                            Ui.toast(a, "El impuesto debe estar entre 0 y 100");
+                            return;
+                        }
+                        double tip = Ui.parse(tipInput.getText().toString());
+                        if (tip < 0.0d) {
+                            Ui.toast(a, "La propina no puede ser negativa");
+                            return;
+                        }
+                        boolean roundOn = roundSwitch.isChecked();
+                        Db.Charges charges = Db.calculateCharges(dCartTotal, discount, taxRate, tip, roundOn);
                         long j = jArr[0];
                         long j2 = 0;
-                        Db.Customer customer = j > 0 ? Db.get(mainActivityActivity).customer(j) : null;
-                        if (customer != null && customer.name.equalsIgnoreCase(strTrim)) {
+                        Db.Customer customer = j > 0 ? Db.get(a).customer(j) : null;
+                        if (customer != null && customer.name.equalsIgnoreCase(customerName)) {
                             j2 = j;
                         }
-                        ArrayList arrayList = new ArrayList();
+                        ArrayList<Db.SaleItem> arrayList = new ArrayList<>();
                         for (CartLine cartLine3 : SalesScreen.this.cart) {
                             arrayList.add(new Db.SaleItem(cartLine3.product.id, cartLine3.qty, cartLine3.price));
-                            strTrim = strTrim;
                         }
-                        String str = strTrim;
-                        Db.SaleResult saleResultRegisterSale = Db.get(mainActivityActivity).registerSale(arrayList, strArr[0], j2, str, strTrim2, editTextInput3.getText().toString());
+                        Db.SaleResult saleResultRegisterSale = Db.get(a).registerSale(arrayList, strArr[0], j2, customerName, dueDate, noteInput.getText().toString(), discount, taxRate, tip, roundOn);
                         if (saleResultRegisterSale.error != null) {
-                            Ui.toast(mainActivityActivity, saleResultRegisterSale.error);
+                            Ui.toast(a, saleResultRegisterSale.error);
                             return;
                         }
                         alertDialogCreate.dismiss();
@@ -1056,14 +1275,14 @@ public class SalesScreen extends MainActivity.BaseScreen {
                         SalesScreen.this.cartQuery = "";
                         SalesScreen.this.payment = "efectivo";
                         SalesScreen.this.mode = 0;
-                        String str2 = "Venta registrada: " + Ui.money(mainActivityActivity, dCartTotal);
+                        String str2 = "Venta registrada: " + Ui.money(a, charges.total);
                         if (size > SalesScreen.MODE_CART) {
                             str2 = str2 + " (" + size + " productos)";
                         }
                         if (zEquals) {
-                            str2 = str2 + " - fiada a " + str;
+                            str2 = str2 + " - fiada a " + customerName;
                         }
-                        Ui.toast(mainActivityActivity, str2);
+                        Ui.toast(a, str2);
                         SalesScreen.this.activity().refreshAll();
                     }
                 });
@@ -1071,6 +1290,14 @@ public class SalesScreen extends MainActivity.BaseScreen {
         });
         alertDialogCreate.show();
         Ui.decorateDialog(alertDialogCreate);
+    }
+
+    private LinearLayout chargeLine(MainActivity a, TextView label, TextView value) {
+        LinearLayout linearLayoutRow = Ui.row(a);
+        linearLayoutRow.setPadding(0, Ui.dp(a, 3.0f), 0, Ui.dp(a, 3.0f));
+        linearLayoutRow.addView(label, new LinearLayout.LayoutParams(0, -2, 1.0f));
+        linearLayoutRow.addView(value);
+        return linearLayoutRow;
     }
 
     private TextView payChip(String str, boolean z, String glyph) {
@@ -1145,8 +1372,11 @@ public class SalesScreen extends MainActivity.BaseScreen {
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; min-height: 297mm; background: linear-gradient(160deg, #f7f8fa 0%, #e9edf2 45%, #dfe4ea 100%); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 body { font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; color: #2b2f36; }
-.page { padding: 16mm 0 18mm; }
+.page { padding: 14mm 0 16mm; }
+.sheet { display: flex; justify-content: center; align-items: flex-start; gap: 6mm; }
+.sheet.single { display: block; }
 .ticket { position: relative; width: 88mm; margin: 0 auto; padding: 10mm 7mm 9mm; background: #fff; filter: drop-shadow(0 2.5mm 3.5mm rgba(25, 35, 50, .22)); }
+.sheet.duo .ticket { margin: 0; flex: 0 0 auto; }
 .ticket::before, .ticket::after { content: ""; position: absolute; left: 0; right: 0; height: 2.6mm; background-repeat: repeat-x; background-size: 3.6mm 2.6mm; }
 .ticket::before { top: -2.55mm; background-image: radial-gradient(circle at 50% 100%, #fff 0, #fff 1.75mm, transparent 1.8mm); }
 .ticket::after { bottom: -2.55mm; background-image: radial-gradient(circle at 50% 0%, #fff 0, #fff 1.75mm, transparent 1.8mm); }
@@ -1155,6 +1385,7 @@ body { font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; col
 .shop-contact .lbl { color: #7a828d; font-weight: 600; }
 .stars { margin: 3.2mm 0; overflow: hidden; white-space: nowrap; text-align: center; color: #3a3f47; font-family: "Courier New", Courier, monospace; font-size: 10pt; font-weight: 700; line-height: 1; }
 .doc-title { text-align: center; font-size: 12pt; font-weight: 600; letter-spacing: 2.5px; text-transform: uppercase; }
+.copy-label { margin-top: 1mm; text-align: center; color: #6b7280; font-size: 7.5pt; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; }
 .meta { display: grid; grid-template-columns: 1fr 1fr; column-gap: 6mm; row-gap: 1mm; margin-bottom: 2.5mm; font-size: 8.5pt; }
 .meta-row { display: flex; justify-content: space-between; padding: .7mm 0; border-bottom: 1px solid #eceff3; }
 .meta-row .k { margin-right: 3mm; color: #7a828d; font-size: 7.5pt; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; }
@@ -1192,33 +1423,32 @@ body { font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; col
 </head>
 <body>
 <div class="page">
-  <div class="ticket">
-    <div class="shop-name">__BUSINESS__</div>
-    __CONTACT__
-    <div class="stars">* * * * * * * * * * * * * * * * * *</div>
-    <div class="doc-title">Recibo de venta</div>
-    <div class="stars">* * * * * * * * * * * * * * * * * *</div>
-    <div class="meta">
-      <div class="meta-row"><span class="k">Folio</span><span class="v">#__FOLIO__</span></div>
-      <div class="meta-row"><span class="k">Fecha</span><span class="v">__DATE__</span></div>
-      <div class="meta-row"><span class="k">Hora</span><span class="v">__TIME__</span></div>
-      <div class="meta-row"><span class="k">Artículos</span><span class="v">__LINES__ · __UNITS__ uds.</span></div>
-    </div>
-    <div class="items-head"><span class="col-qty">Cant</span><span class="col-desc">Producto</span><span class="col-unit">P. Unit</span><span class="col-total">Total</span></div>
-    <div class="items">__ITEMS__</div>
-    <div class="stars">* * * * * * * * * * * * * * * * * *</div>
-    <div class="total-row"><span>Total</span><span class="v">__TOTAL__</span></div>
-    __SUMMARY_ROWS__
-    __CUSTOMER__
-    <div class="codes">__CODES__</div>
-    <div class="thanks">¡Gracias por su compra!</div>
-    <div class="footer-note">Conserve este recibo para cualquier aclaración o cambio.</div>
-  </div>
+__TICKETS__
 </div>
 </body>
 </html>
 """;
-    private String buildReceiptHtml(android.content.Context ctx, Db.SaleGroup saleGroup, String business) {
+    private String receiptLayoutLabel(int layout) {
+        if (layout == 1) return "Copia cliente + negocio";
+        if (layout == 2) return "Dos recibos por página";
+        return "Un recibo por página";
+    }
+
+    private String buildReceiptHtml(android.content.Context ctx, Db.SaleGroup saleGroup, String business, int layout) {
+        String ticket = buildReceiptTicket(ctx, saleGroup, business, "");
+        if (layout == 1) {
+            String tickets = buildReceiptTicket(ctx, saleGroup, business, "Copia cliente")
+                + buildReceiptTicket(ctx, saleGroup, business, "Copia negocio");
+            return HTML_RECEIPT.replace("__TICKETS__", "<div class=\"sheet duo\">" + tickets + "</div>");
+        }
+        if (layout == 2) {
+            String tickets = ticket + buildReceiptTicket(ctx, saleGroup, business, "");
+            return HTML_RECEIPT.replace("__TICKETS__", "<div class=\"sheet duo\">" + tickets + "</div>");
+        }
+        return HTML_RECEIPT.replace("__TICKETS__", "<div class=\"sheet single\">" + ticket + "</div>");
+    }
+
+    private String buildReceiptTicket(android.content.Context ctx, Db.SaleGroup saleGroup, String business, String copyLabel) {
         Db db = Db.get(ctx);
         StringBuilder items = new StringBuilder();
         for (Db.Sale sale : saleGroup.lines) {
@@ -1226,25 +1456,57 @@ body { font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; col
                 .append("<span class=\"col-qty\">").append(escapeHtml(Ui.qty(sale.qty))).append("</span>")
                 .append("<span class=\"col-desc\">").append(escapeHtml(sale.productName)).append("</span>")
                 .append("<span class=\"col-unit\">").append(escapeHtml(Ui.money(ctx, sale.unitPrice))).append("</span>")
-                .append("<span class=\"col-total\">").append(escapeHtml(Ui.money(ctx, sale.total))).append("</span>")
+                .append("<span class=\"col-total\">").append(escapeHtml(Ui.money(ctx, sale.subtotal()))).append("</span>")
                 .append("</div>");
         }
         String payment = paymentLabel(saleGroup.payment);
         Db.Debt debt = saleGroup.debtId > 0 ? db.debt(saleGroup.debtId) : null;
-        String html = HTML_RECEIPT
-            .replace("__BUSINESS__", escapeHtml(business))
-            .replace("__CONTACT__", receiptContactBlock(db))
-            .replace("__FOLIO__", String.valueOf(saleGroup.groupId))
-            .replace("__DATE__", escapeHtml(receiptDate(saleGroup)))
-            .replace("__TIME__", escapeHtml(receiptTime(saleGroup)))
-            .replace("__LINES__", String.valueOf(saleGroup.lines.size()))
-            .replace("__UNITS__", escapeHtml(Ui.qty(saleGroup.units())))
-            .replace("__ITEMS__", items.toString())
-            .replace("__TOTAL__", escapeHtml(Ui.money(ctx, saleGroup.total)))
-            .replace("__SUMMARY_ROWS__", receiptSummaryRows(ctx, saleGroup, payment))
-            .replace("__CUSTOMER__", receiptCustomerBlock(ctx, debt))
-            .replace("__CODES__", receiptCodes(saleGroup, business, db));
-        return html;
+        String copyHtml = copyLabel == null || copyLabel.trim().isEmpty() ? "" : "<div class=\"copy-label\">" + escapeHtml(copyLabel) + "</div>";
+        return "<div class=\"ticket\">"
+            + "<div class=\"shop-name\">" + escapeHtml(business) + "</div>"
+            + receiptContactBlock(db)
+            + "<div class=\"stars\">* * * * * * * * * * * * * * * * * *</div>"
+            + "<div class=\"doc-title\">Recibo de venta</div>"
+            + copyHtml
+            + "<div class=\"stars\">* * * * * * * * * * * * * * * * * *</div>"
+            + "<div class=\"meta\">"
+            + "<div class=\"meta-row\"><span class=\"k\">Folio</span><span class=\"v\">#" + saleGroup.groupId + "</span></div>"
+            + "<div class=\"meta-row\"><span class=\"k\">Fecha</span><span class=\"v\">" + escapeHtml(receiptDate(saleGroup)) + "</span></div>"
+            + "<div class=\"meta-row\"><span class=\"k\">Hora</span><span class=\"v\">" + escapeHtml(receiptTime(saleGroup)) + "</span></div>"
+            + "<div class=\"meta-row\"><span class=\"k\">Artículos</span><span class=\"v\">" + saleGroup.lines.size() + " · " + escapeHtml(Ui.qty(saleGroup.units())) + " uds.</span></div>"
+            + "</div>"
+            + "<div class=\"items-head\"><span class=\"col-qty\">Cant</span><span class=\"col-desc\">Producto</span><span class=\"col-unit\">P. Unit</span><span class=\"col-total\">Total</span></div>"
+            + "<div class=\"items\">" + items + "</div>"
+            + "<div class=\"stars\">* * * * * * * * * * * * * * * * * *</div>"
+            + receiptBreakdownRows(ctx, saleGroup)
+            + "<div class=\"total-row\"><span>Total</span><span class=\"v\">" + escapeHtml(Ui.money(ctx, saleGroup.total)) + "</span></div>"
+            + receiptSummaryRows(saleGroup, payment)
+            + receiptCustomerBlock(ctx, debt)
+            + "<div class=\"codes\">" + receiptCodes(saleGroup, business, db) + "</div>"
+            + "<div class=\"thanks\">¡Gracias por su compra!</div>"
+            + "<div class=\"footer-note\">Conserve este recibo para cualquier aclaración o cambio.</div>"
+            + "</div>";
+    }
+
+    private String receiptBreakdownRows(android.content.Context ctx, Db.SaleGroup saleGroup) {
+        if (!saleGroup.hasAdjustments()) {
+            return "";
+        }
+        StringBuilder sb = new StringBuilder();
+        sb.append("<div class=\"row\"><span class=\"k\">Subtotal</span><span class=\"v\">").append(escapeHtml(Ui.money(ctx, saleGroup.subtotal))).append("</span></div>");
+        if (saleGroup.discount > 0.005d) {
+            sb.append("<div class=\"row\"><span class=\"k\">Descuento</span><span class=\"v\">- ").append(escapeHtml(Ui.money(ctx, saleGroup.discount))).append("</span></div>");
+        }
+        if (saleGroup.taxRate > 0.005d || saleGroup.tax > 0.005d) {
+            sb.append("<div class=\"row\"><span class=\"k\">Impuesto (").append(escapeHtml(Ui.qty(saleGroup.taxRate))).append("%)</span><span class=\"v\">+ ").append(escapeHtml(Ui.money(ctx, saleGroup.tax))).append("</span></div>");
+        }
+        if (saleGroup.tip > 0.005d) {
+            sb.append("<div class=\"row\"><span class=\"k\">Propina</span><span class=\"v\">+ ").append(escapeHtml(Ui.money(ctx, saleGroup.tip))).append("</span></div>");
+        }
+        if (Math.abs(saleGroup.rounding) > 0.005d) {
+            sb.append("<div class=\"row\"><span class=\"k\">Redondeo</span><span class=\"v\">").append(saleGroup.rounding >= 0.0d ? "+ " : "- ").append(escapeHtml(Ui.money(ctx, Math.abs(saleGroup.rounding)))).append("</span></div>");
+        }
+        return sb.toString();
     }
 
     private String receiptContactBlock(Db db) {
@@ -1270,11 +1532,8 @@ body { font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; col
             .append("</div>");
     }
 
-    private String receiptSummaryRows(android.content.Context ctx, Db.SaleGroup saleGroup, String payment) {
-        if ("fiado".equals(saleGroup.payment)) {
-            return "<div class=\"row\"><span class=\"k\">Forma de pago</span><span class=\"v\">" + escapeHtml(payment) + "</span></div>";
-        }
-        return "<div class=\"row\"><span class=\"k\">" + escapeHtml(payment) + "</span><span class=\"v\">" + escapeHtml(Ui.money(ctx, saleGroup.total)) + "</span></div>";
+    private String receiptSummaryRows(Db.SaleGroup saleGroup, String payment) {
+        return "<div class=\"row\"><span class=\"k\">Forma de pago</span><span class=\"v\">" + escapeHtml(payment) + "</span></div>";
     }
 
     private String receiptCustomerBlock(android.content.Context ctx, Db.Debt debt) {
@@ -1375,6 +1634,18 @@ body { font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; col
         return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;");
     }
 
+    private interface PdfResult {
+        void onFinished(File file, String error);
+    }
+
+    private File receiptCacheFile(MainActivity a, Db.SaleGroup saleGroup) {
+        File dir = new File(a.getCacheDir(), "receipts");
+        if (!dir.exists()) {
+            dir.mkdirs();
+        }
+        return new File(dir, "recibo-" + saleGroup.groupId + ".pdf");
+    }
+
     private void generateReceiptPdf(Db.SaleGroup saleGroup) {
         this.pendingPdfGroup = saleGroup;
         android.content.Intent intent = new android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT_TREE);
@@ -1383,7 +1654,7 @@ body { font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; col
 
     public void onPdfFolderPicked(android.net.Uri treeUri) {
         final MainActivity a = activity();
-        Db.SaleGroup saleGroup = this.pendingPdfGroup;
+        final Db.SaleGroup saleGroup = this.pendingPdfGroup;
         this.pendingPdfGroup = null;
         if (saleGroup == null || treeUri == null) {
             return;
@@ -1400,15 +1671,122 @@ body { font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; col
                 Ui.toast(a, "No se pudo crear el archivo");
                 return;
             }
-            final String business = Db.get(a).business() == null || Db.get(a).business().trim().isEmpty() ? "Mi negocio" : Db.get(a).business().trim();
-            final String html = buildReceiptHtml(a, saleGroup, business);
-            this.pdfWebView = new android.webkit.WebView(a);
-            this.pdfWebView.setVisibility(android.view.View.INVISIBLE);
-            android.view.ViewGroup root = (android.view.ViewGroup) a.findViewById(android.R.id.content);
-            root.addView(this.pdfWebView, new android.view.ViewGroup.LayoutParams(1, 1));
-            this.pdfWebView.setWebViewClient(new android.webkit.WebViewClient() {
+            generateReceiptPdfFile(saleGroup, receiptCacheFile(a, saleGroup), new PdfResult() {
                 @Override
-                public void onPageFinished(android.webkit.WebView view, String url) {
+                public void onFinished(File file, String error) {
+                    if (error != null) {
+                        Ui.toast(a, "No se pudo generar PDF: " + error);
+                        return;
+                    }
+                    InputStream in = null;
+                    OutputStream out = null;
+                    try {
+                        in = new FileInputStream(file);
+                        out = a.getContentResolver().openOutputStream(newUri, "w");
+                        if (out == null) {
+                            throw new Exception("No se pudo abrir el archivo de destino");
+                        }
+                        byte[] buffer = new byte[8192];
+                        int read;
+                        while ((read = in.read(buffer)) > 0) {
+                            out.write(buffer, 0, read);
+                        }
+                        out.flush();
+                        Ui.toast(a, "Recibo guardado en la carpeta seleccionada");
+                    } catch (Exception e) {
+                        Ui.toast(a, "No se pudo guardar PDF: " + e.getMessage());
+                    } finally {
+                        try { if (in != null) in.close(); } catch (Exception ignored) {}
+                        try { if (out != null) out.close(); } catch (Exception ignored) {}
+                    }
+                }
+            });
+        } catch (Exception e) {
+            Ui.toast(a, "No se pudo generar PDF: " + e.getMessage());
+        }
+    }
+
+    private void shareReceiptPdf(final Db.SaleGroup saleGroup, final String target) {
+        final MainActivity a = activity();
+        generateReceiptPdfFile(saleGroup, receiptCacheFile(a, saleGroup), new PdfResult() {
+            @Override
+            public void onFinished(File file, String error) {
+                if (error != null) {
+                    Ui.toast(a, "No se pudo generar PDF: " + error);
+                    return;
+                }
+                sharePdfFile(a, file, saleGroup, target);
+            }
+        });
+    }
+
+    private void sharePdfFile(MainActivity a, File file, Db.SaleGroup saleGroup, String target) {
+        try {
+            android.net.Uri uri = androidx.core.content.FileProvider.getUriForFile(a, a.getPackageName() + ".fileprovider", file);
+            Db db = Db.get(a);
+            String business = db.business() == null || db.business().trim().isEmpty() ? "Mi negocio" : db.business().trim();
+            String subject = "Recibo de venta #" + saleGroup.groupId + " - " + business;
+            String text = subject + "\nTotal: " + Ui.money(a, saleGroup.total);
+            android.content.Intent intent = new android.content.Intent(android.content.Intent.ACTION_SEND);
+            intent.setType("application/pdf");
+            intent.putExtra(android.content.Intent.EXTRA_STREAM, uri);
+            intent.putExtra(android.content.Intent.EXTRA_SUBJECT, subject);
+            intent.putExtra(android.content.Intent.EXTRA_TEXT, text);
+            intent.setClipData(android.content.ClipData.newRawUri("Recibo PDF", uri));
+            intent.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            if ("whatsapp".equals(target)) {
+                android.content.Intent wa = new android.content.Intent(intent);
+                wa.setPackage("com.whatsapp");
+                try {
+                    a.startActivity(wa);
+                    return;
+                } catch (Exception ignored) {
+                }
+                android.content.Intent wab = new android.content.Intent(intent);
+                wab.setPackage("com.whatsapp.w4b");
+                try {
+                    a.startActivity(wab);
+                    return;
+                } catch (Exception ignored) {
+                }
+                a.startActivity(android.content.Intent.createChooser(intent, "Compartir recibo por WhatsApp"));
+            } else if ("email".equals(target)) {
+                a.startActivity(android.content.Intent.createChooser(intent, "Enviar recibo por correo"));
+            } else {
+                a.startActivity(android.content.Intent.createChooser(intent, "Compartir recibo"));
+            }
+        } catch (Exception e) {
+            Ui.toast(a, "No se pudo compartir el recibo: " + e.getMessage());
+        }
+    }
+
+    private void generateReceiptPdfFile(final Db.SaleGroup saleGroup, final File outFile, final PdfResult callback) {
+        final MainActivity a = activity();
+        try {
+            File parent = outFile.getParentFile();
+            if (parent != null && !parent.exists()) {
+                parent.mkdirs();
+            }
+            if (this.pdfWebView != null) {
+                try {
+                    ((android.view.ViewGroup) a.findViewById(android.R.id.content)).removeView(this.pdfWebView);
+                } catch (Exception ignored) {
+                }
+                this.pdfWebView = null;
+            }
+            String business = Db.get(a).business();
+            if (business == null || business.trim().isEmpty()) {
+                business = "Mi negocio";
+            }
+            final String html = buildReceiptHtml(a, saleGroup, business.trim(), Db.get(a).receiptLayout());
+            final android.webkit.WebView webView = new android.webkit.WebView(a);
+            this.pdfWebView = webView;
+            webView.setVisibility(android.view.View.INVISIBLE);
+            final android.view.ViewGroup root = (android.view.ViewGroup) a.findViewById(android.R.id.content);
+            root.addView(webView, new android.view.ViewGroup.LayoutParams(1, 1));
+            webView.setWebViewClient(new android.webkit.WebViewClient() {
+                @Override
+                public void onPageFinished(final android.webkit.WebView view, String url) {
                     view.postDelayed(new Runnable() {
                         @Override
                         public void run() {
@@ -1423,41 +1801,61 @@ body { font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; col
                                 adapter.onLayout(null, attrs, cancel, new android.print.PdfLayoutCallback() {
                                     @Override
                                     public void onLayoutFinished(android.print.PrintDocumentInfo info, boolean changed) {
+                                        android.os.ParcelFileDescriptor pfd = null;
                                         try {
-                                            final android.os.ParcelFileDescriptor pfd = a.getContentResolver().openFileDescriptor(newUri, "w");
-                                            adapter.onWrite(new android.print.PageRange[]{android.print.PageRange.ALL_PAGES}, pfd, cancel, new android.print.PdfWriteCallback() {
+                                            pfd = android.os.ParcelFileDescriptor.open(outFile, android.os.ParcelFileDescriptor.MODE_CREATE | android.os.ParcelFileDescriptor.MODE_READ_WRITE | android.os.ParcelFileDescriptor.MODE_TRUNCATE);
+                                            final android.os.ParcelFileDescriptor finalPfd = pfd;
+                                            adapter.onWrite(new android.print.PageRange[]{android.print.PageRange.ALL_PAGES}, finalPfd, cancel, new android.print.PdfWriteCallback() {
                                                 @Override
                                                 public void onWriteFinished(android.print.PageRange[] pages) {
-                                                    try { pfd.close(); } catch (Exception ignored) {}
-                                                    try { root.removeView(SalesScreen.this.pdfWebView); } catch (Exception ignored) {}
-                                                    Ui.toast(a, "Recibo guardado en la carpeta seleccionada");
+                                                    try { finalPfd.close(); } catch (Exception ignored) {}
+                                                    cleanupPdfWebView(root, view);
+                                                    callback.onFinished(outFile, null);
                                                 }
+
                                                 @Override
                                                 public void onWriteFailed(CharSequence error) {
-                                                    try { pfd.close(); } catch (Exception ignored) {}
-                                                    try { root.removeView(SalesScreen.this.pdfWebView); } catch (Exception ignored) {}
-                                                    Ui.toast(a, "No se pudo generar PDF: " + error);
+                                                    try { finalPfd.close(); } catch (Exception ignored) {}
+                                                    cleanupPdfWebView(root, view);
+                                                    callback.onFinished(null, error == null ? "Error al escribir PDF" : error.toString());
                                                 }
                                             });
                                         } catch (Exception e) {
-                                            Ui.toast(a, "No se pudo generar PDF: " + e.getMessage());
+                                            if (pfd != null) {
+                                                try { pfd.close(); } catch (Exception ignored) {}
+                                            }
+                                            cleanupPdfWebView(root, view);
+                                            callback.onFinished(null, e.getMessage() == null ? "Error al generar PDF" : e.getMessage());
                                         }
                                     }
+
                                     @Override
                                     public void onLayoutFailed(CharSequence error) {
-                                        Ui.toast(a, "No se pudo generar PDF: " + error);
+                                        cleanupPdfWebView(root, view);
+                                        callback.onFinished(null, error == null ? "Error de diseño PDF" : error.toString());
                                     }
                                 }, null);
                             } catch (Exception e) {
-                                Ui.toast(a, "No se pudo generar PDF: " + e.getMessage());
+                                cleanupPdfWebView(root, view);
+                                callback.onFinished(null, e.getMessage() == null ? "Error al generar PDF" : e.getMessage());
                             }
                         }
                     }, 500);
                 }
             });
-            this.pdfWebView.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null);
+            webView.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null);
         } catch (Exception e) {
-            Ui.toast(a, "No se pudo generar PDF: " + e.getMessage());
+            callback.onFinished(null, e.getMessage() == null ? "Error al generar PDF" : e.getMessage());
+        }
+    }
+
+    private void cleanupPdfWebView(android.view.ViewGroup root, android.webkit.WebView view) {
+        try {
+            root.removeView(view);
+        } catch (Exception ignored) {
+        }
+        if (this.pdfWebView == view) {
+            this.pdfWebView = null;
         }
     }
 

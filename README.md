@@ -9,14 +9,16 @@ Desarrollada por **Kaky-Franklyn Ramos Lamadrid**. Copyright © 2026 UnicornioSo
 ## Lo que puedes hacer
 
 - Administrar productos y categorías con costo, precio, existencias y nivel mínimo.
-- Registrar ventas de varios artículos en una sola operación mediante un carrito editable.
+- Registrar ventas de varios artículos en una sola operación mediante un carrito editable, con descuento en dinero, impuesto en porcentaje, propina y redondeo opcional al entero.
 - Consultar tus ventas por día en un calendario y revisar el resumen de cada fecha.
 - Ver tus cifras con claridad: ganancia real, ingresos del día, ventas del mes e inversión recuperada.
 - Recibir avisos cuando las existencias estén bajas para no quedarte sin mercancía.
 - Exportar e importar tus datos en CSV para respaldarlos o transferirlos entre dispositivos (botones lado a lado en Ajustes). La exportación usa el selector de archivos de Android, conserva la hora de las ventas e incluye el código de barras de los productos; se puede compartir el archivo al terminar.
 - Personalizar la aplicación: nombre del negocio, moneda, nivel mínimo de existencias y un tema oscuro cómodo para usar de noche.
 - Compartir tus datos por WhatsApp: enlace directo a la conversación con un mensaje personalizable que incluye nombre del negocio, dirección, teléfono, correo y número de WhatsApp, con botones para copiar el mensaje o enviarlo.
-- Generar el recibo de venta en PDF con diseño de ticket térmico: datos de contacto del negocio (dirección, teléfono, correo y WhatsApp), desglose de compra con Cant, Producto, P. Unit y Total, código de barras real del folio y QR de WhatsApp.
+- Generar el recibo de venta en PDF con diseño de ticket térmico: datos de contacto del negocio (dirección, teléfono, correo y WhatsApp), desglose de compra con Cant, Producto, P. Unit y Total, subtotal y ajustes del cobro, código de barras real del folio y QR de WhatsApp.
+- Reimprimir cualquier venta desde el historial y compartir el recibo en PDF directo por WhatsApp o correo, sin pasar por el selector de carpetas.
+- Elegir el formato del recibo PDF: un recibo por página, copia cliente + copia negocio (dos por página) o dos recibos iguales por página.
 
 ## Pensada para el día a día
 
@@ -34,8 +36,12 @@ Desarrollada por **Kaky-Franklyn Ramos Lamadrid**. Copyright © 2026 UnicornioSo
 - El modal de crear/editar producto se puede desplazar y se ajusta al espacio visible cuando aparece el teclado en Android.
 - Iconos acordes a cada acción en toda la interfaz: se reemplazaron los «>» genéricos por iconos de editar, correo, calendario y otros según el botón o la opción.
 - La exportación e importación CSV incluye la columna «Código de barras» de los productos y conserva los ceros a la izquierda. La sección de ventas usa la cabecera correcta `Fecha,Producto,Cantidad,PrecioUnitario,CostoUnitario,Total,Ganancia,Hora`.
-- Datos de ejemplo actualizados: 150 productos con códigos de barras únicos, `univent_demo.db` con esquema versión 5 (`barcode` y `expiry_date` en `products`) y `estructura_bd.txt` al día.
-- Recibo de venta en PDF rediseñado como ticket térmico: incluye dirección, teléfono, correo y WhatsApp del negocio, desglose con Cant, Producto, P. Unit y Total, código de barras Code 128 del folio y QR de WhatsApp. En ventas fiadas muestra cliente, estado, saldo pendiente y vencimiento.
+- Datos de ejemplo actualizados: 150 productos con códigos de barras únicos, `univent_demo.db` con esquema versión 6 (incluye `barcode` y `expiry_date` en `products`, y los ajustes de venta en `sales`) y `estructura_bd.txt` al día.
+- Recibo de venta en PDF rediseñado como ticket térmico: incluye dirección, teléfono, correo y WhatsApp del negocio, desglose con Cant, Producto, P. Unit y Total, subtotal y ajustes del cobro, código de barras Code 128 del folio y QR de WhatsApp. En ventas fiadas muestra cliente, estado, saldo pendiente y vencimiento.
+- En el cobro de ventas se pueden aplicar descuento, impuesto (%), propina y redondeo al entero; el total a cobrar, el cambio, la deuda fiada y la ganancia se actualizan en vivo y se guardan con la venta. El recibo y el detalle del historial muestran el desglose.
+- Botón «Reimprimir» en cada venta del historial, además de «Reimprimir / guardar PDF» y envío directo por WhatsApp o correo desde el detalle de la venta.
+- Selector de formato del recibo PDF: un recibo por página, copia cliente + copia negocio (dos por página) o dos recibos iguales por página.
+- Las bases de datos existentes se migran automáticamente al esquema versión 6 al abrir la app, conservando todas las ventas anteriores.
 
 ## Novedades de la versión 1.0.3
 
@@ -65,12 +71,14 @@ Desarrollada por **Kaky-Franklyn Ramos Lamadrid**. Copyright © 2026 UnicornioSo
 - Versión: 1.0.4 (versionCode 104)
 - Android mínimo: 5.0 (API 21)
 - Java; usa AndroidX Core 1.13.1 y ZXing Android Embedded 4.3.0 (escáner de códigos de barras) mediante Gradle.
-- Base de datos SQLite local: `uniinvent.db` (esquema versión 5)
+- Base de datos SQLite local: `uniinvent.db` (esquema versión 6)
   - Tablas: `products`, `categories`, `sales`, `customers`, `debts`, `debt_payments`
   - Índices: `idx_sales_date`, `idx_debts_customer`, `idx_payments_debt`
   - `products` incluye `barcode` (código de barras en texto, conserva ceros a la izquierda) y `expiry_date` (vencimiento opcional).
+  - `sales` incluye `discount`, `tax_rate`, `tax`, `tip` y `rounding` para conservar el desglose de cada venta; las ventas anteriores quedan con esos valores en 0.
   - Fechas guardadas como texto legible: `date` y `due_date` en `YYYY-MM-DD`; `created_at` en `YYYY-MM-DD HH:MM:SS`. Las versiones anteriores migran sus marcas numéricas al abrir la app.
 - 5 pestañas: Inicio, Inventario, Ventas, Deudas y Ajustes.
+- Para compartir recibos PDF por WhatsApp o correo se usa un `FileProvider` de AndroidX Core (`app/src/main/res/xml/file_paths.xml`, autoridad `${applicationId}.fileprovider`); los PDF se generan en la caché privada de la app (`cache/receipts/`).
 - Datos y ajustes solo en el dispositivo. La app usa Internet únicamente para comprobar y descargar actualizaciones; la operación diaria funciona sin conexión.
 
 ## Estructura del proyecto
@@ -85,11 +93,11 @@ Desarrollada por **Kaky-Franklyn Ramos Lamadrid**. Copyright © 2026 UnicornioSo
   - `AboutDialog`, `ContactDialog`: información de la app y datos de contacto.
   - `SplashActivity`: pantalla de inicio.
 - `app/src/main/assets/fonts/fa-solid-900.ttf`: fuente Font Awesome Free (licencia en `FontAwesome-LICENSE.txt`).
-- `app/src/main/res/`: iconos, tema y colores.
+- `app/src/main/res/`: iconos, tema, colores y rutas del `FileProvider` para compartir recibos PDF.
 - `.github/workflows/android-build.yml`: compilación automática del APK en GitHub Actions.
-- `estructura_bd.txt`: estructura de la base de datos SQLite (tablas, columnas, índices y DDL, esquema versión 5).
+- `estructura_bd.txt`: estructura de la base de datos SQLite (tablas, columnas, índices y DDL, esquema versión 6).
 - `datos_ejemplo.csv`: datos de ejemplo compatibles con Ajustes > Importar CSV y con la exportación CSV (150 productos de impresión, ropa, calzado y aseo con código de barras; 30 categorías; 30 clientes; 250 ventas con horas distintas y 75 deudas de todos los tipos). También se incluye en los assets de la app para el botón «Crear Datos de Ejemplo».
-- `univent_demo.db`: base SQLite de demostración con esos mismos datos y el esquema actual (versión 5, con `barcode` y `expiry_date` en `products`).
+- `univent_demo.db`: base SQLite de demostración con esos mismos datos y el esquema actual (versión 6, con `barcode` y `expiry_date` en `products` y los ajustes de venta en `sales`).
 
 ## Control de versiones y compilación automática
 

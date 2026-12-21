@@ -26,11 +26,11 @@ public class Db extends SQLiteOpenHelper {
     private static final String CREATE_DEBTS = "CREATE TABLE IF NOT EXISTS debts (id INTEGER PRIMARY KEY AUTOINCREMENT,customer_id INTEGER NOT NULL DEFAULT 0,customer_name TEXT NOT NULL,group_id INTEGER NOT NULL DEFAULT 0,date TEXT NOT NULL,due_date TEXT,amount REAL NOT NULL DEFAULT 0,note TEXT,created_at TEXT NOT NULL DEFAULT '')";
     private static final String CREATE_DEBT_PAYMENTS = "CREATE TABLE IF NOT EXISTS debt_payments (id INTEGER PRIMARY KEY AUTOINCREMENT,debt_id INTEGER NOT NULL,amount REAL NOT NULL DEFAULT 0,date TEXT NOT NULL,note TEXT,created_at TEXT NOT NULL DEFAULT '')";
     private static final String CREATE_PRODUCTS = "CREATE TABLE IF NOT EXISTS products (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,category TEXT,cost REAL NOT NULL DEFAULT 0,price REAL NOT NULL DEFAULT 0,stock REAL NOT NULL DEFAULT 0,min_stock REAL NOT NULL DEFAULT 0,barcode TEXT,expiry_date TEXT,created_at TEXT NOT NULL DEFAULT '')";
-    private static final String CREATE_SALES = "CREATE TABLE IF NOT EXISTS sales (id INTEGER PRIMARY KEY AUTOINCREMENT,product_id INTEGER,product_name TEXT,qty REAL NOT NULL,unit_price REAL NOT NULL,unit_cost REAL NOT NULL,total REAL NOT NULL,profit REAL NOT NULL,date TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT '',group_id INTEGER NOT NULL DEFAULT 0,payment TEXT NOT NULL DEFAULT 'efectivo')";
+    private static final String CREATE_SALES = "CREATE TABLE IF NOT EXISTS sales (id INTEGER PRIMARY KEY AUTOINCREMENT,product_id INTEGER,product_name TEXT,qty REAL NOT NULL,unit_price REAL NOT NULL,unit_cost REAL NOT NULL,total REAL NOT NULL,profit REAL NOT NULL,date TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT '',group_id INTEGER NOT NULL DEFAULT 0,payment TEXT NOT NULL DEFAULT 'efectivo',discount REAL NOT NULL DEFAULT 0,tax_rate REAL NOT NULL DEFAULT 0,tax REAL NOT NULL DEFAULT 0,tip REAL NOT NULL DEFAULT 0,rounding REAL NOT NULL DEFAULT 0)";
     private static final String DEBT_SELECT = "SELECT d.id, d.customer_id, d.customer_name, d.group_id, d.date, IFNULL(d.due_date,''), d.amount, IFNULL((SELECT SUM(p.amount) FROM debt_payments p WHERE p.debt_id=d.id),0) AS paid, IFNULL(d.note,'') FROM debts d ";
     private static final String NAME = "uniinvent.db";
     public static final String DEFAULT_WA_MESSAGE = "¡Hola!\n\nSomos {negocio}.\nDirección: {direccion}\nTeléfono: {telefono}\nCorreo: {correo}\nWhatsApp: {whatsapp}\n\n¡Gracias por tu preferencia!";
-    private static final int VERSION = 5;
+    private static final int VERSION = 6;
     private static Db instance;
     private final SharedPreferences prefs;
 
@@ -74,9 +74,18 @@ public class Db extends SQLiteOpenHelper {
         public double total;
         public double unitCost;
         public double unitPrice;
+        public double discount;
+        public double taxRate;
+        public double tax;
+        public double tip;
+        public double rounding;
         public String productName = "";
         public String date = "";
         public String payment = "efectivo";
+
+        public double subtotal() {
+            return Db.round2(this.total + this.discount - this.tax - this.tip - this.rounding);
+        }
     }
 
     public static class SaleResult {
@@ -135,6 +144,13 @@ public class Db extends SQLiteOpenHelper {
                 sQLiteDatabase.execSQL("UPDATE " + table + " SET created_at = strftime('%Y-%m-%d %H:%M:%S', created_at/1000, 'unixepoch', 'localtime') WHERE created_at > 0 AND typeof(created_at) IN ('integer','real')");
             }
         }
+        if (i < 6) {
+            try { sQLiteDatabase.execSQL("ALTER TABLE sales ADD COLUMN discount REAL NOT NULL DEFAULT 0"); } catch (Exception ignored) {}
+            try { sQLiteDatabase.execSQL("ALTER TABLE sales ADD COLUMN tax_rate REAL NOT NULL DEFAULT 0"); } catch (Exception ignored) {}
+            try { sQLiteDatabase.execSQL("ALTER TABLE sales ADD COLUMN tax REAL NOT NULL DEFAULT 0"); } catch (Exception ignored) {}
+            try { sQLiteDatabase.execSQL("ALTER TABLE sales ADD COLUMN tip REAL NOT NULL DEFAULT 0"); } catch (Exception ignored) {}
+            try { sQLiteDatabase.execSQL("ALTER TABLE sales ADD COLUMN rounding REAL NOT NULL DEFAULT 0"); } catch (Exception ignored) {}
+        }
     }
 
     public static class Product {
@@ -164,9 +180,19 @@ public class Db extends SQLiteOpenHelper {
         public double profit;
         public long rawGroupId;
         public double total;
+        public double subtotal;
+        public double discount;
+        public double taxRate;
+        public double tax;
+        public double tip;
+        public double rounding;
         public String date = "";
         public String payment = "efectivo";
         public final List<Sale> lines = new ArrayList();
+
+        public boolean hasAdjustments() {
+            return this.discount > 0.005d || this.tax > 0.005d || this.tip > 0.005d || Math.abs(this.rounding) > 0.005d || this.taxRate > 0.005d;
+        }
 
         public double units() {
             Iterator<Sale> it = this.lines.iterator();
@@ -176,6 +202,30 @@ public class Db extends SQLiteOpenHelper {
             }
             return d;
         }
+    }
+
+    public static class Charges {
+        public double subtotal;
+        public double discount;
+        public double taxRate;
+        public double tax;
+        public double tip;
+        public double rounding;
+        public double total;
+    }
+
+    public static Charges calculateCharges(double subtotal, double discount, double taxRate, double tip, boolean roundTotal) {
+        Charges charges = new Charges();
+        charges.subtotal = round2(Math.max(0.0d, subtotal));
+        charges.discount = round2(Math.max(0.0d, Math.min(discount, charges.subtotal)));
+        charges.taxRate = Math.max(0.0d, taxRate);
+        double taxable = Math.max(0.0d, round2(charges.subtotal - charges.discount));
+        charges.tax = round2(taxable * charges.taxRate / 100.0d);
+        charges.tip = round2(Math.max(0.0d, tip));
+        double beforeRounding = round2(charges.subtotal - charges.discount + charges.tax + charges.tip);
+        charges.rounding = roundTotal ? round2(Math.floor(beforeRounding + 0.5d) - beforeRounding) : 0.0d;
+        charges.total = round2(beforeRounding + charges.rounding);
+        return charges;
     }
 
     public static class Debt {
@@ -270,6 +320,14 @@ public class Db extends SQLiteOpenHelper {
     public void setWaMessage(String str) {
         String value = str == null ? "" : str.trim();
         this.prefs.edit().putString("wa_message", value.isEmpty() ? DEFAULT_WA_MESSAGE : str).apply();
+    }
+
+    public int receiptLayout() {
+        return Math.max(0, Math.min(2, this.prefs.getInt("receipt_layout", 0)));
+    }
+
+    public void setReceiptLayout(int layout) {
+        this.prefs.edit().putInt("receipt_layout", Math.max(0, Math.min(2, layout))).apply();
     }
 
     public double defaultMinStock() {
@@ -628,6 +686,10 @@ public class Db extends SQLiteOpenHelper {
     }
 
     public SaleResult registerSale(List<SaleItem> list, String str, long j, String str2, String str3, String str4) {
+        return registerSale(list, str, j, str2, str3, str4, 0.0d, 0.0d, 0.0d, false);
+    }
+
+    public SaleResult registerSale(List<SaleItem> list, String str, long j, String str2, String str3, String str4, double discount, double taxRate, double tip, boolean roundTotal) {
         SaleResult saleResult = new SaleResult();
         if (list == null || list.isEmpty()) {
             saleResult.error = "No hay productos en la venta";
@@ -639,6 +701,10 @@ public class Db extends SQLiteOpenHelper {
             saleResult.error = "Escribe el nombre del cliente";
             return saleResult;
         }
+        if (discount < -0.000001d || taxRate < -0.000001d || tip < -0.000001d) {
+            saleResult.error = "El descuento, el impuesto y la propina no pueden ser negativos";
+            return saleResult;
+        }
         String strTrim2 = str3 != null ? str3.trim() : "";
         SQLiteDatabase writableDatabase = getWritableDatabase();
         writableDatabase.beginTransaction();
@@ -646,8 +712,14 @@ public class Db extends SQLiteOpenHelper {
             HashMap<Long, Double> map = new HashMap<>();
             String str7 = today();
             long jNextGroupId = nextGroupId(writableDatabase);
-            double d = 0.0d;
-            for (SaleItem next : list) {
+            int n = list.size();
+            Product[] products = new Product[n];
+            double[] lineSubtotals = new double[n];
+            double[] lineBaseProfits = new double[n];
+            double subtotal = 0.0d;
+            int maxIndex = 0;
+            for (int idx = 0; idx < n; idx++) {
+                SaleItem next = list.get(idx);
                 if (next.qty <= 0.0d) {
                     writableDatabase.endTransaction();
                     saleResult.error = "Cantidad inválida";
@@ -666,23 +738,51 @@ public class Db extends SQLiteOpenHelper {
                     saleResult.error = "Stock insuficiente de " + product.name + " (quedan " + qtyText(product.stock) + ")";
                     return saleResult;
                 }
-                double dRound2 = round2(next.qty * next.price);
-                double dRound3 = round2(next.qty * (next.price - product.cost));
+                products[idx] = product;
+                lineSubtotals[idx] = round2(next.qty * next.price);
+                lineBaseProfits[idx] = round2(lineSubtotals[idx] - round2(next.qty * product.cost));
+                if (lineSubtotals[idx] > lineSubtotals[maxIndex]) {
+                    maxIndex = idx;
+                }
+                subtotal = round2(subtotal + lineSubtotals[idx]);
+                map.put(Long.valueOf(product.id), Double.valueOf(dDoubleValue + next.qty));
+            }
+            if (discount > subtotal + 0.005d) {
+                writableDatabase.endTransaction();
+                saleResult.error = "El descuento no puede superar el subtotal";
+                return saleResult;
+            }
+            Charges charges = calculateCharges(subtotal, discount, taxRate, tip, roundTotal);
+            double[] discountAlloc = allocate(charges.discount, lineSubtotals, subtotal, maxIndex);
+            double[] taxAlloc = allocate(charges.tax, lineSubtotals, subtotal, maxIndex);
+            double[] tipAlloc = allocate(charges.tip, lineSubtotals, subtotal, maxIndex);
+            double[] roundingAlloc = new double[n];
+            if (Math.abs(charges.rounding) > 0.000001d) {
+                roundingAlloc[maxIndex] = charges.rounding;
+            }
+            for (int idx = 0; idx < n; idx++) {
+                SaleItem next = list.get(idx);
+                Product product = products[idx];
+                double lineTotal = round2(lineSubtotals[idx] - discountAlloc[idx] + taxAlloc[idx] + tipAlloc[idx] + roundingAlloc[idx]);
+                double lineProfit = round2(lineBaseProfits[idx] - discountAlloc[idx] + tipAlloc[idx] + roundingAlloc[idx]);
                 ContentValues contentValues = new ContentValues();
                 contentValues.put("product_id", Long.valueOf(product.id));
                 contentValues.put("product_name", product.name);
                 contentValues.put("qty", Double.valueOf(next.qty));
                 contentValues.put("unit_price", Double.valueOf(next.price));
                 contentValues.put("unit_cost", Double.valueOf(product.cost));
-                contentValues.put("total", Double.valueOf(dRound2));
-                contentValues.put("profit", Double.valueOf(dRound3));
+                contentValues.put("total", Double.valueOf(lineTotal));
+                contentValues.put("profit", Double.valueOf(lineProfit));
                 contentValues.put("date", str7);
                 contentValues.put("created_at", nowText());
                 contentValues.put("group_id", Long.valueOf(jNextGroupId));
                 contentValues.put("payment", str == null ? "efectivo" : str);
+                contentValues.put("discount", Double.valueOf(discountAlloc[idx]));
+                contentValues.put("tax_rate", Double.valueOf(charges.taxRate));
+                contentValues.put("tax", Double.valueOf(taxAlloc[idx]));
+                contentValues.put("tip", Double.valueOf(tipAlloc[idx]));
+                contentValues.put("rounding", Double.valueOf(roundingAlloc[idx]));
                 writableDatabase.insert("sales", null, contentValues);
-                map.put(Long.valueOf(product.id), Double.valueOf(dDoubleValue + next.qty));
-                d += dRound2;
             }
             for (Map.Entry<Long, Double> entry : map.entrySet()) {
                 Product product2 = product(entry.getKey().longValue());
@@ -697,7 +797,7 @@ public class Db extends SQLiteOpenHelper {
                 if (jCustomer <= 0) {
                     jCustomer = findOrCreateCustomer(writableDatabase, strTrim);
                 }
-                saleResult.debtId = insertDebt(writableDatabase, jCustomer, strTrim, jNextGroupId, str7, strTrim2, round2(d), str4);
+                saleResult.debtId = insertDebt(writableDatabase, jCustomer, strTrim, jNextGroupId, str7, strTrim2, round2(charges.total), str4);
             }
             saleResult.groupId = jNextGroupId;
             writableDatabase.setTransactionSuccessful();
@@ -710,6 +810,28 @@ public class Db extends SQLiteOpenHelper {
             saleResult.error = e.getMessage() != null ? e.getMessage() : "No se pudo registrar la venta";
             return saleResult;
         }
+    }
+
+    private static double[] allocate(double amount, double[] weights, double totalWeight, int remainderIndex) {
+        int n = weights.length;
+        double[] res = new double[n];
+        if (n == 0 || Math.abs(amount) < 0.000001d) {
+            return res;
+        }
+        if (totalWeight <= 0.000001d) {
+            res[remainderIndex] = round2(amount);
+            return res;
+        }
+        double allocated = 0.0d;
+        for (int i = 0; i < n; i++) {
+            if (i == remainderIndex) {
+                continue;
+            }
+            res[i] = round2(amount * weights[i] / totalWeight);
+            allocated = round2(allocated + res[i]);
+        }
+        res[remainderIndex] = round2(amount - allocated);
+        return res;
     }
 
     private static long nextGroupId(SQLiteDatabase sQLiteDatabase) {
@@ -776,7 +898,17 @@ public class Db extends SQLiteOpenHelper {
             str = string;
         }
         sale.payment = str;
+        sale.discount = readColumnDouble(cursor, "discount");
+        sale.taxRate = readColumnDouble(cursor, "tax_rate");
+        sale.tax = readColumnDouble(cursor, "tax");
+        sale.tip = readColumnDouble(cursor, "tip");
+        sale.rounding = readColumnDouble(cursor, "rounding");
         return sale;
+    }
+
+    private static double readColumnDouble(Cursor cursor, String column) {
+        int index = cursor.getColumnIndex(column);
+        return index >= 0 ? cursor.getDouble(index) : 0.0d;
     }
 
     public List<SaleGroup> saleGroupsForDate(String str) {
@@ -792,11 +924,17 @@ public class Db extends SQLiteOpenHelper {
                 saleGroup.date = sale.date;
                 saleGroup.createdAt = sale.createdAt;
                 saleGroup.payment = sale.payment;
+                saleGroup.taxRate = sale.taxRate;
                 linkedHashMap.put(Long.valueOf(j), saleGroup);
             }
             saleGroup.lines.add(sale);
             saleGroup.total = round2(saleGroup.total + sale.total);
             saleGroup.profit = round2(saleGroup.profit + sale.profit);
+            saleGroup.subtotal = round2(saleGroup.subtotal + sale.subtotal());
+            saleGroup.discount = round2(saleGroup.discount + sale.discount);
+            saleGroup.tax = round2(saleGroup.tax + sale.tax);
+            saleGroup.tip = round2(saleGroup.tip + sale.tip);
+            saleGroup.rounding = round2(saleGroup.rounding + sale.rounding);
         }
         ArrayList<SaleGroup> arrayList = new ArrayList(linkedHashMap.values());
         for (SaleGroup saleGroup2 : arrayList) {
