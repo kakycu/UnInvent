@@ -174,6 +174,10 @@ public class MainActivity extends Activity {
             }
             return;
         }
+        if (i == ProductImages.REQUEST_CAPTURE || i == ProductImages.REQUEST_PICK) {
+            this.inventory.onImageResult(i, i2, intent);
+            return;
+        }
         super.onActivityResult(i, i2, intent);
         if (i2 == -1 && intent != null && intent.getData() != null) {
             if (i == 7101) {

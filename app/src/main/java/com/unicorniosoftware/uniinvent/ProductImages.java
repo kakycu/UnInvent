@@ -20,8 +20,8 @@ import java.io.InputStream;
 public final class ProductImages {
     public static final String FOLDER = "product_images";
     public static final String COLUMN = "image_path";
-    public static final int REQUEST_CAPTURE = 7101;
-    public static final int REQUEST_PICK = 7102;
+    public static final int REQUEST_CAPTURE = 7201;
+    public static final int REQUEST_PICK = 7202;
     private static final int MAX_SIDE = 1024;
     private static final int QUALITY = 85;
 

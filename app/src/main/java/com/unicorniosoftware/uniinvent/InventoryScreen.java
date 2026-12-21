@@ -40,6 +40,12 @@ public class InventoryScreen extends MainActivity.BaseScreen {
     private boolean lowOnly;
     private EditText search;
     private TextView summary;
+    private ImageView pendingPreview;
+    private long pendingProductId;
+    private java.io.File pendingCapture;
+    private java.io.File pendingNewFile;
+    private android.net.Uri pendingNewUri;
+    private Db.Product pendingProduct;
 
     public InventoryScreen(Activity activity) {
         super(activity);
@@ -292,6 +298,14 @@ public class InventoryScreen extends MainActivity.BaseScreen {
             }
             linearLayoutColumn3.addView(Ui.pill(mainActivityActivity, "x " + Ui.qty(product.stock), i2), InventoryScreen.this.marginTop(mainActivityActivity, 5));
             linearLayoutRow.addView(linearLayoutColumn3);
+            ImageView thumbView = new ImageView(mainActivityActivity);
+            thumbView.setContentDescription("imagen_" + product.id);
+            thumbView.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 10.0f, 587202559));
+            thumbView.setVisibility(View.GONE);
+            ProductImages.show(mainActivityActivity, thumbView, product.imagePath);
+            LinearLayout.LayoutParams thumbParams = new LinearLayout.LayoutParams(Ui.dp(mainActivityActivity, 46.0f), Ui.dp(mainActivityActivity, 46.0f));
+            thumbParams.leftMargin = Ui.dp(mainActivityActivity, 6.0f);
+            linearLayoutRow.addView(thumbView, thumbParams);
             TextView imageViewIcon = Ui.faIcon(mainActivityActivity, "\uf141", Ui.DIM, 18.0f);
             imageViewIcon.setBackground(Ui.ripple(mainActivityActivity, 0, 10.0f, 587202559));
             imageViewIcon.setClickable(true);
@@ -335,6 +349,10 @@ public class InventoryScreen extends MainActivity.BaseScreen {
                 product = new Db.Product();
             }
             final Db.Product product2 = product;
+            pendingProduct = product2;
+            pendingCapture = null;
+            pendingNewFile = null;
+            pendingNewUri = null;
             LinearLayout linearLayoutColumn = Ui.column(mainActivityActivity);
             linearLayoutColumn.setPadding(Ui.dp(mainActivityActivity, 20.0f), Ui.dp(mainActivityActivity, 4.0f), Ui.dp(mainActivityActivity, 20.0f), 0);
             final EditText editTextInput = Ui.input(mainActivityActivity, "Ej: Camiseta negra", z ? "" : product2.name);
@@ -402,6 +420,60 @@ public class InventoryScreen extends MainActivity.BaseScreen {
             expiryCol.addView(expiryRow, marginTop(mainActivityActivity, 5));
             linearLayoutRow3.addView(expiryCol, expiryLp);
             linearLayoutColumn.addView(linearLayoutRow3, marginTop(mainActivityActivity, 10));
+            fieldLabel(linearLayoutColumn, "Imagen del producto");
+            final ImageView photoPreview = new ImageView(mainActivityActivity);
+            photoPreview.setContentDescription("vista_imagen_producto");
+            photoPreview.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 12.0f, 587202559));
+            photoPreview.setVisibility(View.GONE);
+            if (!z) {
+                ProductImages.show(mainActivityActivity, photoPreview, product2.id);
+            }
+            LinearLayout.LayoutParams previewParams = new LinearLayout.LayoutParams(-1, Ui.dp(mainActivityActivity, 150.0f));
+            previewParams.topMargin = Ui.dp(mainActivityActivity, 5.0f);
+            linearLayoutColumn.addView(photoPreview, previewParams);
+            LinearLayout photoRow = Ui.row(mainActivityActivity);
+            TextView takePhoto = Ui.button(mainActivityActivity, "Tomar foto", false, 40.0f);
+            takePhoto.setContentDescription("tomar_foto");
+            takePhoto.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View view) {
+                    pendingPreview = photoPreview;
+                    mainActivityActivity.requestCamera(new Runnable() {
+                        @Override
+                        public void run() {
+                            try {
+                                java.io.File out = ProductImages.newCaptureFile(mainActivityActivity);
+                                pendingCapture = out;
+                                mainActivityActivity.startActivityForResult(ProductImages.captureIntent(mainActivityActivity, out), ProductImages.REQUEST_CAPTURE);
+                            } catch (Exception e) {
+                                Ui.toast(mainActivityActivity, "No se pudo abrir la camara");
+                            }
+                        }
+                    });
+                }
+            });
+            TextView pickPhoto = Ui.button(mainActivityActivity, "Galeria", false, 40.0f);
+            pickPhoto.setContentDescription("elegir_galeria");
+            pickPhoto.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View view) {
+                    pendingPreview = photoPreview;
+                    try {
+                        mainActivityActivity.startActivityForResult(ProductImages.pickIntent(), ProductImages.REQUEST_PICK);
+                    } catch (Exception e) {
+                        Ui.toast(mainActivityActivity, "No se pudo abrir la galeria");
+                    }
+                }
+            });
+            LinearLayout.LayoutParams takeLp = new LinearLayout.LayoutParams(0, -2, 1.0f);
+            photoRow.addView(takePhoto, takeLp);
+            LinearLayout.LayoutParams pickLp = new LinearLayout.LayoutParams(0, -2, 1.0f);
+            pickLp.leftMargin = Ui.dp(mainActivityActivity, 8.0f);
+            photoRow.addView(pickPhoto, pickLp);
+            linearLayoutColumn.addView(photoRow, marginTop(mainActivityActivity, 8));
+            pendingPreview = photoPreview;
+            pendingProductId = z ? 0L : product2.id;
+
             TextView scanButton = Ui.button(mainActivityActivity, "Escanear código de barras", false, 40.0f);
             scanButton.setOnClickListener(new View.OnClickListener() {
                 @Override
@@ -461,6 +533,7 @@ public class InventoryScreen extends MainActivity.BaseScreen {
                             }
                             if (z) {
                                 db.insertProduct(product2);
+                                InventoryScreen.this.attachPendingImage(product2);
                             } else {
                                 db.updateProduct(product2);
                             }
@@ -507,9 +580,13 @@ public class InventoryScreen extends MainActivity.BaseScreen {
 
     /* JADX INFO: Access modifiers changed from: private */
     public void productMenu(final Db.Product product) {
-        Ui.builder(activity()).setTitle(product.name).setItems(new String[]{"Editar producto", "Agregar stock", "Vender", "Compartir por WhatsApp", "Eliminar"}, new DialogInterface.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.InventoryScreen.7
+        Ui.builder(activity()).setTitle(product.name).setItems(new String[]{"Editar producto", "Agregar stock", "Vender", "Compartir por WhatsApp", "Ver imagen del producto", "Eliminar"}, new DialogInterface.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.InventoryScreen.7
             @Override // android.content.DialogInterface.OnClickListener
             public void onClick(DialogInterface dialogInterface, int i) {
+                if (i == 4) {
+                    InventoryScreen.this.viewImage(product);
+                    return;
+                }
                 switch (i) {
                     case 0:
                         InventoryScreen.this.productDialog(product.id);
@@ -596,6 +673,122 @@ public class InventoryScreen extends MainActivity.BaseScreen {
                 InventoryScreen.this.activity().refreshAll();
             }
         }).setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null).show();
+    }
+
+    public void onImageResult(int requestCode, int resultCode, Intent data) {
+        MainActivity a = activity();
+        ImageView target = pendingPreview;
+        java.io.File capture = pendingCapture;
+        pendingCapture = null;
+        if (requestCode != ProductImages.REQUEST_CAPTURE && requestCode != ProductImages.REQUEST_PICK) {
+            return;
+        }
+        if (resultCode != android.app.Activity.RESULT_OK) {
+            if (capture != null) {
+                capture.delete();
+            }
+            return;
+        }
+        if (target == null) {
+            if (capture != null) {
+                capture.delete();
+            }
+            return;
+        }
+        long id = pendingProductId;
+        if (id <= 0L) {
+            if (requestCode == ProductImages.REQUEST_CAPTURE && capture != null) {
+                pendingNewFile = capture;
+                pendingNewUri = null;
+                target.setImageBitmap(ProductImages.load(capture, 480));
+                target.setVisibility(View.VISIBLE);
+            } else if (data != null && data.getData() != null) {
+                pendingNewUri = data.getData();
+                pendingNewFile = null;
+                try {
+                    target.setImageURI(pendingNewUri);
+                    target.setVisibility(View.VISIBLE);
+                } catch (Exception e) {
+                    Ui.toast(a, "No se pudo leer la imagen");
+                }
+            }
+            return;
+        }
+        String path = "";
+        if (requestCode == ProductImages.REQUEST_CAPTURE && capture != null) {
+            path = ProductImages.saveFromFile(a, id, capture);
+        } else if (data != null && data.getData() != null) {
+            path = ProductImages.saveFromUri(a, id, data.getData());
+        }
+        if (path == null || path.isEmpty()) {
+            Ui.toast(a, "No se pudo guardar la imagen");
+            return;
+        }
+        if (pendingProduct != null && pendingProduct.id == id) {
+            pendingProduct.imagePath = path;
+        }
+        ProductImages.show(a, target, path);
+        load();
+        Ui.toast(a, "Imagen guardada");
+    }
+
+    private void attachPendingImage(Db.Product product) {
+        if (product == null) {
+            return;
+        }
+        long id = product.id;
+        if (id <= 0L) {
+            try {
+                for (Db.Product found : Db.get(activity()).products(product.name, false)) {
+                    if (found.name.equals(product.name)) {
+                        id = found.id;
+                        product.id = id;
+                        break;
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+        }
+        if (id <= 0L) {
+            return;
+        }
+        String path = "";
+        if (pendingNewFile != null) {
+            java.io.File file = pendingNewFile;
+            pendingNewFile = null;
+            path = ProductImages.saveFromFile(activity(), id, file);
+        } else if (pendingNewUri != null) {
+            android.net.Uri uri = pendingNewUri;
+            pendingNewUri = null;
+            path = ProductImages.saveFromUri(activity(), id, uri);
+        }
+        if (path != null && !path.isEmpty()) {
+            product.imagePath = path;
+        }
+    }
+
+    private void viewImage(final Db.Product product) {
+        final MainActivity a = activity();
+        java.io.File file = ProductImages.fileOf(a, ProductImages.pathOf(a, product.id));
+        if (file == null) {
+            Ui.toast(a, "Este producto no tiene imagen");
+            return;
+        }
+        android.graphics.Bitmap bitmap = ProductImages.load(file, 1024);
+        if (bitmap == null) {
+            Ui.toast(a, "Este producto no tiene imagen");
+            return;
+        }
+        ImageView view = new ImageView(a);
+        view.setAdjustViewBounds(true);
+        view.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        view.setImageBitmap(bitmap);
+        LinearLayout box = Ui.column(a);
+        box.setPadding(Ui.dp(a, 16.0f), Ui.dp(a, 8.0f), Ui.dp(a, 16.0f), Ui.dp(a, 8.0f));
+        box.addView(view, new LinearLayout.LayoutParams(-1, -2));
+        ScrollView scroll = new ScrollView(a);
+        scroll.addView(box);
+        Ui.builder(a).setTitle(product.name).setView(scroll).setPositiveButton("Cerrar", (DialogInterface.OnClickListener) null).show();
     }
 
     private View categoryChips(final EditText editText, final EditText editText2, final EditText editText3) {
