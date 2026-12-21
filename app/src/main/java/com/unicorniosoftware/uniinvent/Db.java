@@ -940,6 +940,16 @@ public class Db extends SQLiteOpenHelper {
         return index >= 0 ? cursor.getDouble(index) : 0.0d;
     }
 
+    public List<SaleGroup> saleGroupsForMonth(String str) {
+        ArrayList<SaleGroup> result = new ArrayList();
+        Cursor cursor = getReadableDatabase().rawQuery("SELECT DISTINCT date FROM sales WHERE date LIKE ? ORDER BY date DESC", new String[]{str + "%"});
+        while (cursor.moveToNext()) {
+            result.addAll(saleGroupsForDate(cursor.getString(0)));
+        }
+        cursor.close();
+        return result;
+    }
+
     public List<SaleGroup> saleGroupsForDate(String str) {
         List<Sale> listSalesForDate = salesForDate(str);
         LinkedHashMap linkedHashMap = new LinkedHashMap();

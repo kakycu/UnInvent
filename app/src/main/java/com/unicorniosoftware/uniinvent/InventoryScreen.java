@@ -38,6 +38,11 @@ public class InventoryScreen extends MainActivity.BaseScreen {
     private LinearLayout emptyBox;
     private ListView list;
     private boolean lowOnly;
+    private boolean showFilters = false;
+    private String filterCategory = "";
+    private String filterMinPrice = "";
+    private String filterMaxPrice = "";
+    private int filterStock = 0; // 0 todos, 1 bajo, 2 normal
     private EditText search;
     private TextView summary;
     private ImageView pendingPreview;
@@ -125,6 +130,61 @@ public class InventoryScreen extends MainActivity.BaseScreen {
             }
         });
         addView(searchRow, marginTop(mainActivityActivity, 14));
+        TextView filterToggle = Ui.button(mainActivityActivity, "Filtros", false, 36.0f);
+        filterToggle.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                showFilters = !showFilters;
+                refresh();
+            }
+        });
+        addView(filterToggle, marginTop(mainActivityActivity, 8));
+        if (showFilters) {
+            LinearLayout panel = Ui.column(mainActivityActivity);
+            panel.setPadding(Ui.dp(mainActivityActivity, 8), Ui.dp(mainActivityActivity, 8), Ui.dp(mainActivityActivity, 8), Ui.dp(mainActivityActivity, 8));
+            // Categoria
+            EditText catInput = Ui.input(mainActivityActivity, "Categoría", filterCategory);
+            catInput.addTextChangedListener(new TextWatcher() {
+                @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
+                @Override public void onTextChanged(CharSequence s, int a, int b, int c) {}
+                @Override public void afterTextChanged(Editable e) { filterCategory = e.toString(); load(); }
+            });
+            panel.addView(catInput, marginTop(mainActivityActivity, 4));
+            // Precio min/max
+            LinearLayout priceRow = Ui.row(mainActivityActivity);
+            EditText minE = Ui.number(mainActivityActivity, "Precio min", filterMinPrice);
+            minE.addTextChangedListener(new TextWatcher() {
+                @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
+                @Override public void onTextChanged(CharSequence s, int a, int b, int c) {}
+                @Override public void afterTextChanged(Editable e) { filterMinPrice = e.toString(); load(); }
+            });
+            EditText maxE = Ui.number(mainActivityActivity, "Precio max", filterMaxPrice);
+            maxE.addTextChangedListener(new TextWatcher() {
+                @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
+                @Override public void onTextChanged(CharSequence s, int a, int b, int c) {}
+                @Override public void afterTextChanged(Editable e) { filterMaxPrice = e.toString(); load(); }
+            });
+            priceRow.addView(minE, new LinearLayout.LayoutParams(0, -2, 1.0f));
+            LinearLayout.LayoutParams maxLp = new LinearLayout.LayoutParams(0, -2, 1.0f);
+            maxLp.leftMargin = Ui.dp(mainActivityActivity, 8);
+            priceRow.addView(maxE, maxLp);
+            panel.addView(priceRow, marginTop(mainActivityActivity, 4));
+            // Stock level chips
+            LinearLayout stockRow = Ui.row(mainActivityActivity);
+            TextView sAll = Ui.button(mainActivityActivity, "Todos stock", filterStock == 0, 34.0f);
+            TextView sLow = Ui.button(mainActivityActivity, "Bajo", filterStock == 1, 34.0f);
+            TextView sNorm = Ui.button(mainActivityActivity, "Normal", filterStock == 2, 34.0f);
+            sAll.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { filterStock = 0; refresh(); } });
+            sLow.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { filterStock = 1; refresh(); } });
+            sNorm.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { filterStock = 2; refresh(); } });
+            stockRow.addView(sAll, new LinearLayout.LayoutParams(0, -2, 1.0f));
+            LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(0, -2, 1.0f); sl.leftMargin = Ui.dp(mainActivityActivity, 4);
+            stockRow.addView(sLow, sl);
+            LinearLayout.LayoutParams sn = new LinearLayout.LayoutParams(0, -2, 1.0f); sn.leftMargin = Ui.dp(mainActivityActivity, 4);
+            stockRow.addView(sNorm, sn);
+            panel.addView(stockRow, marginTop(mainActivityActivity, 4));
+            addView(panel, marginTop(mainActivityActivity, 6));
+        }
         HorizontalScrollView horizontalScrollView = new HorizontalScrollView(mainActivityActivity);
         horizontalScrollView.setHorizontalScrollBarEnabled(false);
         LinearLayout linearLayoutRow2 = Ui.row(mainActivityActivity);
@@ -191,6 +251,19 @@ public class InventoryScreen extends MainActivity.BaseScreen {
         Db db = Db.get(activity());
         EditText editText = this.search;
         List<Db.Product> listProducts = db.products(editText == null ? "" : editText.getText().toString(), this.lowOnly);
+        // Filtros avanzados
+        List<Db.Product> filtered = new ArrayList();
+        double minP = filterMinPrice.trim().isEmpty() ? -1 : Ui.parse(filterMinPrice);
+        double maxP = filterMaxPrice.trim().isEmpty() ? -1 : Ui.parse(filterMaxPrice);
+        for (Db.Product p : listProducts) {
+            if (!filterCategory.trim().isEmpty() && (p.category == null || !p.category.toLowerCase().contains(filterCategory.toLowerCase()))) continue;
+            if (minP >= 0 && p.price < minP) continue;
+            if (maxP >= 0 && p.price > maxP) continue;
+            if (filterStock == 1 && !p.isLow(db.defaultMinStock())) continue;
+            if (filterStock == 2 && p.isLow(db.defaultMinStock())) continue;
+            filtered.add(p);
+        }
+        listProducts = filtered;
         this.adapter.setData(listProducts);
         TextView textView = this.empty;
         if (textView != null) {
@@ -470,6 +543,28 @@ public class InventoryScreen extends MainActivity.BaseScreen {
             LinearLayout.LayoutParams pickLp = new LinearLayout.LayoutParams(0, -2, 1.0f);
             pickLp.leftMargin = Ui.dp(mainActivityActivity, 8.0f);
             photoRow.addView(pickPhoto, pickLp);
+            TextView delPhoto = Ui.button(mainActivityActivity, "Eliminar imagen", false, 40.0f);
+            delPhoto.setContentDescription("eliminar_imagen");
+            delPhoto.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View view) {
+                    if (!ProductImages.hasImage(mainActivityActivity, product2.id)) {
+                        Ui.toast(mainActivityActivity, "Este producto no tiene imagen");
+                        return;
+                    }
+                    Ui.builder(mainActivityActivity).setTitle("Eliminar imagen").setMessage("Se borrará la imagen de \"" + product2.name + "\". ¿Continuar?").setPositiveButton("Eliminar", new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialogInterface, int i) {
+                            ProductImages.delete(mainActivityActivity, product2.id);
+                            photoPreview.setVisibility(View.GONE);
+                            Ui.toast(mainActivityActivity, "Imagen eliminada");
+                        }
+                    }).setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null).show();
+                }
+            });
+            LinearLayout.LayoutParams delLp = new LinearLayout.LayoutParams(0, -2, 1.0f);
+            delLp.leftMargin = Ui.dp(mainActivityActivity, 8.0f);
+            photoRow.addView(delPhoto, delLp);
             linearLayoutColumn.addView(photoRow, marginTop(mainActivityActivity, 8));
             pendingPreview = photoPreview;
             pendingProductId = z ? 0L : product2.id;
@@ -574,6 +669,17 @@ public class InventoryScreen extends MainActivity.BaseScreen {
                 }
                 Ui.toast(mainActivityActivity, "Producto eliminado");
                 InventoryScreen.this.activity().refreshAll();
+                Ui.builder(mainActivityActivity).setTitle("Deshacer")
+                        .setMessage("¿Deshacer la eliminación de \"" + product.name + "\"?")
+                        .setPositiveButton("Deshacer", new DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(DialogInterface d, int w) {
+                                Db.get(mainActivityActivity).insertProduct(product);
+                                InventoryScreen.this.activity().refreshAll();
+                                Ui.toast(mainActivityActivity, "Producto restaurado");
+                            }
+                        })
+                        .setNegativeButton("No", (DialogInterface.OnClickListener) null).show();
             }
         }).setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null).show();
     }

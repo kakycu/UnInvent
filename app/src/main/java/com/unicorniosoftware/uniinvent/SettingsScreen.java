@@ -781,9 +781,11 @@ public class SettingsScreen extends MainActivity.BaseScreen {
 
     /* JADX INFO: Access modifiers changed from: private */
     public void confirmWipe(final Activity activity) {
+        Db db = Db.get(activity);
+        String detail = "Se borrarán " + db.productCount() + " productos, " + db.saleCount() + " ventas y " + db.customerCount() + " clientes, incluyendo imágenes.";
         ConfirmDialog.show(activity,
                 "Confirmar operación",
-                "Esta opción eliminará todo el contenido de las bases de datos incluyendo imágenes de productos existentes.",
+                detail,
                 "¿Está seguro que desea proceder?",
                 "Esta operación es irreversible a menos que tenga una copia anterior.",
                 "Cancelar",

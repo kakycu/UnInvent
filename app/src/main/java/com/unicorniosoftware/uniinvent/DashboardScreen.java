@@ -195,6 +195,23 @@ public class DashboardScreen extends MainActivity.BaseScreen {
             }
         }
         column.addView(card, topMargin(mainActivityActivity, 10));
+        // Reporte rapido ultimos 7 dias
+        column.addView(Ui.section(mainActivityActivity, "Ventas ultimos 7 dias"), topMargin(mainActivityActivity, 24));
+        List<String> chartLabels = new java.util.ArrayList<>();
+        List<Double> chartVals = new java.util.ArrayList<>();
+        java.util.Calendar c = java.util.Calendar.getInstance();
+        for (int i = 6; i >= 0; i--) {
+            java.util.Calendar day = (java.util.Calendar) c.clone();
+            day.add(java.util.Calendar.DAY_OF_MONTH, -i);
+            String ds = String.format("%04d-%02d-%02d", day.get(java.util.Calendar.YEAR), day.get(java.util.Calendar.MONTH) + 1, day.get(java.util.Calendar.DAY_OF_MONTH));
+            chartLabels.add(String.valueOf(day.get(java.util.Calendar.DAY_OF_MONTH)));
+            chartVals.add(db.totalsForDate(ds)[1]);
+        }
+        BarChartView chart = new BarChartView(mainActivityActivity);
+        chart.setData(chartLabels, chartVals);
+        LinearLayout.LayoutParams chartLp = new LinearLayout.LayoutParams(-1, Ui.dp(mainActivityActivity, 160));
+        chartLp.topMargin = Ui.dp(mainActivityActivity, 8);
+        column.addView(chart, chartLp);
         scrollView.addView(column);
         addView(scrollView, new LinearLayout.LayoutParams(-1, -1));
     }

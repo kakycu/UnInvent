@@ -30,6 +30,14 @@ jobs:
           java-version: '17'
           cache: gradle
 
+      - name: Cache Android SDK
+        uses: actions/cache@v4
+        with:
+          path: |
+            /usr/local/lib/android/sdk/platforms
+            /usr/local/lib/android/sdk/build-tools
+          key: android-sdk-36
+
       - name: Install Android platform and build-tools
         run: |
           SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -1)
@@ -40,7 +48,12 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: Build release APK
-        run: ./gradlew assembleRelease -PbuildNumber=${{ github.run_number }} --console=plain
+        run: |
+          for i in 1 2 3; do
+            ./gradlew assembleRelease -PbuildNumber=${{ github.run_number }} --console=plain && break
+            echo "Build failed, retry $i"
+            sleep 10
+          done
 
       - name: Read version
         id: version

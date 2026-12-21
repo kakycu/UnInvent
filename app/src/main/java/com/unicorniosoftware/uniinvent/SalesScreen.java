@@ -46,6 +46,8 @@ public class SalesScreen extends MainActivity.BaseScreen {
     private final List<CartLine> cart;
     private LinearLayout cartBox;
     private String cartQuery;
+    private String searchQuery = "";
+    private boolean monthView = false;
     private String date;
     private LinearLayout gridBox;
     private TextView mCheckout;
@@ -149,9 +151,54 @@ public class SalesScreen extends MainActivity.BaseScreen {
         linearLayoutRow.addView(linearLayoutColumn2, new LinearLayout.LayoutParams(0, -2, 1.0f));
         linearLayoutColumn.addView(linearLayoutRow);
         linearLayoutColumn.addView(calendarCard(), marginTop(mainActivityActivity, 12));
-        linearLayoutColumn.addView(Ui.tv(mainActivityActivity, dateText(), 12.0f, Ui.DIM, false), marginTop(mainActivityActivity, 12));
-        double[] dArr = db.totalsForDate(this.date);
-        List<Db.SaleGroup> listSaleGroupsForDate = db.saleGroupsForDate(this.date);
+        // Busqueda por producto/cliente
+        EditText searchBox = Ui.input(mainActivityActivity, "Buscar por producto", "");
+        searchBox.setText(this.searchQuery);
+        searchBox.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
+            @Override public void onTextChanged(CharSequence s, int a, int b, int c) {}
+            @Override public void afterTextChanged(Editable e) {
+                SalesScreen.this.searchQuery = e.toString();
+                SalesScreen.this.refresh();
+            }
+        });
+        linearLayoutColumn.addView(searchBox, marginTop(mainActivityActivity, 8));
+        // Toggle dia/mes
+        LinearLayout modeRow = Ui.row(mainActivityActivity);
+        TextView modeBtn = Ui.button(mainActivityActivity, this.monthView ? "Modo: Mes" : "Modo: Día", false, 40.0f);
+        modeBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                SalesScreen.this.monthView = !SalesScreen.this.monthView;
+                SalesScreen.this.refresh();
+            }
+        });
+        modeRow.addView(modeBtn);
+        linearLayoutColumn.addView(modeRow, marginTop(mainActivityActivity, 6));
+        String label = this.monthView ? ("Mes " + (this.calMonth + 1) + "/" + this.calYear) : dateText();
+        linearLayoutColumn.addView(Ui.tv(mainActivityActivity, label, 12.0f, Ui.DIM, false), marginTop(mainActivityActivity, 8));
+        double[] dArr;
+        List<Db.SaleGroup> listSaleGroupsForDate;
+        if (this.monthView) {
+            String mk = String.format("%04d-%02d", this.calYear, this.calMonth + 1);
+            dArr = db.totalsForMonth(mk);
+            listSaleGroupsForDate = db.saleGroupsForMonth(mk);
+        } else {
+            dArr = db.totalsForDate(this.date);
+            listSaleGroupsForDate = db.saleGroupsForDate(this.date);
+        }
+        // Filtro por busqueda
+        if (this.searchQuery.trim().length() > 0) {
+            String q = this.searchQuery.toLowerCase();
+            List<Db.SaleGroup> filtered = new ArrayList();
+            for (Db.SaleGroup g : listSaleGroupsForDate) {
+                boolean match = false;
+                for (Db.Sale s : g.lines) {
+                    if (s.productName.toLowerCase().contains(q)) { match = true; break; }
+                }
+                if (match) filtered.add(g);
+            }
+            listSaleGroupsForDate = filtered;
+        }
         LinearLayout linearLayoutCard = Ui.card(mainActivityActivity);
         linearLayoutCard.setOrientation(0);
         linearLayoutCard.addView(stat("Ingresos", Ui.money(mainActivityActivity, dArr[MODE_CART]), -1), weight(mainActivityActivity, 1.0f));

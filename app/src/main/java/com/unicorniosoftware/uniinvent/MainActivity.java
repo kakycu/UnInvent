@@ -19,6 +19,7 @@ import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import java.util.List;
 
 /* JADX INFO: loaded from: classes.dex */
 public class MainActivity extends Activity {
@@ -37,6 +38,7 @@ public class MainActivity extends Activity {
     private SalesScreen sales;
     private SettingsScreen settings;
     private static final String[] TAB_LABELS = {"Inicio", "Inventario", "Ventas", "Deudas", "Ajustes"};
+    private static boolean alertsChecked = false;
     private static final String[] TAB_ICONS = {"\uf015", "\uf466", "\uf07a", "\uf4c0", "\uf013"};
     private final TextView[] tabs = new TextView[5];
     private final TextView[] icons = new TextView[5];
@@ -130,6 +132,39 @@ public class MainActivity extends Activity {
         linearLayout2.addView(closeBox, new LinearLayout.LayoutParams(0, -2, 1.0f));
         setContentView(linearLayout);
         show(bundle != null ? bundle.getInt("tab", 0) : 0);
+        Notify.ensureChannels(this);
+        if (!alertsChecked) {
+            alertsChecked = true;
+            final Activity ctx = this;
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        Db db = Db.get(ctx);
+                        List<Db.Product> lows = db.products("", true);
+                        if (!lows.isEmpty()) {
+                            String sample = lows.get(0).name;
+                            Notify.showStock(ctx, lows.size(), sample);
+                        }
+                        List<Db.Debt> debts = db.debts(false);
+                        StringBuilder sb = new StringBuilder();
+                        int count = 0;
+                        String today = Db.today();
+                        for (Db.Debt d : debts) {
+                            if (d.isPaid()) continue;
+                            if (d.dueDate != null && !d.dueDate.isEmpty() && d.dueDate.compareTo(today) <= 0) {
+                                count++;
+                                if (sb.length() == 0) sb.append(d.customerName).append(" - ").append(Ui.money(ctx, d.balance()));
+                            }
+                        }
+                        if (count > 0) {
+                            Notify.showDebts(ctx, count, sb.toString());
+                        }
+                    } catch (Exception ignored) {
+                    }
+                }
+            }).start();
+        }
         if (!Db.get(this).licenseAccepted()) {
             License.show(this, true);
         }
