@@ -134,7 +134,12 @@ public class MainActivity extends Activity {
             License.show(this, true);
         }
         if (getIntent().getBooleanExtra("checkUpdates", false)) {
-            AppUpdater.check(this);
+            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    AppUpdater.check(MainActivity.this);
+                }
+            }, 500);
         }
     }
 
