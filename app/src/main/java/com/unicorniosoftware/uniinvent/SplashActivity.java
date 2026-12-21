@@ -246,7 +246,7 @@ public class SplashActivity extends Activity {
             @Override
             public void onClick(View v) {
                 Intent intent = new Intent(SplashActivity.this, MainActivity.class);
-                intent.putExtra("checkUpdates", AppUpdater.isConnected(SplashActivity.this));
+                intent.putExtra("checkUpdates", true);
                 startActivity(intent);
                 finish();
             }

@@ -17,8 +17,8 @@ android {
         applicationId = "com.unicorniosoftware.uniinvent"
         minSdk = 21
         targetSdk = 30
-        versionCode = 104
-        versionName = "1.0.4"
+        versionCode = 105
+        versionName = "1.0.5"
         buildConfigField("int", "APP_BUILD", buildNumber.toString())
     }
 

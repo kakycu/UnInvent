@@ -45,7 +45,7 @@ import java.util.regex.Pattern;
 public final class AppUpdater {
     private static final String PREFS = "uniinvent_prefs";
     private static final String KEY_BUILD = "installed_build";
-    public static final int CURRENT_BUILD = 38;
+    public static final int CURRENT_BUILD = 3;
 
     // Colores del diseño HTML (dark)
     private static final int BG_DARK = 0xFF0B1118;
@@ -71,6 +71,19 @@ public final class AppUpdater {
     private static final int BTN_CANCEL_TEXT = 0xFFFF9AA8;
     private static final int GREEN = 0xFF35D07F;
     private static final int NOTIFY_DOT = 0xFF35D07F;
+    // Colores del modal "Todo Actualizado" (estilo Windows 11, segun HTML)
+    private static final int WIN_BG = 0xFF202020;
+    private static final int WIN_TITLE = 0xFF161616;
+    private static final int WIN_FOOTER = 0xFF1B1B1B;
+    private static final int WIN_BORDER = 0x17FFFFFF; // rgba(255,255,255,.09)
+    private static final int WIN_TEXT = 0xFFFFFFFF;
+    private static final int WIN_TEXT_DIM = 0xFFD2D2D2;
+    private static final int WIN_TEXT_MUTE = 0xFF8A8A8A;
+    private static final int WIN_ACCENT = 0xFF4CC2FF;
+    private static final int WIN_WARN = 0xFFFFD400;
+    private static final int WIN_CLOSE = 0xFFC42B1C;
+    private static final int WIN_BTN_BG = 0xFF2D2D2D;
+    private static final int WIN_BTN_HOV = 0xFF3A3A3A;
 
     private AppUpdater() {
     }
@@ -267,70 +280,268 @@ public final class AppUpdater {
     }
     // ==================== MODAL 2: YA ACTUALIZADO ====================
 
-    private static void showUpToDateDialog(Activity activity, String tag, int remoteBuild, int installed) {
-        FrameLayout card = createCard(activity);
-        LinearLayout content = new LinearLayout(activity);
-        content.setOrientation(LinearLayout.VERTICAL);
-        content.setGravity(Gravity.CENTER_HORIZONTAL);
-        int pad = Ui.dp(activity, 34);
-        content.setPadding(pad, Ui.dp(activity, 34), pad, Ui.dp(activity, 30));
-        card.addView(content, new FrameLayout.LayoutParams(
+        private static void showUpToDateDialog(Activity activity, String tag, int remoteBuild, int installed) {
+        // ----- Contenedor (estilo Windows 11 segun HTML) -----
+        FrameLayout card = new FrameLayout(activity);
+        android.graphics.drawable.GradientDrawable cardBg = new android.graphics.drawable.GradientDrawable();
+        cardBg.setColor(WIN_BG);
+        cardBg.setCornerRadius(Ui.dp(activity, 10));
+        cardBg.setStroke(1, WIN_BORDER);
+        card.setBackground(cardBg);
+
+        LinearLayout root = new LinearLayout(activity);
+        root.setOrientation(LinearLayout.VERTICAL);
+        card.addView(root, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        // Badge circular con check
-        FrameLayout badge = createBadge(activity, "✅", GREEN);
-        LinearLayout.LayoutParams lpBadge = new LinearLayout.LayoutParams(
+        // ----- Title bar -----
+        LinearLayout titlebar = new LinearLayout(activity);
+        titlebar.setOrientation(LinearLayout.HORIZONTAL);
+        titlebar.setGravity(Gravity.CENTER_VERTICAL);
+        titlebar.setPadding(Ui.dp(activity, 12), 0, 0, 0);
+        android.graphics.drawable.GradientDrawable tbBg = new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{0xFF1C1C1C, WIN_TITLE});
+        titlebar.setBackground(tbBg);
+        titlebar.setMinimumHeight(Ui.dp(activity, 36));
+        root.addView(titlebar, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(activity, 36)));
+
+        // icono cloud (texto aproximado)
+        TextView iconView = new TextView(activity);
+        iconView.setText("\u2601");
+        iconView.setTextSize(14);
+        iconView.setTextColor(WIN_ACCENT);
+        iconView.setShadowLayer(6, 0, 0, WIN_ACCENT);
+        LinearLayout.LayoutParams lpIcon = new LinearLayout.LayoutParams(
+                Ui.dp(activity, 16), ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpIcon.rightMargin = Ui.dp(activity, 8);
+        titlebar.addView(iconView, lpIcon);
+
+        TextView titleText = new TextView(activity);
+        titleText.setText("Todo Actualizado en UnInvent v" + License.version(activity));
+        titleText.setTextSize(12.5f);
+        titleText.setTypeface(null, android.graphics.Typeface.BOLD);
+        titleText.setTextColor(0xFFF1F1F1);
+        titleText.setSingleLine(true);
+        titleText.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        LinearLayout.LayoutParams lpTitleText = new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        titlebar.addView(titleText, lpTitleText);
+
+        // close button
+        TextView closeBtn = new TextView(activity);
+        closeBtn.setText("\u2715");
+        closeBtn.setTextSize(11);
+        closeBtn.setTextColor(0xFFE8E8E8);
+        closeBtn.setGravity(Gravity.CENTER);
+        closeBtn.setPadding(0, 0, 0, 0);
+        android.graphics.drawable.GradientDrawable closeBg = new android.graphics.drawable.GradientDrawable();
+        closeBg.setColor(0x00000000);
+        closeBtn.setBackground(closeBg);
+        LinearLayout.LayoutParams lpClose = new LinearLayout.LayoutParams(
+                Ui.dp(activity, 42), Ui.dp(activity, 36));
+        titlebar.addView(closeBtn, lpClose);
+
+        // ----- Body -----
+        LinearLayout body = new LinearLayout(activity);
+        body.setOrientation(LinearLayout.VERTICAL);
+        body.setGravity(Gravity.CENTER_HORIZONTAL);
+        int pad = Ui.dp(activity, 18);
+        body.setPadding(pad, Ui.dp(activity, 18), pad, Ui.dp(activity, 16));
+        root.addView(body, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        // hero
+        FrameLayout hero = new FrameLayout(activity);
+        LinearLayout.LayoutParams lpHero = new LinearLayout.LayoutParams(
                 Ui.dp(activity, 72), Ui.dp(activity, 72));
-        lpBadge.bottomMargin = Ui.dp(activity, 18);
-        content.addView(badge, lpBadge);
+        lpHero.bottomMargin = Ui.dp(activity, 12);
+        body.addView(hero, lpHero);
 
-        // Título
-        TextView title = new TextView(activity);
-        title.setText("¡Todo actualizado!");
-        title.setTextSize(22);
-        title.setTypeface(null, android.graphics.Typeface.BOLD);
-        title.setTextColor(TEXT_PRIMARY);
-        title.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams lpTitle = new LinearLayout.LayoutParams(
+        // rings
+        for (int i = 0; i < 3; i++) {
+            View ring = new View(activity);
+            android.graphics.drawable.GradientDrawable ringBg = new android.graphics.drawable.GradientDrawable();
+            ringBg.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+            ringBg.setStroke(Ui.dp(activity, 2), 0x59FFD400);
+            ringBg.setColor(0x00000000);
+            ring.setBackground(ringBg);
+            FrameLayout.LayoutParams lpR = new FrameLayout.LayoutParams(
+                    Ui.dp(activity, 72), Ui.dp(activity, 72));
+            hero.addView(ring, lpR);
+        }
+
+        // badge amarillo
+        FrameLayout badge = new FrameLayout(activity);
+        android.graphics.drawable.GradientDrawable badgeBg = new android.graphics.drawable.GradientDrawable();
+        badgeBg.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        badgeBg.setColors(new int[]{0xFFFFE46B, WIN_WARN, 0xFFE6B800});
+        badgeBg.setGradientType(android.graphics.drawable.GradientDrawable.RADIAL_GRADIENT);
+        badgeBg.setGradientRadius(Ui.dp(activity, 26));
+        badgeBg.setStroke(Ui.dp(activity, 3), 0x26FFD400);
+        badge.setBackground(badgeBg);
+        FrameLayout.LayoutParams lpBadge = new FrameLayout.LayoutParams(
+                Ui.dp(activity, 52), Ui.dp(activity, 52));
+        lpBadge.gravity = Gravity.CENTER;
+        hero.addView(badge, lpBadge);
+
+        TextView checkIcon = new TextView(activity);
+        checkIcon.setText("\u2713");
+        checkIcon.setTextSize(22);
+        checkIcon.setTextColor(0xFF3A2C00);
+        checkIcon.setGravity(Gravity.CENTER);
+        FrameLayout.LayoutParams lpCheck = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+        badge.addView(checkIcon, lpCheck);
+
+        // hero title
+        TextView heroTitle = new TextView(activity);
+        heroTitle.setText("\u00a1TODO ACTUALIZADO!");
+        heroTitle.setTextSize(15);
+        heroTitle.setTypeface(null, android.graphics.Typeface.BOLD);
+        heroTitle.setTextColor(0xFFF4F4F4);
+        heroTitle.setGravity(Gravity.CENTER);
+        heroTitle.setLetterSpacing(0.04f);
+        LinearLayout.LayoutParams lpHeroTitle = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lpTitle.bottomMargin = Ui.dp(activity, 8);
-        content.addView(title, lpTitle);
+        lpHeroTitle.bottomMargin = Ui.dp(activity, 4);
+        body.addView(heroTitle, lpHeroTitle);
 
-        // Mensaje
-        TextView msg = new TextView(activity);
-        msg.setText("Tu versión de UnInvent® está actualizada.");
-        msg.setTextSize(15);
-        msg.setTextColor(TEXT_SECONDARY);
-        msg.setGravity(Gravity.CENTER);
-        msg.setLineSpacing(0, 1.55f);
-        LinearLayout.LayoutParams lpMsg = new LinearLayout.LayoutParams(
+        TextView heroSub = new TextView(activity);
+        heroSub.setText("EST\u00c1S AL D\u00cdA.");
+        heroSub.setTextSize(12.5f);
+        heroSub.setTypeface(null, android.graphics.Typeface.BOLD);
+        heroSub.setTextColor(WIN_WARN);
+        heroSub.setGravity(Gravity.CENTER);
+        heroSub.setLetterSpacing(0.06f);
+        LinearLayout.LayoutParams lpHeroSub = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lpMsg.bottomMargin = Ui.dp(activity, 22);
-        lpMsg.leftMargin = Ui.dp(activity, 4);
-        lpMsg.rightMargin = Ui.dp(activity, 4);
-        content.addView(msg, lpMsg);
+        lpHeroSub.bottomMargin = Ui.dp(activity, 14);
+        body.addView(heroSub, lpHeroSub);
 
-        // Tarjeta de versión
-        LinearLayout versionCard = new LinearLayout(activity);
-        versionCard.setOrientation(LinearLayout.VERTICAL);
-        versionCard.setBackground(createRoundedDrawable(activity, VERSION_CARD_BG, VERSION_CARD_BORDER, 16));
-        int vpad = Ui.dp(activity, 16);
-        versionCard.setPadding(vpad, vpad, vpad, vpad);
-        LinearLayout.LayoutParams lpVC = new LinearLayout.LayoutParams(
+        // compare cards
+        LinearLayout compare = new LinearLayout(activity);
+        compare.setOrientation(LinearLayout.HORIZONTAL);
+        compare.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams lpCompare = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lpVC.bottomMargin = Ui.dp(activity, 24);
-        content.addView(versionCard, lpVC);
+        lpCompare.bottomMargin = Ui.dp(activity, 8);
+        body.addView(compare, lpCompare);
 
-        String versionInstalada = License.version(activity) + " (Compilación " + installed + ")";
-        addVersionRow(activity, versionCard, "📦", "Versión instalada", versionInstalada, false);
-        addVersionRow(activity, versionCard, "🔄", "Versión en repositorio", versionInstalada, true);
+        // installed card (yellow)
+        LinearLayout cardInstalled = new LinearLayout(activity);
+        cardInstalled.setOrientation(LinearLayout.VERTICAL);
+        android.graphics.drawable.GradientDrawable ciBg = new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{0xFF2A2410, 0xFF211D0C});
+        ciBg.setCornerRadius(Ui.dp(activity, 7));
+        ciBg.setStroke(1, 0x4DFFD400);
+        cardInstalled.setBackground(ciBg);
+        cardInstalled.setPadding(Ui.dp(activity, 10), Ui.dp(activity, 9), Ui.dp(activity, 10), Ui.dp(activity, 9));
+        LinearLayout.LayoutParams lpCI = new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        lpCI.rightMargin = Ui.dp(activity, 4);
+        compare.addView(cardInstalled, lpCI);
 
-        // Botón Cerrar
-        TextView btnClose = createButton(activity, "☑️  Cerrar", BTN_SECONDARY_BG,
-                BTN_SECONDARY_BORDER, TEXT_PRIMARY, false);
+        TextView ciLabel = new TextView(activity);
+        ciLabel.setText("INSTALADA");
+        ciLabel.setTextSize(9.5f);
+        ciLabel.setTextColor(0xFFFFE46B);
+        ciLabel.setLetterSpacing(0.05f);
+        cardInstalled.addView(ciLabel);
+
+        TextView ciValue = new TextView(activity);
+        ciValue.setText(License.version(activity) + " " + installed);
+        ciValue.setTextSize(14);
+        ciValue.setTypeface(null, android.graphics.Typeface.BOLD);
+        ciValue.setTextColor(WIN_WARN);
+        cardInstalled.addView(ciValue);
+
+        TextView ciNote = new TextView(activity);
+        ciNote.setText("Compilaci\u00f3n " + installed);
+        ciNote.setTextSize(10);
+        ciNote.setTextColor(WIN_TEXT_MUTE);
+        cardInstalled.addView(ciNote);
+
+        // eq
+        TextView eq = new TextView(activity);
+        eq.setText("=");
+        eq.setTextSize(15);
+        eq.setTypeface(null, android.graphics.Typeface.BOLD);
+        eq.setTextColor(WIN_WARN);
+        eq.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams lpEq = new LinearLayout.LayoutParams(
+                Ui.dp(activity, 22), ViewGroup.LayoutParams.WRAP_CONTENT);
+        compare.addView(eq, lpEq);
+
+        // repo card (blue)
+        LinearLayout cardRepo = new LinearLayout(activity);
+        cardRepo.setOrientation(LinearLayout.VERTICAL);
+        android.graphics.drawable.GradientDrawable crBg = new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{0xFF1B2530, 0xFF192028});
+        crBg.setCornerRadius(Ui.dp(activity, 7));
+        crBg.setStroke(1, 0x4D4CC2FF);
+        cardRepo.setBackground(crBg);
+        cardRepo.setPadding(Ui.dp(activity, 10), Ui.dp(activity, 9), Ui.dp(activity, 10), Ui.dp(activity, 9));
+        LinearLayout.LayoutParams lpCR = new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        lpCR.leftMargin = Ui.dp(activity, 4);
+        compare.addView(cardRepo, lpCR);
+
+        TextView crLabel = new TextView(activity);
+        crLabel.setText("REPOSITORIO");
+        crLabel.setTextSize(9.5f);
+        crLabel.setTextColor(0xFF7FD4FF);
+        crLabel.setLetterSpacing(0.05f);
+        cardRepo.addView(crLabel);
+
+        TextView crValue = new TextView(activity);
+        crValue.setText(tag + " " + remoteBuild);
+        crValue.setTextSize(14);
+        crValue.setTypeface(null, android.graphics.Typeface.BOLD);
+        crValue.setTextColor(WIN_ACCENT);
+        cardRepo.addView(crValue);
+
+        TextView crNote = new TextView(activity);
+        crNote.setText("Compilaci\u00f3n " + remoteBuild);
+        crNote.setTextSize(10);
+        crNote.setTextColor(WIN_TEXT_MUTE);
+        cardRepo.addView(crNote);
+
+        // ----- Footer -----
+        LinearLayout footer = new LinearLayout(activity);
+        footer.setOrientation(LinearLayout.HORIZONTAL);
+        footer.setGravity(Gravity.END);
+        footer.setPadding(Ui.dp(activity, 18), Ui.dp(activity, 10), Ui.dp(activity, 18), Ui.dp(activity, 10));
+        android.graphics.drawable.GradientDrawable fBg = new android.graphics.drawable.GradientDrawable();
+        fBg.setColor(WIN_FOOTER);
+        footer.setBackground(fBg);
+        root.addView(footer, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        // footer top border
+        View footerBorder = new View(activity);
+        android.graphics.drawable.GradientDrawable fb = new android.graphics.drawable.GradientDrawable();
+        fb.setColor(0x0F000000);
+        footerBorder.setBackground(fb);
+
+        TextView btnRecheck = new TextView(activity);
+        btnRecheck.setText("\u21bb  Comprobar de nuevo");
+        btnRecheck.setTextSize(12.5f);
+        btnRecheck.setTypeface(null, android.graphics.Typeface.BOLD);
+        btnRecheck.setTextColor(0xFF04121A);
+        btnRecheck.setGravity(Gravity.CENTER);
+        btnRecheck.setPadding(Ui.dp(activity, 14), Ui.dp(activity, 8), Ui.dp(activity, 14), Ui.dp(activity, 8));
+        android.graphics.drawable.GradientDrawable btnBg = new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[]{WIN_ACCENT, WIN_ACCENT});
+        btnBg.setCornerRadius(Ui.dp(activity, 6));
+        btnRecheck.setBackground(btnBg);
         LinearLayout.LayoutParams lpBtn = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        content.addView(btnClose, lpBtn);
+                Ui.dp(activity, 150), ViewGroup.LayoutParams.WRAP_CONTENT);
+        footer.addView(btnRecheck, lpBtn);
 
         final AlertDialog dialog = new AlertDialog.Builder(activity)
                 .setView(card)
@@ -338,18 +549,27 @@ public final class AppUpdater {
                 .create();
         if (dialog.getWindow() != null) {
             dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
-            dialog.getWindow().setDimAmount(0.72f);
+            dialog.getWindow().setDimAmount(0.45f);
         }
         dialog.show();
         if (dialog.getWindow() != null) {
-            int ancho = Math.min(Ui.dp(activity, 440),
+            int ancho = Math.min(Ui.dp(activity, 400),
                     activity.getResources().getDisplayMetrics().widthPixels - Ui.dp(activity, 32));
             dialog.getWindow().setLayout(ancho, ViewGroup.LayoutParams.WRAP_CONTENT);
         }
-        btnClose.setOnClickListener(new View.OnClickListener() {
+
+        View.OnClickListener dismiss = new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 try { dialog.dismiss(); } catch (Exception ignored) {}
+            }
+        };
+        closeBtn.setOnClickListener(dismiss);
+        btnRecheck.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                try { dialog.dismiss(); } catch (Exception ignored) {}
+                AppUpdater.check(activity);
             }
         });
     }
@@ -728,7 +948,7 @@ public final class AppUpdater {
                         cursor.close();
                         try { dialog.dismiss(); } catch (Exception ignored) {}
                         Uri fileUri = dm.getUriForDownloadedFile(downloadId);
-                        promptInstall(activity, fileUri, remoteBuild, prefs);
+                        promptInstall(activity, fileUri, tag, remoteBuild, prefs);
                         return;
                     }
                     if (status == DownloadManager.STATUS_FAILED) {
@@ -747,94 +967,331 @@ public final class AppUpdater {
 
     // ==================== PROMPT INSTALAR ====================
 
-    private static void promptInstall(final Activity activity, final Uri fileUri, final int remoteBuild,
-            final SharedPreferences prefs) {
+    private static void promptInstall(final Activity activity, final Uri fileUri, final String tag,
+            final int remoteBuild, final SharedPreferences prefs) {
         if (fileUri == null) {
             Ui.toast(activity, "No se pudo obtener el archivo descargado.");
             return;
         }
-        FrameLayout card = createCard(activity);
-        LinearLayout content = new LinearLayout(activity);
-        content.setOrientation(LinearLayout.VERTICAL);
-        content.setGravity(Gravity.CENTER_HORIZONTAL);
-        int pad = Ui.dp(activity, 34);
-        content.setPadding(pad, Ui.dp(activity, 34), pad, Ui.dp(activity, 30));
-        card.addView(content, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        // Badge con check
-        FrameLayout badge = createBadge(activity, "📥", GREEN);
-        LinearLayout.LayoutParams lpBadge = new LinearLayout.LayoutParams(
-                Ui.dp(activity, 72), Ui.dp(activity, 72));
-        lpBadge.bottomMargin = Ui.dp(activity, 18);
-        content.addView(badge, lpBadge);
+        final boolean dark = Ui.isDark(activity);
 
-        // Título
-        TextView title = new TextView(activity);
-        title.setText("Descarga completa");
-        title.setTextSize(22);
-        title.setTypeface(null, android.graphics.Typeface.BOLD);
-        title.setTextColor(TEXT_PRIMARY);
-        title.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams lpTitle = new LinearLayout.LayoutParams(
+        // Paleta Windows 11 (HTML) segun tema
+        final int winBg       = dark ? 0xFF202020 : 0xFFFFFFFF;
+        final int winTitle    = dark ? 0xFF161616 : 0xFFF3F3F3;
+        final int winFooter   = dark ? 0xFF1B1B1B : 0xFFF9F9F9;
+        final int winBorder   = dark ? 0x17FFFFFF : 0x14000000;
+        final int winText     = dark ? 0xFFFFFFFF : 0xFF000000;
+        final int winTextDim  = dark ? 0xFFD2D2D2 : 0xFF4A4A4A;
+        final int winTextMute = dark ? 0xFF8A8A8A : 0xFF8A8A8A;
+        final int winAccent   = dark ? 0xFF4CC2FF : 0xFF0078D4;
+        final int winSuccess  = dark ? 0xFF4ADE80 : 0xFF107C10;
+        final int winClose    = 0xFFC42B1C;
+        final int winCloseAct = 0xFFA52216;
+        final int winBtnBg    = dark ? 0xFF2D2D2D : 0xFFFFFFFF;
+        final int winBtnHov   = dark ? 0xFF3A3A3A : 0xFFF0F0F0;
+        final int winBtnAct   = dark ? 0xFF262626 : 0xFFE5E5E5;
+        final int winBtnBorder= dark ? 0xFF2D3D52 : 0xFFD0D0D0;
+        final int winBtnText  = dark ? 0xFFF2F2F2 : 0xFF000000;
+
+        // ---------- Card ----------
+        FrameLayout card = new FrameLayout(activity);
+        GradientDrawable cardBg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{winBg, winBg});
+        cardBg.setCornerRadius(Ui.dp(activity, 10));
+        cardBg.setStroke(Math.max(1, Ui.dp(activity, 1) / 2), winBorder);
+        card.setBackground(cardBg);
+        card.setClipToOutline(true);
+
+        // Estado inicial para animacion dialog-in
+        card.setAlpha(0f);
+        card.setTranslationY(Ui.dp(activity, 14));
+        card.setScaleX(0.96f);
+        card.setScaleY(0.96f);
+
+        // ---------- Title bar ----------
+        LinearLayout titleBar = new LinearLayout(activity);
+        titleBar.setOrientation(LinearLayout.HORIZONTAL);
+        titleBar.setGravity(Gravity.CENTER_VERTICAL);
+        titleBar.setPadding(Ui.dp(activity, 14), 0, 0, 0);
+        GradientDrawable titleBarBg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{0xFF1C1C1C, winTitle});
+        float[] topCorners = new float[]{Ui.dp(activity, 10), Ui.dp(activity, 10),
+                Ui.dp(activity, 10), Ui.dp(activity, 10), 0, 0, 0, 0};
+        titleBarBg.setCornerRadii(topCorners);
+        titleBar.setBackground(titleBarBg);
+        titleBar.setMinimumHeight(Ui.dp(activity, 40));
+        FrameLayout.LayoutParams lpTitleBar = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(activity, 40));
+        card.addView(titleBar, lpTitleBar);
+
+        // icono check (titlebar)
+        TextView titleIcon = new TextView(activity);
+        titleIcon.setText("\uf058");
+        titleIcon.setTypeface(Ui.fa(activity));
+        titleIcon.setTextSize(14);
+        titleIcon.setTextColor(winSuccess);
+        titleIcon.setShadowLayer(Ui.dp(activity, 6), 0, 0, winSuccess);
+        titleIcon.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams lpTitleIcon = new LinearLayout.LayoutParams(
+                Ui.dp(activity, 20), ViewGroup.LayoutParams.MATCH_PARENT);
+        lpTitleIcon.rightMargin = Ui.dp(activity, 10);
+        titleBar.addView(titleIcon, lpTitleIcon);
+
+        // titulo
+        TextView titleText = new TextView(activity);
+        titleText.setText("Descarga completa");
+        titleText.setTextSize(13);
+        titleText.setTypeface(null, android.graphics.Typeface.BOLD);
+        titleText.setTextColor(dark ? 0xFFF1F1F1 : 0xFF000000);
+        titleText.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        titleText.setMaxLines(1);
+        LinearLayout.LayoutParams lpTitleText = new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
+        titleBar.addView(titleText, lpTitleText);
+
+        // close button
+        TextView closeBtn = new TextView(activity);
+        closeBtn.setText("\uf00d");
+        closeBtn.setTypeface(Ui.fa(activity));
+        closeBtn.setTextSize(10);
+        closeBtn.setTextColor(dark ? 0xFFE8E8E8 : 0xFF000000);
+        closeBtn.setGravity(Gravity.CENTER);
+        GradientDrawable closeBg = new GradientDrawable();
+        closeBg.setColor(0x00000000);
+        closeBtn.setBackground(closeBg);
+        closeBtn.setClickable(true);
+        closeBtn.setFocusable(true);
+        LinearLayout.LayoutParams lpClose = new LinearLayout.LayoutParams(
+                Ui.dp(activity, 46), Ui.dp(activity, 40));
+        titleBar.addView(closeBtn, lpClose);
+
+        // ---------- Body ----------
+        LinearLayout body = new LinearLayout(activity);
+        body.setOrientation(LinearLayout.VERTICAL);
+        body.setGravity(Gravity.CENTER_HORIZONTAL);
+        body.setPadding(Ui.dp(activity, 28), Ui.dp(activity, 30), Ui.dp(activity, 28), Ui.dp(activity, 26));
+        FrameLayout.LayoutParams lpBody = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lpTitle.bottomMargin = Ui.dp(activity, 8);
-        content.addView(title, lpTitle);
+        lpBody.topMargin = Ui.dp(activity, 40);
+        card.addView(body, lpBody);
 
-        // Mensaje
-        TextView msg = new TextView(activity);
-        msg.setText("¿Deseas instalar la nueva versión ahora?");
-        msg.setTextSize(15);
-        msg.setTextColor(TEXT_SECONDARY);
-        msg.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams lpMsg = new LinearLayout.LayoutParams(
+        // Hero (anillo + badge + check)
+        HeroCheckView hero = new HeroCheckView(activity, winSuccess);
+        LinearLayout.LayoutParams lpHero = new LinearLayout.LayoutParams(
+                Ui.dp(activity, 92), Ui.dp(activity, 92));
+        lpHero.bottomMargin = Ui.dp(activity, 18);
+        lpHero.gravity = Gravity.CENTER_HORIZONTAL;
+        body.addView(hero, lpHero);
+
+        // Titulo hero
+        TextView heroTitle = new TextView(activity);
+        heroTitle.setText("DESCARGA COMPLETA!");
+        heroTitle.setTextSize(18);
+        heroTitle.setTypeface(null, android.graphics.Typeface.BOLD);
+        heroTitle.setTextColor(dark ? 0xFFF4F4F4 : 0xFF000000);
+        heroTitle.setGravity(Gravity.CENTER);
+        heroTitle.setLetterSpacing(0.05f);
+        heroTitle.setAlpha(0f);
+        heroTitle.setTranslationY(Ui.dp(activity, 8));
+        LinearLayout.LayoutParams lpHeroTitle = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lpMsg.bottomMargin = Ui.dp(activity, 24);
-        content.addView(msg, lpMsg);
+        lpHeroTitle.bottomMargin = Ui.dp(activity, 8);
+        body.addView(heroTitle, lpHeroTitle);
 
-        // Botones
-        LinearLayout actions = new LinearLayout(activity);
-        actions.setOrientation(LinearLayout.HORIZONTAL);
-        actions.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams lpActions = new LinearLayout.LayoutParams(
+        // Pregunta
+        String appName = "";
+        try { appName = activity.getApplicationInfo().loadLabel(activity.getPackageManager()).toString(); }
+        catch (Exception ignored) {}
+        if (appName == null || appName.trim().isEmpty()) appName = "UnInvent";
+        String versionLabel = (tag == null || tag.trim().isEmpty()) ? License.version(activity) : tag.trim();
+        TextView question = new TextView(activity);
+        android.text.SpannableStringBuilder qsb = new android.text.SpannableStringBuilder();
+        qsb.append("¿Deseas instalar la ");
+        int s1 = qsb.length();
+        qsb.append("nueva versión descargada");
+        qsb.setSpan(new android.text.style.ForegroundColorSpan(winAccent), s1, qsb.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        qsb.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), s1, qsb.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        qsb.append(" de ");
+        int s2 = qsb.length();
+        qsb.append(appName);
+        qsb.setSpan(new android.text.style.ForegroundColorSpan(winAccent), s2, qsb.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        qsb.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), s2, qsb.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        qsb.append(" - ");
+        int s3 = qsb.length();
+        qsb.append(versionLabel);
+        qsb.setSpan(new android.text.style.ForegroundColorSpan(winAccent), s3, qsb.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        qsb.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), s3, qsb.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        qsb.append(" ");
+        int s4 = qsb.length();
+        qsb.append("Compilación " + remoteBuild);
+        qsb.setSpan(new android.text.style.ForegroundColorSpan(winTextMute), s4, qsb.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        qsb.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), s4, qsb.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        qsb.append("?");
+        question.setText(qsb);
+        question.setTextSize(14);
+        question.setTextColor(winTextDim);
+        question.setGravity(Gravity.CENTER);
+        question.setLineSpacing(0, 1.55f);
+        question.setAlpha(0f);
+        question.setTranslationY(Ui.dp(activity, 8));
+        LinearLayout.LayoutParams lpQuestion = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        content.addView(actions, lpActions);
+        lpQuestion.bottomMargin = Ui.dp(activity, 24);
+        body.addView(question, lpQuestion);
 
-        TextView btnLater = createButton(activity, "⏰  Más tarde", BTN_SECONDARY_BG,
-                BTN_SECONDARY_BORDER, 0xFFC3CFDD, false);
-        LinearLayout.LayoutParams lpLater = new LinearLayout.LayoutParams(
-                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        lpLater.rightMargin = Ui.dp(activity, 6);
-        actions.addView(btnLater, lpLater);
+        // ---------- Footer ----------
+        LinearLayout footer = new LinearLayout(activity);
+        footer.setOrientation(LinearLayout.HORIZONTAL);
+        footer.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+        footer.setPadding(Ui.dp(activity, 24), Ui.dp(activity, 14), Ui.dp(activity, 24), Ui.dp(activity, 14));
+        GradientDrawable footerBg = new GradientDrawable();
+        footerBg.setColor(winFooter);
+        float[] bottomCorners = new float[]{0, 0, 0, 0, Ui.dp(activity, 10), Ui.dp(activity, 10),
+                Ui.dp(activity, 10), Ui.dp(activity, 10)};
+        footerBg.setCornerRadii(bottomCorners);
+        footer.setBackground(footerBg);
+        // top border
+        // use a wrapper with top border via stroke on a separate view? Add divider
+        View footerDivider = new View(activity);
+        GradientDrawable divBg = new GradientDrawable();
+        divBg.setColor(winBorder);
+        footerDivider.setBackground(divBg);
+        FrameLayout.LayoutParams lpDivider = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, Ui.dp(activity, 1)));
+        lpDivider.gravity = Gravity.TOP;
+        // We'll add divider to card above footer
+        footer.setAlpha(0f);
+        footer.setTranslationY(Ui.dp(activity, 8));
+        FrameLayout.LayoutParams lpFooter = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpFooter.gravity = Gravity.BOTTOM;
+        card.addView(footer, lpFooter);
 
-        TextView btnInstall = createButton(activity, "📥  Instalar", BTN_PRIMARY_START,
-                BTN_PRIMARY_END, Color.WHITE, true);
-        LinearLayout.LayoutParams lpInstall = new LinearLayout.LayoutParams(
-                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        lpInstall.leftMargin = Ui.dp(activity, 6);
-        actions.addView(btnInstall, lpInstall);
+        // divider view added to card between body and footer
+        FrameLayout.LayoutParams lpDiv = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, Ui.dp(activity, 1)));
+        lpDiv.gravity = Gravity.BOTTOM;
+        lpDiv.bottomMargin = Ui.dp(activity, 52); // approximate footer height
+        card.addView(footerDivider, lpDiv);
 
+        // ---------- Botones ----------
+        // Más Tarde
+        LinearLayout btnLater = new LinearLayout(activity);
+        btnLater.setOrientation(LinearLayout.HORIZONTAL);
+        btnLater.setGravity(Gravity.CENTER);
+        btnLater.setClickable(true);
+        btnLater.setFocusable(true);
+        GradientDrawable laterBg = new GradientDrawable();
+        laterBg.setShape(GradientDrawable.RECTANGLE);
+        laterBg.setColor(winBtnBg);
+        laterBg.setCornerRadius(Ui.dp(activity, 6));
+        laterBg.setStroke(Math.max(1, Ui.dp(activity, 1)), winBtnBorder);
+        btnLater.setBackground(laterBg);
+        btnLater.setMinimumWidth(Ui.dp(activity, 132));
+        btnLater.setMinimumHeight(Ui.dp(activity, 40));
+        btnLater.setPadding(Ui.dp(activity, 18), Ui.dp(activity, 0), Ui.dp(activity, 18), Ui.dp(activity, 0));
+        TextView laterIcon = new TextView(activity);
+        laterIcon.setText("\uf017");
+        laterIcon.setTypeface(Ui.fa(activity));
+        laterIcon.setTextSize(18);
+        laterIcon.setTextColor(winBtnText);
+        LinearLayout.LayoutParams lpLaterIcon = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpLaterIcon.rightMargin = Ui.dp(activity, 10);
+        btnLater.addView(laterIcon, lpLaterIcon);
+        TextView laterLabel = new TextView(activity);
+        laterLabel.setText("Más Tarde");
+        laterLabel.setTextSize(13);
+        laterLabel.setTypeface(null, android.graphics.Typeface.BOLD);
+        laterLabel.setTextColor(winBtnText);
+        btnLater.addView(laterLabel, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        LinearLayout.LayoutParams lpLaterBtn = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(activity, 40));
+        lpLaterBtn.rightMargin = Ui.dp(activity, 10);
+        footer.addView(btnLater, lpLaterBtn);
+
+        // Instalar
+        LinearLayout btnInstall = new LinearLayout(activity);
+        btnInstall.setOrientation(LinearLayout.HORIZONTAL);
+        btnInstall.setGravity(Gravity.CENTER);
+        btnInstall.setClickable(true);
+        btnInstall.setFocusable(true);
+        GradientDrawable installBg = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[]{winAccent, winAccent});
+        installBg.setCornerRadius(Ui.dp(activity, 6));
+        installBg.setStroke(Math.max(1, Ui.dp(activity, 1)), winAccent);
+        btnInstall.setBackground(installBg);
+        btnInstall.setMinimumWidth(Ui.dp(activity, 132));
+        btnInstall.setMinimumHeight(Ui.dp(activity, 40));
+        btnInstall.setPadding(Ui.dp(activity, 18), Ui.dp(activity, 0), Ui.dp(activity, 18), Ui.dp(activity, 0));
+        TextView installIcon = new TextView(activity);
+        installIcon.setText("\uf019");
+        installIcon.setTypeface(Ui.fa(activity));
+        installIcon.setTextSize(18);
+        installIcon.setTextColor(dark ? 0xFF04121A : 0xFFFFFFFF);
+        LinearLayout.LayoutParams lpInstallIcon = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpInstallIcon.rightMargin = Ui.dp(activity, 10);
+        btnInstall.addView(installIcon, lpInstallIcon);
+        TextView installLabel = new TextView(activity);
+        installLabel.setText("Instalar");
+        installLabel.setTextSize(13);
+        installLabel.setTypeface(null, android.graphics.Typeface.BOLD);
+        installLabel.setTextColor(dark ? 0xFF04121A : 0xFFFFFFFF);
+        btnInstall.addView(installLabel, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        footer.addView(btnInstall, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(activity, 40)));
+
+        // ---------- Dialog ----------
         final AlertDialog dialog = new AlertDialog.Builder(activity)
                 .setView(card)
                 .setCancelable(false)
                 .create();
         if (dialog.getWindow() != null) {
-            dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
+            dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
             dialog.getWindow().setDimAmount(0.72f);
         }
         dialog.show();
         if (dialog.getWindow() != null) {
-            int ancho = Math.min(Ui.dp(activity, 420),
+            int ancho = Math.min(Ui.dp(activity, 520),
                     activity.getResources().getDisplayMetrics().widthPixels - Ui.dp(activity, 32));
             dialog.getWindow().setLayout(ancho, ViewGroup.LayoutParams.WRAP_CONTENT);
         }
 
-        btnLater.setOnClickListener(new View.OnClickListener() {
+        // Animaciones de entrada
+        card.post(new Runnable() {
+            @Override
+            public void run() {
+                card.animate()
+                        .alpha(1f)
+                        .translationY(0f)
+                        .scaleX(1f)
+                        .scaleY(1f)
+                        .setDuration(280)
+                        .setInterpolator(new android.view.animation.PathInterpolator(0.2f, 0.9f, 0.3f, 1.2f))
+                        .start();
+                heroTitle.animate().alpha(1f).translationY(0f).setStartDelay(350).setDuration(350)
+                        .setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator()).start();
+                question.animate().alpha(1f).translationY(0f).setStartDelay(500).setDuration(350)
+                        .setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator()).start();
+                footer.animate().alpha(1f).translationY(0f).setStartDelay(600).setDuration(350)
+                        .setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator()).start();
+            }
+        });
+
+        // Listeners
+        View.OnClickListener dismiss = new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 try { dialog.dismiss(); } catch (Exception ignored) {}
             }
-        });
+        };
+        closeBtn.setOnClickListener(dismiss);
+        btnLater.setOnClickListener(dismiss);
+
         btnInstall.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -861,6 +1318,170 @@ public final class AppUpdater {
                 try { dialog.dismiss(); } catch (Exception ignored) {}
             }
         });
+
+    }
+
+    // ---------- HeroCheckView: anillo pulsante + badge verde + check animado ----------
+    private static class HeroCheckView extends android.view.View {
+        private final int successColor;
+        private final android.graphics.Paint ringPaint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private final android.graphics.Paint badgePaint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private final android.graphics.Paint badgeStrokePaint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private final android.graphics.Paint checkPaint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private final android.graphics.Path checkPath = new android.graphics.Path();
+        private final android.graphics.RadialGradient badgeGradient;
+
+        private float ringTime = 0f;
+        private float badgeScale = 0f;
+        private float badgeRotation = -40f;
+        private float badgeAlpha = 0f;
+        private float checkProgress = 0f;
+
+        private android.animation.ValueAnimator ringAnim;
+        private android.animation.ValueAnimator badgeAnim;
+        private android.animation.ValueAnimator checkAnim;
+
+        HeroCheckView(android.content.Context context, int successColor) {
+            super(context);
+            this.successColor = successColor;
+            float dens = context.getResources().getDisplayMetrics().density;
+            ringPaint.setStyle(android.graphics.Paint.Style.STROKE);
+            ringPaint.setStrokeWidth(2f * dens);
+            ringPaint.setStrokeCap(android.graphics.Paint.Cap.ROUND);
+
+            badgeStrokePaint.setStyle(android.graphics.Paint.Style.STROKE);
+            badgeStrokePaint.setStrokeWidth(4f * dens);
+            badgeStrokePaint.setColor((successColor & 0x00FFFFFF) | (0x26 << 24));
+
+            checkPaint.setStyle(android.graphics.Paint.Style.STROKE);
+            checkPaint.setStrokeWidth(3.2f * dens);
+            checkPaint.setStrokeCap(android.graphics.Paint.Cap.ROUND);
+            checkPaint.setStrokeJoin(android.graphics.Paint.Join.ROUND);
+            checkPaint.setColor(0xFF062012);
+
+            float r = 32f * dens;
+            badgeGradient = new android.graphics.RadialGradient(0, 0, r,
+                    new int[]{0xFF7EF0A4, successColor, 0xFF2FB562},
+                    new float[]{0f, 0.6f, 1f}, android.graphics.Shader.TileMode.CLAMP);
+
+            // check path in 24x24
+            checkPath.moveTo(5f * dens * 30f / 24f, 12.5f * dens * 30f / 24f);
+            checkPath.lineTo(10f * dens * 30f / 24f, 17.5f * dens * 30f / 24f);
+            checkPath.lineTo(19f * dens * 30f / 24f, 7.5f * dens * 30f / 24f);
+
+            // Ring animator
+            ringAnim = android.animation.ValueAnimator.ofFloat(0f, 1f);
+            ringAnim.setDuration(2200);
+            ringAnim.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+            ringAnim.setInterpolator(new android.view.animation.LinearInterpolator());
+            ringAnim.addUpdateListener(new android.animation.ValueAnimator.AnimatorUpdateListener() {
+                @Override
+                public void onAnimationUpdate(android.animation.ValueAnimator animation) {
+                    ringTime = (float) animation.getAnimatedValue();
+                    invalidate();
+                }
+            });
+            ringAnim.start();
+
+            // Badge animator
+            badgeAnim = android.animation.ValueAnimator.ofFloat(0f, 1f);
+            badgeAnim.setDuration(550);
+            badgeAnim.setStartDelay(150);
+            badgeAnim.setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator());
+            badgeAnim.addUpdateListener(new android.animation.ValueAnimator.AnimatorUpdateListener() {
+                @Override
+                public void onAnimationUpdate(android.animation.ValueAnimator animation) {
+                    float t = (float) animation.getAnimatedValue();
+                    // badge-pop keyframes: 0% scale0 rot-40 alpha0; 60% scale1.18 rot6 alpha1; 100% scale1 rot0 alpha1
+                    if (t < 0.6f) {
+                        float u = t / 0.6f;
+                        badgeScale = 0f + (1.18f - 0f) * u;
+                        badgeRotation = -40f + (6f + 40f) * u;
+                        badgeAlpha = 0f + 1f * u;
+                    } else {
+                        float u = (t - 0.6f) / 0.4f;
+                        badgeScale = 1.18f + (1f - 1.18f) * u;
+                        badgeRotation = 6f + (0f - 6f) * u;
+                        badgeAlpha = 1f;
+                    }
+                    invalidate();
+                }
+            });
+            badgeAnim.start();
+
+            // Check animator
+            checkAnim = android.animation.ValueAnimator.ofFloat(0f, 1f);
+            checkAnim.setDuration(500);
+            checkAnim.setStartDelay(550);
+            checkAnim.setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator());
+            checkAnim.addUpdateListener(new android.animation.ValueAnimator.AnimatorUpdateListener() {
+                @Override
+                public void onAnimationUpdate(android.animation.ValueAnimator animation) {
+                    checkProgress = (float) animation.getAnimatedValue();
+                    invalidate();
+                }
+            });
+            checkAnim.start();
+        }
+
+        @Override
+        protected void onDraw(android.graphics.Canvas canvas) {
+            super.onDraw(canvas);
+            float w = getWidth();
+            float h = getHeight();
+            float cx = w / 2f;
+            float cy = h / 2f;
+            float dens = getResources().getDisplayMetrics().density;
+
+            // Rings (3)
+            for (int i = 0; i < 3; i++) {
+                float delay = i * 0.7f / 2.2f;
+                float phase = (ringTime - delay + 1f) % 1f;
+                float scale = 0.55f + 0.8f * phase;
+                float alpha;
+                if (phase < 0.3f) {
+                    alpha = 0.9f * (phase / 0.3f);
+                } else {
+                    alpha = 0.9f * (1f - phase) / 0.7f;
+                }
+                if (alpha < 0f) alpha = 0f;
+                if (alpha > 1f) alpha = 1f;
+                int a = (int) (alpha * 255f);
+                ringPaint.setColor((successColor & 0x00FFFFFF) | (a << 24));
+                float radius = (w / 2f) * scale;
+                canvas.drawCircle(cx, cy, radius, ringPaint);
+            }
+
+            // Badge
+            canvas.save();
+            canvas.translate(cx, cy);
+            canvas.rotate(badgeRotation);
+            canvas.scale(badgeScale, badgeScale);
+            float badgeR = 32f * dens;
+            badgePaint.setShader(badgeGradient);
+            badgePaint.setAlpha((int) (badgeAlpha * 255f));
+            canvas.drawCircle(0, 0, badgeR, badgePaint);
+            badgePaint.setShader(null);
+            // outer stroke
+            badgeStrokePaint.setAlpha((int) (badgeAlpha * 0x26));
+            canvas.drawCircle(0, 0, badgeR + 4f * dens, badgeStrokePaint);
+            // check
+            checkPaint.setAlpha((int) (badgeAlpha * 255f));
+            // dash offset
+            float dashOffset = 40f * dens * (1f - checkProgress);
+            checkPaint.setPathEffect(new android.graphics.DashPathEffect(new float[]{40f * dens, 40f * dens}, dashOffset));
+            canvas.drawPath(checkPath, checkPaint);
+            checkPaint.setPathEffect(null);
+            canvas.restore();
+        }
+
+        @Override
+        protected void onDetachedFromWindow() {
+            super.onDetachedFromWindow();
+            if (ringAnim != null) ringAnim.cancel();
+            if (badgeAnim != null) badgeAnim.cancel();
+            if (checkAnim != null) checkAnim.cancel();
+        }
     }
 
     // ==================== HELPERS ====================

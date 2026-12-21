@@ -251,9 +251,15 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         TextView textViewButton2 = Ui.button(mainActivityActivity, "Exportar CSV", false, 46.0f);
         textViewButton2.setTextSize(2, 13.0f);
         textViewButton2.setContentDescription("exportar_csv");
+        // Si no hay productos en la base de datos, deshabilitar Exportar CSV
+        if (db.productCount() <= 0) {
+            textViewButton2.setEnabled(false);
+            textViewButton2.setAlpha(0.4f);
+        }
         textViewButton2.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.2
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
+                if (db.productCount() <= 0) return;
                 SettingsScreen.this.exportCsv(mainActivityActivity);
             }
         });

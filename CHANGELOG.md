@@ -1,5 +1,11 @@
 # Control de cambios de UnInvent®
 
+## build-3 (v1.0.5)
+
+- Nuevo modal "Todo Actualizado" con diseño de ventana de Windows 11 (hero, comparación de versiones y botón "Comprobar de nuevo").
+- En Ajustes, sección Datos: se deshabilita "Exportar CSV" cuando no hay productos en la base de datos.
+- Versión actualizada a 1.0.5 (build 3).
+
 Cada compilación de GitHub tiene su sección. La app abre la sección de la versión instalada.
 Si la sección de una compilación no existe todavía, el enlace de NOVEDADES abre la página de esa release.
 Cada build de GitHub añade su propia sección en este archivo, en la rama changelog. La rama main no cambia.
