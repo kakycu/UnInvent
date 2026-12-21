@@ -2157,8 +2157,8 @@ __TICKETS__
                             Ui.toast(a, "Escribe un número");
                             return;
                         }
-                        m.dismiss();
-                        sendWhatsAppReceipt(saleGroup, num);
+                                                    m.dismiss();
+                            sendWhatsAppReceipt(saleGroup);
                     }
                 });
             }
@@ -2203,7 +2203,7 @@ __TICKETS__
                                 return;
                             }
                             m.dismiss();
-                            sendWhatsAppReceipt(saleGroup, num);
+                            sendWhatsAppReceipt(saleGroup);
                         }
                     });
                     list.addView(item, new LinearLayout.LayoutParams(-1, -2));
@@ -2226,7 +2226,7 @@ __TICKETS__
         Ui.decorateDialog(m);
     }
 
-    private void sendWhatsAppReceipt(final Db.SaleGroup saleGroup, final String number) {
+    private void sendWhatsAppReceipt(final Db.SaleGroup saleGroup) {
         final MainActivity a = activity();
         final String text = buildWhatsAppText(saleGroup);
         generateReceiptPdfFile(saleGroup, receiptCacheFile(a, saleGroup), new PdfResult() {
