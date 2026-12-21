@@ -2237,12 +2237,6 @@ __TICKETS__
                     return;
                 }
                 sharePdfFile(a, file, saleGroup, "whatsapp", text);
-                // Also open wa.me link with the text
-                try {
-                    android.content.Intent intent = new android.content.Intent(android.content.Intent.ACTION_VIEW,
-                        android.net.Uri.parse("https://wa.me/" + number + "?text=" + android.net.Uri.encode(text)));
-                    a.startActivity(intent);
-                } catch (Exception ignored) {}
             }
         });
     }
