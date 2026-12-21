@@ -2,17 +2,23 @@ package com.unicorniosoftware.uniinvent;
 
 import android.app.Activity;
 import android.content.DialogInterface;
+import android.graphics.Bitmap;
 import android.graphics.PorterDuff;
 import android.graphics.drawable.Drawable;
 import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
+import android.util.Base64;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import com.google.zxing.BarcodeFormat;
+import com.google.zxing.MultiFormatWriter;
+import com.google.zxing.common.BitMatrix;
+import java.io.ByteArrayOutputStream;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -1129,34 +1135,244 @@ public class SalesScreen extends MainActivity.BaseScreen {
 
     private static final String HTML_RECEIPT = """
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Recibo de Venta</title><style>
-*{margin:0;padding:0;box-sizing:border-box;}body{background:#fff;font-family:"Courier New",Courier,monospace;display:block;padding:0;}.receipt{background:#fff;width:100%;max-width:340px;padding:10px 8px;color:#1a1a1a;font-size:13px;line-height:1.5;box-shadow:none;border-radius:0;margin:0 auto;position:relative;}.receipt::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:8px;background:linear-gradient(45deg,transparent 33.333%,#fff 33.333%,#fff 66.667%,transparent 66.667%),linear-gradient(-45deg,transparent 33.333%,#fff 33.333%,#fff 66.667%,transparent 66.667%);background-size:12px 16px;background-position:0 0;}.business-name{text-align:center;font-size:18px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;margin-bottom:4px;}.business-info{text-align:center;font-size:11px;color:#444;margin-bottom:14px;line-height:1.4;}.divider{border:none;border-top:1px dashed #999;margin:12px 0;}.divider-solid{border:none;border-top:2px solid #1a1a1a;margin:12px 0;}.meta{font-size:12px;margin-bottom:6px;}.meta-row{display:flex;justify-content:space-between;padding:2px 0;}.meta-row .label{color:#555;}.meta-row .value{font-weight:600;}.items-header{display:flex;font-size:11px;font-weight:700;text-transform:uppercase;color:#333;padding:6px 0;border-bottom:1px solid #1a1a1a;}.items-header .col-qty{width:15%;text-align:center;}.items-header .col-desc{width:50%;}.items-header .col-price{width:17.5%;text-align:right;}.items-header .col-total{width:17.5%;text-align:right;}.item{display:flex;padding:7px 0;border-bottom:1px dotted #ccc;font-size:12.5px;}.item .col-qty{width:15%;text-align:center;}.item .col-desc{width:50%;word-break:break-word;}.item .col-price{width:17.5%;text-align:right;}.item .col-total{width:17.5%;text-align:right;font-weight:600;}.totals{margin-top:8px;}.totals-row{display:flex;justify-content:space-between;padding:3px 0;font-size:12.5px;}.totals-row .label{color:#333;}.totals-row .value{font-weight:600;}.totals-row.grand-total{font-size:16px;font-weight:700;padding-top:8px;margin-top:6px;border-top:2px solid #1a1a1a;}.totals-row.grand-total .value{font-size:17px;}.payment{margin-top:10px;padding:10px 12px;background:#f5f7fa;border-radius:6px;font-size:12.5px;}.payment-row{display:flex;justify-content:space-between;padding:3px 0;}.payment-row .label{color:#444;}.payment-row .value{font-weight:600;}.payment-row.change{margin-top:6px;padding-top:8px;border-top:1px dashed #bbb;font-size:14px;font-weight:700;color:#0a7d3b;}.payment-row.change .value{font-size:15px;}.footer{text-align:center;font-size:11px;color:#555;margin-top:16px;line-height:1.5;}.footer .thanks{font-size:13px;font-weight:700;color:#1a1a1a;margin-bottom:6px;}.barcode{margin-top:12px;height:36px;background:repeating-linear-gradient(90deg,#1a1a1a 0px,#1a1a1a 2px,transparent 2px,transparent 4px,#1a1a1a 4px,#1a1a1a 5px,transparent 5px,transparent 8px,#1a1a1a 8px,#1a1a1a 11px,transparent 11px,transparent 13px,#1a1a1a 13px,#1a1a1a 14px,transparent 14px,transparent 17px);opacity:.85;}.barcode-number{text-align:center;font-size:10px;letter-spacing:2px;color:#444;margin-top:2px;}@media print{body{background:#fff;padding:0;display:block;}.receipt{box-shadow:none;border-radius:0;margin:0 auto;max-width:80mm;padding:10px 8px;}.receipt::after{display:none;}}</style></head><body><div class="receipt"><div class="business-name">__BUSINESS__</div><div class="business-info">Recibo de venta</div><hr class="divider-solid"><div class="meta"><div class="meta-row"><span class="label">Fecha:</span><span class="value">__DATE__</span></div><div class="meta-row"><span class="label">Folio:</span><span class="value">#__FOLIO__</span></div><div class="meta-row"><span class="label">Forma de pago:</span><span class="value">__PAYMENT__</span></div></div><hr class="divider"><div class="items-header"><span class=\"col-qty\">Cant</span><span class=\"col-desc\">Producto</span><span class=\"col-price\">P. Unit</span><span class=\"col-total\">Total</span></div>__ITEMS__<div class="totals"><div class="totals-row"><span class="label">Subtotal</span><span class="value">__SUBTOTAL__</span></div><div class="totals-row grand-total"><span class="label">TOTAL</span><span class="value">__TOTAL__</span></div></div><div class="payment"><div class="payment-row"><span class="label">Pagado con</span><span class="value">__PAYMENT__</span></div><div class="payment-row change"><span class="label">Cambio</span><span class="value">—</span></div></div><div class="footer"><div class="thanks">¡Gracias por su compra!</div><div>Conserve su recibo para cualquier aclaración.</div><div class="barcode"></div><div class="barcode-number">__BARCODE__</div></div></div></body></html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recibo de venta</title>
+<style>
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; min-height: 297mm; background: linear-gradient(160deg, #f7f8fa 0%, #e9edf2 45%, #dfe4ea 100%); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; color: #2b2f36; }
+.page { padding: 16mm 0 18mm; }
+.ticket { position: relative; width: 88mm; margin: 0 auto; padding: 10mm 7mm 9mm; background: #fff; filter: drop-shadow(0 2.5mm 3.5mm rgba(25, 35, 50, .22)); }
+.ticket::before, .ticket::after { content: ""; position: absolute; left: 0; right: 0; height: 2.6mm; background-repeat: repeat-x; background-size: 3.6mm 2.6mm; }
+.ticket::before { top: -2.55mm; background-image: radial-gradient(circle at 50% 100%, #fff 0, #fff 1.75mm, transparent 1.8mm); }
+.ticket::after { bottom: -2.55mm; background-image: radial-gradient(circle at 50% 0%, #fff 0, #fff 1.75mm, transparent 1.8mm); }
+.shop-name { text-align: center; font-size: 20pt; font-weight: 800; letter-spacing: 1.4px; line-height: 1.1; text-transform: uppercase; word-break: break-word; }
+.shop-contact { margin-top: 2.5mm; text-align: center; color: #555d68; font-size: 8.5pt; line-height: 1.55; }
+.shop-contact .lbl { color: #7a828d; font-weight: 600; }
+.stars { margin: 3.2mm 0; overflow: hidden; white-space: nowrap; text-align: center; color: #3a3f47; font-family: "Courier New", Courier, monospace; font-size: 10pt; font-weight: 700; line-height: 1; }
+.doc-title { text-align: center; font-size: 12pt; font-weight: 600; letter-spacing: 2.5px; text-transform: uppercase; }
+.meta { display: grid; grid-template-columns: 1fr 1fr; column-gap: 6mm; row-gap: 1mm; margin-bottom: 2.5mm; font-size: 8.5pt; }
+.meta-row { display: flex; justify-content: space-between; padding: .7mm 0; border-bottom: 1px solid #eceff3; }
+.meta-row .k { margin-right: 3mm; color: #7a828d; font-size: 7.5pt; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; }
+.meta-row .v { font-weight: 700; text-align: right; }
+.items-head { display: flex; align-items: flex-end; padding: 0 0 1.5mm; border-bottom: 1px solid #2b2f36; font-size: 7.5pt; font-weight: 700; }
+.items { padding: 0; }
+.item { display: flex; align-items: flex-start; padding: 1.6mm 0; border-bottom: 1px solid #f0f2f5; font-size: 8.5pt; line-height: 1.35; page-break-inside: avoid; }
+.item:last-child { border-bottom: none; }
+.col-qty { width: 10%; text-align: center; flex: 0 0 auto; }
+.col-desc { width: 50%; padding: 0 1.5mm; word-break: break-word; text-align: left; }
+.col-unit { width: 20%; text-align: right; white-space: nowrap; flex: 0 0 auto; }
+.col-total { width: 20%; text-align: right; white-space: nowrap; font-weight: 700; flex: 0 0 auto; }
+.row { display: flex; justify-content: space-between; padding: 1mm 0; font-size: 9.5pt; }
+.row .k { margin-right: 4mm; color: #4b515a; }
+.row .v { font-weight: 700; text-align: right; }
+.total-row { display: flex; justify-content: space-between; align-items: baseline; padding: 1mm 0 2mm; font-size: 15pt; font-weight: 800; }
+.total-row .v { font-size: 16pt; white-space: nowrap; }
+.note-box { margin: 2mm 0; padding: 2.5mm 3mm; border: 1px dashed #c9ced6; border-radius: 1.5mm; font-size: 8.5pt; page-break-inside: avoid; }
+.note-box .title { margin-bottom: 1mm; color: #6b7280; font-size: 7pt; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+.note-box .name { margin-bottom: 1.5mm; font-size: 10.5pt; font-weight: 800; }
+.note-box .row { padding: .6mm 0; font-size: 8.5pt; }
+.codes { display: flex; align-items: flex-end; justify-content: center; margin-top: 4mm; }
+.code-box { text-align: center; }
+.code-box + .code-box { margin-left: 5mm; }
+.code-box img { display: block; margin: 0 auto; }
+.barcode-img { width: 48mm; height: 13mm; }
+.qr-img { width: 18mm; height: 18mm; }
+.code-box .cap { margin-top: 1.2mm; color: #6b7280; font-size: 6pt; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; }
+.thanks { margin-top: 4.5mm; text-align: center; font-size: 12pt; font-weight: 800; letter-spacing: 1.5px; }
+.footer-note { margin-top: 1.5mm; text-align: center; color: #7a828d; font-size: 8pt; line-height: 1.5; }
+@media print {
+    html, body { min-height: 297mm; background: linear-gradient(160deg, #f7f8fa 0%, #e9edf2 45%, #dfe4ea 100%); }
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="ticket">
+    <div class="shop-name">__BUSINESS__</div>
+    __CONTACT__
+    <div class="stars">* * * * * * * * * * * * * * * * * *</div>
+    <div class="doc-title">Recibo de venta</div>
+    <div class="stars">* * * * * * * * * * * * * * * * * *</div>
+    <div class="meta">
+      <div class="meta-row"><span class="k">Folio</span><span class="v">#__FOLIO__</span></div>
+      <div class="meta-row"><span class="k">Fecha</span><span class="v">__DATE__</span></div>
+      <div class="meta-row"><span class="k">Hora</span><span class="v">__TIME__</span></div>
+      <div class="meta-row"><span class="k">Artículos</span><span class="v">__LINES__ · __UNITS__ uds.</span></div>
+    </div>
+    <div class="items-head"><span class="col-qty">Cant</span><span class="col-desc">Producto</span><span class="col-unit">P. Unit</span><span class="col-total">Total</span></div>
+    <div class="items">__ITEMS__</div>
+    <div class="stars">* * * * * * * * * * * * * * * * * *</div>
+    <div class="total-row"><span>Total</span><span class="v">__TOTAL__</span></div>
+    __SUMMARY_ROWS__
+    __CUSTOMER__
+    <div class="codes">__CODES__</div>
+    <div class="thanks">¡Gracias por su compra!</div>
+    <div class="footer-note">Conserve este recibo para cualquier aclaración o cambio.</div>
+  </div>
+</div>
+</body>
+</html>
 """;
     private String buildReceiptHtml(android.content.Context ctx, Db.SaleGroup saleGroup, String business) {
+        Db db = Db.get(ctx);
         StringBuilder items = new StringBuilder();
-        double subtotal = 0;
         for (Db.Sale sale : saleGroup.lines) {
-            items.append("<div class=\"item\"><span class=\"col-qty\">").append(Ui.qty(sale.qty)).append("</span>")
+            items.append("<div class=\"item\">")
+                .append("<span class=\"col-qty\">").append(escapeHtml(Ui.qty(sale.qty))).append("</span>")
                 .append("<span class=\"col-desc\">").append(escapeHtml(sale.productName)).append("</span>")
-                .append("<span class=\"col-price\">").append(Ui.money(ctx, sale.unitPrice)).append("</span>")
-                .append("<span class=\"col-total\">").append(Ui.money(ctx, sale.total)).append("</span></div>");
-            subtotal += sale.total;
+                .append("<span class=\"col-unit\">").append(escapeHtml(Ui.money(ctx, sale.unitPrice))).append("</span>")
+                .append("<span class=\"col-total\">").append(escapeHtml(Ui.money(ctx, sale.total))).append("</span>")
+                .append("</div>");
         }
+        String payment = paymentLabel(saleGroup.payment);
+        Db.Debt debt = saleGroup.debtId > 0 ? db.debt(saleGroup.debtId) : null;
         String html = HTML_RECEIPT
             .replace("__BUSINESS__", escapeHtml(business))
-            .replace("__DATE__", escapeHtml(saleGroup.date))
+            .replace("__CONTACT__", receiptContactBlock(db))
             .replace("__FOLIO__", String.valueOf(saleGroup.groupId))
-            .replace("__PAYMENT__", escapeHtml(paymentLabel(saleGroup.payment)))
+            .replace("__DATE__", escapeHtml(receiptDate(saleGroup)))
+            .replace("__TIME__", escapeHtml(receiptTime(saleGroup)))
+            .replace("__LINES__", String.valueOf(saleGroup.lines.size()))
+            .replace("__UNITS__", escapeHtml(Ui.qty(saleGroup.units())))
             .replace("__ITEMS__", items.toString())
-            .replace("__SUBTOTAL__", Ui.money(ctx, subtotal))
-            .replace("__TOTAL__", Ui.money(ctx, saleGroup.total))
-            .replace("__BARCODE__", String.valueOf(saleGroup.groupId));
+            .replace("__TOTAL__", escapeHtml(Ui.money(ctx, saleGroup.total)))
+            .replace("__SUMMARY_ROWS__", receiptSummaryRows(ctx, saleGroup, payment))
+            .replace("__CUSTOMER__", receiptCustomerBlock(ctx, debt))
+            .replace("__CODES__", receiptCodes(saleGroup, business, db));
         return html;
+    }
+
+    private String receiptContactBlock(Db db) {
+        StringBuilder sb = new StringBuilder();
+        appendReceiptContactLine(sb, "Dirección", db.address());
+        appendReceiptContactLine(sb, "Tel.", db.phone());
+        appendReceiptContactLine(sb, "Correo", db.email());
+        appendReceiptContactLine(sb, "WhatsApp", db.whatsapp());
+        if (sb.length() == 0) {
+            return "";
+        }
+        return "<div class=\"shop-contact\">" + sb + "</div>";
+    }
+
+    private void appendReceiptContactLine(StringBuilder sb, String label, String value) {
+        if (value == null || value.trim().isEmpty()) {
+            return;
+        }
+        sb.append("<div class=\"line\"><span class=\"lbl\">")
+            .append(escapeHtml(label))
+            .append(":</span> ")
+            .append(escapeHtml(value.trim()))
+            .append("</div>");
+    }
+
+    private String receiptSummaryRows(android.content.Context ctx, Db.SaleGroup saleGroup, String payment) {
+        if ("fiado".equals(saleGroup.payment)) {
+            return "<div class=\"row\"><span class=\"k\">Forma de pago</span><span class=\"v\">" + escapeHtml(payment) + "</span></div>";
+        }
+        return "<div class=\"row\"><span class=\"k\">" + escapeHtml(payment) + "</span><span class=\"v\">" + escapeHtml(Ui.money(ctx, saleGroup.total)) + "</span></div>";
+    }
+
+    private String receiptCustomerBlock(android.content.Context ctx, Db.Debt debt) {
+        if (debt == null) {
+            return "";
+        }
+        boolean paid = debt.isPaid();
+        StringBuilder sb = new StringBuilder();
+        sb.append("<div class=\"note-box\">");
+        sb.append("<div class=\"title\">Venta a crédito</div>");
+        sb.append("<div class=\"name\">").append(escapeHtml(debt.customerName == null || debt.customerName.trim().isEmpty() ? "Cliente" : debt.customerName.trim())).append("</div>");
+        sb.append("<div class=\"row\"><span class=\"k\">Estado</span><span class=\"v\">").append(paid ? "Pagada" : "Pendiente").append("</span></div>");
+        if (!paid) {
+            sb.append("<div class=\"row\"><span class=\"k\">Saldo pendiente</span><span class=\"v\">").append(escapeHtml(Ui.money(ctx, debt.balance()))).append("</span></div>");
+        }
+        if (debt.dueDate != null && !debt.dueDate.trim().isEmpty()) {
+            sb.append("<div class=\"row\"><span class=\"k\">Vence</span><span class=\"v\">").append(escapeHtml(Ui.prettyShortDate(debt.dueDate))).append("</span></div>");
+        }
+        sb.append("</div>");
+        return sb.toString();
+    }
+
+    private String receiptDate(Db.SaleGroup saleGroup) {
+        Date date = receiptDateValue(saleGroup);
+        if (date == null) {
+            return saleGroup.date == null ? "" : saleGroup.date;
+        }
+        try {
+            return new SimpleDateFormat("d MMM yyyy", new Locale("es", "ES")).format(date);
+        } catch (Exception e) {
+            return saleGroup.date == null ? "" : saleGroup.date;
+        }
+    }
+
+    private String receiptTime(Db.SaleGroup saleGroup) {
+        if (saleGroup.createdAt <= 0) {
+            return "—";
+        }
+        try {
+            return new SimpleDateFormat("hh:mm a", Locale.US).format(new Date(saleGroup.createdAt));
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    private Date receiptDateValue(Db.SaleGroup saleGroup) {
+        if (saleGroup.createdAt > 0) {
+            return new Date(saleGroup.createdAt);
+        }
+        try {
+            return new SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(saleGroup.date);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private String receiptCodes(Db.SaleGroup saleGroup, String business, Db db) {
+        StringBuilder sb = new StringBuilder();
+        String barcode = matrixDataUri("UNI-" + saleGroup.groupId, BarcodeFormat.CODE_128, 900, 240);
+        if (!barcode.isEmpty()) {
+            sb.append("<div class=\"code-box\"><img class=\"barcode-img\" src=\"").append(barcode).append("\" alt=\"Código de barras\"><div class=\"cap\">Folio #").append(saleGroup.groupId).append("</div></div>");
+        }
+        String whatsapp = db.whatsapp() == null ? "" : db.whatsapp().trim();
+        String digits = whatsapp.replaceAll("[^0-9]", "");
+        if (!digits.isEmpty()) {
+            String waText = android.net.Uri.encode("Hola, consulta sobre el recibo #" + saleGroup.groupId + " de " + business);
+            String qr = matrixDataUri("https://wa.me/" + digits + "?text=" + waText, BarcodeFormat.QR_CODE, 500, 500);
+            if (!qr.isEmpty()) {
+                sb.append("<div class=\"code-box\"><img class=\"qr-img\" src=\"").append(qr).append("\" alt=\"WhatsApp\"><div class=\"cap\">WhatsApp</div></div>");
+            }
+        }
+        return sb.toString();
+    }
+
+    private String matrixDataUri(String value, BarcodeFormat format, int width, int height) {
+        try {
+            BitMatrix matrix = new MultiFormatWriter().encode(value, format, width, height);
+            int[] pixels = new int[width * height];
+            for (int y = 0; y < height; y++) {
+                int offset = y * width;
+                for (int x = 0; x < width; x++) {
+                    pixels[offset + x] = matrix.get(x, y) ? 0xFF000000 : 0xFFFFFFFF;
+                }
+            }
+            Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+            bitmap.setPixels(pixels, 0, width, 0, 0, width, height);
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, out);
+            bitmap.recycle();
+            return "data:image/png;base64," + Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP);
+        } catch (Exception e) {
+            return "";
+        }
     }
 
     private String escapeHtml(String s) {
         if (s == null) return "";
-        return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+        return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;");
     }
 
     private void generateReceiptPdf(Db.SaleGroup saleGroup) {

@@ -7,6 +7,7 @@ import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Rect;
 import android.graphics.Typeface;
+import android.os.Build;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
@@ -16,6 +17,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 import android.view.Window;
+import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.FrameLayout;
@@ -50,8 +52,10 @@ public class Modal extends Dialog {
 
     private final Builder config;
     private final Button[] buttons = new Button[3];
+    private FrameLayout rootView;
     private BoundedScrollView bodyScroll;
     private View windowBox;
+    private int imeInsetBottom;
 
     private Modal(Context context, Builder builder) {
         super(context);
@@ -74,34 +78,81 @@ public class Modal extends Dialog {
         if (window != null) {
             WindowManager.LayoutParams lp = window.getAttributes();
             lp.width = ViewGroup.LayoutParams.MATCH_PARENT;
-            lp.height = ViewGroup.LayoutParams.WRAP_CONTENT;
+            lp.height = ViewGroup.LayoutParams.MATCH_PARENT;
             lp.dimAmount = 0.55f;
             window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
             window.setAttributes(lp);
             window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
             final View decor = window.getDecorView();
+            if (this.rootView != null) {
+                final View root = this.rootView;
+                root.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+                    @Override
+                    public WindowInsets onApplyWindowInsets(View view, WindowInsets insets) {
+                        Modal.this.imeInsetBottom = keyboardInset(insets);
+                        Modal.this.fitBodyToVisibleArea();
+                        return insets;
+                    }
+                });
+                decor.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        root.requestApplyInsets();
+                        fitBodyToVisibleArea();
+                    }
+                });
+            }
             decor.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
                 @Override
                 public void onGlobalLayout() {
-                    fitBodyToVisibleArea(decor);
+                    fitBodyToVisibleArea();
                 }
             });
         }
     }
 
-    private void fitBodyToVisibleArea(View decor) {
-        if (this.bodyScroll == null || this.windowBox == null) {
+    @SuppressWarnings("deprecation")
+    private static int keyboardInset(WindowInsets insets) {
+        if (insets == null) {
+            return 0;
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            return insets.getInsets(WindowInsets.Type.ime()).bottom;
+        }
+        return insets.getSystemWindowInsetBottom();
+    }
+
+    private void fitBodyToVisibleArea() {
+        if (this.rootView == null || this.windowBox == null || this.bodyScroll == null) {
             return;
         }
-        Rect visible = new Rect();
-        decor.getWindowVisibleDisplayFrame(visible);
-        int available = visible.height();
-        if (available <= 0) {
+        int rootHeight = this.rootView.getHeight();
+        if (rootHeight <= 0) {
             return;
+        }
+        int available = rootHeight;
+        Rect visible = new Rect();
+        this.rootView.getWindowVisibleDisplayFrame(visible);
+        int visibleHeight = visible.height();
+        if (visibleHeight > 0 && visibleHeight < rootHeight) {
+            available = visibleHeight;
+        } else if (this.imeInsetBottom > 0) {
+            int screenHeight = getContext().getResources().getDisplayMetrics().heightPixels;
+            if (rootHeight >= screenHeight - dp(120.0f)) {
+                available = Math.max(dp(160.0f), rootHeight - this.imeInsetBottom);
+            }
+        }
+        int basePadding = dp(20.0f);
+        int occludedBottom = Math.max(0, rootHeight - available);
+        int targetBottomPadding = basePadding + occludedBottom;
+        if (this.rootView.getPaddingBottom() != targetBottomPadding) {
+            this.rootView.setPadding(basePadding, basePadding, basePadding, targetBottomPadding);
         }
         int chrome = this.windowBox.getHeight() - this.bodyScroll.getHeight();
-        int rootPadding = dp(20.0f) * 2;
-        int max = Math.max(dp(120.0f), available - rootPadding - chrome);
+        if (chrome < 0) {
+            chrome = 0;
+        }
+        int max = Math.max(dp(140.0f), available - basePadding * 2 - chrome);
         if (max != this.bodyScroll.getMaxHeight()) {
             this.bodyScroll.setMaxHeight(max);
         }
@@ -134,6 +185,7 @@ public class Modal extends Dialog {
         FrameLayout root = new FrameLayout(context);
         root.setBackgroundColor(Color.TRANSPARENT);
         root.setPadding(dp(20.0f), dp(20.0f), dp(20.0f), dp(20.0f));
+        this.rootView = root;
 
         LinearLayout windowBox = new LinearLayout(context);
         windowBox.setOrientation(LinearLayout.VERTICAL);
@@ -144,7 +196,7 @@ public class Modal extends Dialog {
         windowBox.setBackground(windowBg);
         windowBox.setClipToOutline(true);
         this.windowBox = windowBox;
-        root.addView(windowBox, new FrameLayout.LayoutParams(-1, -2));
+        root.addView(windowBox, new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER));
 
         // Barra de título
         int titleTop = TITLE_BG_TOP;
@@ -314,6 +366,25 @@ public class Modal extends Dialog {
     }
 
     private View wrapScroll(Context context, View content) {
+        if (content instanceof ScrollView) {
+            ScrollView inner = (ScrollView) content;
+            if (inner.getChildCount() > 0) {
+                View innerChild = inner.getChildAt(0);
+                inner.removeViewAt(0);
+                int pl = inner.getPaddingLeft();
+                int pt = inner.getPaddingTop();
+                int pr = inner.getPaddingRight();
+                int pb = inner.getPaddingBottom();
+                if (pl != 0 || pt != 0 || pr != 0 || pb != 0) {
+                    FrameLayout holder = new FrameLayout(context);
+                    holder.setPadding(pl, pt, pr, pb);
+                    holder.addView(innerChild, new FrameLayout.LayoutParams(-1, -2));
+                    content = holder;
+                } else {
+                    content = innerChild;
+                }
+            }
+        }
         BoundedScrollView scroll = new BoundedScrollView(context, maxBodyHeight(context));
         scroll.setVerticalScrollBarEnabled(false);
         scroll.setFillViewport(false);
