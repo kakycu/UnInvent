@@ -611,6 +611,9 @@ public class DebtsScreen extends MainActivity.BaseScreen {
         ScrollView scrollView = new ScrollView(mainActivityActivity);
         scrollView.addView(linearLayoutColumn);
         final Modal alertDialogCreate = Ui.builder(mainActivityActivity).setTitle(z ? "Nueva deuda" : "Editar deuda").setView(scrollView).setPositiveButton("Guardar", (DialogInterface.OnClickListener) null).setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null).create();
+        if (alertDialogCreate.getWindow() != null) {
+            alertDialogCreate.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        }
         final boolean z2 = z;
         alertDialogCreate.setOnShowListener(new DialogInterface.OnShowListener() { // from class: com.unicorniosoftware.uniinvent.DebtsScreen.15
             @Override // android.content.DialogInterface.OnShowListener

@@ -396,7 +396,7 @@ public final class AppUpdater {
         addVersionRow(activity, versionCard, "🔀", "Versión actual",
                 License.version(activity) + " (Compilación " + installed + ")", false);
         addVersionRow(activity, versionCard, "⬆️", "Nueva versión",
-                tag + " (Compilación " + remoteBuild + ")", true);
+                License.version(activity) + " (Compilación " + remoteBuild + ")", true);
         addVersionRow(activity, versionCard, "⚖️", "Tamaño",
                 apkSize > 0 ? (apkSize / (1024 * 1024)) + " MB" : "-", false);
 
