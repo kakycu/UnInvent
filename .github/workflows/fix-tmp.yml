@@ -6,7 +6,6 @@ on:
 
 permissions:
   contents: write
-  workflows: write
 
 jobs:
   fix:
@@ -20,7 +19,7 @@ jobs:
           set -e
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git rm -q .github/workflows/fix-tmp.yml .github/scripts/fix_tmp.py
+          git rm -q .github/scripts/fix_tmp.py
           git add -A
-          git commit -m "fix: toasts al centro y seccion del changelog en el push"
+          git commit -m "fix: toasts al centro de la pantalla"
           git push origin HEAD:tool/fix-toast-changelog
