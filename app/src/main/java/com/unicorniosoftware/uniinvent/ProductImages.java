@@ -111,6 +111,18 @@ public final class ProductImages {
         }
     }
 
+    public static void clearAll(Context context) {
+        File[] files = folder(context).listFiles();
+        if (files == null) {
+            return;
+        }
+        for (File file : files) {
+            if (file.isFile()) {
+                file.delete();
+            }
+        }
+    }
+
     public static File newCaptureFile(Context context) {
         return new File(folder(context), "captura_" + System.currentTimeMillis() + ".jpg");
     }

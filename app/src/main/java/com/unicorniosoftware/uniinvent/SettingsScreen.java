@@ -775,10 +775,11 @@ public class SettingsScreen extends MainActivity.BaseScreen {
 
     /* JADX INFO: Access modifiers changed from: private */
     public void confirmWipe(final Activity activity) {
-        Ui.builder(activity).setTitle("Borrar todos los datos").setMessage("Se eliminarán todos los productos, ventas, clientes y deudas. Esta acción no se puede deshacer.").setPositiveButton("Borrar todo", new DialogInterface.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.13
+        Ui.builder(activity).setTitle("Borrar todos los datos").setMessage("Se eliminarán todos los productos, ventas, clientes y deudas, y también las fotos de los productos. Esta acción no se puede deshacer.").setPositiveButton("Borrar todo", new DialogInterface.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.13
             @Override // android.content.DialogInterface.OnClickListener
             public void onClick(DialogInterface dialogInterface, int i) {
                 Db.get(activity).clearAll();
+                ProductImages.clearAll(activity);
                 Ui.toast(activity, "Datos borrados");
                 SettingsScreen.this.activity().refreshAll();
             }
