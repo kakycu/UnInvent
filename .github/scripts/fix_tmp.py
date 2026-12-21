@@ -1,8 +1,6 @@
-import re
 from pathlib import Path
 
 APP = Path("app/src/main/java/com/unicorniosoftware/uniinvent/AppToast.java")
-YML = Path(".github/workflows/android-build.yml")
 err = []
 
 
@@ -54,68 +52,8 @@ else:
     }"""
         t = t[:i] + rel + t[j + 6:]
 
-y = YML.read_text(encoding="utf-8")
-paso = r"""      - name: Crear seccion del control de cambios
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-        run: |
-          set -e
-          TAG="build-${{ github.run_number }}"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch origin main
-          git fetch origin changelog:refs/remotes/origin/changelog || echo "La rama changelog no existe todavia."
-          git show origin/main:CHANGELOG.md > "$RUNNER_TEMP/changelog_main.md"
-          git log -1 --pretty=%s origin/main > "$RUNNER_TEMP/subject.txt"
-          CL="$RUNNER_TEMP/changelog"
-          rm -rf "$CL"
-          if git rev-parse --verify --quiet refs/remotes/origin/changelog >/dev/null; then
-            git worktree add --detach "$CL" origin/changelog
-          else
-            git worktree add --detach "$CL" origin/main
-          fi
-          cd "$CL"
-          git checkout -B changelog
-          LISTO=0
-          for intento in 1 2 3; do
-            python3 "$GITHUB_WORKSPACE/.github/scripts/changelog_section.py" \
-              --tag "$TAG" \
-              --subject-file "$RUNNER_TEMP/subject.txt" \
-              --main-file "$RUNNER_TEMP/changelog_main.md" \
-              --file CHANGELOG.md
-            git add CHANGELOG.md
-            if git diff --cached --quiet; then
-              echo "La seccion $TAG ya existe."
-              LISTO=1
-              break
-            fi
-            git commit -q -m "docs: seccion $TAG en el control de cambios [skip ci]"
-            if git push origin HEAD:changelog; then
-              echo "Rama changelog actualizada con $TAG."
-              LISTO=1
-              break
-            fi
-            echo "Push rechazado, reintento $intento."
-            git fetch origin changelog:refs/remotes/origin/changelog || true
-            if ! git rebase origin/changelog; then
-              git rebase --abort || true
-              git reset --hard origin/changelog
-            fi
-            sleep 5
-          done
-          if [ "$LISTO" != "1" ]; then
-            echo "ERROR: no se pudo publicar la seccion $TAG."
-            exit 1
-          fi
-"""
-pat = re.compile(r"      - name: Crear seccion del control de cambios\n.*?(?=      - name: Release on tag)", re.S)
-if not pat.search(y):
-    err.append("yml paso")
-else:
-    y = pat.sub(lambda m: paso, y, count=1)
-
 if err:
     print("ERROR en: " + ", ".join(err))
     raise SystemExit(1)
 APP.write_text(t, encoding="utf-8")
-YML.write_text(y, encoding="utf-8")
-print("Arreglos aplicados")
+print("Toasts al centro aplicados")
