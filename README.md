@@ -13,7 +13,7 @@ Desarrollada por **Kaky-Franklyn Ramos Lamadrid**. Copyright © 2026 UnicornioSo
 - Consultar tus ventas por día en un calendario y revisar el resumen de cada fecha.
 - Ver tus cifras con claridad: ganancia real, ingresos del día, ventas del mes e inversión recuperada.
 - Recibir avisos cuando las existencias estén bajas para no quedarte sin mercancía.
-- Exportar e importar tus datos en CSV para respaldarlos o transferirlos entre dispositivos (botones lado a lado en Ajustes). La exportación usa el selector de archivos de Android y las ventas conservan su hora. Se puede compartir el archivo al terminar.
+- Exportar e importar tus datos en CSV para respaldarlos o transferirlos entre dispositivos (botones lado a lado en Ajustes). La exportación usa el selector de archivos de Android, conserva la hora de las ventas e incluye el código de barras de los productos; se puede compartir el archivo al terminar.
 - Personalizar la aplicación: nombre del negocio, moneda, nivel mínimo de existencias y un tema oscuro cómodo para usar de noche.
 - Compartir tus datos por WhatsApp: enlace directo a la conversación con un mensaje personalizable que incluye nombre del negocio, dirección, teléfono, correo y número de WhatsApp, con botones para copiar el mensaje o enviarlo.
 
@@ -21,10 +21,19 @@ Desarrollada por **Kaky-Franklyn Ramos Lamadrid**. Copyright © 2026 UnicornioSo
 
 - Funciona sin conexión a internet, ideal para negocios con conectividad limitada.
 - Sin anuncios ni rastreadores.
-- Muy ligera: menos de 1 MB.
+- Muy ligera: el APK release ocupa aproximadamente 3.5 MB.
 - Interfaz en español, clara y con tema oscuro.
 - Tus datos se guardan únicamente en tu teléfono; tú decides cuándo exportarlos.
 - Botones, pestañas, filtros y ventanas modales con iconos de Font Awesome.
+
+## Novedades de la versión 1.0.4
+
+- El modal «¡Todo actualizado!» muestra la versión instalada también en «Versión en repositorio», sin valores fijos.
+- Botón «Hoy» en el calendario de ventas y en todos los selectores de fecha.
+- El modal de crear/editar producto se puede desplazar y se ajusta al espacio visible cuando aparece el teclado en Android.
+- Iconos acordes a cada acción en toda la interfaz: se reemplazaron los «>» genéricos por iconos de editar, correo, calendario y otros según el botón o la opción.
+- La exportación e importación CSV incluye la columna «Código de barras» de los productos y conserva los ceros a la izquierda. La sección de ventas usa la cabecera correcta `Fecha,Producto,Cantidad,PrecioUnitario,CostoUnitario,Total,Ganancia,Hora`.
+- Datos de ejemplo actualizados: 150 productos con códigos de barras únicos, `univent_demo.db` con esquema versión 5 (`barcode` y `expiry_date` en `products`) y `estructura_bd.txt` al día.
 
 ## Novedades de la versión 1.0.3
 
@@ -53,43 +62,47 @@ Desarrollada por **Kaky-Franklyn Ramos Lamadrid**. Copyright © 2026 UnicornioSo
 - Paquete: `com.unicorniosoftware.uniinvent`
 - Versión: 1.0.4 (versionCode 104)
 - Android mínimo: 5.0 (API 21)
-- Java, sin dependencias externas de terceros (solo Android SDK)
+- Java; usa AndroidX Core 1.13.1 y ZXing Android Embedded 4.3.0 (escáner de códigos de barras) mediante Gradle.
 - Base de datos SQLite local: `uniinvent.db` (esquema versión 5)
   - Tablas: `products`, `categories`, `sales`, `customers`, `debts`, `debt_payments`
   - Índices: `idx_sales_date`, `idx_debts_customer`, `idx_payments_debt`
   - `products` incluye `barcode` (código de barras en texto, conserva ceros a la izquierda) y `expiry_date` (vencimiento opcional).
   - Fechas guardadas como texto legible: `date` y `due_date` en `YYYY-MM-DD`; `created_at` en `YYYY-MM-DD HH:MM:SS`. Las versiones anteriores migran sus marcas numéricas al abrir la app.
 - 5 pestañas: Inicio, Inventario, Ventas, Deudas y Ajustes.
-- Datos y ajustes solo en el dispositivo. La app no pide permiso de Internet.
+- Datos y ajustes solo en el dispositivo. La app usa Internet únicamente para comprobar y descargar actualizaciones; la operación diaria funciona sin conexión.
 
 ## Estructura del proyecto
 
 - `app/src/main/java/com/unicorniosoftware/uniinvent/`
-  - `MainActivity`: pestañas y navegación.
+  - `MainActivity`: pestañas, navegación, escaneo de códigos de barras y modo del teclado.
   - `DashboardScreen`, `InventoryScreen`, `SalesScreen`, `DebtsScreen`, `SettingsScreen`: pantallas.
   - `Db`: base SQLite y lógica de negocio.
-  - `Csv`, `CsvImport`: exportar e importar CSV.
+  - `Csv`, `CsvImport`: exportar e importar CSV (incluye productos con código de barras y ventas con hora).
   - `Ui`, `Modal`, `AppToast`, `License`: interfaz, iconos, ventanas modales, avisos y acuerdo de licencia.
+  - `AppUpdater`: comprobación de actualizaciones y descarga del APK.
+  - `AboutDialog`, `ContactDialog`: información de la app y datos de contacto.
+  - `SplashActivity`: pantalla de inicio.
 - `app/src/main/assets/fonts/fa-solid-900.ttf`: fuente Font Awesome Free (licencia en `FontAwesome-LICENSE.txt`).
 - `app/src/main/res/`: iconos, tema y colores.
 - `.github/workflows/android-build.yml`: compilación automática del APK en GitHub Actions.
-- `estructura_bd.txt`: estructura de la base de datos SQLite (tablas, columnas, índices y DDL).
-- `datos_ejemplo.csv`: datos de ejemplo compatibles con Ajustes > Importar CSV (150 productos de impresión, ropa, calzado y aseo; 30 categorías; 30 clientes; 250 ventas con horas distintas y 75 deudas de todos los tipos). También se incluye en los assets de la app para el botón «Crear Datos de Ejemplo».
-- `univent_demo.db`: base SQLite de demostración con esos mismos datos.
+- `estructura_bd.txt`: estructura de la base de datos SQLite (tablas, columnas, índices y DDL, esquema versión 5).
+- `datos_ejemplo.csv`: datos de ejemplo compatibles con Ajustes > Importar CSV y con la exportación CSV (150 productos de impresión, ropa, calzado y aseo con código de barras; 30 categorías; 30 clientes; 250 ventas con horas distintas y 75 deudas de todos los tipos). También se incluye en los assets de la app para el botón «Crear Datos de Ejemplo».
+- `univent_demo.db`: base SQLite de demostración con esos mismos datos y el esquema actual (versión 5, con `barcode` y `expiry_date` en `products`).
 
 ## Control de versiones y compilación automática
 
 Cada `git push` a `main` ejecuta el workflow **Android Build (UnInvent)** en GitHub Actions:
 
 1. Prepara JDK 17 y Android SDK (plataforma 36 y build-tools 36).
-2. Compila el APK release con la clave de producción incluida en el repositorio privado.
+2. Compila el APK release con la clave de producción.
 3. Sube el APK como artefacto del workflow.
-4. Publica una **prerelease** en GitHub con el tag `build-<número de ejecución>`.
+4. Agrega la sección `build-<número de ejecución>` en la rama `changelog`.
+5. Publica la release **UnInvent vX.Y.Z (build N)** en GitHub con el tag `build-<número de ejecución>` y el APK adjunto.
 
 También se ejecuta en cada Pull Request (solo compila y sube el artefacto) y se puede lanzar a mano con **Run workflow**.
-Para una versión estable, crea y sube un tag `vX.Y.Z` (por ejemplo `v1.0.3`): el workflow publica una release con el APK adjunto.
+Para una versión estable con tag propio, sube un tag `vX.Y.Z` (por ejemplo `v1.0.4`): el workflow publica una release con ese tag y el APK adjunto.
 
-El APK local se genera con `./gradlew assembleRelease`; el de GitHub queda en la ejecución del workflow y en las Releases.
+El APK local se genera con `./gradlew assembleDebug` o `./gradlew assembleRelease`; el de GitHub queda en la ejecución del workflow y en las Releases.
 
 ## Compilar
 
@@ -98,10 +111,18 @@ Requisitos: JDK 17 o superior y Android SDK (plataforma 36, build-tools 36).
 ```bash
 export JAVA_HOME="C:/Program Files/Eclipse Adoptium/jdk-21.0.12.101-hotspot"
 export ANDROID_HOME="C:/Users/kakyc/AppData/Local/Android/Sdk"
-./gradlew assembleRelease
+
+# APK debug (pruebas)
+./gradlew assembleDebug
+
+# APK release (distribución); -PbuildNumber es opcional y equivale a APP_BUILD
+./gradlew assembleRelease -PbuildNumber=60
 ```
 
-El APK firmado queda en `app/build/outputs/apk/release/app-release.apk`.
+- Debug: `app/build/outputs/apk/debug/UnInvent-1.0.4.apk` (firmado con `debug.keystore`).
+- Release: `app/build/outputs/apk/release/UnInvent-1.0.4.apk` (firmado con `release.keystore`).
+
+Si las dependencias ya están en la caché de Gradle, agrega `--offline` para compilar sin conexión. Debug y release usan firmas distintas: para cambiar de una a otra en el mismo teléfono hay que desinstalar primero.
 
 `local.properties` no se sube al repositorio. Créalo con la ruta de tu Android SDK:
 
