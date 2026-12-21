@@ -1,0 +1,51 @@
+name: Patch receipt and toast
+on:
+  push:
+    branches: [tool/receipt-toast-void]
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: tool/receipt-toast-void
+      - name: Patch files
+        run: |
+          python3 - <<'PY'
+          import re, pathlib
+          p = pathlib.Path("app/src/main/java/com/unicorniosoftware/uniinvent/SalesScreen.java")
+          s = p.read_text()
+          s = re.sub(r'    private String buildPlainReceipt\(Db\.SaleGroup sg\) \{.*?\n    \}\n', '    private String buildPlainReceipt(Db.SaleGroup sg) {\n        return ReceiptText.build(activity(), sg);\n    }\n', s, count=1, flags=re.S)
+          s = s.replace('String text = (customText != null && !customText.trim().isEmpty()) ? customText : ("email".equals(target) ? buildWhatsAppText(saleGroup) : (subject + "\\nTotal: " + Ui.money(a, saleGroup.total)));',
+                        'String text = (customText != null && !customText.trim().isEmpty()) ? customText : buildWhatsAppText(saleGroup);')
+          s = s.replace('"Eliminar venta"', '"Anular venta"')
+          s = s.replace('Ui.toast(mainActivityActivity, "Venta eliminada");', 'Ui.toast(mainActivityActivity, "Venta anulada");')
+          s = s.replace('Ui.builder(mainActivityActivity).setTitle("Eliminar venta")', 'Ui.builder(mainActivityActivity).setTitle("Anular venta")')
+          s = s.replace('.setPositiveButton("Eliminar",', '.setPositiveButton("Anular",')
+          s = s.replace('"Se eliminará esta venta de "', '"Se anulará esta venta de "')
+          p.write_text(s)
+
+          p2 = pathlib.Path("app/src/main/java/com/unicorniosoftware/uniinvent/AppToast.java")
+          s2 = p2.read_text()
+          s2 = s2.replace('    private static LinearLayout buildCard(final Activity activity, int type, String message) {\n        LinearLayout card = new LinearLayout(activity);',
+                          '    private static LinearLayout buildCard(final Activity activity, int type, String message) {\n        boolean dark = Ui.isDark(activity);\n        LinearLayout card = new LinearLayout(activity);')
+          s2 = s2.replace('        bg.setColor(0xFF232332);', '        bg.setColor(dark ? 0xFF232332 : 0xFFFFFFFF);')
+          s2 = s2.replace('        bg.setStroke(dp(activity, 1.0f), 0xFF3A3A55);', '        bg.setStroke(dp(activity, 1.0f), dark ? 0xFF3A3A55 : 0xFFD1D5DB);')
+          s2 = s2.replace('        body.setTextColor(0xFFC8C8D8);', '        body.setTextColor(dark ? 0xFFC8C8D8 : 0xFF1F2937);')
+          s2 = s2.replace('        progressBox.setBackgroundColor(0xFF1A1A28);', '        progressBox.setBackgroundColor(dark ? 0xFF1A1A28 : 0xFFE5E7EB);')
+          p2.write_text(s2)
+          PY
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git add -A
+          git commit -m "patch: receipt generator, toast theme, anular venta" || exit 0
+          git push origin tool/receipt-toast-void
+      - name: Remove workflow
+        run: |
+          git rm .github/workflows/patch-receipt.yml
+          git commit -m "chore: remove patch workflow" || exit 0
+          git push origin tool/receipt-toast-void
