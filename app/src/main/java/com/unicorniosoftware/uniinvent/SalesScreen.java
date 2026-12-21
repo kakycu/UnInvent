@@ -622,6 +622,14 @@ public class SalesScreen extends MainActivity.BaseScreen {
         LinearLayout linearLayoutColumn = Ui.column(mainActivityActivity);
         linearLayoutColumn.setBackground(Ui.rippleOutline(mainActivityActivity, Ui.CARD, Ui.HAIR, 14.0f, 352321535));
         linearLayoutColumn.setPadding(Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, 10.0f));
+        android.widget.ImageView saleThumb = new android.widget.ImageView(mainActivityActivity);
+        saleThumb.setContentDescription("venta_imagen_" + product.id);
+        saleThumb.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 10.0f, 587202559));
+        saleThumb.setVisibility(View.GONE);
+        ProductImages.show(mainActivityActivity, saleThumb, product.imagePath);
+        LinearLayout.LayoutParams saleThumbLp = new LinearLayout.LayoutParams(-1, Ui.dp(mainActivityActivity, 84.0f));
+        saleThumbLp.bottomMargin = Ui.dp(mainActivityActivity, 8.0f);
+        linearLayoutColumn.addView(saleThumb, saleThumbLp);
         linearLayoutColumn.setClickable(true);
         LinearLayout linearLayoutRow = Ui.row(mainActivityActivity);
         TextView textViewTv = Ui.tv(mainActivityActivity, product.name, 13.0f, Ui.TEXT, true);
