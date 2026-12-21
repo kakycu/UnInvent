@@ -529,7 +529,7 @@ public final class AppUpdater {
 
         TextView btnRecheck = new TextView(activity);
         btnRecheck.setText("\u21bb  Comprobar de nuevo");
-        btnRecheck.setTextSize(12.5f);
+        btnRecheck.setTextSize(14f);
         btnRecheck.setTypeface(null, android.graphics.Typeface.BOLD);
         btnRecheck.setTextColor(0xFF04121A);
         btnRecheck.setGravity(Gravity.CENTER);
@@ -542,6 +542,23 @@ public final class AppUpdater {
         LinearLayout.LayoutParams lpBtn = new LinearLayout.LayoutParams(
                 Ui.dp(activity, 150), ViewGroup.LayoutParams.WRAP_CONTENT);
         footer.addView(btnRecheck, lpBtn);
+
+        TextView btnCloseFooter = new TextView(activity);
+        btnCloseFooter.setText("\u2715  Cerrar");
+        btnCloseFooter.setTextSize(14f);
+        btnCloseFooter.setTypeface(null, android.graphics.Typeface.BOLD);
+        btnCloseFooter.setTextColor(0xFFF1F1F1);
+        btnCloseFooter.setGravity(Gravity.CENTER);
+        btnCloseFooter.setPadding(Ui.dp(activity, 14), Ui.dp(activity, 8), Ui.dp(activity, 14), Ui.dp(activity, 8));
+        android.graphics.drawable.GradientDrawable btnCloseBg = new android.graphics.drawable.GradientDrawable();
+        btnCloseBg.setColor(WIN_BTN_BG);
+        btnCloseBg.setCornerRadius(Ui.dp(activity, 6));
+        btnCloseBg.setStroke(1, WIN_BORDER);
+        btnCloseFooter.setBackground(btnCloseBg);
+        LinearLayout.LayoutParams lpCloseFooter = new LinearLayout.LayoutParams(
+                Ui.dp(activity, 120), ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpCloseFooter.leftMargin = Ui.dp(activity, 8);
+        footer.addView(btnCloseFooter, lpCloseFooter);
 
         final AlertDialog dialog = new AlertDialog.Builder(activity)
                 .setView(card)
@@ -565,6 +582,7 @@ public final class AppUpdater {
             }
         };
         closeBtn.setOnClickListener(dismiss);
+        btnCloseFooter.setOnClickListener(dismiss);
         btnRecheck.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
