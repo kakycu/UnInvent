@@ -23,6 +23,7 @@ import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 import java.util.Calendar;
@@ -88,6 +89,12 @@ public final class Ui {
         }
         if (s.equals("no") || s.equals("no.")) {
             return "\uf00d";
+        }
+        if (s.equals("bajo")) {
+            return "\uf071";
+        }
+        if (s.equals("normal")) {
+            return "\uf058";
         }
         if (s.equals("sistema")) {
             return "\uf108";
@@ -526,6 +533,27 @@ public final class Ui {
         textViewTv.setBackground(bg(context, (i & 16777215) | 570425344, 10.0f));
         pad(textViewTv, context, 9.0f, 4.0f, 9.0f, 4.0f);
         return textViewTv;
+    }
+
+    private static class MaxHeightScrollView extends ScrollView {
+        private final int maxHeight;
+
+        MaxHeightScrollView(Context context, int maxHeight) {
+            super(context);
+            this.maxHeight = Math.max(1, maxHeight);
+        }
+
+        @Override
+        protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+            int spec = MeasureSpec.makeMeasureSpec(this.maxHeight, MeasureSpec.AT_MOST);
+            super.onMeasure(widthMeasureSpec, spec);
+        }
+    }
+
+    public static ScrollView maxHeightScroll(Context context, int maxHeight) {
+        ScrollView scroll = new MaxHeightScrollView(context, maxHeight);
+        scroll.setVerticalScrollBarEnabled(true);
+        return scroll;
     }
 
     public static TextView button(Context context, String str, boolean z, float f) {

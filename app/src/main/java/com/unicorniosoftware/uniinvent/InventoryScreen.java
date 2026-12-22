@@ -51,10 +51,24 @@ public class InventoryScreen extends MainActivity.BaseScreen {
     private java.io.File pendingNewFile;
     private android.net.Uri pendingNewUri;
     private Db.Product pendingProduct;
+    private PopupWindow categoryFilterPopup;
 
     public InventoryScreen(Activity activity) {
         super(activity);
         this.lowOnly = false;
+    }
+
+    private void dismissCategoryFilterPopup() {
+        if (this.categoryFilterPopup != null && this.categoryFilterPopup.isShowing()) {
+            this.categoryFilterPopup.dismiss();
+        }
+        this.categoryFilterPopup = null;
+    }
+
+    @Override // android.view.View
+    protected void onDetachedFromWindow() {
+        dismissCategoryFilterPopup();
+        super.onDetachedFromWindow();
     }
 
     public void setLowOnly(boolean z) {
@@ -70,6 +84,7 @@ public class InventoryScreen extends MainActivity.BaseScreen {
     }
 
     public void refresh() {
+        dismissCategoryFilterPopup();
         removeAllViews();
         MainActivity mainActivityActivity = activity();
         Db.get(mainActivityActivity);
@@ -144,13 +159,34 @@ public class InventoryScreen extends MainActivity.BaseScreen {
             LinearLayout panel = Ui.column(mainActivityActivity);
             panel.setPadding(Ui.dp(mainActivityActivity, 8), Ui.dp(mainActivityActivity, 8), Ui.dp(mainActivityActivity, 8), Ui.dp(mainActivityActivity, 8));
             // Categoria
-            EditText catInput = Ui.input(mainActivityActivity, "Categoría", filterCategory);
+            final EditText catInput = Ui.input(mainActivityActivity, "Categoría", filterCategory);
+            catInput.setContentDescription("filtro_categoria");
+            LinearLayout catRow = Ui.row(mainActivityActivity);
+            catRow.addView(catInput, new LinearLayout.LayoutParams(0, -2, 1.0f));
+            final TextView clearCat = Ui.faIcon(mainActivityActivity, "\uf00d", Ui.DIM, 14.0f);
+            clearCat.setContentDescription("limpiar_filtro_categoria");
+            clearCat.setPadding(Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 8.0f), Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 8.0f));
+            clearCat.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 10.0f, 587202559));
+            clearCat.setClickable(true);
+            clearCat.setVisibility(catInput.getText().length() > 0 ? View.VISIBLE : View.GONE);
+            clearCat.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View view) {
+                    catInput.setText("");
+                }
+            });
+            catRow.addView(clearCat, new LinearLayout.LayoutParams(Ui.dp(mainActivityActivity, 38.0f), Ui.dp(mainActivityActivity, 38.0f)));
+            attachCategoryFilterDropdown(catInput);
             catInput.addTextChangedListener(new TextWatcher() {
                 @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
                 @Override public void onTextChanged(CharSequence s, int a, int b, int c) {}
-                @Override public void afterTextChanged(Editable e) { filterCategory = e.toString(); load(); }
+                @Override public void afterTextChanged(Editable e) {
+                    filterCategory = e.toString();
+                    clearCat.setVisibility(e.length() > 0 ? View.VISIBLE : View.GONE);
+                    load();
+                }
             });
-            panel.addView(catInput, marginTop(mainActivityActivity, 4));
+            panel.addView(catRow, marginTop(mainActivityActivity, 4));
             // Precio min/max
             LinearLayout priceRow = Ui.row(mainActivityActivity);
             EditText minE = Ui.number(mainActivityActivity, "Precio min", filterMinPrice);
@@ -175,6 +211,8 @@ public class InventoryScreen extends MainActivity.BaseScreen {
             TextView sAll = Ui.button(mainActivityActivity, "Todos stock", filterStock == 0, 34.0f);
             TextView sLow = Ui.button(mainActivityActivity, "Bajo", filterStock == 1, 34.0f);
             TextView sNorm = Ui.button(mainActivityActivity, "Normal", filterStock == 2, 34.0f);
+            Ui.iconText(sLow, "\uf071", "Bajo");
+            Ui.iconText(sNorm, "\uf058", "Normal");
             sAll.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { filterStock = 0; refresh(); } });
             sLow.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { filterStock = 1; refresh(); } });
             sNorm.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { filterStock = 2; refresh(); } });
@@ -929,6 +967,112 @@ public class InventoryScreen extends MainActivity.BaseScreen {
         }
         horizontalScrollView.addView(linearLayoutRow);
         return horizontalScrollView;
+    }
+
+    private void attachCategoryFilterDropdown(final EditText input) {
+        final MainActivity a = activity();
+        final LinearLayout content = Ui.column(a);
+        content.setPadding(Ui.dp(a, 8.0f), Ui.dp(a, 8.0f), Ui.dp(a, 8.0f), Ui.dp(a, 8.0f));
+        final ScrollView scroll = Ui.maxHeightScroll(a, Ui.dp(a, 240.0f));
+        scroll.addView(content);
+        GradientDrawable background = new GradientDrawable();
+        background.setColor(Ui.CARD);
+        background.setCornerRadius(Ui.dp(a, 12.0f));
+        background.setStroke(Ui.dp(a, 1.0f), Ui.HAIR);
+        final PopupWindow popup = new PopupWindow(scroll, Ui.dp(a, 220.0f), ViewGroup.LayoutParams.WRAP_CONTENT, false);
+        popup.setBackgroundDrawable(background);
+        popup.setOutsideTouchable(true);
+        popup.setInputMethodMode(PopupWindow.INPUT_METHOD_NEEDED);
+        popup.setElevation(Ui.dp(a, 8.0f));
+        this.categoryFilterPopup = popup;
+        popup.setOnDismissListener(new PopupWindow.OnDismissListener() {
+            @Override
+            public void onDismiss() {
+                if (InventoryScreen.this.categoryFilterPopup == popup) {
+                    InventoryScreen.this.categoryFilterPopup = null;
+                }
+            }
+        });
+        final boolean[] suppressAutoShow = {false};
+        final Runnable rebuild = new Runnable() {
+            @Override
+            public void run() {
+                content.removeAllViews();
+                String query = input.getText() == null ? "" : input.getText().toString().trim().toLowerCase(java.util.Locale.US);
+                List<Db.Category> categories = Db.get(a).categories();
+                int shown = 0;
+                for (final Db.Category category : categories) {
+                    if (!query.isEmpty() && (category.name == null || !category.name.toLowerCase(java.util.Locale.US).contains(query))) {
+                        continue;
+                    }
+                    String label = category.name + "  " + Ui.money(a, category.price);
+                    TextView item = Ui.tv(a, label, 13.0f, Ui.TEXT, false);
+                    Ui.iconText(item, "\uf02c", label);
+                    item.setPadding(Ui.dp(a, 12.0f), Ui.dp(a, 10.0f), Ui.dp(a, 12.0f), Ui.dp(a, 10.0f));
+                    item.setBackground(Ui.ripple(a, Ui.CARD2, 10.0f, 587202559));
+                    item.setClickable(true);
+                    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+                    lp.bottomMargin = Ui.dp(a, 4.0f);
+                    item.setOnClickListener(new View.OnClickListener() {
+                        @Override
+                        public void onClick(View view) {
+                            suppressAutoShow[0] = true;
+                            if (popup.isShowing()) {
+                                popup.dismiss();
+                            }
+                            input.setText(category.name);
+                            input.setSelection(input.getText().length());
+                            suppressAutoShow[0] = false;
+                        }
+                    });
+                    content.addView(item, lp);
+                    shown++;
+                }
+                if (shown == 0) {
+                    TextView empty = Ui.tv(a, query.isEmpty() ? "Aún no hay categorías creadas" : "Sin categorías que coincidan", 12.0f, Ui.DIM, false);
+                    empty.setPadding(Ui.dp(a, 10.0f), Ui.dp(a, 8.0f), Ui.dp(a, 10.0f), Ui.dp(a, 8.0f));
+                    content.addView(empty);
+                }
+            }
+        };
+        input.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                rebuild.run();
+                if (!popup.isShowing() && input.isShown()) {
+                    popup.setWidth(Math.max(Ui.dp(a, 220.0f), input.getWidth()));
+                    popup.showAsDropDown(input, 0, Ui.dp(a, 4.0f));
+                }
+            }
+        });
+        input.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
+            @Override public void onTextChanged(CharSequence s, int a, int b, int c) {}
+            @Override
+            public void afterTextChanged(Editable editable) {
+                if (suppressAutoShow[0]) {
+                    return;
+                }
+                if (popup.isShowing()) {
+                    rebuild.run();
+                    popup.update(input, Math.max(Ui.dp(a, 220.0f), input.getWidth()), ViewGroup.LayoutParams.WRAP_CONTENT);
+                } else if (editable.length() > 0 && input.hasFocus() && input.isShown()) {
+                    rebuild.run();
+                    popup.setWidth(Math.max(Ui.dp(a, 220.0f), input.getWidth()));
+                    popup.showAsDropDown(input, 0, Ui.dp(a, 4.0f));
+                }
+            }
+        });
+        input.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            @Override
+            public void onViewAttachedToWindow(View v) {}
+            @Override
+            public void onViewDetachedFromWindow(View v) {
+                if (popup.isShowing()) {
+                    popup.dismiss();
+                }
+            }
+        });
     }
 
     private void showCategoryDropdown(final View anchor, final EditText input, final EditText cost, final EditText price, final TextView chevron) {

@@ -8,10 +8,12 @@ import android.text.TextWatcher;
 import android.text.TextUtils;
 import java.util.ArrayList;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
+import android.widget.PopupWindow;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import java.util.Iterator;
@@ -599,8 +601,23 @@ public class DebtsScreen extends MainActivity.BaseScreen {
         editTextInput.setContentDescription("campo_cliente");
         editTextNumber.setContentDescription("campo_monto_deuda");
         final long[] jArr = {debt2.customerId};
-        field(linearLayoutColumn, "Cliente", editTextInput);
-        linearLayoutColumn.addView(customerChips(editTextInput, jArr), top(mainActivityActivity, 8));
+        LinearLayout customerRow = Ui.row(mainActivityActivity);
+        customerRow.addView(editTextInput, new LinearLayout.LayoutParams(0, -2, 1.0f));
+        final TextView customerArrow = Ui.faIcon(mainActivityActivity, "\uf078", Ui.DIM, 14.0f);
+        customerArrow.setContentDescription("mostrar_clientes");
+        customerArrow.setPadding(Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 8.0f), Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 8.0f));
+        customerArrow.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 10.0f, 587202559));
+        customerArrow.setClickable(true);
+        customerArrow.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                editTextInput.requestFocus();
+                editTextInput.performClick();
+            }
+        });
+        customerRow.addView(customerArrow, new LinearLayout.LayoutParams(Ui.dp(mainActivityActivity, 38.0f), Ui.dp(mainActivityActivity, 38.0f)));
+        attachCustomerDropdown(editTextInput, jArr);
+        field(linearLayoutColumn, "Cliente", customerRow);
         field(linearLayoutColumn, "Monto de la deuda", editTextNumber);
         field(linearLayoutColumn, "Fecha", dateRow2);
         field(linearLayoutColumn, "Vence (opcional)", dateRow3);
@@ -675,36 +692,117 @@ public class DebtsScreen extends MainActivity.BaseScreen {
         Ui.decorateDialog(alertDialogCreate);
     }
 
-    private View customerChips(final EditText editText, final long[] jArr) {
-        MainActivity mainActivityActivity = activity();
-        List<Db.Customer> listCustomers = Db.get(mainActivityActivity).customers();
-        if (listCustomers.isEmpty()) {
-            return Ui.tv(mainActivityActivity, "Aún no hay clientes: escribe el nombre y se guardará solo.", 10.0f, Ui.DIM, false);
-        }
-        HorizontalScrollView horizontalScrollView = new HorizontalScrollView(mainActivityActivity);
-        horizontalScrollView.setHorizontalScrollBarEnabled(false);
-        LinearLayout linearLayoutRow = Ui.row(mainActivityActivity);
-        for (final Db.Customer customer : listCustomers) {
-            TextView textViewTv = Ui.tv(mainActivityActivity, customer.name + (customer.balance > 0.0d ? "  " + Ui.money(mainActivityActivity, customer.balance) : ""), 11.0f, customer.balance > 0.0d ? Ui.AMBER : -1, false);
-            Ui.iconText(textViewTv, "\uf007", customer.name + (customer.balance > 0.0d ? "  " + Ui.money(mainActivityActivity, customer.balance) : ""));
-            textViewTv.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 14.0f, 587202559));
-            textViewTv.setPadding(Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, 7.0f), Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, 7.0f));
-            textViewTv.setClickable(true);
-            LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(-2, -2);
-            layoutParams.rightMargin = Ui.dp(mainActivityActivity, 8.0f);
-            textViewTv.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.DebtsScreen.16
-                @Override // android.view.View.OnClickListener
-                public void onClick(View view) {
-                    jArr[DebtsScreen.FILTER_OPEN] = customer.id;
-                    editText.setText(customer.name);
-                    EditText editText2 = editText;
-                    editText2.setSelection(editText2.getText().length());
+    private void attachCustomerDropdown(final EditText input, final long[] selectedId) {
+        final MainActivity a = activity();
+        final LinearLayout content = Ui.column(a);
+        content.setPadding(Ui.dp(a, 8.0f), Ui.dp(a, 8.0f), Ui.dp(a, 8.0f), Ui.dp(a, 8.0f));
+        final ScrollView scroll = Ui.maxHeightScroll(a, Ui.dp(a, 240.0f));
+        scroll.addView(content);
+        GradientDrawable background = new GradientDrawable();
+        background.setColor(Ui.CARD);
+        background.setCornerRadius(Ui.dp(a, 12.0f));
+        background.setStroke(Ui.dp(a, 1.0f), Ui.HAIR);
+        final PopupWindow popup = new PopupWindow(scroll, Ui.dp(a, 240.0f), ViewGroup.LayoutParams.WRAP_CONTENT, false);
+        popup.setBackgroundDrawable(background);
+        popup.setOutsideTouchable(true);
+        popup.setInputMethodMode(PopupWindow.INPUT_METHOD_NEEDED);
+        popup.setElevation(Ui.dp(a, 8.0f));
+        final boolean[] suppressAutoShow = {false};
+        final Runnable rebuild = new Runnable() {
+            @Override
+            public void run() {
+                content.removeAllViews();
+                String query = input.getText() == null ? "" : input.getText().toString().trim().toLowerCase(java.util.Locale.US);
+                List<Db.Customer> customers = Db.get(a).customers();
+                int shown = 0;
+                for (final Db.Customer customer : customers) {
+                    String name = customer.name == null ? "" : customer.name;
+                    String phone = customer.phone == null ? "" : customer.phone;
+                    String note = customer.note == null ? "" : customer.note;
+                    if (!query.isEmpty()
+                            && !name.toLowerCase(java.util.Locale.US).contains(query)
+                            && !phone.toLowerCase(java.util.Locale.US).contains(query)
+                            && !note.toLowerCase(java.util.Locale.US).contains(query)) {
+                        continue;
+                    }
+                    String label = name + (customer.balance > 0.0d ? "  ·  saldo " + Ui.money(a, customer.balance) : "");
+                    TextView item = Ui.tv(a, label, 13.0f, Ui.TEXT, false);
+                    Ui.iconText(item, "\uf007", label);
+                    item.setPadding(Ui.dp(a, 12.0f), Ui.dp(a, 10.0f), Ui.dp(a, 12.0f), Ui.dp(a, 10.0f));
+                    item.setBackground(Ui.ripple(a, Ui.CARD2, 10.0f, 587202559));
+                    item.setClickable(true);
+                    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+                    lp.bottomMargin = Ui.dp(a, 4.0f);
+                    item.setOnClickListener(new View.OnClickListener() {
+                        @Override
+                        public void onClick(View view) {
+                            suppressAutoShow[0] = true;
+                            selectedId[0] = customer.id;
+                            if (popup.isShowing()) {
+                                popup.dismiss();
+                            }
+                            input.setText(customer.name);
+                            input.setSelection(input.getText().length());
+                            suppressAutoShow[0] = false;
+                        }
+                    });
+                    content.addView(item, lp);
+                    shown++;
                 }
-            });
-            linearLayoutRow.addView(textViewTv, layoutParams);
-        }
-        horizontalScrollView.addView(linearLayoutRow);
-        return horizontalScrollView;
+                if (shown == 0) {
+                    String message = customers.isEmpty()
+                            ? "Aún no hay clientes. Escribe el nombre para crearlo."
+                            : "Sin coincidencias. Se guardará como cliente nuevo.";
+                    TextView empty = Ui.tv(a, message, 12.0f, Ui.DIM, false);
+                    empty.setPadding(Ui.dp(a, 10.0f), Ui.dp(a, 8.0f), Ui.dp(a, 10.0f), Ui.dp(a, 8.0f));
+                    content.addView(empty);
+                }
+            }
+        };
+        input.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                rebuild.run();
+                if (!popup.isShowing() && input.isShown()) {
+                    popup.setWidth(Math.max(Ui.dp(a, 240.0f), input.getWidth()));
+                    popup.showAsDropDown(input, 0, Ui.dp(a, 4.0f));
+                }
+            }
+        });
+        input.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
+            @Override public void onTextChanged(CharSequence s, int a, int b, int c) {}
+            @Override
+            public void afterTextChanged(Editable editable) {
+                if (!suppressAutoShow[0] && selectedId[0] > 0) {
+                    Db.Customer selected = Db.get(a).customer(selectedId[0]);
+                    if (selected == null || selected.name == null || !selected.name.equalsIgnoreCase(editable.toString().trim())) {
+                        selectedId[0] = 0;
+                    }
+                }
+                if (suppressAutoShow[0]) {
+                    return;
+                }
+                if (popup.isShowing()) {
+                    rebuild.run();
+                    popup.update(input, Math.max(Ui.dp(a, 240.0f), input.getWidth()), ViewGroup.LayoutParams.WRAP_CONTENT);
+                } else if (editable.length() > 0 && input.hasFocus() && input.isShown()) {
+                    rebuild.run();
+                    popup.setWidth(Math.max(Ui.dp(a, 240.0f), input.getWidth()));
+                    popup.showAsDropDown(input, 0, Ui.dp(a, 4.0f));
+                }
+            }
+        });
+        input.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            @Override
+            public void onViewAttachedToWindow(View v) {}
+            @Override
+            public void onViewDetachedFromWindow(View v) {
+                if (popup.isShowing()) {
+                    popup.dismiss();
+                }
+            }
+        });
     }
 
     public void manageCustomers() {

@@ -6,12 +6,20 @@ import android.content.ClipboardManager;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.database.Cursor;
+import android.graphics.Typeface;
 import android.net.Uri;
+import android.text.Editable;
 import android.text.InputFilter;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
+import android.text.TextWatcher;
+import android.text.style.StyleSpan;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.PopupWindow;
 import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
@@ -21,6 +29,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.OutputStreamWriter;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -36,6 +45,7 @@ public class SettingsScreen extends MainActivity.BaseScreen {
     private EditText fWaMessage;
     private EditText fMin;
     private Switch fNegative;
+    private Runnable categoryListRefresh;
 
     public SettingsScreen(Activity activity) {
         super(activity);
@@ -144,6 +154,7 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         });
         linearLayoutCard2.addView(textViewButton, top(mainActivityActivity, 14));
         TextView textViewCustomers = Ui.button(mainActivityActivity, "Gestionar clientes (" + db.customerCount() + ")", false, 46.0f);
+        linearLayoutCard2.addView(textViewCustomers, top(mainActivityActivity, 8));
         TextView textViewReports = Ui.button(mainActivityActivity, "Reporte de ventas del mes", false, 46.0f);
         textViewReports.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -218,7 +229,6 @@ public class SettingsScreen extends MainActivity.BaseScreen {
                 SettingsScreen.this.activity().manageCustomers();
             }
         });
-        linearLayoutCard2.addView(textViewCustomers, top(mainActivityActivity, 8));
         linearLayoutColumn.addView(linearLayoutCard2, top(mainActivityActivity, 8));
         linearLayoutColumn.addView(Ui.section(mainActivityActivity, "Tema"), top(mainActivityActivity, 22));
         LinearLayout linearLayoutTheme = Ui.card(mainActivityActivity);
@@ -266,8 +276,8 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         linearLayoutColumn.addView(Ui.section(mainActivityActivity, "Datos"), top(mainActivityActivity, 26));
         LinearLayout linearLayoutCard3 = Ui.card(mainActivityActivity);
         LinearLayout linearLayoutRow2 = Ui.row(mainActivityActivity);
-        linearLayoutRow2.addView(miniStat("Productos", String.valueOf(db.productCount())), weight(mainActivityActivity, 1.0f, 0, 5));
-        linearLayoutRow2.addView(miniStat("Ventas", String.valueOf(db.saleCount())), weight(mainActivityActivity, 1.0f, 5, 0));
+        linearLayoutRow2.addView(miniStat("Productos", String.valueOf(db.productCount()), 1), weight(mainActivityActivity, 1.0f, 0, 5));
+        linearLayoutRow2.addView(miniStat("Ventas", String.valueOf(db.saleCount()), 2), weight(mainActivityActivity, 1.0f, 5, 0));
         linearLayoutCard3.addView(linearLayoutRow2);
         View viewDivider2 = Ui.divider(mainActivityActivity);
         LinearLayout.LayoutParams layoutParams3 = new LinearLayout.LayoutParams(-1, Ui.dp(mainActivityActivity, 1.0f));
@@ -328,7 +338,9 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         linearLayoutRow3.addView(Ui.faIcon(mainActivityActivity, "\uf466", Ui.ACCENT, 26.0f));
         LinearLayout linearLayoutColumn3 = Ui.column(mainActivityActivity);
         linearLayoutColumn3.addView(Ui.tv(mainActivityActivity, "UnInvent® " + License.version(mainActivityActivity), 16.0f, Ui.TEXT, true));
-        linearLayoutColumn3.addView(Ui.tv(mainActivityActivity, License.COPYRIGHT, 11.0f, Ui.DIM, false), top(mainActivityActivity, 3));
+        TextView copyrightView = Ui.tv(mainActivityActivity, "", 11.0f, Ui.DIM, false);
+        copyrightView.setText(brandedLegalText(License.COPYRIGHT));
+        linearLayoutColumn3.addView(copyrightView, top(mainActivityActivity, 3));
         LinearLayout.LayoutParams layoutParams4 = new LinearLayout.LayoutParams(0, -2, 1.0f);
         layoutParams4.leftMargin = Ui.dp(mainActivityActivity, 12.0f);
         linearLayoutRow3.addView(linearLayoutColumn3, layoutParams4);
@@ -366,7 +378,9 @@ public class SettingsScreen extends MainActivity.BaseScreen {
             }
         });
         linearLayoutCard4.addView(textViewButton5, top(mainActivityActivity, 13));
-        linearLayoutCard4.addView(Ui.tv(mainActivityActivity, "Producto registrado a nombre de UnicornioSoftware. El uso de esta aplicación implica la aceptación del acuerdo de licencia.", 10.0f, Ui.DIM, false), top(mainActivityActivity, 10));
+        TextView legalView = Ui.tv(mainActivityActivity, "", 10.0f, Ui.DIM, false);
+        legalView.setText(brandedLegalText("Producto registrado a nombre de UnicornioSoftware. El uso de esta aplicación implica la aceptación del acuerdo de licencia."));
+        linearLayoutCard4.addView(legalView, top(mainActivityActivity, 10));
         linearLayoutColumn.addView(linearLayoutCard4, top(mainActivityActivity, 8));
         scrollView.addView(linearLayoutColumn);
         addView(scrollView, new LinearLayout.LayoutParams(-1, 0, 1.0f));
@@ -384,56 +398,266 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         addView(linearLayoutRow4);
     }
 
-    private View miniStat(String str, String str2) {
-        MainActivity mainActivityActivity = activity();
+    private View miniStat(String str, String str2, final int targetTab) {
+        final MainActivity mainActivityActivity = activity();
         LinearLayout linearLayoutColumn = Ui.column(mainActivityActivity);
         linearLayoutColumn.setGravity(17);
-        linearLayoutColumn.setBackground(Ui.bg(mainActivityActivity, Ui.CARD2, 12.0f));
+        android.graphics.drawable.StateListDrawable states = new android.graphics.drawable.StateListDrawable();
+        states.addState(new int[]{android.R.attr.state_pressed}, Ui.bg(mainActivityActivity, Ui.ACCENT, 12.0f));
+        states.addState(new int[]{}, Ui.bg(mainActivityActivity, Ui.CARD2, 12.0f));
+        linearLayoutColumn.setBackground(states);
         linearLayoutColumn.setPadding(0, Ui.dp(mainActivityActivity, 10.0f), 0, Ui.dp(mainActivityActivity, 10.0f));
+        linearLayoutColumn.setClickable(true);
+        linearLayoutColumn.setFocusable(true);
+        linearLayoutColumn.setContentDescription(targetTab == 1 ? "ir_inventario" : "ir_ventas");
+        linearLayoutColumn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                if (targetTab == 1) {
+                    mainActivityActivity.goToInventory(false);
+                } else if (targetTab == 2) {
+                    mainActivityActivity.goToSalesList();
+                }
+            }
+        });
+        int[][] colorStates = new int[][]{new int[]{android.R.attr.state_pressed}, new int[]{}};
+        android.content.res.ColorStateList textColors = new android.content.res.ColorStateList(colorStates, new int[]{-1, Ui.TEXT});
         TextView textViewTv = Ui.tv(mainActivityActivity, str2, 20.0f, Ui.TEXT, true);
         textViewTv.setGravity(17);
+        textViewTv.setTextColor(textColors);
         linearLayoutColumn.addView(textViewTv);
         TextView textViewTv2 = Ui.tv(mainActivityActivity, str, 10.0f, Ui.DIM, true);
         textViewTv2.setGravity(17);
+        textViewTv2.setTextColor(textColors);
         linearLayoutColumn.addView(textViewTv2, top(mainActivityActivity, 2));
         return linearLayoutColumn;
     }
 
+    private CharSequence brandedLegalText(String text) {
+        if (text == null) {
+            return "";
+        }
+        String brand = "UnicornioSoftware®";
+        String branded = text.replace("UnicornioSoftware", brand);
+        SpannableStringBuilder builder = new SpannableStringBuilder(branded);
+        int start = branded.indexOf(brand);
+        while (start >= 0) {
+            builder.setSpan(new StyleSpan(Typeface.BOLD), start, start + brand.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            start = branded.indexOf(brand, start + brand.length());
+        }
+        return builder;
+    }
+
+    private PopupWindow attachCategorySearchDropdown(final EditText input) {
+        final MainActivity a = activity();
+        final LinearLayout content = Ui.column(a);
+        content.setPadding(Ui.dp(a, 8.0f), Ui.dp(a, 8.0f), Ui.dp(a, 8.0f), Ui.dp(a, 8.0f));
+        final ScrollView scroll = Ui.maxHeightScroll(a, Ui.dp(a, 240.0f));
+        scroll.addView(content);
+        android.graphics.drawable.GradientDrawable background = new android.graphics.drawable.GradientDrawable();
+        background.setColor(Ui.CARD);
+        background.setCornerRadius(Ui.dp(a, 12.0f));
+        background.setStroke(Ui.dp(a, 1.0f), Ui.HAIR);
+        final PopupWindow popup = new PopupWindow(scroll, Ui.dp(a, 240.0f), ViewGroup.LayoutParams.WRAP_CONTENT, false);
+        popup.setBackgroundDrawable(background);
+        popup.setOutsideTouchable(true);
+        popup.setInputMethodMode(PopupWindow.INPUT_METHOD_NEEDED);
+        popup.setElevation(Ui.dp(a, 8.0f));
+        final boolean[] suppressAutoShow = {false};
+        final Runnable rebuild = new Runnable() {
+            @Override
+            public void run() {
+                content.removeAllViews();
+                String query = input.getText() == null ? "" : input.getText().toString().trim().toLowerCase(Locale.US);
+                List<Db.Category> categories = Db.get(a).categories();
+                int shown = 0;
+                for (final Db.Category category : categories) {
+                    if (!query.isEmpty() && (category.name == null || !category.name.toLowerCase(Locale.US).contains(query))) {
+                        continue;
+                    }
+                    String label = category.name + "  ·  " + Ui.money(a, category.price);
+                    TextView item = Ui.tv(a, label, 13.0f, Ui.TEXT, false);
+                    Ui.iconText(item, "\uf02c", label);
+                    item.setPadding(Ui.dp(a, 12.0f), Ui.dp(a, 10.0f), Ui.dp(a, 12.0f), Ui.dp(a, 10.0f));
+                    item.setBackground(Ui.ripple(a, Ui.CARD2, 10.0f, 587202559));
+                    item.setClickable(true);
+                    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+                    lp.bottomMargin = Ui.dp(a, 4.0f);
+                    item.setOnClickListener(new View.OnClickListener() {
+                        @Override
+                        public void onClick(View view) {
+                            suppressAutoShow[0] = true;
+                            if (popup.isShowing()) {
+                                popup.dismiss();
+                            }
+                            input.setText(category.name);
+                            input.setSelection(input.getText().length());
+                            suppressAutoShow[0] = false;
+                        }
+                    });
+                    content.addView(item, lp);
+                    shown++;
+                }
+                if (shown == 0) {
+                    String message = categories.isEmpty() ? "Aún no hay categorías creadas" : "Sin categorías que coincidan";
+                    TextView empty = Ui.tv(a, message, 12.0f, Ui.DIM, false);
+                    empty.setPadding(Ui.dp(a, 10.0f), Ui.dp(a, 8.0f), Ui.dp(a, 10.0f), Ui.dp(a, 8.0f));
+                    content.addView(empty);
+                }
+            }
+        };
+        input.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                rebuild.run();
+                if (!popup.isShowing() && input.isShown()) {
+                    popup.setWidth(Math.max(Ui.dp(a, 240.0f), input.getWidth()));
+                    popup.showAsDropDown(input, 0, Ui.dp(a, 4.0f));
+                }
+            }
+        });
+        input.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override
+            public void afterTextChanged(Editable editable) {
+                if (suppressAutoShow[0]) {
+                    return;
+                }
+                if (editable.length() == 0) {
+                    if (popup.isShowing()) {
+                        popup.dismiss();
+                    }
+                    return;
+                }
+                if (popup.isShowing()) {
+                    rebuild.run();
+                    popup.update(input, Math.max(Ui.dp(a, 240.0f), input.getWidth()), ViewGroup.LayoutParams.WRAP_CONTENT);
+                } else if (input.hasFocus() && input.isShown()) {
+                    rebuild.run();
+                    popup.setWidth(Math.max(Ui.dp(a, 240.0f), input.getWidth()));
+                    popup.showAsDropDown(input, 0, Ui.dp(a, 4.0f));
+                }
+            }
+        });
+        return popup;
+    }
+
     /* JADX INFO: Access modifiers changed from: private */
     public void manageCategories(final Activity activity) {
-        List<Db.Category> listCategories = Db.get(activity).categories();
-        LinearLayout linearLayoutColumn = Ui.column(activity);
-        linearLayoutColumn.setPadding(Ui.dp(activity, 20.0f), Ui.dp(activity, 4.0f), Ui.dp(activity, 20.0f), Ui.dp(activity, 4.0f));
-        if (listCategories.isEmpty()) {
-            linearLayoutColumn.addView(Ui.tv(activity, "Aún no hay categorías.", 13.0f, Ui.DIM, false));
-            linearLayoutColumn.addView(Ui.tv(activity, "Crea una aquí o escribiendo la categoría al guardar un producto.", 11.0f, Ui.DIM, false), top(activity, 4));
-        }
-        for (final Db.Category category : listCategories) {
-            LinearLayout linearLayoutRow = Ui.row(activity);
-            linearLayoutRow.setBackground(Ui.rippleOutline(activity, Ui.CARD2, Ui.HAIR, 12.0f, 587202559));
-            linearLayoutRow.setPadding(Ui.dp(activity, 12.0f), Ui.dp(activity, 11.0f), Ui.dp(activity, 12.0f), Ui.dp(activity, 11.0f));
-            LinearLayout linearLayoutColumn2 = Ui.column(activity);
-            linearLayoutColumn2.addView(Ui.tv(activity, category.name, 14.0f, Ui.TEXT, true));
-            linearLayoutColumn2.addView(Ui.tv(activity, "costo " + Ui.money(activity, category.cost) + "  -  precio " + Ui.money(activity, category.price), 10.0f, Ui.DIM, false), top(activity, 2));
-            linearLayoutRow.addView(linearLayoutColumn2, new LinearLayout.LayoutParams(0, -2, 1.0f));
-            linearLayoutRow.addView(Ui.faIcon(activity, "\uf044", Ui.DIM, 13.0f));
-            linearLayoutRow.setClickable(true);
-            linearLayoutRow.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.7
-                @Override // android.view.View.OnClickListener
-                public void onClick(View view) {
-                    SettingsScreen.this.categoryDialog(activity, category.id);
-                }
-            });
-            linearLayoutColumn.addView(linearLayoutRow, top(activity, 7));
-        }
-        ScrollView scrollView = new ScrollView(activity);
-        scrollView.addView(linearLayoutColumn);
-        Ui.builder(activity).setTitle("Categorias").setView(scrollView).setPositiveButton("Nueva", new DialogInterface.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.8
-            @Override // android.content.DialogInterface.OnClickListener
-            public void onClick(DialogInterface dialogInterface, int i) {
-                SettingsScreen.this.categoryDialog(activity, 0L);
+        final MainActivity a = activity();
+        final LinearLayout root = Ui.column(a);
+        root.setPadding(Ui.dp(a, 20.0f), Ui.dp(a, 4.0f), Ui.dp(a, 20.0f), Ui.dp(a, 4.0f));
+
+        final EditText search = Ui.input(a, "Buscar categoría", "");
+        search.setContentDescription("buscar_categoria");
+        LinearLayout searchRow = Ui.row(a);
+        searchRow.addView(search, new LinearLayout.LayoutParams(0, -2, 1.0f));
+        final TextView clearSearch = Ui.faIcon(a, "\uf00d", Ui.DIM, 14.0f);
+        clearSearch.setContentDescription("limpiar_filtro");
+        clearSearch.setPadding(Ui.dp(a, 10.0f), Ui.dp(a, 8.0f), Ui.dp(a, 10.0f), Ui.dp(a, 8.0f));
+        clearSearch.setBackground(Ui.ripple(a, Ui.CARD2, 10.0f, 587202559));
+        clearSearch.setClickable(true);
+        clearSearch.setVisibility(View.GONE);
+        clearSearch.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                search.setText("");
             }
-        }).setNegativeButton("Cerrar", (DialogInterface.OnClickListener) null).show();
+        });
+        searchRow.addView(clearSearch, new LinearLayout.LayoutParams(Ui.dp(a, 40.0f), Ui.dp(a, 40.0f)));
+        root.addView(searchRow, top(a, 4));
+
+        final LinearLayout listContainer = Ui.column(a);
+        listContainer.setPadding(0, 0, 0, Ui.dp(a, 4.0f));
+        final Runnable[] render = new Runnable[1];
+        render[0] = new Runnable() {
+            @Override
+            public void run() {
+                listContainer.removeAllViews();
+                String q = (search.getText() == null) ? "" : search.getText().toString().trim().toLowerCase(Locale.US);
+                clearSearch.setVisibility(q.length() > 0 ? View.VISIBLE : View.GONE);
+                List<Db.Category> categories = Db.get(a).categories();
+                List<Db.Category> filtered = new ArrayList<>();
+                for (Db.Category category : categories) {
+                    if (q.isEmpty() || (category.name != null && category.name.toLowerCase(Locale.US).contains(q))) {
+                        filtered.add(category);
+                    }
+                }
+                if (filtered.isEmpty()) {
+                    if (categories.isEmpty()) {
+                        listContainer.addView(Ui.tv(a, "Aún no hay categorías.", 13.0f, Ui.DIM, false));
+                        listContainer.addView(Ui.tv(a, "Crea una aquí o escribiendo la categoría al guardar un producto.", 11.0f, Ui.DIM, false), top(a, 4));
+                    } else {
+                        listContainer.addView(Ui.tv(a, "Sin categorías que coincidan", 13.0f, Ui.DIM, false));
+                    }
+                }
+                for (final Db.Category category : filtered) {
+                    LinearLayout linearLayoutRow = Ui.row(a);
+                    linearLayoutRow.setBackground(Ui.rippleOutline(a, Ui.CARD2, Ui.HAIR, 12.0f, 587202559));
+                    linearLayoutRow.setPadding(Ui.dp(a, 12.0f), Ui.dp(a, 11.0f), Ui.dp(a, 12.0f), Ui.dp(a, 11.0f));
+                    LinearLayout linearLayoutColumn2 = Ui.column(a);
+                    linearLayoutColumn2.addView(Ui.tv(a, category.name, 14.0f, Ui.TEXT, true));
+                    linearLayoutColumn2.addView(Ui.tv(a, "costo " + Ui.money(a, category.cost) + "  -  precio " + Ui.money(a, category.price), 10.0f, Ui.DIM, false), top(a, 2));
+                    linearLayoutRow.addView(linearLayoutColumn2, new LinearLayout.LayoutParams(0, -2, 1.0f));
+                    linearLayoutRow.addView(Ui.faIcon(a, "\uf044", Ui.DIM, 13.0f));
+                    linearLayoutRow.setClickable(true);
+                    linearLayoutRow.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.7
+                        @Override // android.view.View.OnClickListener
+                        public void onClick(View view) {
+                            SettingsScreen.this.categoryDialog(a, category.id);
+                        }
+                    });
+                    listContainer.addView(linearLayoutRow, top(a, 7));
+                }
+            }
+        };
+        final PopupWindow searchPopup = attachCategorySearchDropdown(search);
+        search.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override
+            public void afterTextChanged(Editable s) {
+                render[0].run();
+            }
+        });
+        render[0].run();
+        categoryListRefresh = render[0];
+
+        ScrollView listScroll = new ScrollView(a);
+        listScroll.setFillViewport(false);
+        listScroll.setClipToPadding(false);
+        listScroll.addView(listContainer);
+        int screenHeight = a.getResources().getDisplayMetrics().heightPixels;
+        int listHeight = Math.max(Ui.dp(a, 150.0f), Math.min(Ui.dp(a, 360.0f), (int) (screenHeight * 0.42f)));
+        LinearLayout.LayoutParams listLp = new LinearLayout.LayoutParams(-1, listHeight);
+        listLp.topMargin = Ui.dp(a, 8.0f);
+        root.addView(listScroll, listLp);
+
+        Modal m = Ui.builder(a).setTitle("Categorías").setView(root)
+                .setPositiveButton("Nueva", new DialogInterface.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.8
+                    @Override // android.content.DialogInterface.OnClickListener
+                    public void onClick(DialogInterface dialogInterface, int i) {
+                        SettingsScreen.this.categoryDialog(a, 0L);
+                    }
+                }).setNegativeButton("Cerrar", (DialogInterface.OnClickListener) null).create();
+        m.setOnDismissListener(new DialogInterface.OnDismissListener() {
+            @Override
+            public void onDismiss(DialogInterface dialogInterface) {
+                if (SettingsScreen.this.categoryListRefresh == render[0]) {
+                    SettingsScreen.this.categoryListRefresh = null;
+                }
+                if (searchPopup.isShowing()) {
+                    searchPopup.dismiss();
+                }
+            }
+        });
+        if (m.getWindow() != null) {
+            m.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+        }
+        m.show();
+        Ui.decorateDialog(m);
+        search.requestFocus();
     }
 
     /* JADX INFO: Access modifiers changed from: private */
@@ -522,6 +746,9 @@ public class SettingsScreen extends MainActivity.BaseScreen {
                     AnonymousClass9.this.val$dialog.dismiss();
                     Ui.toast(AnonymousClass9.this.val$a, AnonymousClass9.this.val$isNew ? "Categoria creada" : "Categoria actualizada");
                     SettingsScreen.this.activity().refreshAll();
+                    if (SettingsScreen.this.categoryListRefresh != null) {
+                        SettingsScreen.this.categoryListRefresh.run();
+                    }
                 }
             });
             Button button = this.val$dialog.getButton(-3);
@@ -535,6 +762,9 @@ public class SettingsScreen extends MainActivity.BaseScreen {
                                 AnonymousClass9.this.val$db.deleteCategory(AnonymousClass9.this.val$c.id);
                                 AnonymousClass9.this.val$dialog.dismiss();
                                 SettingsScreen.this.activity().refreshAll();
+                                if (SettingsScreen.this.categoryListRefresh != null) {
+                                    SettingsScreen.this.categoryListRefresh.run();
+                                }
                             }
                         }).setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null).show();
                     }

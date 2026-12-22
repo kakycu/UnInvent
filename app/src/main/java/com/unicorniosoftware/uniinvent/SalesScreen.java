@@ -10,6 +10,7 @@ import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.util.Base64;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
@@ -152,17 +153,39 @@ public class SalesScreen extends MainActivity.BaseScreen {
         linearLayoutColumn.addView(linearLayoutRow);
         linearLayoutColumn.addView(calendarCard(), marginTop(mainActivityActivity, 12));
         // Busqueda por producto/cliente
-        EditText searchBox = Ui.input(mainActivityActivity, "Buscar por producto", "");
+        final EditText searchBox = Ui.input(mainActivityActivity, "Buscar por producto", "");
         searchBox.setText(this.searchQuery);
+        searchBox.setContentDescription("buscar_venta");
+        Drawable searchIcon = mainActivityActivity.getResources().getDrawable(R.drawable.ic_search);
+        searchIcon.setColorFilter(Ui.DIM, PorterDuff.Mode.SRC_IN);
+        searchBox.setCompoundDrawablesWithIntrinsicBounds(searchIcon, (Drawable) null, (Drawable) null, (Drawable) null);
+        searchBox.setCompoundDrawablePadding(Ui.dp(mainActivityActivity, 10.0f));
+        LinearLayout searchHistoryRow = Ui.row(mainActivityActivity);
+        searchHistoryRow.addView(searchBox, new LinearLayout.LayoutParams(0, -2, 1.0f));
+        final TextView clearHistorySearch = Ui.faIcon(mainActivityActivity, "\uf00d", Ui.DIM, 14.0f);
+        clearHistorySearch.setContentDescription("limpiar_filtro");
+        clearHistorySearch.setPadding(Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 8.0f), Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 8.0f));
+        clearHistorySearch.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 10.0f, 587202559));
+        clearHistorySearch.setClickable(true);
+        clearHistorySearch.setVisibility(this.searchQuery.length() > 0 ? View.VISIBLE : View.GONE);
+        clearHistorySearch.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                searchBox.setText("");
+            }
+        });
+        searchHistoryRow.addView(clearHistorySearch, new LinearLayout.LayoutParams(Ui.dp(mainActivityActivity, 38.0f), Ui.dp(mainActivityActivity, 38.0f)));
+        final LinearLayout saleHistoryResults = Ui.column(mainActivityActivity);
         searchBox.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
             @Override public void onTextChanged(CharSequence s, int a, int b, int c) {}
             @Override public void afterTextChanged(Editable e) {
                 SalesScreen.this.searchQuery = e.toString();
-                SalesScreen.this.refresh();
+                clearHistorySearch.setVisibility(e.length() > 0 ? View.VISIBLE : View.GONE);
+                SalesScreen.this.renderSaleHistory(saleHistoryResults);
             }
         });
-        linearLayoutColumn.addView(searchBox, marginTop(mainActivityActivity, 8));
+        linearLayoutColumn.addView(searchHistoryRow, marginTop(mainActivityActivity, 8));
         // Selector de modo con botones de opción y marca de verificación
         LinearLayout modeRow = Ui.row(mainActivityActivity);
         final TextView modeDay = Ui.button(mainActivityActivity, "Día", !this.monthView, 38.0f);
@@ -192,6 +215,19 @@ public class SalesScreen extends MainActivity.BaseScreen {
         linearLayoutColumn.addView(modeRow, marginTop(mainActivityActivity, 6));
         String label = this.monthView ? ("Mes " + (this.calMonth + 1) + "/" + this.calYear) : dateText();
         linearLayoutColumn.addView(Ui.tv(mainActivityActivity, label, 12.0f, Ui.DIM, false), marginTop(mainActivityActivity, 8));
+        linearLayoutColumn.addView(saleHistoryResults);
+        renderSaleHistory(saleHistoryResults);
+        scrollView.addView(linearLayoutColumn);
+        addView(scrollView, new LinearLayout.LayoutParams(-1, -1));
+    }
+
+    private void renderSaleHistory(final LinearLayout container) {
+        if (container == null) {
+            return;
+        }
+        MainActivity mainActivityActivity = activity();
+        Db db = Db.get(mainActivityActivity);
+        container.removeAllViews();
         double[] dArr;
         List<Db.SaleGroup> listSaleGroupsForDate;
         if (this.monthView) {
@@ -209,7 +245,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
             for (Db.SaleGroup g : listSaleGroupsForDate) {
                 boolean match = false;
                 for (Db.Sale s : g.lines) {
-                    if (s.productName.toLowerCase().contains(q)) { match = true; break; }
+                    if (s.productName != null && s.productName.toLowerCase().contains(q)) { match = true; break; }
                 }
                 if (match) filtered.add(g);
             }
@@ -221,7 +257,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         linearLayoutCard.addView(stat("Ganancia", Ui.money(mainActivityActivity, dArr[2]), Ui.GREEN), weight(mainActivityActivity, 1.0f));
         linearLayoutCard.addView(stat("Recuperado", Ui.money(mainActivityActivity, dArr[4]), Ui.AMBER), weight(mainActivityActivity, 1.0f));
         linearLayoutCard.addView(stat("Ventas", String.valueOf(listSaleGroupsForDate.size()), Ui.ACCENT), weight(mainActivityActivity, 1.0f));
-        linearLayoutColumn.addView(linearLayoutCard, marginTop(mainActivityActivity, 8));
+        container.addView(linearLayoutCard, marginTop(mainActivityActivity, 8));
         TextView textViewButton2 = Ui.button(mainActivityActivity, "+  Nueva venta", true, 50.0f);
         textViewButton2.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.2
             @Override // android.view.View.OnClickListener
@@ -230,24 +266,23 @@ public class SalesScreen extends MainActivity.BaseScreen {
                 SalesScreen.this.refresh();
             }
         });
-        linearLayoutColumn.addView(textViewButton2, marginTop(mainActivityActivity, 10));
-        linearLayoutColumn.addView(Ui.section(mainActivityActivity, "Ventas del día"), marginTop(mainActivityActivity, 18));
+        container.addView(textViewButton2, marginTop(mainActivityActivity, 10));
+        container.addView(Ui.section(mainActivityActivity, "Ventas del día"), marginTop(mainActivityActivity, 18));
         if (!listSaleGroupsForDate.isEmpty()) {
-            linearLayoutColumn.addView(Ui.tv(mainActivityActivity, "Toca una venta para ver el detalle; mantén pulsada para eliminarla.", 10.0f, Ui.DIM, false), marginTop(mainActivityActivity, 4));
+            container.addView(Ui.tv(mainActivityActivity, "Toca una venta para ver el detalle; mantén pulsada para eliminarla.", 10.0f, Ui.DIM, false), marginTop(mainActivityActivity, 4));
         }
         if (listSaleGroupsForDate.isEmpty()) {
             LinearLayout linearLayoutCard2 = Ui.card(mainActivityActivity);
-            linearLayoutCard2.addView(Ui.tv(mainActivityActivity, "Sin ventas este día", 14.0f, Ui.DIM, true));
-            linearLayoutCard2.addView(Ui.tv(mainActivityActivity, "Elige otro día en el calendario o registra una nueva venta.", 11.0f, Ui.DIM, false), marginTop(mainActivityActivity, 3));
-            linearLayoutColumn.addView(linearLayoutCard2, marginTop(mainActivityActivity, 8));
+            boolean searching = this.searchQuery.trim().length() > 0;
+            linearLayoutCard2.addView(Ui.tv(mainActivityActivity, searching ? "Sin resultados" : "Sin ventas este día", 14.0f, Ui.DIM, true));
+            linearLayoutCard2.addView(Ui.tv(mainActivityActivity, searching ? "Prueba con otro nombre de producto." : "Elige otro día en el calendario o registra una nueva venta.", 11.0f, Ui.DIM, false), marginTop(mainActivityActivity, 3));
+            container.addView(linearLayoutCard2, marginTop(mainActivityActivity, 8));
         } else {
             Iterator<Db.SaleGroup> it = listSaleGroupsForDate.iterator();
             while (it.hasNext()) {
-                linearLayoutColumn.addView(groupCard(it.next()), marginTop(mainActivityActivity, 8));
+                container.addView(groupCard(it.next()), marginTop(mainActivityActivity, 8));
             }
         }
-        scrollView.addView(linearLayoutColumn);
-        addView(scrollView, new LinearLayout.LayoutParams(-1, -1));
     }
 
     private View groupCard(final Db.SaleGroup saleGroup) {
@@ -420,6 +455,16 @@ public class SalesScreen extends MainActivity.BaseScreen {
             }
         });
         linearLayoutColumn.addView(pdfButton, marginTop(mainActivityActivity, 8));
+        TextView previewButton = Ui.button(mainActivityActivity, "Mostrar comprobante", false, 46.0f);
+        Ui.iconText(previewButton, "\uf06e", "Mostrar comprobante");
+        previewButton.setContentDescription("mostrar_comprobante");
+        previewButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                SalesScreen.this.showReceiptPreview(saleGroup);
+            }
+        });
+        linearLayoutColumn.addView(previewButton, marginTop(mainActivityActivity, 8));
         LinearLayout shareRow = Ui.row(mainActivityActivity);
         TextView whatsappButton = Ui.button(mainActivityActivity, "WhatsApp", false, 44.0f);
         whatsappButton.setOnClickListener(new View.OnClickListener() {
@@ -461,6 +506,61 @@ public class SalesScreen extends MainActivity.BaseScreen {
             }
         });
         this.currentSaleDetailDialog.show();
+    }
+
+    private void showReceiptPreview(final Db.SaleGroup saleGroup) {
+        final MainActivity a = activity();
+        Db db = Db.get(a);
+        String business = db.business();
+        if (business == null || business.trim().isEmpty()) {
+            business = "Mi negocio";
+        }
+        String html = buildReceiptHtml(a, saleGroup, business.trim(), db.receiptLayout());
+        // En la vista previa en pantalla, las copias se apilan para poder desplazarse por todas las hojas.
+        String previewHtml = html.replace("</style>",
+                "\nhtml, body { min-height: 0; background: #e9edf2; }\n"
+                + ".page { padding: 4mm 2mm; }\n"
+                + ".sheet { flex-direction: column; align-items: center; gap: 8mm; }\n"
+                + ".ticket { max-width: 100%; }\n"
+                + ".sheet.duo .ticket { margin: 0 auto; }\n</style>");
+        final LinearLayout container = Ui.column(a);
+        container.setPadding(Ui.dp(a, 10.0f), Ui.dp(a, 6.0f), Ui.dp(a, 10.0f), Ui.dp(a, 6.0f));
+        TextView hint = Ui.tv(a, "Comprobante listo para imprimir o guardar. Desliza para ver todas las hojas.", 11.0f, Ui.DIM, false);
+        container.addView(hint);
+        final android.webkit.WebView webView = new android.webkit.WebView(a);
+        webView.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+        android.webkit.WebSettings settings = webView.getSettings();
+        settings.setBuiltInZoomControls(true);
+        settings.setDisplayZoomControls(false);
+        settings.setLoadWithOverviewMode(true);
+        settings.setUseWideViewPort(true);
+        webView.setVerticalScrollBarEnabled(true);
+        webView.setHorizontalScrollBarEnabled(false);
+        webView.setScrollbarFadingEnabled(false);
+        webView.setOnTouchListener(new View.OnTouchListener() {
+            @Override
+            public boolean onTouch(View view, android.view.MotionEvent event) {
+                if (view.getParent() != null) {
+                    view.getParent().requestDisallowInterceptTouchEvent(true);
+                }
+                return false;
+            }
+        });
+        int previewHeight = Math.max(Ui.dp(a, 260.0f), (int) (a.getResources().getDisplayMetrics().heightPixels * 0.58f));
+        container.addView(webView, new LinearLayout.LayoutParams(-1, previewHeight));
+        webView.loadDataWithBaseURL(null, previewHtml, "text/html", "UTF-8", null);
+        Modal preview = Ui.builder(a).setTitle("Comprobante de venta").setView(container)
+                .setNegativeButton("Cerrar", (DialogInterface.OnClickListener) null).create();
+        preview.setOnDismissListener(new DialogInterface.OnDismissListener() {
+            @Override
+            public void onDismiss(DialogInterface dialogInterface) {
+                if (webView.getParent() != null) {
+                    ((ViewGroup) webView.getParent()).removeView(webView);
+                }
+                webView.destroy();
+            }
+        });
+        preview.show();
     }
 
     private void buildCart() {
