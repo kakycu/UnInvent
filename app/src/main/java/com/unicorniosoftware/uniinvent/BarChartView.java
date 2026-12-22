@@ -23,13 +23,14 @@ public class BarChartView extends View {
     public BarChartView(Context context, AttributeSet attrs) { super(context, attrs); init(); }
 
     private void init() {
+        boolean dark = Ui.isDark(getContext());
         barPaint.setColor(0xFF4C8DFF);
-        textPaint.setColor(0xFFD2D2D2);
+        textPaint.setColor(dark ? 0xFFD2D2D2 : Ui.DIM);
         textPaint.setTextAlign(Paint.Align.CENTER);
-        amountPaint.setColor(0xFFFFFFFF);
+        amountPaint.setColor(dark ? 0xFFFFFFFF : Ui.TEXT);
         amountPaint.setTextAlign(Paint.Align.CENTER);
         amountPaint.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-        axisPaint.setColor(0xFF444444);
+        axisPaint.setColor(dark ? 0xFF444444 : 0xFFB0B7C3);
         axisPaint.setStrokeWidth(2f);
     }
 

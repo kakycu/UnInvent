@@ -130,21 +130,26 @@ public class Modal extends Dialog {
         if (rootHeight <= 0) {
             return;
         }
-        int available = rootHeight;
-        Rect visible = new Rect();
-        this.rootView.getWindowVisibleDisplayFrame(visible);
-        int visibleHeight = visible.height();
-        if (visibleHeight > 0 && visibleHeight < rootHeight) {
-            available = visibleHeight;
-        } else if (this.imeInsetBottom > 0) {
-            int screenHeight = getContext().getResources().getDisplayMetrics().heightPixels;
-            if (rootHeight >= screenHeight - dp(120.0f)) {
-                available = Math.max(dp(160.0f), rootHeight - this.imeInsetBottom);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            WindowInsets rootInsets = this.rootView.getRootWindowInsets();
+            if (rootInsets != null) {
+                this.imeInsetBottom = keyboardInset(rootInsets);
             }
         }
         int basePadding = dp(20.0f);
-        int occludedBottom = Math.max(0, rootHeight - available);
-        int targetBottomPadding = basePadding + occludedBottom;
+        Rect visible = new Rect();
+        this.rootView.getWindowVisibleDisplayFrame(visible);
+        int visibleHeight = visible.height();
+        int screenHeight = getContext().getResources().getDisplayMetrics().heightPixels;
+        int occludedBottom = 0;
+        int frameOccluded = visibleHeight > 0 ? rootHeight - visibleHeight : 0;
+        if (frameOccluded > dp(100.0f)) {
+            occludedBottom = frameOccluded;
+        } else if (this.imeInsetBottom > 0 && rootHeight >= screenHeight - dp(120.0f)) {
+            occludedBottom = this.imeInsetBottom;
+        }
+        int available = Math.max(dp(160.0f), rootHeight - occludedBottom);
+        int targetBottomPadding = basePadding + Math.max(0, occludedBottom);
         if (this.rootView.getPaddingBottom() != targetBottomPadding) {
             this.rootView.setPadding(basePadding, basePadding, basePadding, targetBottomPadding);
         }
@@ -152,7 +157,8 @@ public class Modal extends Dialog {
         if (chrome < 0) {
             chrome = 0;
         }
-        int max = Math.max(dp(140.0f), Math.min(maxBodyHeight(getContext()), available - basePadding * 2 - chrome));
+        int maxBody = Math.max(1, available - basePadding * 2 - chrome);
+        int max = Math.min(maxBodyHeight(getContext()), maxBody);
         if (max != this.bodyScroll.getMaxHeight()) {
             this.bodyScroll.setMaxHeight(max);
         }
@@ -428,7 +434,11 @@ public class Modal extends Dialog {
 
         @Override
         protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-            int spec = MeasureSpec.makeMeasureSpec(this.maxHeight, MeasureSpec.AT_MOST);
+            int limit = this.maxHeight;
+            if (MeasureSpec.getMode(heightMeasureSpec) != MeasureSpec.UNSPECIFIED) {
+                limit = Math.min(limit, MeasureSpec.getSize(heightMeasureSpec));
+            }
+            int spec = MeasureSpec.makeMeasureSpec(Math.max(0, limit), MeasureSpec.AT_MOST);
             super.onMeasure(widthMeasureSpec, spec);
         }
     }

@@ -421,7 +421,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
             linearLayoutCard2.setBackground(Ui.stroke(mainActivityActivity, -14476789, 1727372811, 14.0f, 1.0f));
             int i2 = Ui.AMBER;
             linearLayoutCard2.addView(Ui.tv(mainActivityActivity, "Deuda asociada", 11.0f, Ui.AMBER, true));
-            linearLayoutCard2.addView(Ui.tv(mainActivityActivity, debt.customerName + "  -  saldo " + Ui.money(mainActivityActivity, debt.balance()), 14.0f, Ui.TEXT, true), marginTop(mainActivityActivity, 3));
+            linearLayoutCard2.addView(Ui.tv(mainActivityActivity, debt.customerName + "  -  saldo " + Ui.money(mainActivityActivity, debt.balance()), 14.0f, Ui.ON_DARK, true), marginTop(mainActivityActivity, 3));
             String str = debt.isPaid() ? "Pagada" : "Pendiente";
             if (debt.isPaid()) {
                 i2 = Ui.GREEN;
@@ -799,7 +799,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         textViewTv.setMaxLines(2);
         textViewTv.setEllipsize(TextUtils.TruncateAt.END);
         linearLayoutRow.addView(textViewTv, new LinearLayout.LayoutParams(0, -2, 1.0f));
-        TextView textViewTv2 = Ui.tv(mainActivityActivity, "0", 10.0f, -1, true);
+        TextView textViewTv2 = Ui.tv(mainActivityActivity, "0", 10.0f, Ui.ON_DARK, true);
         textViewTv2.setGravity(17);
         textViewTv2.setBackground(Ui.bg(mainActivityActivity, Ui.ACCENT, 9.0f));
         textViewTv2.setMinWidth(Ui.dp(mainActivityActivity, 20.0f));
@@ -812,7 +812,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         LinearLayout linearLayoutRow2 = Ui.row(mainActivityActivity);
         linearLayoutRow2.setPadding(0, Ui.dp(mainActivityActivity, 7.0f), 0, 0);
         linearLayoutRow2.addView(Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, defaultPrice(product)), 14.0f, Ui.ACCENT, true), new LinearLayout.LayoutParams(0, -2, 1.0f));
-        TextView textViewTv3 = Ui.faIcon(mainActivityActivity, "\uf067", -1, 16.0f);
+        TextView textViewTv3 = Ui.faIcon(mainActivityActivity, "\uf067", Ui.ON_DARK, 16.0f);
         textViewTv3.setContentDescription("agregar_" + product.id);
         textViewTv3.setBackground(Ui.ripple(mainActivityActivity, Ui.ACCENT, 9.0f, 1157627903));
         textViewTv3.setClickable(true);

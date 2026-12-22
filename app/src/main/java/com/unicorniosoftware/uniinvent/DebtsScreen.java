@@ -80,10 +80,10 @@ public class DebtsScreen extends MainActivity.BaseScreen {
         TextView textViewTv2 = Ui.tv(mainActivityActivity, "TOTAL POR COBRAR", 11.0f, -855638017, true);
         textViewTv2.setLetterSpacing(0.14f);
         linearLayoutColumn3.addView(textViewTv2);
-        linearLayoutColumn3.addView(Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, d), 30.0f, -1, true), top(mainActivityActivity, 4));
+        linearLayoutColumn3.addView(Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, d), 30.0f, Ui.ON_DARK, true), top(mainActivityActivity, 4));
         linearLayoutColumn3.addView(Ui.tv(mainActivityActivity, iOpenDebtCount == 0 ? "No tienes deudas pendientes" : iOpenDebtCount + (iOpenDebtCount == FILTER_ALL ? " deuda pendiente" : " deudas pendientes") + "  -  " + db.debtorCount() + (db.debtorCount() == FILTER_ALL ? " cliente" : " clientes"), 12.0f, -637534209, false), top(mainActivityActivity, 3));
         if (iOverdueDebtCount > 0) {
-            TextView textViewTv3 = Ui.tv(mainActivityActivity, iOverdueDebtCount + (iOverdueDebtCount == FILTER_ALL ? " deuda vencida" : " deudas vencidas"), 11.0f, -1, true);
+            TextView textViewTv3 = Ui.tv(mainActivityActivity, iOverdueDebtCount + (iOverdueDebtCount == FILTER_ALL ? " deuda vencida" : " deudas vencidas"), 11.0f, Ui.ON_DARK, true);
             textViewTv3.setBackground(Ui.bg(mainActivityActivity, 1156531268, 10.0f));
             textViewTv3.setPadding(Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 4.0f), Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 4.0f));
             LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(-2, -2);

@@ -60,7 +60,7 @@ public class DashboardScreen extends MainActivity.BaseScreen {
         Ui.iconText(textViewDetail, "\uf06e", "Ver detalle");
         linearLayoutRow.addView(textViewDetail);
         column2.addView(linearLayoutRow);
-        column2.addView(Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, dArr2[1]), 30.0f, -1, true), topMargin(mainActivityActivity, 4));
+        column2.addView(Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, dArr2[1]), 30.0f, Ui.ON_DARK, true), topMargin(mainActivityActivity, 4));
         column2.addView(Ui.tv(mainActivityActivity, Ui.qty(dArr2[0]) + (dArr2[0] == 1.0d ? " venta" : " ventas") + "   -   ganancia " + Ui.money(mainActivityActivity, dArr2[2]) + "   -   recuperado " + Ui.money(mainActivityActivity, dArr2[4]), 12.0f, -855638017, false), topMargin(mainActivityActivity, 3));
         column2.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.DashboardScreen.1
             @Override // android.view.View.OnClickListener
@@ -108,7 +108,7 @@ public class DashboardScreen extends MainActivity.BaseScreen {
         LinearLayout linearLayoutColumn2 = Ui.column(mainActivityActivity);
         linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, "DEUDAS POR COBRAR", 10.0f, d > 0.0d ? Ui.AMBER : Ui.DIM, true));
         linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, d), 20.0f, d > 0.0d ? Ui.AMBER : -1, true), topMargin(mainActivityActivity, 3));
-        linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, iOpenDebtCount == 0 ? "Sin saldos pendientes" : iOpenDebtCount + (iOpenDebtCount == 1 ? " deuda pendiente" : " deudas pendientes"), 10.0f, Ui.DIM, false), topMargin(mainActivityActivity, 2));
+        linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, iOpenDebtCount == 0 ? "Sin saldos pendientes" : iOpenDebtCount + (iOpenDebtCount == 1 ? " deuda pendiente" : " deudas pendientes"), 10.0f, d > 0.0d ? Ui.ON_DARK_DIM : Ui.DIM, false), topMargin(mainActivityActivity, 2));
         LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(0, -2, 1.0f);
         layoutParams.leftMargin = Ui.dp(mainActivityActivity, 12.0f);
         linearLayoutRow6.addView(linearLayoutColumn2, layoutParams);
@@ -132,7 +132,7 @@ public class DashboardScreen extends MainActivity.BaseScreen {
             linearLayoutRow7.addView(Ui.faIcon(mainActivityActivity, "\uf058", Ui.GREEN, 20.0f));
             linearLayoutRow7.addView(Ui.tv(mainActivityActivity, "Todo en orden", 16.0f, Ui.GREEN, true), marginLeft(mainActivityActivity, 8));
             linearLayoutCard.addView(linearLayoutRow7);
-            linearLayoutCard.addView(Ui.tv(mainActivityActivity, "Ningún producto está por debajo de su mínimo.", 12.0f, Ui.DIM, false), topMargin(mainActivityActivity, 4));
+            linearLayoutCard.addView(Ui.tv(mainActivityActivity, "Ningún producto está por debajo de su mínimo.", 12.0f, Ui.ON_DARK_DIM, false), topMargin(mainActivityActivity, 4));
         } else {
             linearLayoutCard = Ui.card(mainActivityActivity);
             linearLayoutCard.setBackground(Ui.stroke(mainActivityActivity, -14477799, 1441743940, 18.0f, 1.0f));
@@ -144,7 +144,7 @@ public class DashboardScreen extends MainActivity.BaseScreen {
                 }
                 LinearLayout linearLayoutRow8 = Ui.row(mainActivityActivity);
                 LinearLayout linearLayoutColumn3 = Ui.column(mainActivityActivity);
-                linearLayoutColumn3.addView(Ui.tv(mainActivityActivity, product.name, 14.0f, Ui.TEXT, false));
+                linearLayoutColumn3.addView(Ui.tv(mainActivityActivity, product.name, 14.0f, Ui.ON_DARK, false));
                 int i2 = i;
                 linearLayoutColumn3.addView(Ui.tv(mainActivityActivity, "quedan " + Ui.qty(product.stock) + "  -  mínimo " + Ui.qty(product.minStock > 0.0d ? product.minStock : db.defaultMinStock()), 11.0f, Ui.RED, false), topMargin(mainActivityActivity, 2));
                 linearLayoutRow8.addView(linearLayoutColumn3, new LinearLayout.LayoutParams(0, -2, 1.0f));
@@ -166,7 +166,7 @@ public class DashboardScreen extends MainActivity.BaseScreen {
             }
             if (listProducts.size() > i) {
                 String str = "y " + (listProducts.size() - i) + " más...";
-                linearLayoutCard.addView(Ui.tv(mainActivityActivity, str, 12.0f, Ui.DIM, false), topMargin(mainActivityActivity, 6));
+                linearLayoutCard.addView(Ui.tv(mainActivityActivity, str, 12.0f, Ui.ON_DARK_DIM, false), topMargin(mainActivityActivity, 6));
             }
             TextView textViewButton3 = Ui.button(mainActivityActivity, "Ver todos los avisos", false, 42.0f);
             textViewButton3.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.DashboardScreen.6

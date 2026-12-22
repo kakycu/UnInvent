@@ -46,6 +46,9 @@ public final class Ui {
     public static int LINE = -14011584;
     public static int RED = -1096636;
     public static int TEXT = -1;
+    // Textos para superficies oscuras fijas (visibles tanto en tema claro como oscuro).
+    public static final int ON_DARK = 0xFFF8FAFC;
+    public static final int ON_DARK_DIM = 0xFFD1D5DB;
     private static final DecimalFormat FMT = new DecimalFormat("#,##0.00", new DecimalFormatSymbols(Locale.US));
     private static final DecimalFormat CSV_FMT = new DecimalFormat("0.##", new DecimalFormatSymbols(Locale.US));
     private static Typeface FA_TYPEFACE;
