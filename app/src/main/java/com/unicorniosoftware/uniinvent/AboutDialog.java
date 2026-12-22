@@ -37,8 +37,6 @@ final class AboutDialog {
         int divider = 0x12FFFFFF;
         int devBoxBg = 0xFF24272B;
         int devBoxBorder = 0x593B82F6;
-        int secondaryBtnBg = 0xFF2A2D33;
-        int secondaryBtnBorder = 0x14FFFFFF;
         int windowBorder = 0x14FFFFFF;
         final int blue = 0xFF3B82F6;
 
@@ -308,16 +306,9 @@ final class AboutDialog {
         footer.addView(buttons, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        TextView btnUpdate = button(activity, "\uf021", "Actualizar",
-                secondaryBtnBg, secondaryBtnBorder, textColor, false);
-        LinearLayout.LayoutParams lpUpd = new LinearLayout.LayoutParams(
-                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        lpUpd.rightMargin = Ui.dp(activity, 10);
-        buttons.addView(btnUpdate, lpUpd);
-
         TextView btnClose = button(activity, "\uf011", "Cerrar", blue, blue, 0xFFFFFFFF, true);
         buttons.addView(btnClose, new LinearLayout.LayoutParams(
-                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         // ==================== ACCIONES ====================
         View.OnClickListener close = new View.OnClickListener() {
@@ -333,13 +324,6 @@ final class AboutDialog {
             public void onClick(View v) {
                 try { dialog.dismiss(); } catch (Exception ignored) { }
                 ContactDialog.show(activity);
-            }
-        });
-        btnUpdate.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                try { dialog.dismiss(); } catch (Exception ignored) { }
-                AppUpdater.check(activity);
             }
         });
 
