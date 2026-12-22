@@ -192,6 +192,8 @@ public final class AppUpdater {
                     JSONObject json = new JSONObject(sb.toString());
                     final String tag = json.getString("tag_name");
                     final int remoteBuild = parseBuild(tag);
+                    final String remoteReleaseName = json.optString("name", tag);
+                    final String remoteVersionName = parseVersionName(remoteReleaseName, tag);
                     String apkUrl = null;
                     long apkSize = 0;
                     JSONArray assets = json.optJSONArray("assets");
@@ -225,14 +227,14 @@ public final class AppUpdater {
                         public void run() {
                             try { dialog.dismiss(); } catch (Exception ignored) {}
                             if (remoteBuild <= installed) {
-                                showUpToDateDialog(activity, tag, remoteBuild, installed);
+                                showUpToDateDialog(activity, tag, remoteBuild, installed, remoteVersionName);
                                 return;
                             }
                             if (finalApkUrl == null) {
                                 Ui.toast(activity, "No se encontro un APK para descargar.");
                                 return;
                             }
-                            showNewVersionDialog(activity, tag, remoteBuild, installed, finalApkUrl, finalApkSize, finalNotes, finalCambios, prefs);
+                            showNewVersionDialog(activity, tag, remoteBuild, installed, finalApkUrl, finalApkSize, finalNotes, finalCambios, prefs, remoteVersionName);
                         }
                     });
                 } catch (Exception e) {
@@ -280,7 +282,7 @@ public final class AppUpdater {
     }
     // ==================== MODAL 2: YA ACTUALIZADO ====================
 
-        private static void showUpToDateDialog(Activity activity, String tag, int remoteBuild, int installed) {
+        private static void showUpToDateDialog(Activity activity, String tag, int remoteBuild, int installed, String remoteVersion) {
         // ----- Contenedor (estilo Windows 11 segun HTML) -----
         FrameLayout card = new FrameLayout(activity);
         android.graphics.drawable.GradientDrawable cardBg = new android.graphics.drawable.GradientDrawable();
@@ -499,7 +501,7 @@ public final class AppUpdater {
         cardRepo.addView(crLabel);
 
         TextView crValue = new TextView(activity);
-        crValue.setText("Version: " + tag + " Compilación " + remoteBuild);
+        crValue.setText("Version: " + (remoteVersion != null && !remoteVersion.isEmpty() ? remoteVersion : License.version(activity)) + " Compilación " + remoteBuild);
         crValue.setTextSize(14);
         crValue.setTypeface(null, android.graphics.Typeface.BOLD);
         crValue.setTextColor(WIN_ACCENT);
@@ -598,7 +600,7 @@ public final class AppUpdater {
 
     private static void showNewVersionDialog(final Activity activity, final String tag, final int remoteBuild,
             final int installed, final String apkUrl, final long apkSize, final String notes,
-            final String changelogUrl, final SharedPreferences prefs) {
+            final String changelogUrl, final SharedPreferences prefs, final String remoteVersion) {
         FrameLayout card = createCard(activity);
         LinearLayout content = new LinearLayout(activity);
         content.setOrientation(LinearLayout.VERTICAL);
@@ -665,9 +667,9 @@ public final class AppUpdater {
         content.addView(versionCard, lpVC);
 
         addVersionRow(activity, versionCard, "🔀", "Versión actual",
-                License.version(activity) + " (Compilación " + installed + ")", false);
+                "Version: " + License.version(activity) + " Compilación " + installed, false);
         addVersionRow(activity, versionCard, "⬆️", "Nueva versión",
-                License.version(activity) + " (Compilación " + remoteBuild + ")", true);
+                "Version: " + (remoteVersion != null && !remoteVersion.isEmpty() ? remoteVersion : tag) + " Compilación " + remoteBuild, true);
         addVersionRow(activity, versionCard, "⚖️", "Tamaño",
                 apkSize > 0 ? (apkSize / (1024 * 1024)) + " MB" : "-", false);
 
@@ -1719,6 +1721,18 @@ public final class AppUpdater {
         } catch (Exception e) {
             Ui.toast(activity, "No se pudo abrir el navegador.");
         }
+    }
+
+    private static String parseVersionName(String name, String fallback) {
+        if (name != null) {
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("v?([0-9]+[.][0-9]+(?:[.][0-9]+)?)").matcher(name);
+            if (m.find()) return m.group(1);
+        }
+        if (fallback != null) {
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("v?([0-9]+[.][0-9]+(?:[.][0-9]+)?)").matcher(fallback);
+            if (m.find()) return m.group(1);
+        }
+        return null;
     }
 
     private static int parseBuild(String tag) {

@@ -279,6 +279,22 @@ final class AboutDialog {
         });
         glow.start();
 
+        // Glow animado en el borde principal del card (estilo HTML)
+        final android.animation.ValueAnimator cardGlow = android.animation.ValueAnimator.ofArgb(windowBorder, 0x803B82F6);
+        cardGlow.setDuration(1400);
+        cardGlow.setRepeatMode(android.animation.ValueAnimator.REVERSE);
+        cardGlow.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+        cardGlow.setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator());
+        cardGlow.addUpdateListener(new android.animation.ValueAnimator.AnimatorUpdateListener() {
+            @Override
+            public void onAnimationUpdate(android.animation.ValueAnimator animation) {
+                int color = (Integer) animation.getAnimatedValue();
+                cardBgDrawable.setStroke(Ui.dp(activity, 1), color);
+                card.invalidate();
+            }
+        });
+        cardGlow.start();
+
         // ==================== FOOTER ====================
         LinearLayout footer = new LinearLayout(activity);
         footer.setOrientation(LinearLayout.VERTICAL);
@@ -348,6 +364,7 @@ final class AboutDialog {
                 flecha.cancel();
                 latido.cancel();
                 glow.cancel();
+                cardGlow.cancel();
             }
         });
 
