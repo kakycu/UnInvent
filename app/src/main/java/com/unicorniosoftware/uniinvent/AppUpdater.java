@@ -452,14 +452,15 @@ public final class AppUpdater {
         cardInstalled.addView(ciLabel);
 
         TextView ciValue = new TextView(activity);
-        ciValue.setText(License.version(activity) + " " + installed);
+        ciValue.setText("Version: " + License.version(activity) + " Compilación " + installed);
         ciValue.setTextSize(14);
         ciValue.setTypeface(null, android.graphics.Typeface.BOLD);
         ciValue.setTextColor(WIN_WARN);
         cardInstalled.addView(ciValue);
 
         TextView ciNote = new TextView(activity);
-        ciNote.setText("Compilaci\u00f3n " + installed);
+        ciNote.setText("");
+        ciNote.setVisibility(View.GONE);
         ciNote.setTextSize(10);
         ciNote.setTextColor(WIN_TEXT_MUTE);
         cardInstalled.addView(ciNote);
@@ -498,14 +499,15 @@ public final class AppUpdater {
         cardRepo.addView(crLabel);
 
         TextView crValue = new TextView(activity);
-        crValue.setText(tag + " " + remoteBuild);
+        crValue.setText("Version: " + tag + " Compilación " + remoteBuild);
         crValue.setTextSize(14);
         crValue.setTypeface(null, android.graphics.Typeface.BOLD);
         crValue.setTextColor(WIN_ACCENT);
         cardRepo.addView(crValue);
 
         TextView crNote = new TextView(activity);
-        crNote.setText("Compilaci\u00f3n " + remoteBuild);
+        crNote.setText("");
+        crNote.setVisibility(View.GONE);
         crNote.setTextSize(10);
         crNote.setTextColor(WIN_TEXT_MUTE);
         cardRepo.addView(crNote);
@@ -1135,9 +1137,9 @@ public final class AppUpdater {
         qsb.append(appName);
         qsb.setSpan(new android.text.style.ForegroundColorSpan(winAccent), s2, qsb.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         qsb.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), s2, qsb.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        qsb.append(" - ");
+        qsb.append(" ");
         int s3 = qsb.length();
-        qsb.append(versionLabel);
+        qsb.append("Version: " + versionLabel);
         qsb.setSpan(new android.text.style.ForegroundColorSpan(winAccent), s3, qsb.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         qsb.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), s3, qsb.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         qsb.append(" ");
