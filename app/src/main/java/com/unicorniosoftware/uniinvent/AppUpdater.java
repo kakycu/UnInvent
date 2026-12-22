@@ -528,7 +528,7 @@ public final class AppUpdater {
         footerBorder.setBackground(fb);
 
         TextView btnRecheck = new TextView(activity);
-        btnRecheck.setText("\u21bb  Comprobar de nuevo");
+        btnRecheck.setText("\u21bb  Comprobar");
         btnRecheck.setTextSize(17f);
         btnRecheck.setTypeface(null, android.graphics.Typeface.BOLD);
         btnRecheck.setTextColor(0xFF04121A);

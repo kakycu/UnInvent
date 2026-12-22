@@ -151,11 +151,37 @@ public class SettingsScreen extends MainActivity.BaseScreen {
                 java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("yyyy-MM", java.util.Locale.getDefault());
                 String month = sdf.format(new java.util.Date());
                 double[] t = db.totalsForMonth(month);
-                Ui.builder(activity()).setTitle("Reporte " + month)
-                        .setMessage("Ventas: " + Ui.money(activity(), t[1]) + "\nGanancia: " + Ui.money(activity(), t[2]) + "\nUnidades: " + Ui.qty(t[3]))
+                Activity a = activity();
+                LinearLayout col = Ui.column(a);
+                col.setPadding(Ui.dp(a, 16.0f), Ui.dp(a, 8.0f), Ui.dp(a, 16.0f), Ui.dp(a, 8.0f));
+                col.addView(Ui.tv(a, "Ventas: " + Ui.money(a, t[1]), 14.0f, Ui.TEXT, true));
+                col.addView(Ui.tv(a, "Ganancia: " + Ui.money(a, t[2]), 14.0f, Ui.TEXT, false), top(a, 4));
+                col.addView(Ui.tv(a, "Unidades: " + Ui.qty(t[3]), 14.0f, Ui.TEXT, false), top(a, 4));
+
+                java.util.Calendar cal = java.util.Calendar.getInstance();
+                int year = cal.get(java.util.Calendar.YEAR);
+                int mon = cal.get(java.util.Calendar.MONTH) + 1;
+                int lastDay = cal.getActualMaximum(java.util.Calendar.DAY_OF_MONTH);
+                List<String> labels = new java.util.ArrayList<>();
+                List<Double> vals = new java.util.ArrayList<>();
+                for (int d = 1; d <= lastDay; d++) {
+                    String ds = String.format("%04d-%02d-%02d", year, mon, d);
+                    labels.add(String.valueOf(d));
+                    vals.add(db.totalsForDate(ds)[1]);
+                }
+                BarChartView chart = new BarChartView(a);
+                chart.setData(labels, vals);
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, Ui.dp(a, 160));
+                lp.topMargin = Ui.dp(a, 8);
+                col.addView(chart, lp);
+
+                ScrollView scroll = new ScrollView(a);
+                scroll.addView(col);
+                Ui.builder(a).setTitle("Reporte " + month).setView(scroll)
                         .setPositiveButton("Cerrar", (android.content.DialogInterface.OnClickListener) null).show();
             }
         });
+
         linearLayoutCard2.addView(textViewReports, top(mainActivityActivity, 13));
         TextView textViewMargins = Ui.button(mainActivityActivity, "Margen por categoría", false, 46.0f);
         textViewMargins.setOnClickListener(new View.OnClickListener() {

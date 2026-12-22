@@ -708,57 +708,112 @@ public class DebtsScreen extends MainActivity.BaseScreen {
     }
 
     public void manageCustomers() {
-        MainActivity mainActivityActivity = activity();
-        List<Db.Customer> listCustomers = Db.get(mainActivityActivity).customers();
-        LinearLayout linearLayoutColumn = Ui.column(mainActivityActivity);
-        linearLayoutColumn.setPadding(Ui.dp(mainActivityActivity, 20.0f), Ui.dp(mainActivityActivity, 4.0f), Ui.dp(mainActivityActivity, 20.0f), Ui.dp(mainActivityActivity, 4.0f));
-        float f = 11.0f;
-        if (listCustomers.isEmpty()) {
-            linearLayoutColumn.addView(Ui.tv(mainActivityActivity, "Aún no hay clientes.", 13.0f, Ui.DIM, false));
-            linearLayoutColumn.addView(Ui.tv(mainActivityActivity, "Crea uno o escribe el nombre al registrar una deuda.", 11.0f, Ui.DIM, false), top(mainActivityActivity, 4));
-        }
-        for (final Db.Customer customer : listCustomers) {
-            LinearLayout linearLayoutRow = Ui.row(mainActivityActivity);
-            linearLayoutRow.setBackground(Ui.rippleOutline(mainActivityActivity, Ui.CARD2, Ui.HAIR, 12.0f, 587202559));
-            linearLayoutRow.setPadding(Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, f), Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, f));
-            LinearLayout linearLayoutColumn2 = Ui.column(mainActivityActivity);
-            linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, customer.name, 14.0f, Ui.TEXT, true));
-            String str = (customer.phone == null || customer.phone.length() <= 0) ? "Sin teléfono" : customer.phone;
-            if (customer.note != null && customer.note.length() > 0) {
-                str = str + "  -  " + customer.note;
+        final MainActivity a = activity();
+        final LinearLayout column = Ui.column(a);
+        column.setPadding(Ui.dp(a, 20.0f), Ui.dp(a, 4.0f), Ui.dp(a, 20.0f), Ui.dp(a, 4.0f));
+
+        final EditText search = Ui.input(a, "Buscar cliente", "");
+        search.setContentDescription("buscar_cliente");
+        LinearLayout searchRow = Ui.row(a);
+        searchRow.addView(search, new LinearLayout.LayoutParams(0, -2, 1.0f));
+        final TextView clearSearch = Ui.faIcon(a, "\uf00d", Ui.DIM, 14.0f);
+        clearSearch.setContentDescription("limpiar_filtro");
+        clearSearch.setPadding(Ui.dp(a, 10.0f), Ui.dp(a, 8.0f), Ui.dp(a, 10.0f), Ui.dp(a, 8.0f));
+        clearSearch.setBackground(Ui.ripple(a, Ui.CARD2, 10.0f, 587202559));
+        clearSearch.setClickable(true);
+        clearSearch.setVisibility(View.GONE);
+        clearSearch.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                search.setText("");
             }
-            linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, str, 10.0f, Ui.DIM, false), top(mainActivityActivity, FILTER_OVERDUE));
-            linearLayoutRow.addView(linearLayoutColumn2, new LinearLayout.LayoutParams(FILTER_OPEN, -2, 1.0f));
-            LinearLayout linearLayoutColumn3 = Ui.column(mainActivityActivity);
-            linearLayoutColumn3.setGravity(8388613);
-            if (customer.balance > 0.0d) {
-                linearLayoutColumn3.addView(Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, customer.balance), 13.0f, Ui.AMBER, true));
-                linearLayoutColumn3.addView(Ui.tv(mainActivityActivity, customer.openDebts + (customer.openDebts == FILTER_ALL ? " deuda" : " deudas"), 10.0f, Ui.DIM, false), top(mainActivityActivity, FILTER_OVERDUE));
-            } else {
-                linearLayoutColumn3.addView(Ui.tv(mainActivityActivity, "Al día", 11.0f, Ui.GREEN, true));
-            }
-            linearLayoutRow.addView(linearLayoutColumn3);
-            linearLayoutRow.setClickable(true);
-            linearLayoutRow.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.DebtsScreen.17
-                @Override // android.view.View.OnClickListener
-                public void onClick(View view) {
-                    DebtsScreen.this.customerForm(customer.id);
+        });
+        searchRow.addView(clearSearch, new LinearLayout.LayoutParams(Ui.dp(a, 40.0f), Ui.dp(a, 40.0f)));
+        column.addView(searchRow, top(a, 4));
+
+        final LinearLayout listContainer = Ui.column(a);
+        column.addView(listContainer, top(a, 8));
+
+        final Runnable[] render = new Runnable[1];
+        render[0] = new Runnable() {
+            @Override
+            public void run() {
+                listContainer.removeAllViews();
+                String q = (search.getText() == null) ? "" : search.getText().toString().trim().toLowerCase();
+                clearSearch.setVisibility(q.length() > 0 ? View.VISIBLE : View.GONE);
+                List<Db.Customer> customers = Db.get(a).customers();
+                List<Db.Customer> filtered = new ArrayList<>();
+                for (Db.Customer c : customers) {
+                    if (q.isEmpty()) { filtered.add(c); continue; }
+                    boolean match = c.name != null && c.name.toLowerCase().contains(q);
+                    if (!match && c.phone != null) match = c.phone.toLowerCase().contains(q);
+                    if (!match && c.note != null) match = c.note.toLowerCase().contains(q);
+                    if (match) filtered.add(c);
                 }
-            });
-            linearLayoutColumn.addView(linearLayoutRow, top(mainActivityActivity, 7));
-            f = 11.0f;
-        }
-        ScrollView scrollView = new ScrollView(mainActivityActivity);
-        scrollView.addView(linearLayoutColumn);
-        Ui.builder(mainActivityActivity).setTitle("Clientes").setView(scrollView).setPositiveButton("Nuevo", new DialogInterface.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.DebtsScreen.18
-            @Override // android.content.DialogInterface.OnClickListener
-            public void onClick(DialogInterface dialogInterface, int i) {
-                DebtsScreen.this.customerForm(0L);
+                float f = 11.0f;
+                if (filtered.isEmpty()) {
+                    listContainer.addView(Ui.tv(a, "Sin clientes que coincidan", 13.0f, Ui.DIM, false));
+                }
+                for (final Db.Customer customer : filtered) {
+                    LinearLayout row = Ui.row(a);
+                    row.setBackground(Ui.rippleOutline(a, Ui.CARD2, Ui.HAIR, 12.0f, 587202559));
+                    row.setPadding(Ui.dp(a, 12.0f), Ui.dp(a, f), Ui.dp(a, 12.0f), Ui.dp(a, f));
+                    LinearLayout col2 = Ui.column(a);
+                    col2.addView(Ui.tv(a, customer.name, 14.0f, Ui.TEXT, true));
+                    String str = (customer.phone == null || customer.phone.length() <= 0) ? "Sin teléfono" : customer.phone;
+                    if (customer.note != null && customer.note.length() > 0) str = str + "  -  " + customer.note;
+                    col2.addView(Ui.tv(a, str, 10.0f, Ui.DIM, false), top(a, 2));
+                    row.addView(col2, new LinearLayout.LayoutParams(0, -2, 1.0f));
+                    LinearLayout col3 = Ui.column(a);
+                    col3.setGravity(8388613);
+                    if (customer.balance > 0.0d) {
+                        col3.addView(Ui.tv(a, Ui.money(a, customer.balance), 13.0f, Ui.AMBER, true));
+                        col3.addView(Ui.tv(a, customer.openDebts + (customer.openDebts == 1 ? " deuda" : " deudas"), 10.0f, Ui.DIM, false), top(a, 2));
+                    } else {
+                        col3.addView(Ui.tv(a, "Al día", 11.0f, Ui.GREEN, true));
+                    }
+                    row.addView(col3);
+                    row.setClickable(true);
+                    row.setOnClickListener(new View.OnClickListener() {
+                        @Override
+                        public void onClick(View view) {
+                            DebtsScreen.this.customerForm(customer.id);
+                        }
+                    });
+                    listContainer.addView(row, top(a, 7));
+                    f = 11.0f;
+                }
             }
-        }).setNegativeButton("Cerrar", (DialogInterface.OnClickListener) null).show();
+        };
+
+        search.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override
+            public void afterTextChanged(Editable s) {
+                render[0].run();
+            }
+        });
+
+        render[0].run();
+
+        ScrollView scrollView = new ScrollView(a);
+        scrollView.addView(column);
+        Modal m = Ui.builder(a).setTitle("Clientes").setView(scrollView)
+            .setPositiveButton("Nuevo", new DialogInterface.OnClickListener() {
+                @Override
+                public void onClick(DialogInterface dialogInterface, int i) {
+                    DebtsScreen.this.customerForm(0L);
+                }
+            }).setNegativeButton("Cerrar", (DialogInterface.OnClickListener) null).create();
+        if (m.getWindow() != null) {
+            m.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+        }
+        m.show();
+        Ui.decorateDialog(m);
+        search.requestFocus();
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
     public void customerForm(long j) {
         MainActivity mainActivityActivity = activity();
         Db db = Db.get(mainActivityActivity);

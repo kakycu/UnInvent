@@ -10,6 +10,7 @@ import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.style.StyleSpan;
 import android.view.Gravity;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.animation.DecelerateInterpolator;
@@ -35,7 +36,7 @@ final class AboutDialog {
         int dim = dark ? 0xFF9A9A9A : 0xFF6B7280;
         int descColor = dark ? 0xFFC8C8C8 : 0xFF3F4650;
         int divider = dark ? 0x12FFFFFF : 0x14000000;
-        int devBoxBg = dark ? 0xFF2A2A2A : 0xFFF3F4F6;
+        int devBoxBg = dark ? 0xFF24272B : 0xFFF3F4F6;
         int devBoxBorder = dark ? 0x0FFFFFFF : 0x14000000;
         int secondaryBtnBg = dark ? 0xFF2D2D2D : 0xFFE9EDF2;
         int secondaryBtnBorder = dark ? 0x14FFFFFF : 0x1A000000;
@@ -85,7 +86,25 @@ final class AboutDialog {
         btnX.setTextColor(captionColor);
         btnX.setGravity(Gravity.CENTER);
         btnX.setClickable(true);
-        btnX.setBackgroundColor(Color.TRANSPARENT);
+        final GradientDrawable xBg = new GradientDrawable();
+        xBg.setColor(Color.TRANSPARENT);
+        xBg.setCornerRadius(Ui.dp(activity, 6));
+        btnX.setBackground(xBg);
+        btnX.setOnTouchListener(new View.OnTouchListener() {
+            @Override
+            public boolean onTouch(View v, MotionEvent event) {
+                int a = event.getAction();
+                if (a == MotionEvent.ACTION_DOWN || a == MotionEvent.ACTION_MOVE) {
+                    xBg.setColor(0xFFDC2626);
+                    btnX.setTextColor(0xFFFFFFFF);
+                } else {
+                    xBg.setColor(Color.TRANSPARENT);
+                    btnX.setTextColor(captionColor);
+                }
+                btnX.invalidate();
+                return false;
+            }
+        });
         caption.addView(btnX, new LinearLayout.LayoutParams(
                 Ui.dp(activity, 46), ViewGroup.LayoutParams.MATCH_PARENT));
 
@@ -192,7 +211,8 @@ final class AboutDialog {
         devBox.setOrientation(LinearLayout.VERTICAL);
         devBox.setPadding(Ui.dp(activity, 14), Ui.dp(activity, 12),
                 Ui.dp(activity, 14), Ui.dp(activity, 12));
-        devBox.setBackground(createBox(activity, devBoxBg, devBoxBorder, 6));
+        final GradientDrawable devBoxDrawable = createBox(activity, devBoxBg, devBoxBorder, 9);
+        devBox.setBackground(devBoxDrawable);
         TextView devLine = new TextView(activity);
         SpannableString devText = new SpannableString(
                 "Desarrollada por Kaky-Franklyn Ramos Lamadrid");
@@ -245,6 +265,21 @@ final class AboutDialog {
         devBox.setFocusable(true);
         content.addView(devBox, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        final android.animation.ValueAnimator glow = android.animation.ValueAnimator.ofArgb(0x593B82F6, 0xF23B82F6);
+        glow.setDuration(1200);
+        glow.setRepeatMode(android.animation.ValueAnimator.REVERSE);
+        glow.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+        glow.setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator());
+        glow.addUpdateListener(new android.animation.ValueAnimator.AnimatorUpdateListener() {
+            @Override
+            public void onAnimationUpdate(android.animation.ValueAnimator animation) {
+                int color = (Integer) animation.getAnimatedValue();
+                devBoxDrawable.setStroke(Ui.dp(activity, 1), color);
+                devBox.invalidate();
+            }
+        });
+        glow.start();
 
         // ==================== FOOTER ====================
         LinearLayout footer = new LinearLayout(activity);
@@ -314,6 +349,7 @@ final class AboutDialog {
             public void onDismiss(android.content.DialogInterface d) {
                 flecha.cancel();
                 latido.cancel();
+                glow.cancel();
             }
         });
 
@@ -325,7 +361,7 @@ final class AboutDialog {
         }
         dialog.show();
         if (dialog.getWindow() != null) {
-            int ancho = Math.min(Ui.dp(activity, 560),
+            int ancho = Math.min(Ui.dp(activity, 360),
                     activity.getResources().getDisplayMetrics().widthPixels - Ui.dp(activity, 32));
             dialog.getWindow().setLayout(ancho, ViewGroup.LayoutParams.WRAP_CONTENT);
         }

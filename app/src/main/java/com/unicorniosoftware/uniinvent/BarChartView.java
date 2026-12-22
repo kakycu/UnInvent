@@ -9,10 +9,12 @@ import android.util.AttributeSet;
 import android.view.View;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class BarChartView extends View {
     private final Paint barPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint amountPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint axisPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final List<Double> values = new ArrayList<>();
     private final List<String> labels = new ArrayList<>();
@@ -23,8 +25,10 @@ public class BarChartView extends View {
     private void init() {
         barPaint.setColor(0xFF4C8DFF);
         textPaint.setColor(0xFFD2D2D2);
-        textPaint.setTextSize(24f);
         textPaint.setTextAlign(Paint.Align.CENTER);
+        amountPaint.setColor(0xFFFFFFFF);
+        amountPaint.setTextAlign(Paint.Align.CENTER);
+        amountPaint.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         axisPaint.setColor(0xFF444444);
         axisPaint.setStrokeWidth(2f);
     }
@@ -42,23 +46,53 @@ public class BarChartView extends View {
         if (values.isEmpty()) return;
         int w = getWidth();
         int h = getHeight();
-        float pad = 24f;
-        float bottom = h - 40f;
+        float density = getResources().getDisplayMetrics().density;
+        int n = values.size();
+        float pad = 12f * density;
+        boolean compact = n > 14;
+        float labelSize = compact ? 8f * density : 12f * density;
+        float amountSize = compact ? 7f * density : 10f * density;
+        textPaint.setTextSize(labelSize);
+        amountPaint.setTextSize(amountSize);
+
+        float bottom = h - (labelSize + 6f * density);
         double max = 0;
         for (double v : values) if (v > max) max = v;
         if (max == 0) max = 1;
-        int n = values.size();
+
         float slot = (w - 2 * pad) / n;
-        float barW = slot * 0.6f;
+        float barW = slot * 0.62f;
         for (int i = 0; i < n; i++) {
             double v = values.get(i);
-            float bh = (float) (v / max * (bottom - pad));
+            float bh = (float) (v / max * (bottom - pad - amountSize - 4f * density));
+            if (bh < 2f * density) bh = 2f * density;
             float left = pad + i * slot + (slot - barW) / 2f;
             float top = bottom - bh;
             RectF r = new RectF(left, top, left + barW, bottom);
-            canvas.drawRoundRect(r, 8f, 8f, barPaint);
+            canvas.drawRoundRect(r, 6f, 6f, barPaint);
+
+            String amt = String.format(Locale.US, "%.0f", v);
+            if (compact) {
+                // monto vertical centrado en la barra
+                canvas.save();
+                canvas.rotate(-90f, left + barW / 2f, top + bh / 2f);
+                canvas.drawText(amt, left + barW / 2f, top + bh / 2f + amountSize / 3f, amountPaint);
+                canvas.restore();
+            } else {
+                float textY = Math.max(amountSize, top - 3f * density);
+                canvas.drawText(amt, left + barW / 2f, textY, amountPaint);
+            }
+
             if (i < labels.size()) {
-                canvas.drawText(labels.get(i), left + barW / 2f, bottom + 28f, textPaint);
+                String lbl = labels.get(i);
+                if (compact) {
+                    canvas.save();
+                    canvas.rotate(-90f, left + barW / 2f, bottom + labelSize);
+                    canvas.drawText(lbl, left + barW / 2f, bottom + labelSize + labelSize / 3f, textPaint);
+                    canvas.restore();
+                } else {
+                    canvas.drawText(lbl, left + barW / 2f, bottom + labelSize + 2f * density, textPaint);
+                }
             }
         }
         canvas.drawLine(pad, bottom, w - pad, bottom, axisPaint);

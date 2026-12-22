@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Locale;
 
 public class DashboardScreen extends MainActivity.BaseScreen {
+    private int chartMode = 0; // 0 semana, 1 mes
     public DashboardScreen(Activity activity) {
         super(activity);
     }
@@ -195,23 +196,61 @@ public class DashboardScreen extends MainActivity.BaseScreen {
             }
         }
         column.addView(card, topMargin(mainActivityActivity, 10));
-        // Reporte rapido ultimos 7 dias
-        column.addView(Ui.section(mainActivityActivity, "Ventas ultimos 7 dias"), topMargin(mainActivityActivity, 24));
+        // Reporte grafico de ventas
+        String monthName = new java.text.SimpleDateFormat("MMMM", new java.util.Locale("es", "ES")).format(new java.util.Date());
+        monthName = monthName.substring(0, 1).toUpperCase(new java.util.Locale("es", "ES")) + monthName.substring(1);
+        LinearLayout chartHeader = Ui.row(mainActivityActivity);
+        TextView chartTitle = Ui.section(mainActivityActivity, this.chartMode == 0 ? "Ventas Últimos 7 Días" : "Ventas del Mes " + monthName);
+        chartHeader.addView(chartTitle, new LinearLayout.LayoutParams(0, -2, 1.0f));
+        TextView btnWeek = Ui.button(mainActivityActivity, "Última Semana", this.chartMode == 0, 36.0f);
+        btnWeek.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                DashboardScreen.this.chartMode = 0;
+                DashboardScreen.this.activity().refreshAll();
+            }
+        });
+        chartHeader.addView(btnWeek, new LinearLayout.LayoutParams(Ui.dp(mainActivityActivity, 110), -2));
+        TextView btnMonth = Ui.button(mainActivityActivity, "Mes", this.chartMode == 1, 36.0f);
+        btnMonth.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                DashboardScreen.this.chartMode = 1;
+                DashboardScreen.this.activity().refreshAll();
+            }
+        });
+        chartHeader.addView(btnMonth, new LinearLayout.LayoutParams(Ui.dp(mainActivityActivity, 70), -2));
+        column.addView(chartHeader, topMargin(mainActivityActivity, 24));
+
         List<String> chartLabels = new java.util.ArrayList<>();
         List<Double> chartVals = new java.util.ArrayList<>();
-        java.util.Calendar c = java.util.Calendar.getInstance();
-        for (int i = 6; i >= 0; i--) {
-            java.util.Calendar day = (java.util.Calendar) c.clone();
-            day.add(java.util.Calendar.DAY_OF_MONTH, -i);
-            String ds = String.format("%04d-%02d-%02d", day.get(java.util.Calendar.YEAR), day.get(java.util.Calendar.MONTH) + 1, day.get(java.util.Calendar.DAY_OF_MONTH));
-            chartLabels.add(String.valueOf(day.get(java.util.Calendar.DAY_OF_MONTH)));
-            chartVals.add(db.totalsForDate(ds)[1]);
+        if (this.chartMode == 0) {
+            java.util.Calendar c = java.util.Calendar.getInstance();
+            for (int i = 6; i >= 0; i--) {
+                java.util.Calendar day = (java.util.Calendar) c.clone();
+                day.add(java.util.Calendar.DAY_OF_MONTH, -i);
+                String ds = String.format("%04d-%02d-%02d", day.get(java.util.Calendar.YEAR), day.get(java.util.Calendar.MONTH) + 1, day.get(java.util.Calendar.DAY_OF_MONTH));
+                chartLabels.add(String.valueOf(day.get(java.util.Calendar.DAY_OF_MONTH)));
+                chartVals.add(db.totalsForDate(ds)[1]);
+            }
+        } else {
+            java.util.Calendar c = java.util.Calendar.getInstance();
+            int year = c.get(java.util.Calendar.YEAR);
+            int month = c.get(java.util.Calendar.MONTH) + 1;
+            int lastDay = c.getActualMaximum(java.util.Calendar.DAY_OF_MONTH);
+            for (int dayNum = 1; dayNum <= lastDay; dayNum++) {
+                String ds = String.format("%04d-%02d-%02d", year, month, dayNum);
+                chartLabels.add(String.valueOf(dayNum));
+                chartVals.add(db.totalsForDate(ds)[1]);
+            }
         }
         BarChartView chart = new BarChartView(mainActivityActivity);
         chart.setData(chartLabels, chartVals);
-        LinearLayout.LayoutParams chartLp = new LinearLayout.LayoutParams(-1, Ui.dp(mainActivityActivity, 160));
+        int chartHeight = (this.chartMode == 1) ? 260 : 180;
+        LinearLayout.LayoutParams chartLp = new LinearLayout.LayoutParams(-1, Ui.dp(mainActivityActivity, chartHeight));
         chartLp.topMargin = Ui.dp(mainActivityActivity, 8);
         column.addView(chart, chartLp);
+
         scrollView.addView(column);
         addView(scrollView, new LinearLayout.LayoutParams(-1, -1));
     }
