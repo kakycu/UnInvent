@@ -1606,6 +1606,7 @@ __TICKETS__
     }
 
     private String buildReceiptHtml(android.content.Context ctx, Db.SaleGroup saleGroup, String business, int layout) {
+        if (ReceiptPaper.isThermal(ctx)) { return ReceiptPaper.buildThermalHtml(ctx, saleGroup, business, layout); }
         String ticket = buildReceiptTicket(ctx, saleGroup, business, "");
         if (layout == 1) {
             String tickets = buildReceiptTicket(ctx, saleGroup, business, "Copia cliente")
@@ -1971,7 +1972,7 @@ __TICKETS__
                             try {
                                 final android.print.PrintDocumentAdapter adapter = view.createPrintDocumentAdapter("Recibo");
                                 android.print.PrintAttributes attrs = new android.print.PrintAttributes.Builder()
-                                        .setMediaSize(android.print.PrintAttributes.MediaSize.ISO_A4)
+                                        .setMediaSize(ReceiptPaper.mediaSize(a, saleGroup))
                                         .setResolution(new android.print.PrintAttributes.Resolution("pdf", "pdf", 300, 300))
                                         .setMinMargins(android.print.PrintAttributes.Margins.NO_MARGINS)
                                         .build();
