@@ -29,6 +29,16 @@ Desarrollada por **Kaky-Franklyn Ramos Lamadrid**. Copyright © 2026 UnicornioSo
 - Tus datos se guardan únicamente en tu teléfono; tú decides cuándo exportarlos.
 - Botones, pestañas, filtros y ventanas modales con iconos de Font Awesome.
 
+## Novedades de la versión 1.0.6
+
+- Ventas: el selector de día o mes ahora usa dos botones de opción («Día» y «Mes») con marca de verificación en el modo activo.
+- Inventario: el botón «Filtros» y los botones de anular usan iconos de Font Awesome acordes con su acción.
+- Inicio: cambiar entre «Última Semana» y «Mes» en el gráfico conserva la posición de desplazamiento.
+- Ajustes: se eliminó el botón «Cerrar aplicación» de la tarjeta «Acerca de».
+- Modal «Descarga completa» rediseñado en una sola columna, con textos sin solapes y el detalle de la nueva versión y compilación que se va a instalar.
+- Modal «Acerca de»: usa el icono oficial de la aplicación en la cabecera y destaca la tarjeta del autor con un brillo animado y una flecha «>» más visible.
+- Botones de actualización con iconos del mismo tamaño y formato.
+
 ## Novedades de la versión 1.0.4
 
 - El modal «¡Todo actualizado!» muestra la versión instalada también en «Versión en repositorio», sin valores fijos.
@@ -68,7 +78,7 @@ Desarrollada por **Kaky-Franklyn Ramos Lamadrid**. Copyright © 2026 UnicornioSo
 ## Detalles técnicos
 
 - Paquete: `com.unicorniosoftware.uniinvent`
-- Versión: 1.0.4 (versionCode 104)
+- Versión: 1.0.6 (versionCode 106)
 - Android mínimo: 5.0 (API 21)
 - Java; usa AndroidX Core 1.13.1 y ZXing Android Embedded 4.3.0 (escáner de códigos de barras) mediante Gradle.
 - Base de datos SQLite local: `uniinvent.db` (esquema versión 8)
@@ -110,7 +120,7 @@ Cada `git push` a `main` ejecuta el workflow **Android Build (UnInvent)** en Git
 5. Publica la release **UnInvent vX.Y.Z (build N)** en GitHub con el tag `build-<número de ejecución>` y el APK adjunto.
 
 También se ejecuta en cada Pull Request (solo compila y sube el artefacto) y se puede lanzar a mano con **Run workflow**.
-Para una versión estable con tag propio, sube un tag `vX.Y.Z` (por ejemplo `v1.0.4`): el workflow publica una release con ese tag y el APK adjunto.
+Para una versión estable con tag propio, sube un tag `vX.Y.Z` (por ejemplo `v1.0.6`): el workflow publica una release con ese tag y el APK adjunto.
 
 El APK local se genera con `./gradlew assembleDebug` o `./gradlew assembleRelease`; el de GitHub queda en la ejecución del workflow y en las Releases.
 
@@ -129,8 +139,8 @@ export ANDROID_HOME="C:/Users/kakyc/AppData/Local/Android/Sdk"
 ./gradlew assembleRelease -PbuildNumber=60
 ```
 
-- Debug: `app/build/outputs/apk/debug/UnInvent-1.0.4.apk` (firmado con `debug.keystore`).
-- Release: `app/build/outputs/apk/release/UnInvent-1.0.4.apk` (firmado con `release.keystore`).
+- Debug: `app/build/outputs/apk/debug/UnInvent-1.0.6.apk` (firmado con `debug.keystore`).
+- Release: `app/build/outputs/apk/release/UnInvent-1.0.6.apk` (firmado con `release.keystore`).
 
 Si las dependencias ya están en la caché de Gradle, agrega `--offline` para compilar sin conexión. Debug y release usan firmas distintas: para cambiar de una a otra en el mismo teléfono hay que desinstalar primero.
 

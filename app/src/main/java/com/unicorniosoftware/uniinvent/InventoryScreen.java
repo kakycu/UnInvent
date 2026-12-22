@@ -131,6 +131,7 @@ public class InventoryScreen extends MainActivity.BaseScreen {
         });
         addView(searchRow, marginTop(mainActivityActivity, 14));
         TextView filterToggle = Ui.button(mainActivityActivity, "Filtros", false, 36.0f);
+        Ui.iconText(filterToggle, "\uf0b0", "Filtros");
         filterToggle.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {

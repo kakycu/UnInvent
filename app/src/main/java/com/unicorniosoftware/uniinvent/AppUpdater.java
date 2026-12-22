@@ -532,9 +532,9 @@ public final class AppUpdater {
         footerBorder.setBackground(fb);
 
         TextView btnRecheck = new TextView(activity);
-        btnRecheck.setText("\u21bb  Comprobar");
-        btnRecheck.setTextSize(17f);
+        btnRecheck.setTextSize(15.5f);
         btnRecheck.setTypeface(null, android.graphics.Typeface.BOLD);
+        Ui.iconText(btnRecheck, "\uf021", "Comprobar");
         btnRecheck.setTextColor(0xFF04121A);
         btnRecheck.setGravity(Gravity.CENTER);
         btnRecheck.setPadding(Ui.dp(activity, 14), Ui.dp(activity, 8), Ui.dp(activity, 14), Ui.dp(activity, 8));
@@ -548,9 +548,9 @@ public final class AppUpdater {
         footer.addView(btnRecheck, lpBtn);
 
         TextView btnCloseFooter = new TextView(activity);
-        btnCloseFooter.setText("\u2715  Cerrar");
-        btnCloseFooter.setTextSize(17f);
+        btnCloseFooter.setTextSize(15.5f);
         btnCloseFooter.setTypeface(null, android.graphics.Typeface.BOLD);
+        Ui.iconText(btnCloseFooter, "\uf00d", "Cerrar");
         btnCloseFooter.setTextColor(0xFFF1F1F1);
         btnCloseFooter.setGravity(Gravity.CENTER);
         btnCloseFooter.setPadding(Ui.dp(activity, 14), Ui.dp(activity, 8), Ui.dp(activity, 14), Ui.dp(activity, 8));
@@ -817,7 +817,7 @@ public final class AppUpdater {
             @Override
             public void onClick(View v) {
                 try { dialog.dismiss(); } catch (Exception ignored) {}
-                startDownload(activity, apkUrl, tag, remoteBuild, prefs);
+                startDownload(activity, apkUrl, tag, remoteBuild, prefs, remoteVersion);
             }
         });
     }
@@ -825,7 +825,7 @@ public final class AppUpdater {
     // ==================== MODAL 4: DESCARGANDO ====================
 
     private static void startDownload(final Activity activity, final String apkUrl, final String tag,
-            final int remoteBuild, final SharedPreferences prefs) {
+            final int remoteBuild, final SharedPreferences prefs, final String remoteVersion) {
         DownloadManager dm = (DownloadManager) activity.getSystemService(Context.DOWNLOAD_SERVICE);
         if (dm == null) {
             Ui.toast(activity, "DownloadManager no disponible");
@@ -970,7 +970,7 @@ public final class AppUpdater {
                         cursor.close();
                         try { dialog.dismiss(); } catch (Exception ignored) {}
                         Uri fileUri = dm.getUriForDownloadedFile(downloadId);
-                        promptInstall(activity, fileUri, tag, remoteBuild, prefs);
+                        promptInstall(activity, fileUri, tag, remoteBuild, prefs, remoteVersion);
                         return;
                     }
                     if (status == DownloadManager.STATUS_FAILED) {
@@ -990,7 +990,7 @@ public final class AppUpdater {
     // ==================== PROMPT INSTALAR ====================
 
     private static void promptInstall(final Activity activity, final Uri fileUri, final String tag,
-            final int remoteBuild, final SharedPreferences prefs) {
+            final int remoteBuild, final SharedPreferences prefs, final String remoteVersion) {
         if (fileUri == null) {
             Ui.toast(activity, "No se pudo obtener el archivo descargado.");
             return;
@@ -1003,21 +1003,31 @@ public final class AppUpdater {
         final int winTitle    = dark ? 0xFF161616 : 0xFFF3F3F3;
         final int winFooter   = dark ? 0xFF1B1B1B : 0xFFF9F9F9;
         final int winBorder   = dark ? 0x17FFFFFF : 0x14000000;
-        final int winText     = dark ? 0xFFFFFFFF : 0xFF000000;
         final int winTextDim  = dark ? 0xFFD2D2D2 : 0xFF4A4A4A;
         final int winTextMute = dark ? 0xFF8A8A8A : 0xFF8A8A8A;
         final int winAccent   = dark ? 0xFF4CC2FF : 0xFF0078D4;
         final int winSuccess  = dark ? 0xFF4ADE80 : 0xFF107C10;
-        final int winClose    = 0xFFC42B1C;
-        final int winCloseAct = 0xFFA52216;
         final int winBtnBg    = dark ? 0xFF2D2D2D : 0xFFFFFFFF;
-        final int winBtnHov   = dark ? 0xFF3A3A3A : 0xFFF0F0F0;
-        final int winBtnAct   = dark ? 0xFF262626 : 0xFFE5E5E5;
         final int winBtnBorder= dark ? 0xFF2D3D52 : 0xFFD0D0D0;
         final int winBtnText  = dark ? 0xFFF2F2F2 : 0xFF000000;
 
-        // ---------- Card ----------
-        FrameLayout card = new FrameLayout(activity);
+        String downloadedVersion = remoteVersion == null ? "" : remoteVersion.trim();
+        if (downloadedVersion.startsWith("v") || downloadedVersion.startsWith("V")) {
+            downloadedVersion = downloadedVersion.substring(1).trim();
+        }
+        if (downloadedVersion.isEmpty()) {
+            String parsed = parseVersionName(null, tag);
+            downloadedVersion = parsed == null ? "" : parsed.trim();
+        }
+        String appName = "";
+        try { appName = activity.getApplicationInfo().loadLabel(activity.getPackageManager()).toString(); }
+        catch (Exception ignored) {}
+        if (appName == null || appName.trim().isEmpty()) appName = "UnInvent";
+        final int installed = installedBuild(activity);
+
+        // ---------- Card (title bar + body + footer en columna, sin solapes) ----------
+        LinearLayout card = new LinearLayout(activity);
+        card.setOrientation(LinearLayout.VERTICAL);
         GradientDrawable cardBg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
                 new int[]{winBg, winBg});
         cardBg.setCornerRadius(Ui.dp(activity, 10));
@@ -1037,15 +1047,10 @@ public final class AppUpdater {
         titleBar.setGravity(Gravity.CENTER_VERTICAL);
         titleBar.setPadding(Ui.dp(activity, 14), 0, 0, 0);
         GradientDrawable titleBarBg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{0xFF1C1C1C, winTitle});
-        float[] topCorners = new float[]{Ui.dp(activity, 10), Ui.dp(activity, 10),
-                Ui.dp(activity, 10), Ui.dp(activity, 10), 0, 0, 0, 0};
-        titleBarBg.setCornerRadii(topCorners);
+                new int[]{dark ? 0xFF1C1C1C : 0xFFEDEDED, winTitle});
         titleBar.setBackground(titleBarBg);
-        titleBar.setMinimumHeight(Ui.dp(activity, 40));
-        FrameLayout.LayoutParams lpTitleBar = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(activity, 40));
-        card.addView(titleBar, lpTitleBar);
+        card.addView(titleBar, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(activity, 40)));
 
         // icono check (titlebar)
         TextView titleIcon = new TextView(activity);
@@ -1092,23 +1097,21 @@ public final class AppUpdater {
         LinearLayout body = new LinearLayout(activity);
         body.setOrientation(LinearLayout.VERTICAL);
         body.setGravity(Gravity.CENTER_HORIZONTAL);
-        body.setPadding(Ui.dp(activity, 28), Ui.dp(activity, 30), Ui.dp(activity, 28), Ui.dp(activity, 26));
-        FrameLayout.LayoutParams lpBody = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lpBody.topMargin = Ui.dp(activity, 40);
-        card.addView(body, lpBody);
+        body.setPadding(Ui.dp(activity, 24), Ui.dp(activity, 24), Ui.dp(activity, 24), Ui.dp(activity, 20));
+        card.addView(body, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         // Hero (anillo + badge + check)
         HeroCheckView hero = new HeroCheckView(activity, winSuccess);
         LinearLayout.LayoutParams lpHero = new LinearLayout.LayoutParams(
-                Ui.dp(activity, 92), Ui.dp(activity, 92));
-        lpHero.bottomMargin = Ui.dp(activity, 18);
+                Ui.dp(activity, 88), Ui.dp(activity, 88));
+        lpHero.bottomMargin = Ui.dp(activity, 14);
         lpHero.gravity = Gravity.CENTER_HORIZONTAL;
         body.addView(hero, lpHero);
 
         // Titulo hero
         TextView heroTitle = new TextView(activity);
-        heroTitle.setText("DESCARGA COMPLETA!");
+        heroTitle.setText("¡DESCARGA COMPLETA!");
         heroTitle.setTextSize(18);
         heroTitle.setTypeface(null, android.graphics.Typeface.BOLD);
         heroTitle.setTextColor(dark ? 0xFFF4F4F4 : 0xFF000000);
@@ -1118,87 +1121,105 @@ public final class AppUpdater {
         heroTitle.setTranslationY(Ui.dp(activity, 8));
         LinearLayout.LayoutParams lpHeroTitle = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lpHeroTitle.bottomMargin = Ui.dp(activity, 8);
+        lpHeroTitle.bottomMargin = Ui.dp(activity, 6);
         body.addView(heroTitle, lpHeroTitle);
 
+        // Subtitulo
+        TextView heroSub = new TextView(activity);
+        heroSub.setText("La actualización se descargó correctamente.");
+        heroSub.setTextSize(13.5f);
+        heroSub.setTextColor(winTextDim);
+        heroSub.setGravity(Gravity.CENTER);
+        heroSub.setLineSpacing(0, 1.35f);
+        LinearLayout.LayoutParams lpSub = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpSub.bottomMargin = Ui.dp(activity, 16);
+        body.addView(heroSub, lpSub);
+
+        // Tarjeta con la version y compilacion que se va a instalar
+        LinearLayout versionCard = new LinearLayout(activity);
+        versionCard.setOrientation(LinearLayout.VERTICAL);
+        versionCard.setGravity(Gravity.CENTER_HORIZONTAL);
+        GradientDrawable vBg = new GradientDrawable();
+        vBg.setColor(dark ? 0xFF141E2B : 0xFFF2F7FF);
+        vBg.setCornerRadius(Ui.dp(activity, 8));
+        vBg.setStroke(Math.max(1, Ui.dp(activity, 1)), dark ? 0xFF2B4A6B : 0xFFBBD9F7);
+        versionCard.setBackground(vBg);
+        versionCard.setPadding(Ui.dp(activity, 14), Ui.dp(activity, 12), Ui.dp(activity, 14), Ui.dp(activity, 12));
+        LinearLayout.LayoutParams lpVC = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpVC.bottomMargin = Ui.dp(activity, 14);
+        body.addView(versionCard, lpVC);
+
+        TextView versionLabel = new TextView(activity);
+        versionLabel.setText("NUEVA VERSIÓN LISTA PARA INSTALAR");
+        versionLabel.setTextSize(10f);
+        versionLabel.setTypeface(null, android.graphics.Typeface.BOLD);
+        versionLabel.setTextColor(winAccent);
+        versionLabel.setLetterSpacing(0.06f);
+        versionLabel.setGravity(Gravity.CENTER);
+        versionCard.addView(versionLabel);
+
+        TextView versionName = new TextView(activity);
+        String versionLine = downloadedVersion.isEmpty()
+                ? ("Compilación " + remoteBuild)
+                : ("Versión " + downloadedVersion + " · Compilación " + remoteBuild);
+        versionName.setText(versionLine);
+        versionName.setTextSize(16f);
+        versionName.setTypeface(null, android.graphics.Typeface.BOLD);
+        versionName.setTextColor(dark ? 0xFFF4F8FF : 0xFF0B1A2A);
+        versionName.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams lpVN = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpVN.topMargin = Ui.dp(activity, 4);
+        versionCard.addView(versionName, lpVN);
+
+        TextView versionInstalled = new TextView(activity);
+        versionInstalled.setText("Instalada actualmente: Versión " + License.version(activity)
+                + " · Compilación " + installed);
+        versionInstalled.setTextSize(11.5f);
+        versionInstalled.setTextColor(winTextMute);
+        versionInstalled.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams lpVI = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpVI.topMargin = Ui.dp(activity, 3);
+        versionCard.addView(versionInstalled, lpVI);
+
         // Pregunta
-        String appName = "";
-        try { appName = activity.getApplicationInfo().loadLabel(activity.getPackageManager()).toString(); }
-        catch (Exception ignored) {}
-        if (appName == null || appName.trim().isEmpty()) appName = "UnInvent";
-        String versionLabel = (tag == null || tag.trim().isEmpty()) ? License.version(activity) : tag.trim();
         TextView question = new TextView(activity);
-        android.text.SpannableStringBuilder qsb = new android.text.SpannableStringBuilder();
-        qsb.append("¿Deseas instalar la ");
-        int s1 = qsb.length();
-        qsb.append("nueva versión descargada");
-        qsb.setSpan(new android.text.style.ForegroundColorSpan(winAccent), s1, qsb.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        qsb.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), s1, qsb.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        qsb.append(" de ");
-        int s2 = qsb.length();
-        qsb.append(appName);
-        qsb.setSpan(new android.text.style.ForegroundColorSpan(winAccent), s2, qsb.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        qsb.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), s2, qsb.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        qsb.append(" ");
-        int s3 = qsb.length();
-        qsb.append("Version: " + versionLabel);
-        qsb.setSpan(new android.text.style.ForegroundColorSpan(winAccent), s3, qsb.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        qsb.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), s3, qsb.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        qsb.append(" ");
-        int s4 = qsb.length();
-        qsb.append("Compilación " + remoteBuild);
-        qsb.setSpan(new android.text.style.ForegroundColorSpan(winTextMute), s4, qsb.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        qsb.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), s4, qsb.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        qsb.append("?");
-        question.setText(qsb);
+        question.setText("¿Deseas instalar la nueva versión de " + appName + " ahora?");
         question.setTextSize(14);
         question.setTextColor(winTextDim);
         question.setGravity(Gravity.CENTER);
-        question.setLineSpacing(0, 1.55f);
+        question.setLineSpacing(0, 1.4f);
         question.setAlpha(0f);
         question.setTranslationY(Ui.dp(activity, 8));
         LinearLayout.LayoutParams lpQuestion = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lpQuestion.bottomMargin = Ui.dp(activity, 24);
         body.addView(question, lpQuestion);
+
+        // Divisor entre cuerpo y pie
+        View footerDivider = new View(activity);
+        GradientDrawable divBg = new GradientDrawable();
+        divBg.setColor(winBorder);
+        footerDivider.setBackground(divBg);
+        card.addView(footerDivider, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, Ui.dp(activity, 1))));
 
         // ---------- Footer ----------
         LinearLayout footer = new LinearLayout(activity);
         footer.setOrientation(LinearLayout.HORIZONTAL);
         footer.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
-        footer.setPadding(Ui.dp(activity, 24), Ui.dp(activity, 14), Ui.dp(activity, 24), Ui.dp(activity, 14));
+        footer.setPadding(Ui.dp(activity, 20), Ui.dp(activity, 12), Ui.dp(activity, 20), Ui.dp(activity, 14));
         GradientDrawable footerBg = new GradientDrawable();
         footerBg.setColor(winFooter);
-        float[] bottomCorners = new float[]{0, 0, 0, 0, Ui.dp(activity, 10), Ui.dp(activity, 10),
-                Ui.dp(activity, 10), Ui.dp(activity, 10)};
-        footerBg.setCornerRadii(bottomCorners);
         footer.setBackground(footerBg);
-        // top border
-        // use a wrapper with top border via stroke on a separate view? Add divider
-        View footerDivider = new View(activity);
-        GradientDrawable divBg = new GradientDrawable();
-        divBg.setColor(winBorder);
-        footerDivider.setBackground(divBg);
-        FrameLayout.LayoutParams lpDivider = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, Ui.dp(activity, 1)));
-        lpDivider.gravity = Gravity.TOP;
-        // We'll add divider to card above footer
         footer.setAlpha(0f);
         footer.setTranslationY(Ui.dp(activity, 8));
-        FrameLayout.LayoutParams lpFooter = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lpFooter.gravity = Gravity.BOTTOM;
-        card.addView(footer, lpFooter);
+        card.addView(footer, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        // divider view added to card between body and footer
-        FrameLayout.LayoutParams lpDiv = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, Ui.dp(activity, 1)));
-        lpDiv.gravity = Gravity.BOTTOM;
-        lpDiv.bottomMargin = Ui.dp(activity, 52); // approximate footer height
-        card.addView(footerDivider, lpDiv);
-
-        // ---------- Botones ----------
-        // Más Tarde
+        // Boton Mas Tarde
         LinearLayout btnLater = new LinearLayout(activity);
         btnLater.setOrientation(LinearLayout.HORIZONTAL);
         btnLater.setGravity(Gravity.CENTER);
@@ -1210,17 +1231,17 @@ public final class AppUpdater {
         laterBg.setCornerRadius(Ui.dp(activity, 6));
         laterBg.setStroke(Math.max(1, Ui.dp(activity, 1)), winBtnBorder);
         btnLater.setBackground(laterBg);
-        btnLater.setMinimumWidth(Ui.dp(activity, 132));
+        btnLater.setMinimumWidth(Ui.dp(activity, 124));
         btnLater.setMinimumHeight(Ui.dp(activity, 40));
-        btnLater.setPadding(Ui.dp(activity, 18), Ui.dp(activity, 0), Ui.dp(activity, 18), Ui.dp(activity, 0));
+        btnLater.setPadding(Ui.dp(activity, 16), 0, Ui.dp(activity, 16), 0);
         TextView laterIcon = new TextView(activity);
         laterIcon.setText("\uf017");
         laterIcon.setTypeface(Ui.fa(activity));
-        laterIcon.setTextSize(18);
+        laterIcon.setTextSize(16);
         laterIcon.setTextColor(winBtnText);
         LinearLayout.LayoutParams lpLaterIcon = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lpLaterIcon.rightMargin = Ui.dp(activity, 10);
+        lpLaterIcon.rightMargin = Ui.dp(activity, 8);
         btnLater.addView(laterIcon, lpLaterIcon);
         TextView laterLabel = new TextView(activity);
         laterLabel.setText("Más Tarde");
@@ -1234,7 +1255,7 @@ public final class AppUpdater {
         lpLaterBtn.rightMargin = Ui.dp(activity, 10);
         footer.addView(btnLater, lpLaterBtn);
 
-        // Instalar
+        // Boton Instalar
         LinearLayout btnInstall = new LinearLayout(activity);
         btnInstall.setOrientation(LinearLayout.HORIZONTAL);
         btnInstall.setGravity(Gravity.CENTER);
@@ -1245,17 +1266,17 @@ public final class AppUpdater {
         installBg.setCornerRadius(Ui.dp(activity, 6));
         installBg.setStroke(Math.max(1, Ui.dp(activity, 1)), winAccent);
         btnInstall.setBackground(installBg);
-        btnInstall.setMinimumWidth(Ui.dp(activity, 132));
+        btnInstall.setMinimumWidth(Ui.dp(activity, 124));
         btnInstall.setMinimumHeight(Ui.dp(activity, 40));
-        btnInstall.setPadding(Ui.dp(activity, 18), Ui.dp(activity, 0), Ui.dp(activity, 18), Ui.dp(activity, 0));
+        btnInstall.setPadding(Ui.dp(activity, 16), 0, Ui.dp(activity, 16), 0);
         TextView installIcon = new TextView(activity);
         installIcon.setText("\uf019");
         installIcon.setTypeface(Ui.fa(activity));
-        installIcon.setTextSize(18);
+        installIcon.setTextSize(16);
         installIcon.setTextColor(dark ? 0xFF04121A : 0xFFFFFFFF);
         LinearLayout.LayoutParams lpInstallIcon = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lpInstallIcon.rightMargin = Ui.dp(activity, 10);
+        lpInstallIcon.rightMargin = Ui.dp(activity, 8);
         btnInstall.addView(installIcon, lpInstallIcon);
         TextView installLabel = new TextView(activity);
         installLabel.setText("Instalar");
@@ -1278,7 +1299,7 @@ public final class AppUpdater {
         }
         dialog.show();
         if (dialog.getWindow() != null) {
-            int ancho = Math.min(Ui.dp(activity, 520),
+            int ancho = Math.min(Ui.dp(activity, 440),
                     activity.getResources().getDisplayMetrics().widthPixels - Ui.dp(activity, 32));
             dialog.getWindow().setLayout(ancho, ViewGroup.LayoutParams.WRAP_CONTENT);
         }
@@ -1340,7 +1361,6 @@ public final class AppUpdater {
                 try { dialog.dismiss(); } catch (Exception ignored) {}
             }
         });
-
     }
 
     // ---------- HeroCheckView: anillo pulsante + badge verde + check animado ----------

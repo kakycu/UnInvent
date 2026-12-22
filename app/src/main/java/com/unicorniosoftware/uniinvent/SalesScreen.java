@@ -163,16 +163,32 @@ public class SalesScreen extends MainActivity.BaseScreen {
             }
         });
         linearLayoutColumn.addView(searchBox, marginTop(mainActivityActivity, 8));
-        // Toggle dia/mes
+        // Selector de modo con botones de opción y marca de verificación
         LinearLayout modeRow = Ui.row(mainActivityActivity);
-        TextView modeBtn = Ui.button(mainActivityActivity, this.monthView ? "Modo: Mes" : "Modo: Día", false, 40.0f);
-        modeBtn.setOnClickListener(new View.OnClickListener() {
+        final TextView modeDay = Ui.button(mainActivityActivity, "Día", !this.monthView, 38.0f);
+        Ui.iconText(modeDay, this.monthView ? "\uf111" : "\uf00c", "Día");
+        modeDay.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
-                SalesScreen.this.monthView = !SalesScreen.this.monthView;
-                SalesScreen.this.refresh();
+                if (SalesScreen.this.monthView) {
+                    SalesScreen.this.monthView = false;
+                    SalesScreen.this.refresh();
+                }
             }
         });
-        modeRow.addView(modeBtn);
+        final TextView modeMonth = Ui.button(mainActivityActivity, "Mes", this.monthView, 38.0f);
+        Ui.iconText(modeMonth, this.monthView ? "\uf00c" : "\uf111", "Mes");
+        modeMonth.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                if (!SalesScreen.this.monthView) {
+                    SalesScreen.this.monthView = true;
+                    SalesScreen.this.refresh();
+                }
+            }
+        });
+        modeRow.addView(modeDay, new LinearLayout.LayoutParams(0, -2, 1.0f));
+        LinearLayout.LayoutParams modeMonthLp = new LinearLayout.LayoutParams(0, -2, 1.0f);
+        modeMonthLp.leftMargin = Ui.dp(mainActivityActivity, 8.0f);
+        modeRow.addView(modeMonth, modeMonthLp);
         linearLayoutColumn.addView(modeRow, marginTop(mainActivityActivity, 6));
         String label = this.monthView ? ("Mes " + (this.calMonth + 1) + "/" + this.calYear) : dateText();
         linearLayoutColumn.addView(Ui.tv(mainActivityActivity, label, 12.0f, Ui.DIM, false), marginTop(mainActivityActivity, 8));

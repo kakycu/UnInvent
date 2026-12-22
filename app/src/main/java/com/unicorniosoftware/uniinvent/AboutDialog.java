@@ -15,6 +15,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -123,23 +124,13 @@ final class AboutDialog {
         lpHeader.bottomMargin = Ui.dp(activity, 16);
         content.addView(header, lpHeader);
 
-        FrameLayout iconBox = new FrameLayout(activity);
-        GradientDrawable iconBg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{0xFF2B7FFF, 0xFF1A5FD4});
-        iconBg.setCornerRadius(Ui.dp(activity, 10));
-        iconBox.setBackground(iconBg);
-        TextView iconText = new TextView(activity);
-        iconText.setText("\uf1b3");
-        iconText.setTypeface(Ui.fa(activity));
-        iconText.setTextSize(22f);
-        iconText.setTextColor(0xFFFFFFFF);
-        iconText.setGravity(Gravity.CENTER);
-        iconBox.addView(iconText, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        ImageView appIcon = new ImageView(activity);
+        appIcon.setImageResource(R.mipmap.ic_launcher);
+        appIcon.setScaleType(ImageView.ScaleType.FIT_CENTER);
         LinearLayout.LayoutParams lpIcon = new LinearLayout.LayoutParams(
                 Ui.dp(activity, 48), Ui.dp(activity, 48));
         lpIcon.rightMargin = Ui.dp(activity, 14);
-        header.addView(iconBox, lpIcon);
+        header.addView(appIcon, lpIcon);
 
         LinearLayout titleGroup = new LinearLayout(activity);
         titleGroup.setOrientation(LinearLayout.VERTICAL);
@@ -230,14 +221,14 @@ final class AboutDialog {
         devRow.addView(devLine, new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         final TextView devArrow = new TextView(activity);
-        devArrow.setText("\uf0e0");
+        devArrow.setText("\uf054");
         devArrow.setTypeface(Ui.fa(activity));
-        devArrow.setTextSize(11f);
-        devArrow.setTextColor(blue);
+        devArrow.setTextSize(16f);
+        devArrow.setTextColor(0xFF6AA9FF);
         devArrow.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams lpArrow = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lpArrow.leftMargin = Ui.dp(activity, 10);
+                Ui.dp(activity, 24), Ui.dp(activity, 24));
+        lpArrow.leftMargin = Ui.dp(activity, 8);
         devRow.addView(devArrow, lpArrow);
         TextView copyright = new TextView(activity);
         copyright.setText("Copyright © 2026 UnicornioSoftware. Todos los derechos reservados.");
@@ -264,16 +255,24 @@ final class AboutDialog {
         content.addView(devBox, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        final android.animation.ValueAnimator glow = android.animation.ValueAnimator.ofArgb(0x593B82F6, 0xF23B82F6);
-        glow.setDuration(1200);
+        final android.animation.ArgbEvaluator argbEvaluator = new android.animation.ArgbEvaluator();
+        final int glowStrokeMin = Math.max(1, Ui.dp(activity, 1.5f));
+        final int glowStrokeMax = Math.max(glowStrokeMin + 1, Ui.dp(activity, 3f));
+        final android.animation.ValueAnimator glow = android.animation.ValueAnimator.ofFloat(0f, 1f);
+        glow.setDuration(850);
         glow.setRepeatMode(android.animation.ValueAnimator.REVERSE);
         glow.setRepeatCount(android.animation.ValueAnimator.INFINITE);
         glow.setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator());
         glow.addUpdateListener(new android.animation.ValueAnimator.AnimatorUpdateListener() {
             @Override
             public void onAnimationUpdate(android.animation.ValueAnimator animation) {
-                int color = (Integer) animation.getAnimatedValue();
-                devBoxDrawable.setStroke(Ui.dp(activity, 1), color);
+                float t = (Float) animation.getAnimatedValue();
+                int color = (Integer) argbEvaluator.evaluate(t, 0x663B82F6, 0xFF7DB7FF);
+                int bgColor = (Integer) argbEvaluator.evaluate(t, devBoxBg, 0xFF1E3554);
+                int stroke = Math.round(glowStrokeMin + (glowStrokeMax - glowStrokeMin) * t);
+                devBoxDrawable.setColor(bgColor);
+                devBoxDrawable.setStroke(stroke, color);
+                devArrow.setTextColor((Integer) argbEvaluator.evaluate(t, blue, 0xFFB8D8FF));
                 devBox.invalidate();
             }
         });

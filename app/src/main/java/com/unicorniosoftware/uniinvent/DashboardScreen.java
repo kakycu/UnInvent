@@ -12,8 +12,17 @@ import java.util.Locale;
 
 public class DashboardScreen extends MainActivity.BaseScreen {
     private int chartMode = 0; // 0 semana, 1 mes
+    private int pendingScrollY = -1;
     public DashboardScreen(Activity activity) {
         super(activity);
+    }
+
+    private void switchChartMode(int mode) {
+        if (getChildCount() > 0 && getChildAt(0) instanceof ScrollView) {
+            this.pendingScrollY = ((ScrollView) getChildAt(0)).getScrollY();
+        }
+        this.chartMode = mode;
+        refresh();
     }
 
     @Override // com.unicorniosoftware.uniinvent.MainActivity.BaseScreen
@@ -206,8 +215,7 @@ public class DashboardScreen extends MainActivity.BaseScreen {
         btnWeek.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                DashboardScreen.this.chartMode = 0;
-                DashboardScreen.this.activity().refreshAll();
+                DashboardScreen.this.switchChartMode(0);
             }
         });
         chartHeader.addView(btnWeek, new LinearLayout.LayoutParams(Ui.dp(mainActivityActivity, 110), -2));
@@ -215,8 +223,7 @@ public class DashboardScreen extends MainActivity.BaseScreen {
         btnMonth.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                DashboardScreen.this.chartMode = 1;
-                DashboardScreen.this.activity().refreshAll();
+                DashboardScreen.this.switchChartMode(1);
             }
         });
         chartHeader.addView(btnMonth, new LinearLayout.LayoutParams(Ui.dp(mainActivityActivity, 70), -2));
@@ -252,6 +259,16 @@ public class DashboardScreen extends MainActivity.BaseScreen {
         column.addView(chart, chartLp);
 
         scrollView.addView(column);
+        final int restoreY = this.pendingScrollY;
+        this.pendingScrollY = -1;
+        if (restoreY >= 0) {
+            scrollView.post(new Runnable() {
+                @Override
+                public void run() {
+                    scrollView.scrollTo(0, restoreY);
+                }
+            });
+        }
         addView(scrollView, new LinearLayout.LayoutParams(-1, -1));
     }
 

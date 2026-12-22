@@ -146,6 +146,15 @@ public final class Ui {
         if (s.startsWith("+")) {
             return "\uf067";
         }
+        if (s.contains("filtro") || s.contains("filtrar")) {
+            return "\uf0b0";
+        }
+        if (s.contains("anular") || s.contains("anulada") || s.contains("anulado")) {
+            return "\uf05e";
+        }
+        if (s.contains("comprobar")) {
+            return "\uf021";
+        }
         if (s.contains("eliminar") || s.contains("borrar")) {
             return "\uf2ed";
         }

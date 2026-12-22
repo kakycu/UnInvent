@@ -366,16 +366,6 @@ public class SettingsScreen extends MainActivity.BaseScreen {
             }
         });
         linearLayoutCard4.addView(textViewButton5, top(mainActivityActivity, 13));
-        TextView textViewClose = Ui.button(mainActivityActivity, "Cerrar aplicación", false, 46.0f);
-        textViewClose.setTextColor(Ui.RED);
-        textViewClose.setContentDescription("cerrar_app");
-        textViewClose.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.19
-            @Override // android.view.View.OnClickListener
-            public void onClick(View view) {
-                SettingsScreen.this.confirmClose(mainActivityActivity);
-            }
-        });
-        linearLayoutCard4.addView(textViewClose, top(mainActivityActivity, 10));
         linearLayoutCard4.addView(Ui.tv(mainActivityActivity, "Producto registrado a nombre de UnicornioSoftware. El uso de esta aplicación implica la aceptación del acuerdo de licencia.", 10.0f, Ui.DIM, false), top(mainActivityActivity, 10));
         linearLayoutColumn.addView(linearLayoutCard4, top(mainActivityActivity, 8));
         scrollView.addView(linearLayoutColumn);
