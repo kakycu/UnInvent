@@ -27,28 +27,26 @@ final class AboutDialog {
     private AboutDialog() { }
 
     static void show(final Activity activity) {
-        boolean dark = Ui.isDark(activity);
-
-        int cardBg = dark ? 0xFF202020 : 0xFFFFFFFF;
-        int textColor = dark ? 0xFFFFFFFF : 0xFF1F2937;
-        int captionColor = dark ? 0xFFE6E6E6 : 0xFF202020;
-        int secondary = dark ? 0xFFCFCFCF : 0xFF43474E;
-        int dim = dark ? 0xFF9A9A9A : 0xFF6B7280;
-        int descColor = dark ? 0xFFC8C8C8 : 0xFF3F4650;
-        int divider = dark ? 0x12FFFFFF : 0x14000000;
-        int devBoxBg = dark ? 0xFF24272B : 0xFFF3F4F6;
-        int devBoxBorder = dark ? 0x0FFFFFFF : 0x14000000;
-        int secondaryBtnBg = dark ? 0xFF2D2D2D : 0xFFE9EDF2;
-        int secondaryBtnBorder = dark ? 0x14FFFFFF : 0x1A000000;
-        int windowBorder = dark ? 0x14FFFFFF : 0x1A000000;
-        final int blue = 0xFF2B7FFF;
+        int cardBg = 0xFF1B1D21;
+        int textColor = 0xFFE8E8E8;
+        int captionColor = 0xFFE6E6E6;
+        int secondary = 0xFF9CA3AF;
+        int dim = 0xFF9CA3AF;
+        int descColor = 0xFFC8C8C8;
+        int divider = 0x12FFFFFF;
+        int devBoxBg = 0xFF24272B;
+        int devBoxBorder = 0x593B82F6;
+        int secondaryBtnBg = 0xFF2A2D33;
+        int secondaryBtnBorder = 0x14FFFFFF;
+        int windowBorder = 0x14FFFFFF;
+        final int blue = 0xFF3B82F6;
 
         final AlertDialog dialog = new AlertDialog.Builder(activity).create();
 
         FrameLayout card = new FrameLayout(activity);
         GradientDrawable cardBgDrawable = new GradientDrawable();
         cardBgDrawable.setColor(cardBg);
-        cardBgDrawable.setCornerRadius(Ui.dp(activity, 8));
+        cardBgDrawable.setCornerRadius(Ui.dp(activity, 14));
         cardBgDrawable.setStroke(1, windowBorder);
         card.setBackground(cardBgDrawable);
         card.setClipToOutline(true);
@@ -220,7 +218,7 @@ final class AboutDialog {
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         devLine.setText(devText);
         devLine.setTextSize(12f);
-        devLine.setTextColor(dark ? 0xFFB8B8B8 : 0xFF3F4650);
+        devLine.setTextColor(0xFF9CA3AF);
         devLine.setLineSpacing(0, 1.6f);
 
         // Fila con la flecha animada que indica que se puede pulsar
@@ -410,7 +408,7 @@ final class AboutDialog {
         if (filled) {
             GradientDrawable gd = new GradientDrawable();
             gd.setColor(bg);
-            gd.setCornerRadius(Ui.dp(activity, 5));
+            gd.setCornerRadius(Ui.dp(activity, 6));
             gd.setStroke(1, border);
             btn.setBackground(gd);
         } else {
