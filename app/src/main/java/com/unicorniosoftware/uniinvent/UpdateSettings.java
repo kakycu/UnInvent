@@ -7,6 +7,7 @@ import android.widget.CompoundButton;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.Switch;
+import android.widget.TextView;
 
 /** Preferencias de actualizaciones y tarjeta de ajuste en la pestana Ajustes. */
 public final class UpdateSettings {
@@ -75,6 +76,18 @@ public final class UpdateSettings {
         });
         row.addView(sw);
         card.addView(row);
+
+        TextView btnCheck = Ui.button(a, "Buscar Nueva Actualizacion", false, 46.0f);
+        btnCheck.setContentDescription("buscar_nueva_actualizacion");
+        btnCheck.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                AppUpdater.check(a);
+            }
+        });
+        LinearLayout.LayoutParams btnLp = new LinearLayout.LayoutParams(-1, -2);
+        btnLp.topMargin = Ui.dp(a, 12.0f);
+        card.addView(btnCheck, btnLp);
 
         LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(-1, -2);
         cardLp.topMargin = Ui.dp(a, 8.0f);
