@@ -666,10 +666,14 @@ public final class AppUpdater {
         lpVC.bottomMargin = Ui.dp(activity, 24);
         content.addView(versionCard, lpVC);
 
-        addVersionRow(activity, versionCard, "🔀", "Versión actual",
-                "Version: " + License.version(activity) + " Compilación " + installed, false);
-        addVersionRow(activity, versionCard, "⬆️", "Nueva versión",
-                "Version: " + (remoteVersion != null && !remoteVersion.isEmpty() ? remoteVersion : tag) + " Compilación " + remoteBuild, true);
+        String nuevaVersion = remoteVersion;
+        if (nuevaVersion == null || nuevaVersion.trim().isEmpty()) {
+            nuevaVersion = parseVersionName(null, tag);
+        }
+        addVersionRow(activity, versionCard, "🔀", "Versión Actual:",
+                formatVersionBuild(License.version(activity), installed), false);
+        addVersionRow(activity, versionCard, "⬆️", "Nueva Versión:",
+                formatVersionBuild(nuevaVersion, remoteBuild), true);
         addVersionRow(activity, versionCard, "⚖️", "Tamaño",
                 apkSize > 0 ? (apkSize / (1024 * 1024)) + " MB" : "-", false);
 
@@ -1071,6 +1075,7 @@ public final class AppUpdater {
         titleText.setTextSize(13);
         titleText.setTypeface(null, android.graphics.Typeface.BOLD);
         titleText.setTextColor(dark ? 0xFFF1F1F1 : 0xFF000000);
+        titleText.setGravity(Gravity.CENTER_VERTICAL);
         titleText.setEllipsize(android.text.TextUtils.TruncateAt.END);
         titleText.setMaxLines(1);
         LinearLayout.LayoutParams lpTitleText = new LinearLayout.LayoutParams(
@@ -1406,10 +1411,11 @@ public final class AppUpdater {
                     new int[]{0xFF7EF0A4, successColor, 0xFF2FB562},
                     new float[]{0f, 0.6f, 1f}, android.graphics.Shader.TileMode.CLAMP);
 
-            // check path in 24x24
-            checkPath.moveTo(5f * dens * 30f / 24f, 12.5f * dens * 30f / 24f);
-            checkPath.lineTo(10f * dens * 30f / 24f, 17.5f * dens * 30f / 24f);
-            checkPath.lineTo(19f * dens * 30f / 24f, 7.5f * dens * 30f / 24f);
+            // check path centrado en el origen (mismo trazo del icono 24x24, reescalado)
+            float u = dens * 1.4f;
+            checkPath.moveTo(-7f * u, 0f);
+            checkPath.lineTo(-2f * u, 5f * u);
+            checkPath.lineTo(7f * u, -5f * u);
 
             // Ring animator
             ringAnim = android.animation.ValueAnimator.ofFloat(0f, 1f);
@@ -1510,8 +1516,9 @@ public final class AppUpdater {
             // check
             checkPaint.setAlpha((int) (badgeAlpha * 255f));
             // dash offset
-            float dashOffset = 40f * dens * (1f - checkProgress);
-            checkPaint.setPathEffect(new android.graphics.DashPathEffect(new float[]{40f * dens, 40f * dens}, dashOffset));
+            float dashLen = 34f * dens;
+            float dashOffset = dashLen * (1f - checkProgress);
+            checkPaint.setPathEffect(new android.graphics.DashPathEffect(new float[]{dashLen, dashLen}, dashOffset));
             canvas.drawPath(checkPath, checkPaint);
             checkPaint.setPathEffect(null);
             canvas.restore();
@@ -1639,6 +1646,17 @@ public final class AppUpdater {
             btn.setBackground(gd);
         }
         return btn;
+    }
+
+    private static String formatVersionBuild(String version, int build) {
+        String v = version == null ? "" : version.trim();
+        if (v.startsWith("v") || v.startsWith("V")) {
+            v = v.substring(1).trim();
+        }
+        if (v.isEmpty()) {
+            return "(Compil. " + build + ")";
+        }
+        return v + " (Compil. " + build + ")";
     }
 
     private static void addVersionRow(Activity activity, LinearLayout parent, String icon,

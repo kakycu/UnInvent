@@ -807,8 +807,8 @@ public class DebtsScreen extends MainActivity.BaseScreen {
 
     public void manageCustomers() {
         final MainActivity a = activity();
-        final LinearLayout column = Ui.column(a);
-        column.setPadding(Ui.dp(a, 20.0f), Ui.dp(a, 4.0f), Ui.dp(a, 20.0f), Ui.dp(a, 4.0f));
+        final LinearLayout root = Ui.column(a);
+        root.setPadding(Ui.dp(a, 20.0f), Ui.dp(a, 4.0f), Ui.dp(a, 20.0f), Ui.dp(a, 4.0f));
 
         final EditText search = Ui.input(a, "Buscar cliente", "");
         search.setContentDescription("buscar_cliente");
@@ -827,10 +827,10 @@ public class DebtsScreen extends MainActivity.BaseScreen {
             }
         });
         searchRow.addView(clearSearch, new LinearLayout.LayoutParams(Ui.dp(a, 40.0f), Ui.dp(a, 40.0f)));
-        column.addView(searchRow, top(a, 4));
+        root.addView(searchRow, top(a, 4));
 
         final LinearLayout listContainer = Ui.column(a);
-        column.addView(listContainer, top(a, 8));
+        listContainer.setPadding(0, 0, 0, Ui.dp(a, 4.0f));
 
         final Runnable[] render = new Runnable[1];
         render[0] = new Runnable() {
@@ -896,8 +896,15 @@ public class DebtsScreen extends MainActivity.BaseScreen {
         render[0].run();
 
         ScrollView scrollView = new ScrollView(a);
-        scrollView.addView(column);
-        Modal m = Ui.builder(a).setTitle("Clientes").setView(scrollView)
+        scrollView.setFillViewport(false);
+        scrollView.setClipToPadding(false);
+        scrollView.addView(listContainer);
+        int screenHeight = a.getResources().getDisplayMetrics().heightPixels;
+        int listHeight = Math.max(Ui.dp(a, 150.0f), Math.min(Ui.dp(a, 360.0f), (int) (screenHeight * 0.42f)));
+        LinearLayout.LayoutParams listLp = new LinearLayout.LayoutParams(-1, listHeight);
+        listLp.topMargin = Ui.dp(a, 8.0f);
+        root.addView(scrollView, listLp);
+        Modal m = Ui.builder(a).setTitle("Clientes").setView(root)
             .setPositiveButton("Nuevo", new DialogInterface.OnClickListener() {
                 @Override
                 public void onClick(DialogInterface dialogInterface, int i) {

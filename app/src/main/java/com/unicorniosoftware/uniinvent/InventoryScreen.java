@@ -176,6 +176,19 @@ public class InventoryScreen extends MainActivity.BaseScreen {
                 }
             });
             catRow.addView(clearCat, new LinearLayout.LayoutParams(Ui.dp(mainActivityActivity, 38.0f), Ui.dp(mainActivityActivity, 38.0f)));
+            final TextView catArrow = Ui.faIcon(mainActivityActivity, "\uf078", Ui.DIM, 14.0f);
+            catArrow.setContentDescription("mostrar_categorias");
+            catArrow.setPadding(Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 8.0f), Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 8.0f));
+            catArrow.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 10.0f, 587202559));
+            catArrow.setClickable(true);
+            catArrow.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View view) {
+                    catInput.requestFocus();
+                    catInput.performClick();
+                }
+            });
+            catRow.addView(catArrow, new LinearLayout.LayoutParams(Ui.dp(mainActivityActivity, 38.0f), Ui.dp(mainActivityActivity, 38.0f)));
             attachCategoryFilterDropdown(catInput);
             catInput.addTextChangedListener(new TextWatcher() {
                 @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
@@ -212,6 +225,8 @@ public class InventoryScreen extends MainActivity.BaseScreen {
             TextView sLow = Ui.button(mainActivityActivity, "Bajo", filterStock == 1, 34.0f);
             TextView sNorm = Ui.button(mainActivityActivity, "Normal", filterStock == 2, 34.0f);
             Ui.iconText(sLow, "\uf071", "Bajo");
+            sLow.setTextColor(filterStock == 1 ? -1 : Ui.RED);
+            sLow.setBackground(Ui.ripple(mainActivityActivity, filterStock == 1 ? Ui.RED : Ui.CARD2, 14.0f, filterStock == 1 ? 1157627903 : 587202559));
             Ui.iconText(sNorm, "\uf058", "Normal");
             sAll.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { filterStock = 0; refresh(); } });
             sLow.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { filterStock = 1; refresh(); } });
