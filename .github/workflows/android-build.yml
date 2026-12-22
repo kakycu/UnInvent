@@ -41,11 +41,20 @@ jobs:
 
       - name: Build release APK
         run: |
+          ok=0
           for i in 1 2 3; do
-            ./gradlew assembleRelease -PbuildNumber=${{ github.run_number }} --console=plain && break
+            echo "Intento de compilacion $i de 3"
+            if ./gradlew assembleRelease -PbuildNumber=${{ github.run_number }} --console=plain --no-daemon; then
+              ok=1
+              break
+            fi
             echo "Build failed, retry $i"
             sleep 10
           done
+          if [ "$ok" != "1" ]; then
+            echo "::error::No se pudo compilar el APK release tras 3 intentos."
+            exit 1
+          fi
 
       - name: Read version
         id: version

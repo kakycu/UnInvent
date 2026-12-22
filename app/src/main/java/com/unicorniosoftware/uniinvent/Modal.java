@@ -153,9 +153,22 @@ public class Modal extends Dialog {
         if (this.rootView.getPaddingBottom() != targetBottomPadding) {
             this.rootView.setPadding(basePadding, basePadding, basePadding, targetBottomPadding);
         }
-        int chrome = this.windowBox.getHeight() - this.bodyScroll.getHeight();
-        if (chrome < 0) {
-            chrome = 0;
+        int chrome = 0;
+        if (this.windowBox instanceof ViewGroup) {
+            ViewGroup box = (ViewGroup) this.windowBox;
+            for (int i = 0; i < box.getChildCount(); i++) {
+                View child = box.getChildAt(i);
+                if (child == this.bodyScroll) {
+                    continue;
+                }
+                int h = child.getHeight();
+                if (h <= 0) {
+                    h = child.getMeasuredHeight();
+                }
+                if (h > 0) {
+                    chrome += h;
+                }
+            }
         }
         int maxBody = Math.max(1, available - basePadding * 2 - chrome);
         int max = Math.min(maxBodyHeight(getContext()), maxBody);
