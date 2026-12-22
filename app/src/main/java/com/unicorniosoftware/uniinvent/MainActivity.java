@@ -21,7 +21,6 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import java.util.List;
 
-/* JADX INFO: loaded from: classes.dex */
 public class MainActivity extends Activity {
     public static final int REQ_IMPORT_CSV = 7101;
     public static final int REQ_EXPORT_CSV = 7102;
@@ -45,7 +44,7 @@ public class MainActivity extends Activity {
     private final LinearLayout[] tabBoxes = new LinearLayout[5];
     private int current = 0;
 
-    @Override // android.app.Activity
+    @Override
     protected void onCreate(Bundle bundle) {
         super.onCreate(bundle);
         Ui.applyTheme(this);
@@ -58,14 +57,13 @@ public class MainActivity extends Activity {
         this.inventory = new InventoryScreen(this);
         this.sales = new SalesScreen(this);
         this.debts = new DebtsScreen(this);
-        this.settings = new SettingsScreen(this);
+        this.settings = new UpdateSettingsScreen(this);
         LinearLayout linearLayout = new LinearLayout(this);
         linearLayout.setOrientation(1);
         linearLayout.setBackgroundColor(Ui.BG);
         FrameLayout frameLayout = new FrameLayout(this);
         this.content = frameLayout;
         linearLayout.addView(frameLayout, new LinearLayout.LayoutParams(-1, 0, 1.0f));
-        // Botones flotantes para ir al inicio y al final de la ventana.
         addFloatingButtons(frameLayout);
         View view = new View(this);
         view.setBackgroundColor(Ui.LINE);
@@ -75,38 +73,32 @@ public class MainActivity extends Activity {
         linearLayout2.setBackgroundColor(Ui.CARD2);
         linearLayout2.setPadding(Ui.dp(this, 8.0f), Ui.dp(this, 6.0f), Ui.dp(this, 8.0f), Ui.dp(this, 8.0f));
         linearLayout.addView(linearLayout2, new LinearLayout.LayoutParams(-1, -2));
-        int i = 0;
-        while (true) {
-            String[] strArr = TAB_LABELS;
-            if (i >= strArr.length) {
-                break;
-            }
-            LinearLayout linearLayoutColumn = Ui.column(this);
-            linearLayoutColumn.setGravity(17);
-            linearLayoutColumn.setPadding(0, Ui.dp(this, 7.0f), 0, Ui.dp(this, 5.0f));
-            linearLayoutColumn.setClickable(true);
-            linearLayoutColumn.setFocusable(true);
-            TextView imageViewIcon = Ui.faIcon(this, TAB_ICONS[i], Ui.DIM, 20.0f);
-            linearLayoutColumn.addView(imageViewIcon);
-            TextView textView = new TextView(this);
-            textView.setText(strArr[i]);
-            textView.setGravity(17);
-            textView.setTextSize(2, 10.5f);
-            LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(-2, -2);
-            layoutParams.topMargin = Ui.dp(this, 3.0f);
-            linearLayoutColumn.addView(textView, layoutParams);
+        for (int i = 0; i < TAB_LABELS.length; i++) {
+            LinearLayout tab = Ui.column(this);
+            tab.setGravity(17);
+            tab.setPadding(0, Ui.dp(this, 7.0f), 0, Ui.dp(this, 5.0f));
+            tab.setClickable(true);
+            tab.setFocusable(true);
+            TextView icon = Ui.faIcon(this, TAB_ICONS[i], Ui.DIM, 20.0f);
+            tab.addView(icon);
+            TextView label = new TextView(this);
+            label.setText(TAB_LABELS[i]);
+            label.setGravity(17);
+            label.setTextSize(2, 10.5f);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+            lp.topMargin = Ui.dp(this, 3.0f);
+            tab.addView(label, lp);
             final int tabIndex = i;
-            linearLayoutColumn.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.MainActivity.1
-                @Override // android.view.View.OnClickListener
-                public void onClick(View view2) {
+            tab.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
                     MainActivity.this.show(tabIndex);
                 }
             });
-            this.tabs[i] = textView;
-            this.icons[i] = imageViewIcon;
-            this.tabBoxes[i] = linearLayoutColumn;
-            linearLayout2.addView(linearLayoutColumn, new LinearLayout.LayoutParams(0, -2, 1.0f));
-            i++;
+            this.tabs[i] = label;
+            this.icons[i] = icon;
+            this.tabBoxes[i] = tab;
+            linearLayout2.addView(tab, new LinearLayout.LayoutParams(0, -2, 1.0f));
         }
         LinearLayout closeBox = Ui.column(this);
         closeBox.setGravity(17);
@@ -125,7 +117,7 @@ public class MainActivity extends Activity {
         closeBox.addView(closeLabel, closeLp);
         closeBox.setOnClickListener(new View.OnClickListener() {
             @Override
-            public void onClick(View view) {
+            public void onClick(View v) {
                 confirmExit();
             }
         });
@@ -143,14 +135,13 @@ public class MainActivity extends Activity {
                         Db db = Db.get(ctx);
                         List<Db.Product> lows = db.products("", true);
                         if (!lows.isEmpty()) {
-                            String sample = lows.get(0).name;
-                            Notify.showStock(ctx, lows.size(), sample);
+                            Notify.showStock(ctx, lows.size(), lows.get(0).name);
                         }
-                        List<Db.Debt> debts = db.debts(false);
+                        List<Db.Debt> debtsList = db.debts(false);
                         StringBuilder sb = new StringBuilder();
                         int count = 0;
                         String today = Db.today();
-                        for (Db.Debt d : debts) {
+                        for (Db.Debt d : debtsList) {
                             if (d.isPaid()) continue;
                             if (d.dueDate != null && !d.dueDate.isEmpty() && d.dueDate.compareTo(today) <= 0) {
                                 count++;
@@ -168,7 +159,7 @@ public class MainActivity extends Activity {
         if (!Db.get(this).licenseAccepted()) {
             License.show(this, true);
         }
-        if (getIntent().getBooleanExtra("checkUpdates", false)) {
+        if (getIntent().getBooleanExtra("checkUpdates", false) && UpdateSettings.autoCheckEnabled(this)) {
             new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() {
                 @Override
                 public void run() {
@@ -203,6 +194,7 @@ public class MainActivity extends Activity {
         }
     }
 
+    @Override
     protected void onActivityResult(int i, int i2, Intent intent) {
         IntentResult result = IntentIntegrator.parseActivityResult(i, i2, intent);
         if (result != null && result.getContents() != null) {
@@ -223,29 +215,29 @@ public class MainActivity extends Activity {
         }
         super.onActivityResult(i, i2, intent);
         if (i2 == -1 && intent != null && intent.getData() != null) {
-            if (i == 7101) {
+            if (i == REQ_IMPORT_CSV) {
                 this.settings.onCsvPicked(intent.getData());
-            } else if (i == 7102) {
+            } else if (i == REQ_EXPORT_CSV) {
                 this.settings.onCsvExportPicked(intent.getData());
-            } else if (i == 7103 && intent != null && intent.getData() != null) {
+            } else if (i == REQ_PICK_PDF_FOLDER) {
                 this.sales.onPdfFolderPicked(intent.getData());
             }
         }
     }
 
-    @Override // android.app.Activity
+    @Override
     protected void onSaveInstanceState(Bundle bundle) {
         super.onSaveInstanceState(bundle);
         bundle.putInt("tab", this.current);
     }
 
-    @Override // android.app.Activity
+    @Override
     protected void onResume() {
         super.onResume();
         screenAt(this.current).refresh();
     }
 
-    @Override // android.app.Activity
+    @Override
     public void onBackPressed() {
         if (this.current == 2 && this.sales.handleBack()) {
             return;
@@ -271,13 +263,13 @@ public class MainActivity extends Activity {
 
     public void show(int i) {
         this.current = i;
-        BaseScreen baseScreenScreenAt = screenAt(i);
-        baseScreenScreenAt.refresh();
+        BaseScreen screen = screenAt(i);
+        screen.refresh();
         if (this.currentScreenView != null) {
             this.content.removeView(this.currentScreenView);
         }
-        this.currentScreenView = baseScreenScreenAt;
-        this.content.addView(baseScreenScreenAt, new FrameLayout.LayoutParams(-1, -1));
+        this.currentScreenView = screen;
+        this.content.addView(screen, new FrameLayout.LayoutParams(-1, -1));
         if (this.floatingUp != null) {
             this.floatingUp.bringToFront();
         }
@@ -309,7 +301,7 @@ public class MainActivity extends Activity {
         this.floatingDown.setFocusable(true);
         this.floatingDown.setOnClickListener(new View.OnClickListener() {
             @Override
-            public void onClick(View view) {
+            public void onClick(View v) {
                 scrollCurrent(false);
             }
         });
@@ -337,7 +329,7 @@ public class MainActivity extends Activity {
         this.floatingUp.setFocusable(true);
         this.floatingUp.setOnClickListener(new View.OnClickListener() {
             @Override
-            public void onClick(View view) {
+            public void onClick(View v) {
                 scrollCurrent(true);
             }
         });
@@ -367,7 +359,7 @@ public class MainActivity extends Activity {
         box.addView(label, lp);
         box.setOnClickListener(new View.OnClickListener() {
             @Override
-            public void onClick(View view) {
+            public void onClick(View v) {
                 showAbout();
             }
         });
@@ -450,32 +442,16 @@ public class MainActivity extends Activity {
     }
 
     private void updateTabs() {
-        RippleDrawable rippleDrawableRipple;
-        int i = 0;
-        while (true) {
-            TextView[] textViewArr = this.tabs;
-            if (i < textViewArr.length) {
-                boolean z = i == this.current;
-                TextView textView = textViewArr[i];
-                int i2 = Ui.ACCENT;
-                textView.setTextColor(z ? Ui.ACCENT : Ui.DIM);
-                this.tabs[i].setTypeface(Typeface.create(z ? "sans-serif-medium" : "sans-serif", 0));
-                TextView imageView = this.icons[i];
-                if (!z) {
-                    i2 = Ui.DIM;
-                }
-                imageView.setTextColor(i2);
-                LinearLayout linearLayout = this.tabBoxes[i];
-                if (z) {
-                    rippleDrawableRipple = Ui.ripple(this, 440107766, 14.0f, 587202559);
-                } else {
-                    rippleDrawableRipple = Ui.ripple(this, 0, 14.0f, 587202559);
-                }
-                linearLayout.setBackground(rippleDrawableRipple);
-                i++;
-            } else {
-                return;
-            }
+        for (int i = 0; i < this.tabs.length; i++) {
+            boolean selected = i == this.current;
+            TextView label = this.tabs[i];
+            label.setTextColor(selected ? Ui.ACCENT : Ui.DIM);
+            label.setTypeface(Typeface.create(selected ? "sans-serif-medium" : "sans-serif", 0));
+            this.icons[i].setTextColor(selected ? Ui.ACCENT : Ui.DIM);
+            LinearLayout box = this.tabBoxes[i];
+            box.setBackground(selected
+                    ? Ui.ripple(this, 0xFF1A3D5C, 14.0f, 587202559)
+                    : Ui.ripple(this, 0, 14.0f, 587202559));
         }
     }
 
