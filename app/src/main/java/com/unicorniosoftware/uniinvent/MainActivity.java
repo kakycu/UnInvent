@@ -450,7 +450,7 @@ public class MainActivity extends Activity {
             this.icons[i].setTextColor(selected ? Ui.ACCENT : Ui.DIM);
             LinearLayout box = this.tabBoxes[i];
             box.setBackground(selected
-                    ? Ui.ripple(this, 0xFF1A3D5C, 14.0f, 587202559)
+                    ? Ui.ripple(this, 440107766, 14.0f, 587202559)
                     : Ui.ripple(this, 0, 14.0f, 587202559));
         }
     }
