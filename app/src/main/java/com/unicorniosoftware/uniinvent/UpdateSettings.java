@@ -1,0 +1,83 @@
+package com.unicorniosoftware.uniinvent;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.view.View;
+import android.widget.CompoundButton;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.Switch;
+
+/** Preferencias de actualizaciones y tarjeta de ajuste en la pestana Ajustes. */
+public final class UpdateSettings {
+    private static final String PREFS = "uniinvent_prefs";
+    private static final String KEY_AUTO_CHECK = "auto_check_updates";
+    private static final String TAG_CARD = "auto_update_card";
+
+    private UpdateSettings() {
+    }
+
+    public static boolean autoCheckEnabled(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getBoolean(KEY_AUTO_CHECK, true);
+    }
+
+    public static void setAutoCheckEnabled(Context context, boolean enabled) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putBoolean(KEY_AUTO_CHECK, enabled).apply();
+    }
+
+    /** Agrega la tarjeta de Actualizaciones al final de la pestana Ajustes. */
+    public static void attachCard(LinearLayout settingsRoot) {
+        if (!(settingsRoot.getContext() instanceof MainActivity)) {
+            return;
+        }
+        final MainActivity a = (MainActivity) settingsRoot.getContext();
+        if (settingsRoot.getChildCount() == 0) {
+            return;
+        }
+        View first = settingsRoot.getChildAt(0);
+        if (!(first instanceof ScrollView) || ((ScrollView) first).getChildCount() == 0) {
+            return;
+        }
+        View child = ((ScrollView) first).getChildAt(0);
+        if (!(child instanceof LinearLayout)) {
+            return;
+        }
+        LinearLayout column = (LinearLayout) child;
+        if (column.findViewWithTag(TAG_CARD) != null) {
+            return;
+        }
+
+        LinearLayout.LayoutParams sectionLp = new LinearLayout.LayoutParams(-1, -2);
+        sectionLp.topMargin = Ui.dp(a, 22.0f);
+        column.addView(Ui.section(a, "Actualizaciones"), sectionLp);
+
+        LinearLayout card = Ui.card(a);
+        card.setTag(TAG_CARD);
+        LinearLayout row = Ui.row(a);
+
+        LinearLayout textCol = Ui.column(a);
+        textCol.addView(Ui.tv(a, "Buscar actualizaciones al iniciar", 14.0f, Ui.TEXT, false));
+        LinearLayout.LayoutParams subLp = new LinearLayout.LayoutParams(-1, -2);
+        subLp.topMargin = Ui.dp(a, 2.0f);
+        textCol.addView(Ui.tv(a, "Comprueba si hay una version nueva al abrir la aplicacion.", 11.0f, Ui.DIM, false), subLp);
+        row.addView(textCol, new LinearLayout.LayoutParams(0, -2, 1.0f));
+
+        Switch sw = new Switch(a);
+        sw.setContentDescription("buscar_actualizaciones_al_iniciar");
+        sw.setChecked(autoCheckEnabled(a));
+        sw.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                setAutoCheckEnabled(a, isChecked);
+            }
+        });
+        row.addView(sw);
+        card.addView(row);
+
+        LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(-1, -2);
+        cardLp.topMargin = Ui.dp(a, 8.0f);
+        column.addView(card, cardLp);
+    }
+}
