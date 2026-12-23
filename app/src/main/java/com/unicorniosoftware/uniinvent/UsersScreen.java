@@ -14,7 +14,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import java.util.List;
 
-/** Tab Usuarios: lista los usuarios creados y permite agregar y editar usuarios. */
+/** Tab Usuarios: lista los usuarios creados y permite agregar, editar y eliminar usuarios. */
 public class UsersScreen extends MainActivity.BaseScreen {
     public UsersScreen(Activity activity) {
         super(activity);
@@ -28,7 +28,8 @@ public class UsersScreen extends MainActivity.BaseScreen {
         final UserStore.User current = UserStore.currentUser(a);
         final boolean isAdmin = current != null && "administrador".equals(current.typeCode);
         final boolean canManage = isAdmin || UserStore.allowed(a, "usuarios");
-        List<UserStore.User> users = store.users();
+        final List<UserStore.User> users = store.users();
+        final String business = Db.get(a).business();
 
         ScrollView scroll = new ScrollView(a);
         scroll.setFillViewport(true);
@@ -75,70 +76,155 @@ public class UsersScreen extends MainActivity.BaseScreen {
         }
         col.addView(currentCard, top(14));
 
-        if (canManage) {
-            TextView add = Ui.button(a, "+ Nuevo usuario", true, 46f);
-            add.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    openNewUserDialog(a, store);
-                }
-            });
-            col.addView(add, top(12));
-        } else {
-            LinearLayout notice = Ui.card(a);
-            notice.addView(Ui.tv(a, "Tu rol no permite crear ni modificar usuarios.", 13f, Ui.AMBER, true));
-            col.addView(notice, top(12));
-        }
+        LinearLayout usersCard = Ui.card(a);
+        usersCard.setPadding(Ui.dp(a, 18), Ui.dp(a, 18), Ui.dp(a, 18), Ui.dp(a, 18));
 
-        col.addView(Ui.section(a, "Usuarios creados"), top(22));
-        LinearLayout listCard = Ui.card(a);
+        LinearLayout cardHead = Ui.row(a);
+        cardHead.setGravity(Gravity.CENTER_VERTICAL);
+        cardHead.addView(Ui.faIcon(a, "\uf0c0", Ui.DIM, 22f));
+        TextView cardTitle = Ui.tv(a, "Usuarios", 23f, Ui.TEXT, true);
+        LinearLayout.LayoutParams ctlp = new LinearLayout.LayoutParams(-2, -2);
+        ctlp.leftMargin = Ui.dp(a, 10);
+        cardHead.addView(cardTitle, ctlp);
+        usersCard.addView(cardHead);
+
+        TextView subtitle = Ui.tv(a, "Solo el administrador puede crear usuarios y darles permiso según su cargo.", 13.5f, Ui.DIM, false);
+        subtitle.setLineSpacing(Ui.dp(a, 2), 1.1f);
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(-1, -2);
+        slp.topMargin = Ui.dp(a, 10);
+        usersCard.addView(subtitle, slp);
+
         if (users.isEmpty()) {
-            listCard.addView(Ui.tv(a, "No hay usuarios creados.", 13f, Ui.DIM, false));
+            LinearLayout.LayoutParams elp = new LinearLayout.LayoutParams(-1, -2);
+            elp.topMargin = Ui.dp(a, 16);
+            usersCard.addView(Ui.tv(a, "No hay usuarios creados.", 13f, Ui.DIM, false), elp);
         } else {
             for (int i = 0; i < users.size(); i++) {
                 final UserStore.User u = users.get(i);
-                if (i > 0) {
-                    View div = Ui.divider(a);
-                    LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(-1, Ui.dp(a, 1));
-                    dlp.topMargin = Ui.dp(a, 9);
-                    dlp.bottomMargin = Ui.dp(a, 9);
-                    listCard.addView(div, dlp);
-                }
                 LinearLayout row = Ui.row(a);
-                row.addView(Ui.faIcon(a, "\uf007", Ui.ACCENT, 20f));
+                row.setGravity(Gravity.CENTER_VERTICAL);
+                LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(-1, -2);
+                rlp.topMargin = Ui.dp(a, 18);
+
                 LinearLayout texts = Ui.column(a);
-                texts.setPadding(Ui.dp(a, 10), 0, 0, 0);
-                texts.addView(Ui.tv(a, u.name, 14f, Ui.TEXT, true));
-                texts.addView(Ui.tv(a, u.role(), 11.5f, Ui.DIM, false), top(2));
-                row.addView(texts, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-                if (current != null && current.id == u.id) {
-                    row.addView(Ui.pill(a, "Actual", Ui.GREEN));
+                texts.addView(Ui.tv(a, u.name.toUpperCase(), 16.5f, Ui.TEXT, true));
+
+                LinearLayout subRow = Ui.row(a);
+                subRow.setGravity(Gravity.CENTER_VERTICAL);
+                subRow.setPadding(0, Ui.dp(a, 3), 0, 0);
+                subRow.addView(Ui.tv(a, u.role() + "  ·", 12.5f, Ui.DIM, false));
+                String biz = business == null ? "" : business.trim();
+                if (!biz.isEmpty()) {
+                    TextView bizTv = Ui.tv(a, "", 12.5f, Ui.DIM, false);
+                    Ui.iconText(bizTv, "\uf015", biz);
+                    LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(-2, -2);
+                    blp.leftMargin = Ui.dp(a, 6);
+                    subRow.addView(bizTv, blp);
                 }
+                texts.addView(subRow);
+                row.addView(texts, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
                 if (canManage) {
-                    TextView edit = Ui.faIcon(a, "\uf044", Ui.ACCENT, 16f);
-                    edit.setContentDescription("editar_usuario_" + u.id);
-                    edit.setGravity(Gravity.CENTER);
-                    edit.setClickable(true);
-                    edit.setFocusable(true);
-                    edit.setPadding(Ui.dp(a, 9), Ui.dp(a, 9), Ui.dp(a, 9), Ui.dp(a, 9));
-                    edit.setBackground(Ui.ripple(a, Ui.CARD2, 10f, 587202559));
+                    TextView edit = actionIcon(a, "\uf044", Ui.AMBER, "editar_usuario_" + u.id);
                     edit.setOnClickListener(new View.OnClickListener() {
                         @Override
                         public void onClick(View v) {
                             openEditUserDialog(a, store, u);
                         }
                     });
-                    LinearLayout.LayoutParams editLp = new LinearLayout.LayoutParams(Ui.dp(a, 38), Ui.dp(a, 38));
-                    editLp.leftMargin = Ui.dp(a, 6);
+                    LinearLayout.LayoutParams editLp = new LinearLayout.LayoutParams(Ui.dp(a, 44), Ui.dp(a, 44));
+                    editLp.leftMargin = Ui.dp(a, 10);
                     row.addView(edit, editLp);
+
+                    TextView del = actionIcon(a, "\uf2ed", Ui.TEXT, "eliminar_usuario_" + u.id);
+                    del.setOnClickListener(new View.OnClickListener() {
+                        @Override
+                        public void onClick(View v) {
+                            confirmDeleteUser(a, store, u);
+                        }
+                    });
+                    LinearLayout.LayoutParams delLp = new LinearLayout.LayoutParams(Ui.dp(a, 44), Ui.dp(a, 44));
+                    delLp.leftMargin = Ui.dp(a, 8);
+                    row.addView(del, delLp);
                 }
-                listCard.addView(row);
+                usersCard.addView(row, rlp);
             }
         }
-        col.addView(listCard, top(8));
+
+        if (canManage) {
+            TextView add = Ui.button(a, "+ Nuevo usuario", true, 50f);
+            add.setBackground(Ui.ripple(a, Ui.GREEN, 14f, 1157627903));
+            add.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    openNewUserDialog(a, store);
+                }
+            });
+            LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(-1, -2);
+            alp.topMargin = Ui.dp(a, 20);
+            usersCard.addView(add, alp);
+        } else {
+            LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(-1, -2);
+            nlp.topMargin = Ui.dp(a, 16);
+            usersCard.addView(Ui.tv(a, "Tu rol no permite crear ni modificar usuarios.", 13f, Ui.AMBER, true), nlp);
+        }
+        col.addView(usersCard, top(14));
 
         scroll.addView(col);
         addView(scroll, new LinearLayout.LayoutParams(-1, -1));
+    }
+
+    private TextView actionIcon(Activity a, String glyph, int color, String desc) {
+        TextView v = Ui.faIcon(a, glyph, color, 18f);
+        v.setContentDescription(desc);
+        v.setGravity(Gravity.CENTER);
+        v.setClickable(true);
+        v.setFocusable(true);
+        v.setPadding(Ui.dp(a, 12), Ui.dp(a, 12), Ui.dp(a, 12), Ui.dp(a, 12));
+        v.setBackground(Ui.ripple(a, Ui.CARD2, 12f, 587202559));
+        return v;
+    }
+
+    private boolean isLastAdmin(UserStore store, UserStore.User target) {
+        if (!"administrador".equals(target.typeCode)) {
+            return false;
+        }
+        int admins = 0;
+        for (UserStore.User u : store.users()) {
+            if (u.active && "administrador".equals(u.typeCode)) {
+                admins++;
+            }
+        }
+        return admins <= 1;
+    }
+
+    private void confirmDeleteUser(final Activity a, final UserStore store, final UserStore.User target) {
+        if (!UserStore.allowed(a, "usuarios")) {
+            Ui.toast(a, "Tu rol no permite eliminar usuarios");
+            return;
+        }
+        if (target.id == UserStore.currentUserId(a)) {
+            Ui.toast(a, "No puedes eliminar tu propio usuario");
+            return;
+        }
+        if (isLastAdmin(store, target)) {
+            Ui.toast(a, "Debe existir al menos un administrador");
+            return;
+        }
+        Ui.builder(a).setTitle("Eliminar usuario")
+                .setMessage("¿Seguro que deseas eliminar a \"" + target.name + "\"? Esta acción no se puede deshacer.")
+                .setPositiveButton("Eliminar", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int w) {
+                        if (store.deleteUser(target.id)) {
+                            Ui.toast(a, "Usuario eliminado");
+                            refresh();
+                        } else {
+                            Ui.toast(a, "No se pudo eliminar el usuario");
+                        }
+                    }
+                })
+                .setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null).show();
     }
 
     private void confirmLogout(final Activity a) {
