@@ -91,8 +91,7 @@ public class AuthActivity extends Activity {
     }
 
     private TextView label(String value) {
-        TextView tv = text(value, 12.5f, ORO, true);
-        return tv;
+        return text(value, 12.5f, ORO, true);
     }
 
     private EditText field(String hint, boolean pin) {
@@ -261,7 +260,7 @@ public class AuthActivity extends Activity {
         scroll.setFillViewport(true);
         scroll.setBackgroundColor(FONDO);
 
-        final LinearLayout col = Ui.column(this);
+        LinearLayout col = Ui.column(this);
         col.setGravity(Gravity.CENTER_HORIZONTAL);
         col.setPadding(dp(20), dp(24), dp(20), dp(26));
 
@@ -505,7 +504,7 @@ public class AuthActivity extends Activity {
                     callback.onError();
                     return;
                 }
-                fm.authenticate(null, 0, null, new android.hardware.fingerprint.FingerprintManager.AuthenticationCallback() {
+                fm.authenticate(null, null, 0, new android.hardware.fingerprint.FingerprintManager.AuthenticationCallback() {
                     @Override
                     public void onAuthenticationSucceeded(android.hardware.fingerprint.FingerprintManager.AuthenticationResult result) {
                         callback.onSuccess();
