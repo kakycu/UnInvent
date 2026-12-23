@@ -34,7 +34,7 @@ public class UpdateSettingsScreen extends SettingsScreen {
         if (export != null) {
             export.setEnabled(true);
             export.setAlpha(1f);
-            Ui.iconText(export, "\uf56e", "Exportar JSON");
+            Ui.iconText(export, "\uf56e", "Respaldar");
             export.setTextSize(2, 13.0f);
             export.setContentDescription("exportar_json");
             export.setOnClickListener(new View.OnClickListener() {
@@ -46,7 +46,7 @@ public class UpdateSettingsScreen extends SettingsScreen {
         }
         TextView importBtn = findByContentDescription(this, "importar_csv");
         if (importBtn != null) {
-            Ui.iconText(importBtn, "\uf56f", "Importar JSON");
+            Ui.iconText(importBtn, "\uf56f", "Importar");
             importBtn.setTextSize(2, 13.0f);
             importBtn.setContentDescription("importar_json");
             importBtn.setOnClickListener(new View.OnClickListener() {
