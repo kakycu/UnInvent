@@ -24,6 +24,7 @@ public class UsersScreen extends MainActivity.BaseScreen {
         removeAllViews();
         final Activity a = activity();
         final UserStore store = UserStore.get(a);
+        final boolean canManage = UserStore.allowed(a, "usuarios");
         List<UserStore.User> users = store.users();
         UserStore.User current = UserStore.currentUser(a);
 
@@ -56,14 +57,20 @@ public class UsersScreen extends MainActivity.BaseScreen {
         }
         col.addView(currentCard, top(14));
 
-        TextView add = Ui.button(a, "+ Nuevo usuario", true, 46f);
-        add.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                openNewUserDialog(a, store);
-            }
-        });
-        col.addView(add, top(12));
+        if (canManage) {
+            TextView add = Ui.button(a, "+ Nuevo usuario", true, 46f);
+            add.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    openNewUserDialog(a, store);
+                }
+            });
+            col.addView(add, top(12));
+        } else {
+            LinearLayout notice = Ui.card(a);
+            notice.addView(Ui.tv(a, "Tu rol no permite crear ni modificar usuarios.", 13f, Ui.AMBER, true));
+            col.addView(notice, top(12));
+        }
 
         col.addView(Ui.section(a, "Usuarios creados"), top(22));
         LinearLayout listCard = Ui.card(a);
@@ -99,6 +106,14 @@ public class UsersScreen extends MainActivity.BaseScreen {
     }
 
     private void openNewUserDialog(final Activity a, final UserStore store) {
+        if (!UserStore.allowed(a, "usuarios")) {
+            UserStore.User current = UserStore.currentUser(a);
+            String role = current == null ? "tu rol" : current.role();
+            Ui.builder(a).setTitle("Acceso restringido")
+                    .setMessage("Tu rol (" + role + ") no tiene permiso para crear usuarios. Pide al administrador que active el permiso \"usuarios\".")
+                    .setPositiveButton("Entendido", null).show();
+            return;
+        }
         final List<UserStore.UserType> types = store.userTypes();
         if (types.isEmpty()) {
             Ui.toast(a, "No hay tipos de usuario");
@@ -139,11 +154,12 @@ public class UsersScreen extends MainActivity.BaseScreen {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
                         typeIndex[0] = which;
-                        role.setText("Rol: " + types.get(which).name);
+                        Ui.iconText(role, "\uf2bd", "Rol: " + types.get(which).name);
                     }
                 }).show();
             }
         });
+        Ui.iconText(role, "\uf2bd", "Rol: " + types.get(0).name);
         form.addView(role, top(6));
 
         final Modal[] holder = new Modal[1];

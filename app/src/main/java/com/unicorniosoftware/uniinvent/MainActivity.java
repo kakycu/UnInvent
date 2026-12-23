@@ -38,6 +38,7 @@ public class MainActivity extends Activity {
     private UsersScreen users;
     private SettingsScreen settings;
     private static final String[] TAB_LABELS = {"Inicio", "Inventario", "Ventas", "Deudas", "Usuarios", "Ajustes"};
+    private static final String[] TAB_PERMISSIONS = {null, "inventario", "ventas", "deudas", "usuarios", "ajustes"};
     private static boolean alertsChecked = false;
     private static final String[] TAB_ICONS = {"\uf015", "\uf466", "\uf07a", "\uf4c0", "\uf0c0", "\uf013"};
     private final TextView[] tabs = new TextView[6];
@@ -48,7 +49,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle bundle) {
         super.onCreate(bundle);
-        if (!getIntent().getBooleanExtra("auth_ok", false)) {
+        if (!getIntent().getBooleanExtra("auth_ok", false) || UserStore.currentUser(this) == null) {
             Intent authIntent = new Intent(this, AuthActivity.class);
             authIntent.putExtra("checkUpdates", getIntent().getBooleanExtra("checkUpdates", false));
             startActivity(authIntent);
@@ -132,7 +133,11 @@ public class MainActivity extends Activity {
         });
         linearLayout2.addView(closeBox, new LinearLayout.LayoutParams(0, -2, 1.0f));
         setContentView(linearLayout);
-        show(bundle != null ? bundle.getInt("tab", 0) : 0);
+        int startTab = bundle != null ? bundle.getInt("tab", 0) : 0;
+        if (!allowedTab(startTab)) {
+            startTab = 0;
+        }
+        show(startTab);
         Notify.ensureChannels(this);
         if (!alertsChecked) {
             alertsChecked = true;
@@ -271,7 +276,37 @@ public class MainActivity extends Activity {
                 .setNegativeButton("No", (android.content.DialogInterface.OnClickListener) null).show();
     }
 
+    // ---------- Permisos por rol ----------
+
+    private boolean allowedTab(int tab) {
+        if (tab < 0 || tab >= TAB_PERMISSIONS.length) return false;
+        String perm = TAB_PERMISSIONS[tab];
+        return perm == null || UserStore.allowed(this, perm);
+    }
+
+    private void denied(String action, String perm) {
+        UserStore.User u = UserStore.currentUser(this);
+        String role = u == null ? "tu rol" : u.role();
+        String message = "Tu rol (" + role + ") no tiene permiso para " + action
+                + ". Pide al administrador que active el permiso \"" + perm + "\" para tu tipo de usuario.";
+        Ui.builder(this).setTitle("Acceso restringido")
+                .setMessage(message)
+                .setPositiveButton("Entendido", (android.content.DialogInterface.OnClickListener) null).show();
+    }
+
+    private boolean requirePermission(String perm, String action) {
+        if (UserStore.allowed(this, perm)) return true;
+        denied(action, perm);
+        return false;
+    }
+
     public void show(int i) {
+        if (i < 0 || i >= TAB_PERMISSIONS.length) i = 0;
+        String perm = TAB_PERMISSIONS[i];
+        if (perm != null && !UserStore.allowed(this, perm)) {
+            denied("abrir " + TAB_LABELS[i], perm);
+            return;
+        }
         this.current = i;
         BaseScreen screen = screenAt(i);
         screen.refresh();
@@ -456,10 +491,12 @@ public class MainActivity extends Activity {
     private void updateTabs() {
         for (int i = 0; i < this.tabs.length; i++) {
             boolean selected = i == this.current;
+            boolean allowed = allowedTab(i);
+            int color = selected ? Ui.ACCENT : (allowed ? Ui.DIM : Ui.RED);
             TextView label = this.tabs[i];
-            label.setTextColor(selected ? Ui.ACCENT : Ui.DIM);
+            label.setTextColor(color);
             label.setTypeface(Typeface.create(selected ? "sans-serif-medium" : "sans-serif", 0));
-            this.icons[i].setTextColor(selected ? Ui.ACCENT : Ui.DIM);
+            this.icons[i].setTextColor(color);
             LinearLayout box = this.tabBoxes[i];
             box.setBackground(selected
                     ? Ui.ripple(this, 440107766, 14.0f, 587202559)
@@ -477,39 +514,47 @@ public class MainActivity extends Activity {
     }
 
     public void goToDebts() {
+        if (!requirePermission("deudas", "ver Deudas")) return;
         show(3);
     }
 
     public void goToSales() {
+        if (!requirePermission("ventas", "usar Ventas")) return;
         this.sales.openCart();
         show(2);
     }
 
     public void goToSalesList() {
+        if (!requirePermission("ventas", "usar Ventas")) return;
         this.sales.openList();
         show(2);
     }
 
     public void sellProduct(long j) {
+        if (!requirePermission("ventas", "vender productos")) return;
         this.sales.openCartWith(j);
         show(2);
     }
 
     public void goToInventory(boolean z) {
+        if (!requirePermission("inventario", "ver Inventario")) return;
         this.inventory.setLowOnly(z);
         show(1);
     }
 
     public void manageCustomers() {
+        if (!requirePermission("deudas", "gestionar clientes")) return;
         this.debts.manageCustomers();
     }
 
     public void newProduct() {
+        if (!requirePermission("inventario", "crear productos")) return;
         show(1);
         this.inventory.openNewProduct();
     }
 
     public void restock(long j) {
+        if (!requirePermission("inventario", "reponer productos")) return;
         show(1);
         this.inventory.replenishProduct(j);
     }
