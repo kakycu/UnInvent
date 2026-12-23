@@ -108,11 +108,14 @@ public final class Ui {
         if (s.equals("oscuro")) {
             return "\uf186";
         }
-        if (s.equals("todo")) {
+        if (s.equals("todo") || s.equals("todos") || s.equals("todas")) {
             return "\uf058";
         }
         if (s.equals("mitad")) {
             return "\uf1ec";
+        }
+        if (s.equals("administrador") || s.equals("dependiente") || s.equals("almacenero") || s.equals("comercial") || s.equals("comprador") || s.equals("economico") || s.equals("económico")) {
+            return "\uf2bd";
         }
         if (s.contains("efectivo")) {
             return "\uf155";
@@ -123,7 +126,7 @@ public final class Ui {
         if (s.contains("cheque")) {
             return "\uf53c";
         }
-        if (s.contains("pago en linea") || s.contains("pago en línea") || s.equals("pago")) {
+        if (s.contains("pago en linea") || s.contains("pago en línea") || s.equals("pago") || s.equals("pagadas") || s.equals("pagada")) {
             return "\uf09d";
         }
         if (s.contains("reporte")) {
@@ -176,6 +179,15 @@ public final class Ui {
         }
         if (s.contains("reemplazar")) {
             return "\uf021";
+        }
+        if (s.contains("deshacer")) {
+            return "\uf0e2";
+        }
+        if (s.contains("rehacer")) {
+            return "\uf01e";
+        }
+        if (s.contains("cerrar sesión") || s.contains("cerrar sesion") || s.contains("cerrar secion") || s.startsWith("salir")) {
+            return "\uf2f5";
         }
         if (s.contains("exportar")) {
             return "\uf56e";
@@ -273,7 +285,7 @@ public final class Ui {
         if (s.contains("ajuste")) {
             return "\uf013";
         }
-        return "\uf0da";
+        return "";
     }
 
     public static String titleGlyph(String str) {
@@ -329,8 +341,14 @@ public final class Ui {
         if (s.contains("todo actualizado")) {
             return "\uf058";
         }
+        if (s.contains("deshacer")) {
+            return "\uf0e2";
+        }
+        if (s.contains("usuario")) {
+            return "\uf0c0";
+        }
         String glyph = faGlyphFor(str);
-        return "\uf0da".equals(glyph) ? "\uf466" : glyph;
+        return (glyph == null || glyph.isEmpty()) ? "\uf466" : glyph;
     }
 
     public static CharSequence boldPrefix(String prefix, String rest) {
@@ -344,6 +362,10 @@ public final class Ui {
     }
 
     public static void iconText(TextView textView, String glyph, String text) {
+        if (glyph == null || glyph.isEmpty()) {
+            textView.setText(text == null ? "" : text);
+            return;
+        }
         SpannableStringBuilder spannableStringBuilder = new SpannableStringBuilder();
         spannableStringBuilder.append(glyph);
         spannableStringBuilder.setSpan(new FaSpan(fa(textView.getContext())), 0, glyph.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -370,6 +392,9 @@ public final class Ui {
             return;
         }
         String glyph = faGlyphFor(s);
+        if (glyph == null || glyph.isEmpty()) {
+            return;
+        }
         String text = s.trim();
         if ("\uf067".equals(glyph) && text.startsWith("+")) {
             text = text.substring(1).trim();
