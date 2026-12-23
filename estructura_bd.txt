@@ -3,7 +3,7 @@ ESTRUCTURA DE LA BASE DE DATOS - UnInvent
 
 Motor: SQLite
 Archivo en el dispositivo: uniinvent.db
-Versión del esquema: 6
+Versión del esquema: 8
 Paquete Android: com.unicorniosoftware.uniinvent
 
 La base de datos es local y pertenece a la app (carpeta databases/ de la aplicación).
@@ -21,6 +21,7 @@ stock       REAL NOT NULL DEFAULT 0       Existencias actuales
 min_stock   REAL NOT NULL DEFAULT 0       Stock mínimo (0 = usa el mínimo general)
 barcode     TEXT                          Código de barras (texto; conserva ceros a la izquierda)
 expiry_date TEXT                          Fecha de vencimiento (YYYY-MM-DD, opcional)
+image_path  TEXT                          Ruta de la imagen del producto (opcional)
 created_at  TEXT NOT NULL DEFAULT ''       Fecha de creación (YYYY-MM-DD HH:MM:SS)
 
 
@@ -99,7 +100,7 @@ idx_payments_debt     ON debt_payments(debt_id)
 
 DDL COMPLETO (para crear una base desde cero)
 ---------------------------------------------
-CREATE TABLE products (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,category TEXT,cost REAL NOT NULL DEFAULT 0,price REAL NOT NULL DEFAULT 0,stock REAL NOT NULL DEFAULT 0,min_stock REAL NOT NULL DEFAULT 0,barcode TEXT,expiry_date TEXT,created_at TEXT NOT NULL DEFAULT '');
+CREATE TABLE products (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,category TEXT,cost REAL NOT NULL DEFAULT 0,price REAL NOT NULL DEFAULT 0,stock REAL NOT NULL DEFAULT 0,min_stock REAL NOT NULL DEFAULT 0,barcode TEXT,expiry_date TEXT,image_path TEXT,created_at TEXT NOT NULL DEFAULT '');
 CREATE TABLE sales (id INTEGER PRIMARY KEY AUTOINCREMENT,product_id INTEGER,product_name TEXT,qty REAL NOT NULL,unit_price REAL NOT NULL,unit_cost REAL NOT NULL,total REAL NOT NULL,profit REAL NOT NULL,date TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT '',group_id INTEGER NOT NULL DEFAULT 0,payment TEXT NOT NULL DEFAULT 'efectivo',discount REAL NOT NULL DEFAULT 0,tax_rate REAL NOT NULL DEFAULT 0,tax REAL NOT NULL DEFAULT 0,tip REAL NOT NULL DEFAULT 0,rounding REAL NOT NULL DEFAULT 0);
 CREATE INDEX idx_sales_date ON sales(date);
 CREATE TABLE categories (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,cost REAL NOT NULL DEFAULT 0,price REAL NOT NULL DEFAULT 0,created_at TEXT NOT NULL DEFAULT '');
@@ -114,6 +115,7 @@ La versión 4 migra los created_at numéricos (milisegundos) a texto "YYYY-MM-DD
 La versión 5 agrega las columnas barcode (código de barras) y expiry_date (vencimiento) a products.
 La versión 6 agrega discount, tax_rate, tax, tip y rounding a sales (las ventas antiguas quedan en 0).
 La versión 7 agrega address y whatsapp a customers.
+La versión 8 agrega la columna image_path (ruta de imagen) a products.
 
 
 PREFERENCIAS (SharedPreferences "config")

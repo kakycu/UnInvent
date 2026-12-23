@@ -38,6 +38,12 @@ Desarrollada por **Kaky-Franklyn Ramos Lamadrid**. Copyright © 2026 UnicornioSo
 - Modal «Descarga completa» rediseñado en una sola columna, con textos sin solapes y el detalle de la nueva versión y compilación que se va a instalar.
 - Modal «Acerca de»: usa el icono oficial de la aplicación en la cabecera y destaca la tarjeta del autor con un brillo animado y una flecha «>» más visible.
 - Botones de actualización con iconos del mismo tamaño y formato.
+- Modal de cierre con 3 botones («Sesión», «Cerrar APP», «Cancelar») y texto explicativo con el nombre del usuario en negrita.
+- Creación de datos de ejemplo borra todos los datos actuales y los reemplaza; aviso de que no incluyen imágenes.
+- Pantalla de iniciar sesión: nuevo botón «<-- Regresar al Inicio» debajo del pie de página.
+- Tab Inicio: dropdown con chevron animado para elegir período (Última Semana, Mes, Año) con vista de ventas por año.
+- Tab Ajustes: reporte de ventas ahora permite elegir período (Día, Mes, Año) con dropdown animado y muestra totales + gráfico.
+- Se agregó el método saleMonths() en Db para obtener los meses con ventas.
 
 ## Novedades de la versión 1.0.4
 
