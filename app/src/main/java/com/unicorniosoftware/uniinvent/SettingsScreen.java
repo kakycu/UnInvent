@@ -994,7 +994,7 @@ public class SettingsScreen extends MainActivity.BaseScreen {
     }
 
     private void confirmDemoData(final Activity activity) {
-        Ui.builder(activity).setTitle("Crear Datos de Ejemplo").setMessage("Se agregarán 150 productos de impresión, ropa, calzado y aseo, 30 categorías, 30 clientes, 250 ventas con horas distintas y 75 deudas de todos los tipos.\n\nSe conservan los datos actuales; los productos con el mismo nombre no se duplican.").setPositiveButton("Crear", new DialogInterface.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.18
+        Ui.builder(activity).setTitle("Crear Datos de Ejemplo").setMessage("Se agregarán 150 productos de impresión, ropa, calzado y aseo, 30 categorías, 30 clientes, 250 ventas con horas distintas y 75 deudas de todos los tipos.\n\nSe eliminarán todos los datos actuales en la base de datos y se reemplazarán.\n\nLos datos de ejemplo no incluyen imágenes.\n\n¿Deseas continuar?").setPositiveButton("Crear", new DialogInterface.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.18
             @Override // android.content.DialogInterface.OnClickListener
             public void onClick(DialogInterface dialogInterface, int i) {
                 SettingsScreen.this.createDemoData(activity);
@@ -1003,6 +1003,8 @@ public class SettingsScreen extends MainActivity.BaseScreen {
     }
 
     private void createDemoData(Activity activity) {
+        Db.get(activity).clearAll();
+        ProductImages.clearAll(activity);
         File temp = new File(activity.getCacheDir(), "datos_ejemplo.csv");
         try {
             InputStream inputStream = activity.getAssets().open("datos_ejemplo.csv");
