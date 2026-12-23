@@ -289,7 +289,7 @@ buildPinEntry(card);
 
         col.addView(card, lp(-1, -2, 16, 0));
 
-        TextView foot = text("Copyright © UnicornioSoftware® " + java.util.Calendar.getInstance().get(java.util.Calendar.YEAR), 11f, 0xFF7F97B5, false);
+        TextView foot = text("Copyright © UnicornioSoftware® " + java.util.Calendar.getInstance().get(java.util.Calendar.YEAR) + "\nTodos los derechos Reservados.", 11f, 0xFF7F97B5, false);
         foot.setGravity(Gravity.CENTER);
         col.addView(foot, lp(-1, -2, 16, 0));
 
