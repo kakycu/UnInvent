@@ -35,18 +35,26 @@ public class MainActivity extends Activity {
     private Runnable pendingCameraAction;
     private InventoryScreen inventory;
     private SalesScreen sales;
+    private UsersScreen users;
     private SettingsScreen settings;
-    private static final String[] TAB_LABELS = {"Inicio", "Inventario", "Ventas", "Deudas", "Ajustes"};
+    private static final String[] TAB_LABELS = {"Inicio", "Inventario", "Ventas", "Deudas", "Usuarios", "Ajustes"};
     private static boolean alertsChecked = false;
-    private static final String[] TAB_ICONS = {"\uf015", "\uf466", "\uf07a", "\uf4c0", "\uf013"};
-    private final TextView[] tabs = new TextView[5];
-    private final TextView[] icons = new TextView[5];
-    private final LinearLayout[] tabBoxes = new LinearLayout[5];
+    private static final String[] TAB_ICONS = {"\uf015", "\uf466", "\uf07a", "\uf4c0", "\uf0c0", "\uf013"};
+    private final TextView[] tabs = new TextView[6];
+    private final TextView[] icons = new TextView[6];
+    private final LinearLayout[] tabBoxes = new LinearLayout[6];
     private int current = 0;
 
     @Override
     protected void onCreate(Bundle bundle) {
         super.onCreate(bundle);
+        if (!getIntent().getBooleanExtra("auth_ok", false)) {
+            Intent authIntent = new Intent(this, AuthActivity.class);
+            authIntent.putExtra("checkUpdates", getIntent().getBooleanExtra("checkUpdates", false));
+            startActivity(authIntent);
+            finish();
+            return;
+        }
         Ui.applyTheme(this);
         Window window = getWindow();
         window.setStatusBarColor(Ui.BG);
@@ -57,6 +65,7 @@ public class MainActivity extends Activity {
         this.inventory = new InventoryScreen(this);
         this.sales = new SalesScreen(this);
         this.debts = new DebtsScreen(this);
+        this.users = new UsersScreen(this);
         this.settings = new UpdateSettingsScreen(this);
         LinearLayout linearLayout = new LinearLayout(this);
         linearLayout.setOrientation(1);
@@ -71,7 +80,7 @@ public class MainActivity extends Activity {
         LinearLayout linearLayout2 = new LinearLayout(this);
         linearLayout2.setOrientation(0);
         linearLayout2.setBackgroundColor(Ui.CARD2);
-        linearLayout2.setPadding(Ui.dp(this, 8.0f), Ui.dp(this, 6.0f), Ui.dp(this, 8.0f), Ui.dp(this, 8.0f));
+        linearLayout2.setPadding(Ui.dp(this, 4.0f), Ui.dp(this, 6.0f), Ui.dp(this, 4.0f), Ui.dp(this, 8.0f));
         linearLayout.addView(linearLayout2, new LinearLayout.LayoutParams(-1, -2));
         for (int i = 0; i < TAB_LABELS.length; i++) {
             LinearLayout tab = Ui.column(this);
@@ -84,7 +93,7 @@ public class MainActivity extends Activity {
             TextView label = new TextView(this);
             label.setText(TAB_LABELS[i]);
             label.setGravity(17);
-            label.setTextSize(2, 10.5f);
+            label.setTextSize(2, 9.0f);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
             lp.topMargin = Ui.dp(this, 3.0f);
             tab.addView(label, lp);
@@ -110,7 +119,7 @@ public class MainActivity extends Activity {
         TextView closeLabel = new TextView(this);
         closeLabel.setText("Cerrar");
         closeLabel.setGravity(17);
-        closeLabel.setTextSize(2, 10.5f);
+        closeLabel.setTextSize(2, 9.0f);
         closeLabel.setTextColor(Ui.DIM);
         LinearLayout.LayoutParams closeLp = new LinearLayout.LayoutParams(-2, -2);
         closeLp.topMargin = Ui.dp(this, 3.0f);
@@ -255,6 +264,7 @@ public class MainActivity extends Activity {
                 .setPositiveButton("Sí", new android.content.DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(android.content.DialogInterface dialogInterface, int i) {
+                        UserStore.logout(MainActivity.this);
                         finishAffinity();
                     }
                 })
@@ -435,6 +445,8 @@ public class MainActivity extends Activity {
             case 3:
                 return this.debts;
             case 4:
+                return this.users;
+            case 5:
                 return this.settings;
             default:
                 return this.dashboard;
@@ -460,6 +472,7 @@ public class MainActivity extends Activity {
         this.inventory.refresh();
         this.sales.refresh();
         this.debts.refresh();
+        this.users.refresh();
         this.settings.refresh();
     }
 
