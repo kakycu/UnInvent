@@ -271,6 +271,32 @@ public final class UserStore {
         }
     }
 
+    public boolean updateUser(long userId, String name, String newPin, long typeId, boolean active) {
+        if (userId <= 0) return false;
+        if (name == null || name.trim().isEmpty()) return false;
+        if (typeId <= 0) return false;
+        String clean = name.trim();
+        if (nameExists(clean, userId)) return false;
+        boolean changePin = newPin != null && !newPin.isEmpty();
+        if (changePin && !newPin.matches("\\d{4}")) return false;
+        SQLiteDatabase db = open();
+        try {
+            ContentValues v = new ContentValues();
+            v.put("name", clean);
+            v.put("user_type_id", typeId);
+            v.put("active", active ? 1 : 0);
+            if (changePin) {
+                String salt = newSalt();
+                v.put("pin", hashPin(newPin, salt));
+                v.put("pin_salt", salt);
+            }
+            v.put("updated_at", now());
+            return db.update("users_uninvent", v, "id=?", new String[]{String.valueOf(userId)}) > 0;
+        } finally {
+            db.close();
+        }
+    }
+
     public User login(long userId, String pin) {
         if (userId <= 0 || pin == null || !pin.matches("\\d{4}")) return null;
         SQLiteDatabase db = open();
