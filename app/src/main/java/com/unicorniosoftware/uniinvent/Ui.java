@@ -141,6 +141,9 @@ public final class Ui {
         if (s.contains("cerrar aplicación") || s.contains("cerrar aplicacion") || s.contains("cerrar app")) {
             return "\uf011";
         }
+        if (s.contains("cerrar sesión") || s.contains("cerrar sesion") || s.contains("cerrar secion") || s.startsWith("salir")) {
+            return "\uf2f5";
+        }
         if (s.contains("descargar") || s.contains("download")) {
             return "\uf019";
         }
@@ -185,9 +188,6 @@ public final class Ui {
         }
         if (s.contains("rehacer")) {
             return "\uf01e";
-        }
-        if (s.contains("cerrar sesión") || s.contains("cerrar sesion") || s.contains("cerrar secion") || s.startsWith("salir")) {
-            return "\uf2f5";
         }
         if (s.contains("exportar")) {
             return "\uf56e";
@@ -676,8 +676,7 @@ public final class Ui {
                         @Override
                         public void onClick(View view) {
                             Calendar today = Calendar.getInstance();
-                            dialog.getDatePicker().updateDate(today.get(Calendar.YEAR),
-                                    today.get(Calendar.MONTH), today.get(Calendar.DAY_OF_MONTH));
+                            dialog.getDatePicker().updateDate(today.get(Calendar.YEAR), today.get(Calendar.MONTH), today.get(Calendar.DAY_OF_MONTH));
                         }
                     });
                 }
