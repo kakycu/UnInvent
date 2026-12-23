@@ -65,7 +65,7 @@ public class MainActivity extends Activity {
         this.dashboard = new DashboardScreen(this);
         this.inventory = new InventoryScreen(this);
         this.sales = new SalesScreen(this);
-        this.debts = new DebtsScreen(this);
+        this.debts = new UpdateDebtsScreen(this);
         this.users = new UsersScreen(this);
         this.settings = new UpdateSettingsScreen(this);
         LinearLayout linearLayout = new LinearLayout(this);
