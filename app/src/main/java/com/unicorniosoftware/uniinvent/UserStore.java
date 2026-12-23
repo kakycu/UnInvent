@@ -297,6 +297,16 @@ public final class UserStore {
         }
     }
 
+    public boolean deleteUser(long userId) {
+        if (userId <= 0) return false;
+        SQLiteDatabase db = open();
+        try {
+            return db.delete("users_uninvent", "id=?", new String[]{String.valueOf(userId)}) > 0;
+        } finally {
+            db.close();
+        }
+    }
+
     public User login(long userId, String pin) {
         if (userId <= 0 || pin == null || !pin.matches("\\d{4}")) return null;
         SQLiteDatabase db = open();
