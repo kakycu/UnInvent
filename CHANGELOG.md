@@ -1,5 +1,24 @@
 # Control de cambios de UnInvent®
 
+## build-185 (v1.0.6)
+
+- Tab Inicio: dropdown con chevron animado para elegir período (Última Semana, Mes, Año) con vista de ventas por año.
+- Tab Ajustes: Reporte de ventas ahora permite elegir período (Día, Mes, Año) con dropdown animado y muestra totales + gráfico.
+
+## build-184 (v1.0.6)
+
+- Agregado método saleMonths() en Db.
+
+## build-183 (v1.0.6)
+
+- Botón "Sesión" (antes "Cerrar Sesión") con nombre de usuario en negrita en el modal de cierre.
+- Nuevo botón "<-- Regresar al Inicio" en la pantalla de iniciar sesión.
+
+## build-182 (v1.0.6)
+
+- Modal de cierre con 3 botones (Sesión, Cerrar APP, Cancelar) y texto explicativo.
+- Creación de datos de ejemplo borra todos los datos actuales y los reemplaza; aviso de que no incluyen imágenes.
+
 ## build-3 (v1.0.5)
 
 - Nuevo modal "Todo Actualizado" con diseño de ventana de Windows 11 (hero, comparación de versiones y botón "Comprobar de nuevo").
