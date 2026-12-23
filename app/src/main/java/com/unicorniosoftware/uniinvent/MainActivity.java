@@ -265,15 +265,23 @@ public class MainActivity extends Activity {
 
     private void confirmExit() {
         Ui.builder(this).setTitle("Cerrar aplicación")
-                .setMessage("¿Seguro que desea Cerrar la Aplicación UnInvent® de Inventarios y ventas?")
-                .setPositiveButton("Sí", new android.content.DialogInterface.OnClickListener() {
+                .setMessage("¿Seguro que desea cerrar la aplicación UnInvent®?")
+                .setPositiveButton("Cerrar Sesión", new android.content.DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(android.content.DialogInterface dialogInterface, int i) {
                         UserStore.logout(MainActivity.this);
+                        Intent intent = new Intent(MainActivity.this, AuthActivity.class);
+                        startActivity(intent);
                         finishAffinity();
                     }
                 })
-                .setNegativeButton("No", (android.content.DialogInterface.OnClickListener) null).show();
+                .setNegativeButton("Cerrar APP", new android.content.DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(android.content.DialogInterface dialogInterface, int i) {
+                        finishAffinity();
+                    }
+                })
+                .setNeutralButton("Cancelar", (android.content.DialogInterface.OnClickListener) null).show();
     }
 
     // ---------- Permisos por rol ----------
@@ -531,7 +539,7 @@ public class MainActivity extends Activity {
     }
 
     public void sellProduct(long j) {
-        if (!requirePermission("ventas", "vender productos")) return;
+        if (!requirePermission("inventario", "vender productos")) return;
         this.sales.openCartWith(j);
         show(2);
     }
