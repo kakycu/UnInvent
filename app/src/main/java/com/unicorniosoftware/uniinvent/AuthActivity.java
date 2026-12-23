@@ -174,7 +174,8 @@ banner.setPadding(dp(14), dp(11), dp(14), dp(11));
         tag.setLetterSpacing(0.16f);
         texts.addView(tag);
         texts.addView(text("UnInvent® · Control total de tu negocio", 13.5f, TEXTO, true), lp(-1, -2, 2, 0));
-texts.addView(text("Sistema de Inventarios y Ventas en la palma de tu Mano", 11.5f, 0xFFD1E4F7, false), lp(-1, -2, 1, 0));
+texts.addView(text("Sistema de Inventarios y Ventas en la palma de tu Mano",
+11.5f, 0xFFD1E4F7, false), lp(-1, -2, 1, 0));
         banner.addView(texts, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         col.addView(banner, lp(-1, -2, 12, 0));
     }
@@ -196,8 +197,7 @@ TextView sub = text("El control total de tu negocio", 13.5f, SUAVE, false);
 
         LinearLayout card = panel();
         card.addView(text("Iniciar sesión", 24f, TEXTO, true));
-        card.addView(text("Crea tu usuario administrador para
-empezar.", 13f, SUAVE, false), lp(-1, -2, 4, 0));
+        card.addView(text("Crea tu usuario administrador para empezar.", 13f, SUAVE, false), lp(-1, -2, 4, 0));
 
         card.addView(label("Nombre"), lp(-1, -2, 18, 6));
         final EditText name = field("Tu nombre", false);
