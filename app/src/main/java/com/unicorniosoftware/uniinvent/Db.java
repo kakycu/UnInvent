@@ -1088,6 +1088,24 @@ public class Db extends SQLiteOpenHelper {
         return map;
     }
 
+    public List<String> saleMonths() {
+        ArrayList<String> result = new ArrayList<>();
+        Cursor cursor = getReadableDatabase().rawQuery(
+                "SELECT DISTINCT substr(date,1,7) AS month FROM sales WHERE date IS NOT NULL AND length(date) >= 7 ORDER BY month DESC",
+                null);
+        try {
+            while (cursor.moveToNext()) {
+                String month = cursor.getString(0);
+                if (month != null && month.matches("\\d{4}-\\d{2}")) {
+                    result.add(month);
+                }
+            }
+        } finally {
+            cursor.close();
+        }
+        return result;
+    }
+
     public double[] totalsForMonth(String str) {
         Cursor cursorRawQuery = getReadableDatabase().rawQuery("SELECT COUNT(*), IFNULL(SUM(total),0), IFNULL(SUM(profit),0), IFNULL(SUM(qty),0), IFNULL(SUM(unit_cost*qty),0) FROM sales WHERE date LIKE ?", new String[]{str + "-%"});
         try {
