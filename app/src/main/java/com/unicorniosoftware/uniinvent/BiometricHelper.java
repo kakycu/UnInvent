@@ -4,6 +4,7 @@ import android.annotation.TargetApi;
 import android.app.Activity;
 import android.app.KeyguardManager;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.os.Build;
 import android.os.CancellationSignal;
 
@@ -70,7 +71,12 @@ public final class BiometricHelper {
             android.hardware.biometrics.BiometricPrompt prompt = new android.hardware.biometrics.BiometricPrompt.Builder(activity)
                     .setTitle(title == null ? "Usar huella o rostro" : title)
                     .setSubtitle(subtitle == null ? "" : subtitle)
-                    .setNegativeButtonText("Cancelar")
+                    .setNegativeButton("Cancelar", activity.getMainExecutor(), new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            callback.onError(null);
+                        }
+                    })
                     .setConfirmationRequired(false)
                     .build();
             prompt.authenticate(new CancellationSignal(), activity.getMainExecutor(), new android.hardware.biometrics.BiometricPrompt.AuthenticationCallback() {
@@ -86,9 +92,10 @@ public final class BiometricHelper {
 
                 @Override
                 public void onAuthenticationError(int errorCode, CharSequence errString) {
+                    // 5 = cancelado, 10 = cancelado por el usuario, 13 = boton Cancelar.
                     if (errorCode == android.hardware.biometrics.BiometricPrompt.BIOMETRIC_ERROR_CANCELED
-                            || errorCode == android.hardware.biometrics.BiometricPrompt.BIOMETRIC_ERROR_NEGATIVE_BUTTON
-                            || errorCode == android.hardware.biometrics.BiometricPrompt.BIOMETRIC_ERROR_USER_CANCELED) {
+                            || errorCode == android.hardware.biometrics.BiometricPrompt.BIOMETRIC_ERROR_USER_CANCELED
+                            || errorCode == 13) {
                         callback.onError(null);
                     } else {
                         String msg = errString == null ? "" : errString.toString();
