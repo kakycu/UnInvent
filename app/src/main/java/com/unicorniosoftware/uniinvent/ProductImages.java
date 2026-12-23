@@ -19,6 +19,7 @@ import java.io.InputStream;
 
 public final class ProductImages {
     public static final String FOLDER = "product_images";
+    private static final String BACKUP_FOLDER = "product_image_backups";
     public static final String COLUMN = "image_path";
     public static final int REQUEST_CAPTURE = 7201;
     public static final int REQUEST_PICK = 7202;
@@ -34,6 +35,93 @@ public final class ProductImages {
             dir.mkdirs();
         }
         return dir;
+    }
+
+    private static File backupFolder(Context context) {
+        File dir = new File(context.getFilesDir(), BACKUP_FOLDER);
+        if (!dir.exists()) {
+            dir.mkdirs();
+        }
+        return dir;
+    }
+
+    private static String baseName(String relativePath) {
+        if (relativePath == null) return "";
+        String name = relativePath.trim();
+        if (name.startsWith(FOLDER + "/")) {
+            name = name.substring(FOLDER.length() + 1);
+        }
+        int slash = name.lastIndexOf('/');
+        if (slash >= 0) {
+            name = name.substring(slash + 1);
+        }
+        return name;
+    }
+
+    private static File backupOf(Context context, String relativePath) {
+        String name = baseName(relativePath);
+        if (name.isEmpty()) {
+            return null;
+        }
+        return new File(backupFolder(context), name);
+    }
+
+    private static void copyFile(File source, File target) {
+        FileInputStream input = null;
+        FileOutputStream output = null;
+        try {
+            input = new FileInputStream(source);
+            output = new FileOutputStream(target);
+            byte[] buffer = new byte[8192];
+            int read;
+            while ((read = input.read(buffer)) != -1) {
+                output.write(buffer, 0, read);
+            }
+        } catch (Exception ignored) {
+        } finally {
+            if (input != null) {
+                try {
+                    input.close();
+                } catch (Exception ignored) {
+                }
+            }
+            if (output != null) {
+                try {
+                    output.close();
+                } catch (Exception ignored) {
+                }
+            }
+        }
+    }
+
+    private static void backupFile(Context context, String relativePath, File source) {
+        File backup = backupOf(context, relativePath);
+        if (backup == null || source == null || !source.exists()) {
+            return;
+        }
+        long limit = System.currentTimeMillis() - 7L * 24L * 60L * 60L * 1000L;
+        File[] old = backupFolder(context).listFiles();
+        if (old != null) {
+            for (File f : old) {
+                if (f.isFile() && !f.equals(backup) && f.lastModified() < limit) {
+                    f.delete();
+                }
+            }
+        }
+        copyFile(source, backup);
+    }
+
+    private static File restoreBackup(Context context, String relativePath) {
+        File backup = backupOf(context, relativePath);
+        if (backup == null || !backup.exists()) {
+            return null;
+        }
+        File target = new File(folder(context), baseName(relativePath));
+        copyFile(backup, target);
+        if (target.exists() && target.length() > 0) {
+            return target;
+        }
+        return null;
     }
 
     public static void ensureColumn(Context context) {
@@ -86,7 +174,10 @@ public final class ProductImages {
             name = name.substring(FOLDER.length() + 1);
         }
         File file = new File(folder(context), name);
-        return file.exists() ? file : null;
+        if (file.exists()) {
+            return file;
+        }
+        return restoreBackup(context, relativePath);
     }
 
     public static boolean hasImage(Context context, long productId) {
@@ -101,9 +192,14 @@ public final class ProductImages {
     }
 
     public static void delete(Context context, long productId) {
-        File file = fileOf(context, pathOf(context, productId));
+        String path = pathOf(context, productId);
+        File file = fileOf(context, path);
         if (file != null) {
             file.delete();
+        }
+        File backup = backupOf(context, path);
+        if (backup != null && backup.exists()) {
+            backup.delete();
         }
         try {
             setPath(context, productId, "");
@@ -113,12 +209,19 @@ public final class ProductImages {
 
     public static void clearAll(Context context) {
         File[] files = folder(context).listFiles();
-        if (files == null) {
-            return;
+        if (files != null) {
+            for (File file : files) {
+                if (file.isFile()) {
+                    file.delete();
+                }
+            }
         }
-        for (File file : files) {
-            if (file.isFile()) {
-                file.delete();
+        File[] backups = backupFolder(context).listFiles();
+        if (backups != null) {
+            for (File file : backups) {
+                if (file.isFile()) {
+                    file.delete();
+                }
             }
         }
     }
@@ -216,6 +319,7 @@ public final class ProductImages {
             bitmap.recycle();
         }
         String path = FOLDER + "/" + target.getName();
+        backupFile(context, path, target);
         setPath(context, productId, path);
         return path;
     }
@@ -276,6 +380,10 @@ public final class ProductImages {
         if (file == null) {
             view.setVisibility(View.GONE);
             return false;
+        }
+        File backup = backupOf(context, path);
+        if (backup != null && !backup.exists()) {
+            backupFile(context, path, file);
         }
         Bitmap bitmap = load(file, 240);
         if (bitmap == null) {
