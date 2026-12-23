@@ -336,6 +336,8 @@ public class Modal extends Dialog {
             fallbackGlyph = "\uf02c";
         } else if (titleLower.contains("pago")) {
             fallbackGlyph = "\uf0d6";
+        } else if (titleLower.contains("usuario") || titleLower.contains("rol")) {
+            fallbackGlyph = "\uf2bd";
         }
         for (int i = 0; i < items.length; i++) {
             if (i > 0) {
@@ -355,7 +357,7 @@ public class Modal extends Dialog {
 
             TextView icon = new TextView(context);
             String itemGlyph = Ui.faGlyphFor(items[i]);
-            icon.setText("\uf0da".equals(itemGlyph) ? fallbackGlyph : itemGlyph);
+            icon.setText((itemGlyph == null || itemGlyph.isEmpty()) ? fallbackGlyph : itemGlyph);
             icon.setTypeface(Ui.fa(context));
             icon.setTextColor(ITEM_ICON);
             icon.setTextSize(2, 13.0f);
