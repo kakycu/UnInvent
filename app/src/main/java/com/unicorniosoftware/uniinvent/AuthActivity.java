@@ -9,8 +9,7 @@ import android.text.InputFilter;
 import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
-import
-android.view.ViewGroup;
+import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
 import android.widget.EditText;
@@ -21,20 +20,21 @@ import android.widget.TextView;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+
 /** Registro del primer administrador y pantalla de credenciales. */
 public class AuthActivity extends Activity {
     private static final int FONDO = 0xFF070E1C;
     private static final int PANEL = 0xFF0E1A2F;
     private static final int BORDE = 0xFF1E3350;
     private static final int CAMPO = 0xFF091426;
-private static final int TEXTO = 0xFFFFFFFF;
+    private static final int TEXTO = 0xFFFFFFFF;
     private static final int SUAVE = 0xFFA0B8D4;
     private static final int ORO = 0xFFF5B82E;
     private static final int VERDE = 0xFF22C55E;
     private static final int SECUNDARIO = 0xFF14243D;
     private static final int AZUL = 0xFF60A5FA;
     private static final int ROJO = 0xFFF87171;
-private UserStore store;
+    private UserStore store;
     private UserStore.User selected;
     private final StringBuilder pinBuffer = new StringBuilder();
     private final List<View> pinDots = new ArrayList<>();
@@ -43,14 +43,13 @@ private UserStore store;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-Window window = getWindow();
+        Window window = getWindow();
         window.setStatusBarColor(FONDO);
         window.setNavigationBarColor(FONDO);
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
                 | WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
         this.store = UserStore.get(this);
-        if
-(this.store.userCount() == 0) {
+        if (this.store.userCount() == 0) {
             showRegister();
         } else {
             showLogin();
@@ -62,8 +61,7 @@ Window window = getWindow();
     }
 
     private LinearLayout.LayoutParams lp(int width, int height, int topDp, int bottomDp) {
-        LinearLayout.LayoutParams p = new
-LinearLayout.LayoutParams(width, height);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(width, height);
         p.topMargin = dp(topDp);
         p.bottomMargin = dp(bottomDp);
         return p;
@@ -73,7 +71,7 @@ LinearLayout.LayoutParams(width, height);
         GradientDrawable g = new GradientDrawable();
         g.setColor(color);
         g.setCornerRadius(dp(radiusDp));
-if (strokeColor != 0) {
+        if (strokeColor != 0) {
             g.setStroke(dp(strokeDp), strokeColor);
         }
         return g;
@@ -84,7 +82,7 @@ if (strokeColor != 0) {
         tv.setText(value);
         tv.setTextSize(sizeSp);
         tv.setTextColor(color);
-if (bold) {
+        if (bold) {
             tv.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
         }
         return tv;
@@ -96,7 +94,7 @@ if (bold) {
 
     private EditText field(String hint, boolean pin) {
         EditText et = new EditText(this);
-et.setHint(hint);
+        et.setHint(hint);
         et.setHintTextColor(0xFF5B708C);
         et.setTextColor(TEXTO);
         et.setTextSize(16f);
@@ -104,8 +102,7 @@ et.setHint(hint);
         et.setBackground(round(CAMPO, 13f, BORDE, 1f));
         et.setPadding(dp(14), dp(13), dp(14), dp(13));
         if (pin) {
-            et.setInputType(InputType.TYPE_CLASS_NUMBER |
-InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+            et.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
             et.setFilters(new InputFilter[]{new InputFilter.LengthFilter(4)});
             et.setTypeface(Typeface.MONOSPACE);
             et.setLetterSpacing(0.25f);
@@ -115,7 +112,7 @@ InputType.TYPE_NUMBER_VARIATION_PASSWORD);
 
     private TextView primaryButton(String value) {
         TextView tv = text(value, 16f, 0xFFFFFFFF, true);
-tv.setGravity(Gravity.CENTER);
+        tv.setGravity(Gravity.CENTER);
         tv.setBackground(round(VERDE, 14f, 0, 0));
         tv.setPadding(dp(16), dp(15), dp(16), dp(15));
         tv.setClickable(true);
@@ -125,7 +122,7 @@ tv.setGravity(Gravity.CENTER);
 
     private TextView secondaryButton(String value) {
         TextView tv = text(value, 13.5f, 0xFFE2E8F0, true);
-tv.setGravity(Gravity.CENTER);
+        tv.setGravity(Gravity.CENTER);
         tv.setBackground(round(SECUNDARIO, 12f, BORDE, 1f));
         tv.setPadding(dp(12), dp(14), dp(12), dp(14));
         tv.setClickable(true);
@@ -135,14 +132,13 @@ tv.setGravity(Gravity.CENTER);
 
     private void addLogo(LinearLayout col, int sizeDp) {
         ImageView logo = new ImageView(this);
-int id = getResources().getIdentifier("ic_launcher", "mipmap", getPackageName());
+        int id = getResources().getIdentifier("ic_launcher", "mipmap", getPackageName());
         if (id != 0) {
             logo.setImageResource(id);
         }
         logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(dp(sizeDp), dp(sizeDp));
-        p.gravity =
-Gravity.CENTER_HORIZONTAL;
+        p.gravity = Gravity.CENTER_HORIZONTAL;
         col.addView(logo, p);
     }
 
@@ -151,8 +147,7 @@ Gravity.CENTER_HORIZONTAL;
         TextView name = text("UnInvent®", 32f, TEXTO, true);
         name.setGravity(Gravity.CENTER);
         col.addView(name, lp(-1, -2, 8, 0));
-        String ver = "Versión " +
-License.version(this) + "  ·  build " + AppUpdater.installedBuild(this);
+        String ver = "Versión " + License.version(this) + "  ·  build " + AppUpdater.installedBuild(this);
         TextView version = text(ver, 12.5f, SUAVE, false);
         version.setGravity(Gravity.CENTER);
         col.addView(version, lp(-1, -2, 2, 0));
@@ -160,7 +155,7 @@ License.version(this) + "  ·  build " + AppUpdater.installedBuild(this);
 
     private LinearLayout panel() {
         LinearLayout card = Ui.column(this);
-card.setBackground(round(PANEL, 22f, BORDE, 1f));
+        card.setBackground(round(PANEL, 22f, BORDE, 1f));
         card.setPadding(dp(20), dp(20), dp(20), dp(20));
         return card;
     }
@@ -168,20 +163,20 @@ card.setBackground(round(PANEL, 22f, BORDE, 1f));
     private void addAdBanner(LinearLayout col) {
         LinearLayout banner = Ui.row(this);
         banner.setBackground(Ui.gradient(this, 0xFF0A2A5E, 0xFF0077B6, 16f));
-banner.setPadding(dp(14), dp(11), dp(14), dp(11));
+        banner.setPadding(dp(14), dp(11), dp(14), dp(11));
         LinearLayout texts = Ui.column(this);
         TextView tag = text("PUBLICIDAD", 9f, 0xFFB8D4F0, true);
         tag.setLetterSpacing(0.16f);
         texts.addView(tag);
         texts.addView(text("UnInvent® · Control total de tu negocio", 13.5f, TEXTO, true), lp(-1, -2, 2, 0));
-texts.addView(text("Sistema de Inventarios y Ventas en la palma de tu Mano",
-11.5f, 0xFFD1E4F7, false), lp(-1, -2, 1, 0));
+        texts.addView(text("Sistema de Inventarios y Ventas en la palma de tu Mano", 11.5f, 0xFFD1E4F7, false), lp(-1, -2, 1, 0));
         banner.addView(texts, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         col.addView(banner, lp(-1, -2, 12, 0));
     }
 
     // ---------- Primer arranque: crear administrador ----------
-private void showRegister() {
+
+    private void showRegister() {
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
         scroll.setBackgroundColor(FONDO);
@@ -191,7 +186,7 @@ private void showRegister() {
         col.setPadding(dp(22), dp(28), dp(22), dp(28));
 
         addBrand(col, 92);
-TextView sub = text("El control total de tu negocio", 13.5f, SUAVE, false);
+        TextView sub = text("El control total de tu negocio", 13.5f, SUAVE, false);
         sub.setGravity(Gravity.CENTER);
         col.addView(sub, lp(-1, -2, 6, 0));
 
@@ -205,7 +200,7 @@ TextView sub = text("El control total de tu negocio", 13.5f, SUAVE, false);
 
         card.addView(label("PIN (4 dígitos)"), lp(-1, -2, 14, 6));
         final EditText pin = field("••••", true);
-card.addView(pin, lp(-1, -2, 0, 0));
+        card.addView(pin, lp(-1, -2, 0, 0));
 
         card.addView(label("Repite el PIN"), lp(-1, -2, 14, 6));
         final EditText pin2 = field("••••", true);
@@ -213,14 +208,14 @@ card.addView(pin, lp(-1, -2, 0, 0));
 
         TextView create = primaryButton("Crear administrador");
         Ui.iconText(create, "\uf234", "Crear administrador");
-create.setOnClickListener(new View.OnClickListener() {
+        create.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 String n = name.getText().toString().trim();
                 String p1 = pin.getText().toString();
                 String p2 = pin2.getText().toString();
                 if (n.isEmpty()) {
-Ui.toast(AuthActivity.this, "Escribe tu nombre");
+                    Ui.toast(AuthActivity.this, "Escribe tu nombre");
                     return;
                 }
                 if (!p1.matches("\\d{4}")) {
@@ -228,7 +223,7 @@ Ui.toast(AuthActivity.this, "Escribe tu nombre");
                     return;
                 }
                 if (!p1.equals(p2)) {
-Ui.toast(AuthActivity.this, "Los PIN no coinciden");
+                    Ui.toast(AuthActivity.this, "Los PIN no coinciden");
                     return;
                 }
                 long id = store.createUser(n, p1, "administrador");
@@ -236,7 +231,7 @@ Ui.toast(AuthActivity.this, "Los PIN no coinciden");
                     Ui.toast(AuthActivity.this, "No se pudo crear el usuario. El nombre ya existe.");
                     return;
                 }
-UserStore.User admin = store.user(id);
+                UserStore.User admin = store.user(id);
                 if (admin == null) {
                     Ui.toast(AuthActivity.this, "No se pudo crear el usuario");
                     return;
@@ -245,7 +240,7 @@ UserStore.User admin = store.user(id);
                 Ui.toast(AuthActivity.this, "Administrador creado");
             }
         });
-card.addView(create, lp(-1, -2, 20, 0));
+        card.addView(create, lp(-1, -2, 20, 0));
 
         col.addView(card, lp(-1, -2, 22, 0));
 
@@ -254,18 +249,21 @@ card.addView(create, lp(-1, -2, 20, 0));
         col.addView(foot, lp(-1, -2, 18, 0));
 
         scroll.addView(col);
-setContentView(scroll);
+        setContentView(scroll);
     }
 
     // ---------- Arranque normal: credenciales ----------
 
     private void showLogin() {
         List<UserStore.User> list = store.users();
-        if (selected == null && list.size() == 1) {
+        if (selected != null && !selected.active) {
+            selected = null;
+        }
+        if (selected == null && list.size() == 1 && list.get(0).active) {
             selected = list.get(0);
         }
         ScrollView scroll = new ScrollView(this);
-scroll.setFillViewport(true);
+        scroll.setFillViewport(true);
         scroll.setBackgroundColor(FONDO);
 
         LinearLayout col = Ui.column(this);
@@ -276,7 +274,7 @@ scroll.setFillViewport(true);
         addAdBanner(col);
 
         LinearLayout card = panel();
-TextView title = text("Iniciar sesión", 23f, TEXTO, true);
+        TextView title = text("Iniciar sesión", 23f, TEXTO, true);
         Ui.iconText(title, "\uf023", "Iniciar sesión");
         card.addView(title);
         card.addView(text("Elige tu usuario y escribe tu PIN.", 13f, SUAVE, false), lp(-1, -2, 4, 0));
@@ -284,7 +282,7 @@ TextView title = text("Iniciar sesión", 23f, TEXTO, true);
         if (selected == null) {
             buildUserPicker(card, list);
         } else {
-buildPinEntry(card);
+            buildPinEntry(card);
         }
 
         col.addView(card, lp(-1, -2, 16, 0));
@@ -294,7 +292,7 @@ buildPinEntry(card);
         col.addView(foot, lp(-1, -2, 16, 0));
 
         scroll.addView(col);
-setContentView(scroll);
+        setContentView(scroll);
     }
 
     private void buildUserPicker(LinearLayout card, List<UserStore.User> list) {
@@ -304,36 +302,46 @@ setContentView(scroll);
             card.addView(text("No hay usuarios creados.", 13f, SUAVE, false), lp(-1, -2, 14, 0));
             return;
         }
-LinearLayout userBox = Ui.column(this);
+        LinearLayout userBox = Ui.column(this);
         for (int i = 0; i < list.size(); i++) {
             final UserStore.User u = list.get(i);
+            final boolean enabled = u.active;
             LinearLayout item = Ui.row(this);
             item.setBackground(userButtonBg(false));
             item.setPadding(dp(14), dp(11), dp(14), dp(11));
-            item.setClickable(true);
-item.setFocusable(true);
-            item.addView(Ui.faIcon(this, "\uf2bd", ORO, 20f));
+            item.setClickable(enabled);
+            item.setFocusable(enabled);
+            item.setEnabled(enabled);
+            item.addView(Ui.faIcon(this, "\uf2bd", enabled ? ORO : 0xFF5B708C, 20f));
             LinearLayout texts = Ui.column(this);
             texts.setPadding(dp(10), 0, 0, 0);
-            texts.addView(text(u.name, 15f, TEXTO, true));
+            texts.addView(text(u.name, 15f, enabled ? TEXTO : SUAVE, true));
+            if (!enabled) {
+                texts.addView(text("Usuario Deshabilitado", 10.5f, ROJO, true), lp(-1, -2, 1, 0));
+            }
             texts.addView(text(u.role(), 12f, SUAVE, false), lp(-1, -2, 1, 0));
-item.addView(texts, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-            item.addView(Ui.faIcon(this, "\uf054", SUAVE, 14f));
-            item.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    selected = u;
-pinBuffer.setLength(0);
-                    showLogin();
-                }
-            });
+            item.addView(texts, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            if (enabled) {
+                item.addView(Ui.faIcon(this, "\uf054", SUAVE, 14f));
+                item.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        selected = u;
+                        pinBuffer.setLength(0);
+                        showLogin();
+                    }
+                });
+            } else {
+                item.setAlpha(0.6f);
+            }
             userBox.addView(item, lp(-1, -2, i == 0 ? 0 : 8, 0));
         }
         ScrollView userScroll = Ui.maxHeightScroll(this, dp(300));
         userScroll.addView(userBox);
         card.addView(userScroll, lp(-1, -2, 14, 0));
     }
-private void buildPinEntry(LinearLayout card) {
+
+    private void buildPinEntry(LinearLayout card) {
         final UserStore.User u = selected;
         if (u == null) return;
         pinBuffer.setLength(0);
@@ -341,19 +349,19 @@ private void buildPinEntry(LinearLayout card) {
 
         LinearLayout userCard = Ui.column(this);
         userCard.setBackground(round(0xFF14243D, 14f, 0xFF2A4466, 1f));
-userCard.setPadding(dp(14), dp(12), dp(14), dp(12));
+        userCard.setPadding(dp(14), dp(12), dp(14), dp(12));
         LinearLayout row = Ui.row(this);
         row.addView(Ui.faIcon(this, "\uf2bd", ORO, 22f));
         LinearLayout texts = Ui.column(this);
         texts.setPadding(dp(10), 0, 0, 0);
         texts.addView(text(u.name.toUpperCase(Locale.US), 15.5f, TEXTO, true));
-texts.addView(text(u.role(), 12f, SUAVE, false), lp(-1, -2, 2, 0));
+        texts.addView(text(u.role(), 12f, SUAVE, false), lp(-1, -2, 2, 0));
         row.addView(texts, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         userCard.addView(row);
         card.addView(userCard, lp(-1, -2, 14, 0));
 
         TextView prompt = text(u.name.toUpperCase(Locale.US) + " · escribe tu PIN", 14f, TEXTO, true);
-card.addView(prompt, lp(-1, -2, 16, 0));
+        card.addView(prompt, lp(-1, -2, 16, 0));
 
         LinearLayout dots = Ui.row(this);
         dots.setGravity(Gravity.CENTER);
@@ -361,7 +369,7 @@ card.addView(prompt, lp(-1, -2, 16, 0));
             View dot = new View(this);
             LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(dp(18), dp(18));
             dlp.leftMargin = dp(9);
-dlp.rightMargin = dp(9);
+            dlp.rightMargin = dp(9);
             dots.addView(dot, dlp);
             pinDots.add(dot);
         }
@@ -370,7 +378,7 @@ dlp.rightMargin = dp(9);
         pinError = text("PIN incorrecto. Intenta de nuevo.", 12f, ROJO, true);
         pinError.setGravity(Gravity.CENTER);
         pinError.setVisibility(View.GONE);
-card.addView(pinError, lp(-1, -2, 8, 0));
+        card.addView(pinError, lp(-1, -2, 8, 0));
 
         LinearLayout keypad = Ui.column(this);
         keypad.setPadding(0, dp(6), 0, 0);
@@ -381,20 +389,20 @@ card.addView(pinError, lp(-1, -2, 8, 0));
                 {"back", "0", ""}
         };
         for (int r = 0; r < keys.length; r++) {
-LinearLayout keyRow = Ui.row(this);
+            LinearLayout keyRow = Ui.row(this);
             for (int c = 0; c < 3; c++) {
                 String key = keys[r][c];
                 LinearLayout.LayoutParams klp = new LinearLayout.LayoutParams(0, dp(56), 1f);
                 klp.leftMargin = dp(4);
                 klp.rightMargin = dp(4);
                 klp.topMargin = dp(7);
-if (key.isEmpty()) {
+                if (key.isEmpty()) {
                     keyRow.addView(new View(this), klp);
                 } else if (key.equals("back")) {
                     TextView back = Ui.faIcon(this, "\uf55a", 0xFFE2E8F0, 20f);
                     back.setBackground(round(SECUNDARIO, 14f, BORDE, 1f));
                     back.setClickable(true);
-back.setFocusable(true);
+                    back.setFocusable(true);
                     back.setOnClickListener(new View.OnClickListener() {
                         @Override
                         public void onClick(View v) {
@@ -402,20 +410,20 @@ back.setFocusable(true);
                         }
                     });
                     keyRow.addView(back, klp);
-} else {
+                } else {
                     final char digit = key.charAt(0);
                     TextView keyBtn = text(key, 22f, TEXTO, true);
                     keyBtn.setGravity(Gravity.CENTER);
                     keyBtn.setBackground(round(SECUNDARIO, 14f, BORDE, 1f));
                     keyBtn.setClickable(true);
-keyBtn.setFocusable(true);
+                    keyBtn.setFocusable(true);
                     keyBtn.setOnClickListener(new View.OnClickListener() {
                         @Override
                         public void onClick(View v) {
                             onDigit(digit);
                         }
                     });
-keyRow.addView(keyBtn, klp);
+                    keyRow.addView(keyBtn, klp);
                 }
             }
             keypad.addView(keyRow);
@@ -426,7 +434,7 @@ keyRow.addView(keyBtn, klp);
         bio.setTextSize(15f);
         bio.setOnClickListener(new View.OnClickListener() {
             @Override
-public void onClick(View v) {
+            public void onClick(View v) {
                 useBiometric();
             }
         });
@@ -436,7 +444,7 @@ public void onClick(View v) {
         change.setTextSize(15f);
         change.setOnClickListener(new View.OnClickListener() {
             @Override
-public void onClick(View v) {
+            public void onClick(View v) {
                 selected = null;
                 pinBuffer.setLength(0);
                 showLogin();
@@ -449,7 +457,7 @@ public void onClick(View v) {
 
     private void updatePinDots() {
         for (int i = 0; i < pinDots.size(); i++) {
-GradientDrawable g = new GradientDrawable();
+            GradientDrawable g = new GradientDrawable();
             g.setShape(GradientDrawable.OVAL);
             boolean filled = i < pinBuffer.length();
             g.setColor(filled ? AZUL : 0x00000000);
@@ -457,15 +465,16 @@ GradientDrawable g = new GradientDrawable();
             pinDots.get(i).setBackground(g);
         }
     }
-private void onDigit(char digit) {
-        if (selected == null || pinBuffer.length() >= 4) return;
+
+    private void onDigit(char digit) {
+        if (selected == null || !selected.active || pinBuffer.length() >= 4) return;
         pinBuffer.append(digit);
         if (pinError != null) pinError.setVisibility(View.GONE);
         updatePinDots();
         if (pinBuffer.length() == 4) {
             String pin = pinBuffer.toString();
             pinBuffer.setLength(0);
-UserStore.User ok = store.login(selected.id, pin);
+            UserStore.User ok = store.login(selected.id, pin);
             if (ok != null) {
                 enterSystem(ok);
                 return;
@@ -473,7 +482,7 @@ UserStore.User ok = store.login(selected.id, pin);
             updatePinDots();
             if (pinError != null) {
                 pinError.setText("PIN incorrecto. Intenta de nuevo.");
-pinError.setVisibility(View.VISIBLE);
+                pinError.setVisibility(View.VISIBLE);
             }
             Ui.toast(this, "PIN incorrecto");
         }
@@ -486,7 +495,8 @@ pinError.setVisibility(View.VISIBLE);
         if (pinError != null) pinError.setVisibility(View.GONE);
         updatePinDots();
     }
-private GradientDrawable userButtonBg(boolean isSelected) {
+
+    private GradientDrawable userButtonBg(boolean isSelected) {
         GradientDrawable g = new GradientDrawable();
         g.setColor(isSelected ? 0xFF123B5E : 0xFF0C1B31);
         g.setCornerRadius(dp(13));
@@ -495,8 +505,12 @@ private GradientDrawable userButtonBg(boolean isSelected) {
     }
 
     private void useBiometric() {
-if (this.selected == null) {
+        if (this.selected == null) {
             Ui.toast(this, "Selecciona un usuario primero");
+            return;
+        }
+        if (!this.selected.active) {
+            Ui.toast(this, "Usuario Deshabilitado");
             return;
         }
         if (!this.selected.biometricEnabled) {
@@ -504,23 +518,24 @@ if (this.selected == null) {
             return;
         }
         if (!BiometricHelper.available(this)) {
-Ui.toast(this, "La huella o rostro no está disponible en este dispositivo. Entra con tu PIN.");
+            Ui.toast(this, "La huella o rostro no está disponible en este dispositivo. Entra con tu PIN.");
             return;
         }
         final UserStore.User target = this.selected;
         BiometricHelper.authenticate(this, "Usar huella o rostro", "Para entrar como " + target.name, new BiometricHelper.Callback() {
             @Override
-public void onSuccess() {
+            public void onSuccess() {
                 runOnUiThread(new Runnable() {
                     @Override
                     public void run() {
-                        if (!isFinishing()) {
+                        if (!isFinishing() && target.active) {
                             enterSystem(target);
                         }
                     }
                 });
             }
-@Override
+
+            @Override
             public void onFailed() {
                 runOnUiThread(new Runnable() {
                     @Override
@@ -531,14 +546,14 @@ public void onSuccess() {
             }
 
             @Override
-public void onError(final String message) {
+            public void onError(final String message) {
                 runOnUiThread(new Runnable() {
                     @Override
                     public void run() {
                         if (message != null && !message.trim().isEmpty()) {
                             Ui.toast(AuthActivity.this, message);
                         }
-}
+                    }
                 });
             }
         });
@@ -549,7 +564,7 @@ public void onError(final String message) {
         store.touchLogin(user.id);
         Intent intent = new Intent(this, MainActivity.class);
         intent.putExtra("auth_ok", true);
-intent.putExtra("checkUpdates", true);
+        intent.putExtra("checkUpdates", true);
         startActivity(intent);
         finish();
     }
