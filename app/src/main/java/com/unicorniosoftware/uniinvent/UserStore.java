@@ -2,24 +2,32 @@ package com.unicorniosoftware.uniinvent;
 
 import android.content.ContentValues;
 import android.content.Context;
-import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
+import org.json.JSONObject;
+import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.security.SecureRandom;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
+import javax.crypto.SecretKeyFactory;
+import javax.crypto.spec.PBEKeySpec;
 
 /** Tablas de usuarios y tipos de usuario dentro de uniinvent.db. */
 public final class UserStore {
     private static final String DB_NAME = "uniinvent.db";
     private static final String PREFS = "uniinvent_prefs";
     private static final String KEY_CURRENT_USER = "current_user_id";
+    private static final int PIN_ITERATIONS = 4096;
+    private static final int SALT_BYTES = 16;
+    private static final SecureRandom RANDOM = new SecureRandom();
 
     private static final String CREATE_USER_TYPES = "CREATE TABLE IF NOT EXISTS user_types (id INTEGER PRIMARY KEY AUTOINCREMENT,code TEXT NOT NULL UNIQUE,name TEXT NOT NULL,description TEXT NOT NULL DEFAULT '',permissions TEXT NOT NULL DEFAULT '{}',created_at TEXT NOT NULL DEFAULT '')";
-    private static final String CREATE_USERS = "CREATE TABLE IF NOT EXISTS users_uninvent (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,pin TEXT NOT NULL,user_type_id INTEGER NOT NULL DEFAULT 1,active INTEGER NOT NULL DEFAULT 1,biometric_enabled INTEGER NOT NULL DEFAULT 1,permissions TEXT NOT NULL DEFAULT '{}',created_at TEXT NOT NULL DEFAULT '',updated_at TEXT NOT NULL DEFAULT '',last_login TEXT NOT NULL DEFAULT '')";
+    private static final String CREATE_USERS = "CREATE TABLE IF NOT EXISTS users_uninvent (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,pin TEXT NOT NULL,pin_salt TEXT NOT NULL DEFAULT '',user_type_id INTEGER NOT NULL DEFAULT 1,active INTEGER NOT NULL DEFAULT 1,biometric_enabled INTEGER NOT NULL DEFAULT 1,permissions TEXT NOT NULL DEFAULT '{}',created_at TEXT NOT NULL DEFAULT '',updated_at TEXT NOT NULL DEFAULT '',last_login TEXT NOT NULL DEFAULT '')";
 
     private static final String[][] DEFAULT_TYPES = {
         {"administrador", "Administrador", "Control total de la aplicacion", "{\"inventario\":true,\"ventas\":true,\"deudas\":true,\"usuarios\":true,\"ajustes\":true,\"reportes\":true}"},
@@ -76,8 +84,30 @@ public final class UserStore {
         SQLiteDatabase db = context.openOrCreateDatabase(DB_NAME, Context.MODE_PRIVATE, null);
         db.execSQL(CREATE_USER_TYPES);
         db.execSQL(CREATE_USERS);
+        ensureColumn(db, "users_uninvent", "pin_salt", "TEXT NOT NULL DEFAULT ''");
         seedTypes(db);
         return db;
+    }
+
+    private void ensureColumn(SQLiteDatabase db, String table, String column, String definition) {
+        boolean found = false;
+        Cursor c = db.rawQuery("PRAGMA table_info(" + table + ")", null);
+        try {
+            while (c.moveToNext()) {
+                if (column.equalsIgnoreCase(c.getString(1))) {
+                    found = true;
+                    break;
+                }
+            }
+        } finally {
+            c.close();
+        }
+        if (!found) {
+            try {
+                db.execSQL("ALTER TABLE " + table + " ADD COLUMN " + column + " " + definition);
+            } catch (Exception ignored) {
+            }
+        }
     }
 
     private void seedTypes(SQLiteDatabase db) {
@@ -102,13 +132,7 @@ public final class UserStore {
         try {
             Cursor c = db.rawQuery("SELECT id, code, name, description, permissions FROM user_types ORDER BY id ASC", null);
             while (c.moveToNext()) {
-                UserType t = new UserType();
-                t.id = c.getLong(0);
-                t.code = c.getString(1);
-                t.name = c.getString(2);
-                t.description = c.getString(3);
-                t.permissions = c.getString(4);
-                list.add(t);
+                list.add(readType(c));
             }
             c.close();
         } finally {
@@ -117,22 +141,23 @@ public final class UserStore {
         return list;
     }
 
+    private UserType readType(Cursor c) {
+        UserType t = new UserType();
+        t.id = c.getLong(0);
+        t.code = c.getString(1);
+        t.name = c.getString(2);
+        t.description = c.getString(3);
+        t.permissions = c.getString(4);
+        return t;
+    }
+
     public UserType userTypeByCode(String code) {
         if (code == null) return null;
         SQLiteDatabase db = open();
         try {
             Cursor c = db.rawQuery("SELECT id, code, name, description, permissions FROM user_types WHERE code = ?", new String[]{code});
             try {
-                if (c.moveToFirst()) {
-                    UserType t = new UserType();
-                    t.id = c.getLong(0);
-                    t.code = c.getString(1);
-                    t.name = c.getString(2);
-                    t.description = c.getString(3);
-                    t.permissions = c.getString(4);
-                    return t;
-                }
-                return null;
+                return c.moveToFirst() ? readType(c) : null;
             } finally {
                 c.close();
             }
@@ -228,9 +253,11 @@ public final class UserStore {
         SQLiteDatabase db = open();
         try {
             String now = now();
+            String salt = newSalt();
             ContentValues v = new ContentValues();
             v.put("name", clean);
-            v.put("pin", hashPin(pin));
+            v.put("pin", hashPin(pin, salt));
+            v.put("pin_salt", salt);
             v.put("user_type_id", typeId);
             v.put("active", 1);
             v.put("biometric_enabled", 1);
@@ -247,12 +274,16 @@ public final class UserStore {
     public User login(long userId, String pin) {
         if (userId <= 0 || pin == null || !pin.matches("\\d{4}")) return null;
         SQLiteDatabase db = open();
-        boolean ok = false;
+        String storedPin = null;
+        String salt = null;
+        boolean active = false;
         try {
-            Cursor c = db.rawQuery("SELECT pin, active FROM users_uninvent WHERE id = ?", new String[]{String.valueOf(userId)});
+            Cursor c = db.rawQuery("SELECT pin, pin_salt, active FROM users_uninvent WHERE id = ?", new String[]{String.valueOf(userId)});
             try {
                 if (c.moveToFirst()) {
-                    ok = c.getInt(1) != 0 && hashPin(pin).equals(c.getString(0));
+                    storedPin = c.getString(0);
+                    salt = c.getString(1);
+                    active = c.getInt(2) != 0;
                 }
             } finally {
                 c.close();
@@ -260,7 +291,35 @@ public final class UserStore {
         } finally {
             db.close();
         }
+        if (storedPin == null || !active) return null;
+        boolean ok = false;
+        boolean needsUpgrade = false;
+        if (salt != null && !salt.trim().isEmpty()) {
+            ok = verifyPin(pin, salt, storedPin);
+        } else if (isLegacyHash(storedPin)) {
+            ok = constantTimeEquals(legacyHash(pin), storedPin);
+            needsUpgrade = ok;
+        }
+        if (ok && needsUpgrade) {
+            upgradePin(userId, pin);
+        }
         return ok ? user(userId) : null;
+    }
+
+    /** Convierte un PIN guardado con el metodo antiguo (sin sal) al formato con sal aleatoria. */
+    private void upgradePin(long userId, String pin) {
+        SQLiteDatabase db = open();
+        try {
+            String salt = newSalt();
+            ContentValues v = new ContentValues();
+            v.put("pin", hashPin(pin, salt));
+            v.put("pin_salt", salt);
+            v.put("updated_at", now());
+            db.update("users_uninvent", v, "id=?", new String[]{String.valueOf(userId)});
+        } catch (Exception ignored) {
+        } finally {
+            db.close();
+        }
     }
 
     public void touchLogin(long userId) {
@@ -275,17 +334,145 @@ public final class UserStore {
         }
     }
 
-    private static String hashPin(String pin) {
+    // ---------- Seguridad del PIN ----------
+
+    private static boolean isLegacyHash(String stored) {
+        return stored != null && !stored.startsWith("pbkdf2$") && stored.matches("[0-9a-f]{64}");
+    }
+
+    private static boolean verifyPin(String pin, String saltHex, String stored) {
         try {
-            MessageDigest md = MessageDigest.getInstance("SHA-256");
-            byte[] data = md.digest((pin + "|uninvent").getBytes("UTF-8"));
-            StringBuilder sb = new StringBuilder();
-            for (byte b : data) {
-                sb.append(String.format(Locale.US, "%02x", b & 0xff));
+            if (stored == null) return false;
+            if (stored.startsWith("pbkdf2$")) {
+                String[] parts = stored.split("\\$");
+                if (parts.length < 3) return false;
+                int iterations = Integer.parseInt(parts[1]);
+                String expected = parts[2];
+                String calc = pbkdf2(pin, hexToBytes(saltHex), iterations);
+                return constantTimeEquals(calc, expected);
             }
-            return sb.toString();
+            if (isLegacyHash(stored)) {
+                return constantTimeEquals(sha256(saltHex + "|" + pin), stored);
+            }
+            return false;
         } catch (Exception e) {
-            return pin;
+            return false;
+        }
+    }
+
+    private static String hashPin(String pin, String saltHex) {
+        try {
+            return "pbkdf2$" + PIN_ITERATIONS + "$" + pbkdf2(pin, hexToBytes(saltHex), PIN_ITERATIONS);
+        } catch (Exception e) {
+            try {
+                return sha256(saltHex + "|" + pin);
+            } catch (Exception ignored) {
+                return pin;
+            }
+        }
+    }
+
+    private static String pbkdf2(String pin, byte[] salt, int iterations) throws Exception {
+        PBEKeySpec spec = new PBEKeySpec(pin.toCharArray(), salt, iterations, 256);
+        try {
+            SecretKeyFactory factory = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA1");
+            byte[] key = factory.generateSecret(spec).getEncoded();
+            return bytesToHex(key);
+        } finally {
+            spec.clearPassword();
+        }
+    }
+
+    private static String newSalt() {
+        byte[] salt = new byte[SALT_BYTES];
+        RANDOM.nextBytes(salt);
+        return bytesToHex(salt);
+    }
+
+    private static String bytesToHex(byte[] data) {
+        StringBuilder sb = new StringBuilder();
+        for (byte b : data) {
+            sb.append(String.format(Locale.US, "%02x", b & 0xff));
+        }
+        return sb.toString();
+    }
+
+    private static byte[] hexToBytes(String hex) {
+        String clean = hex == null ? "" : hex.trim();
+        int len = clean.length() / 2;
+        byte[] out = new byte[len];
+        for (int i = 0; i < len; i++) {
+            out[i] = (byte) Integer.parseInt(clean.substring(i * 2, i * 2 + 2), 16);
+        }
+        return out;
+    }
+
+    private static String legacyHash(String pin) {
+        try {
+            return sha256(pin + "|uninvent");
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    private static String sha256(String value) throws Exception {
+        MessageDigest md = MessageDigest.getInstance("SHA-256");
+        return bytesToHex(md.digest(value.getBytes(StandardCharsets.UTF_8)));
+    }
+
+    private static boolean constantTimeEquals(String a, String b) {
+        if (a == null || b == null) return false;
+        return MessageDigest.isEqual(a.getBytes(StandardCharsets.UTF_8), b.getBytes(StandardCharsets.UTF_8));
+    }
+
+    // ---------- Permisos por tipo de usuario ----------
+
+    public boolean hasPermission(User user, String key) {
+        if (user == null || key == null) return false;
+        if ("administrador".equals(user.typeCode)) return true;
+        JSONObject perms = new JSONObject();
+        SQLiteDatabase db = open();
+        try {
+            Cursor c = db.rawQuery("SELECT permissions FROM user_types WHERE id = ?", new String[]{String.valueOf(user.typeId)});
+            try {
+                if (c.moveToFirst()) mergeJson(perms, c.getString(0));
+            } finally {
+                c.close();
+            }
+            Cursor u = db.rawQuery("SELECT permissions FROM users_uninvent WHERE id = ?", new String[]{String.valueOf(user.id)});
+            try {
+                if (u.moveToFirst()) mergeJson(perms, u.getString(0));
+            } finally {
+                u.close();
+            }
+        } finally {
+            db.close();
+        }
+        return perms.optBoolean(key, false);
+    }
+
+    private static void mergeJson(JSONObject target, String raw) {
+        if (raw == null || raw.trim().isEmpty()) return;
+        try {
+            JSONObject o = new JSONObject(raw);
+            Iterator<String> it = o.keys();
+            while (it.hasNext()) {
+                String k = it.next();
+                target.put(k, o.opt(k));
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    /** Indica si el usuario con la sesion actual tiene el permiso indicado. */
+    public static boolean allowed(Context context, String key) {
+        if (context == null || key == null) return false;
+        User u = currentUser(context);
+        if (u == null || !u.active) return false;
+        try {
+            return get(context).hasPermission(u, key);
+        } catch (Exception e) {
+            return false;
         }
     }
 
