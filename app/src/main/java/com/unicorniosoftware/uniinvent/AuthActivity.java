@@ -291,6 +291,16 @@ public class AuthActivity extends Activity {
         foot.setGravity(Gravity.CENTER);
         col.addView(foot, lp(-1, -2, 16, 0));
 
+        TextView backHome = secondaryButton("<-- Regresar al Inicio");
+        backHome.setGravity(Gravity.CENTER);
+        backHome.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                finish();
+            }
+        });
+        col.addView(backHome, lp(-1, -2, 12, 0));
+
         scroll.addView(col);
         setContentView(scroll);
     }

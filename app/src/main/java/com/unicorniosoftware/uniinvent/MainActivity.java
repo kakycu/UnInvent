@@ -266,9 +266,15 @@ public class MainActivity extends Activity {
     private void confirmExit() {
         UserStore.User u = UserStore.currentUser(this);
         String userName = u == null ? "usuario" : u.name;
+        android.text.SpannableStringBuilder msg = new android.text.SpannableStringBuilder();
+        msg.append("¿Deseas cerrar la sesión de ");
+        int start = msg.length();
+        msg.append(userName);
+        msg.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), start, msg.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        msg.append(" o cerrar la aplicación UnInvent®?");
         Ui.builder(this).setTitle("Cerrar aplicación")
-                .setMessage("¿Deseas cerrar la sesión de " + userName + " o cerrar la aplicación UnInvent®?")
-                .setPositiveButton("Cerrar Sesión", new android.content.DialogInterface.OnClickListener() {
+                .setMessage(msg)
+                .setPositiveButton("Sesión", new android.content.DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(android.content.DialogInterface dialogInterface, int i) {
                         UserStore.logout(MainActivity.this);
