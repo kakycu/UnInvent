@@ -21,6 +21,7 @@
 - Deudas: tarjeta «TOTAL POR COBRAR» con colores adaptados al tema claro/oscuro; tarjeta de deuda asociada en el detalle de venta también adaptada.
 - Inventario: nuevo filtro «Stock en cero» en naranja oscuro junto a «Stock bajo», con botón en filtros y contador de productos en cero.
 - Botones, pestañas, chips e interruptores marcados: verde Bootstrap en tema oscuro y azul en tema claro.
+- Modal «¿Necesitas ayuda?»: enlace clicable «Sitio web» con https://www.unicorniosoftware.gt.tc/ después de Autor y Compañía.
 - Modal «Cobrar venta»: opciones y botones alcanzables con el teclado visible.
 - Ajustes: la tarjeta «Actualizaciones» muestra la versión y la compilación instaladas, igual que el modal al buscar una actualización.
 - Compilación: sin valores fijos de versión o build en Java; el número se deriva de `-PbuildNumber`, del entorno del CI o del mayor tag `build-N` publicado en GitHub (coordinado con las releases), con los tags locales y el historial git como respaldo; aparece junto a la versión y en el nombre del APK.

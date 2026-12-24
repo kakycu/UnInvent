@@ -32,6 +32,7 @@ final class ContactDialog {
     private static final String WHATSAPP_2 = "5359860773";
     private static final String CORREO = "unicorniosoftwarecuba@gmail.com";
     private static final String CORREO_COPIA = "kakycu@gmail.com";
+    private static final String SITIO_WEB = "https://www.unicorniosoftware.gt.tc/";
 
     private ContactDialog() { }
 
@@ -185,6 +186,11 @@ final class ContactDialog {
         lpCompany.topMargin = Ui.dp(activity, 6);
         authorBox.addView(authorRow(activity, "\uf1ad", "Compañía:",
                 "Unicornio Software® CUBA.", dim, blue, itemText, dark), lpCompany);
+        LinearLayout.LayoutParams lpWeb = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpWeb.topMargin = Ui.dp(activity, 6);
+        authorBox.addView(authorRow(activity, "\uf0ac", "Sitio web:",
+                SITIO_WEB, dim, blue, itemText, dark, SITIO_WEB), lpWeb);
         LinearLayout.LayoutParams lpAuthorBox = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lpAuthorBox.bottomMargin = Ui.dp(activity, 16);
@@ -321,6 +327,11 @@ final class ContactDialog {
 
     private static LinearLayout authorRow(Activity activity, String glyph, String label, String value,
             int dim, int blue, int textColor, boolean dark) {
+        return authorRow(activity, glyph, label, value, dim, blue, textColor, dark, null);
+    }
+
+    private static LinearLayout authorRow(final Activity activity, String glyph, String label,
+            String value, int dim, int blue, int textColor, boolean dark, final String link) {
         LinearLayout row = new LinearLayout(activity);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -348,10 +359,39 @@ final class ContactDialog {
         row.addView(labelView, lpLabel);
 
         TextView valueView = new TextView(activity);
-        valueView.setText(value);
+        if (link != null) {
+            SpannableString linkText = new SpannableString(value);
+            linkText.setSpan(new android.text.style.UnderlineSpan(), 0, value.length(),
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            valueView.setText(linkText);
+            valueView.setTextColor(blue);
+            row.setClickable(true);
+            row.setFocusable(true);
+            row.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    abrirEnlace(activity, link);
+                }
+            });
+            row.setOnTouchListener(new View.OnTouchListener() {
+                @Override
+                public boolean onTouch(View v, android.view.MotionEvent event) {
+                    int action = event.getAction();
+                    if (action == android.view.MotionEvent.ACTION_DOWN) {
+                        row.setAlpha(0.7f);
+                    } else if (action == android.view.MotionEvent.ACTION_UP
+                            || action == android.view.MotionEvent.ACTION_CANCEL) {
+                        row.setAlpha(1f);
+                    }
+                    return false;
+                }
+            });
+        } else {
+            valueView.setText(value);
+            valueView.setTextColor(textColor);
+        }
         valueView.setTextSize(12.5f);
         valueView.setTypeface(null, Typeface.BOLD);
-        valueView.setTextColor(textColor);
         row.addView(valueView, new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         return row;
