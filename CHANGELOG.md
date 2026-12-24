@@ -93,6 +93,10 @@
 - Versión en el título del modal Acerca de.
 - Símbolo ® después de UnInvent.
 
+## build-7
+
+- feat: PIN de 6 digitos, teclado compacto, iconos en botones y modal ¿Terminar Aplicación?
+
 ## build-6
 
 - feat: acceso directo en Inicio y corregir boton Cerrar del modal de ayuda
