@@ -86,6 +86,7 @@ public final class UpdateSettings {
 
         Switch sw = new Switch(a);
         sw.setContentDescription("buscar_actualizaciones_al_iniciar");
+        Ui.styleSwitch(sw);
         sw.setChecked(autoCheckEnabled(a));
         sw.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override

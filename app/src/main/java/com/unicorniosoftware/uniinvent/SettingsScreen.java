@@ -139,6 +139,7 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         linearLayoutRow.addView(linearLayoutColumn2, new LinearLayout.LayoutParams(0, -2, 1.0f));
         Switch r4 = new Switch(mainActivityActivity);
         this.fNegative = r4;
+        Ui.styleSwitch(r4);
         r4.setChecked(db.allowNegative());
         linearLayoutRow.addView(this.fNegative);
         LinearLayout.LayoutParams layoutParams2 = new LinearLayout.LayoutParams(-1, -2);

@@ -39,8 +39,11 @@ public class DashboardScreen extends MainActivity.BaseScreen {
         scrollView.setClipToPadding(false);
         LinearLayout column = Ui.column(mainActivityActivity);
         column.setPadding(Ui.dp(mainActivityActivity, 2.0f), Ui.dp(mainActivityActivity, 2.0f), Ui.dp(mainActivityActivity, 2.0f), Ui.dp(mainActivityActivity, 28.0f));
+        boolean dark = Ui.isDark(mainActivityActivity);
         LinearLayout column2 = Ui.column(mainActivityActivity);
-        column2.setBackground(Ui.gradient(mainActivityActivity, -14796150, -14326805, 20.0f));
+        column2.setBackground(Ui.gradient(mainActivityActivity,
+                dark ? 0xFF14532D : 0xFF1D4ED8,
+                dark ? 0xFF198754 : 0xFF3B82F6, 20.0f));
         column2.setPadding(Ui.dp(mainActivityActivity, 18.0f), Ui.dp(mainActivityActivity, 16.0f), Ui.dp(mainActivityActivity, 18.0f), Ui.dp(mainActivityActivity, 16.0f));
         column2.setClickable(true);
         LinearLayout linearLayoutRow = Ui.row(mainActivityActivity);
@@ -83,23 +86,28 @@ public class DashboardScreen extends MainActivity.BaseScreen {
         linearLayoutRow3.addView(Ui.pill(mainActivityActivity, db.productCount() == 1 ? "1 producto" : Ui.qty(db.productCount()) + " productos", Ui.DIM));
         column.addView(linearLayoutRow3, topMargin(mainActivityActivity, 24));
         LinearLayout linearLayoutRow4 = Ui.row(mainActivityActivity);
-        linearLayoutRow4.addView(metric("Ingresos totales", Ui.money(mainActivityActivity, dArr[1]), -1, dArr[0] == 1.0d ? "1 venta registrada" : Ui.qty(dArr[0]) + " ventas registradas"), weight(mainActivityActivity, 1.0f, 0, 6));
-        linearLayoutRow4.addView(metric("Ganancia total", Ui.money(mainActivityActivity, dArr[2]), Ui.GREEN, "beneficio acumulado"), weight(mainActivityActivity, 1.0f, 6, 0));
+        linearLayoutRow4.addView(metric("Ingresos totales", Ui.money(mainActivityActivity, dArr[1]), dark ? -1 : 0xFF1D4ED8, dArr[0] == 1.0d ? "1 venta registrada" : Ui.qty(dArr[0]) + " ventas registradas", 0), weight(mainActivityActivity, 1.0f, 0, 6));
+        linearLayoutRow4.addView(metric("Ganancia total", Ui.money(mainActivityActivity, dArr[2]), dark ? Ui.GREEN : 0xFF15803D, "beneficio acumulado", 1), weight(mainActivityActivity, 1.0f, 6, 0));
         column.addView(linearLayoutRow4, topMargin(mainActivityActivity, 10));
         LinearLayout linearLayoutRow5 = Ui.row(mainActivityActivity);
-        linearLayoutRow5.addView(metric("Inversión recuperada", Ui.money(mainActivityActivity, dArr[4]), Ui.AMBER, "costo de lo vendido"), weight(mainActivityActivity, 1.0f, 0, 6));
-        linearLayoutRow5.addView(metric("Inversión en stock", Ui.money(mainActivityActivity, db.stockValue()), Ui.ACCENT, "capital en productos"), weight(mainActivityActivity, 1.0f, 6, 0));
+        linearLayoutRow5.addView(metric("Inversión recuperada", Ui.money(mainActivityActivity, dArr[4]), dark ? Ui.AMBER : 0xFFB45309, "costo de lo vendido", 2), weight(mainActivityActivity, 1.0f, 0, 6));
+        linearLayoutRow5.addView(metric("Inversión en stock", Ui.money(mainActivityActivity, db.stockValue()), dark ? Ui.ACCENT : 0xFF1D4ED8, "capital en productos", 3), weight(mainActivityActivity, 1.0f, 6, 0));
         column.addView(linearLayoutRow5, topMargin(mainActivityActivity, 10));
         double d = db.totalReceivable();
         int iOpenDebtCount = db.openDebtCount();
         LinearLayout linearLayoutRow6 = Ui.row(mainActivityActivity);
-        linearLayoutRow6.setBackground(Ui.rippleOutline(mainActivityActivity, d > 0.0d ? -14476789 : Ui.CARD, d > 0.0d ? 1727372811 : Ui.HAIR, 16.0f, 1));
+        int debtBg = d > 0.0d ? (dark ? 0xFF231A0B : 0xFFFFF7E6) : Ui.CARD;
+        int debtBorder = d > 0.0d ? (dark ? 0x66F59E0B : 0xFFE9BE6A) : Ui.HAIR;
+        int debtMain = d > 0.0d ? (dark ? Ui.AMBER : 0xFFB45309) : Ui.DIM;
+        int debtIcon = d > 0.0d ? (dark ? Ui.AMBER : 0xFFD97706) : Ui.DIM;
+        int debtSub = d > 0.0d ? (dark ? Ui.ON_DARK_DIM : 0xFF7A5A1E) : Ui.DIM;
+        linearLayoutRow6.setBackground(Ui.rippleOutline(mainActivityActivity, debtBg, debtBorder, 16.0f, 1));
         linearLayoutRow6.setPadding(Ui.dp(mainActivityActivity, 14.0f), Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, 14.0f), Ui.dp(mainActivityActivity, 12.0f));
-        linearLayoutRow6.addView(Ui.faIcon(mainActivityActivity, "\uf4c0", d > 0.0d ? Ui.AMBER : Ui.DIM, 26.0f));
+        linearLayoutRow6.addView(Ui.faIcon(mainActivityActivity, "\uf4c0", debtIcon, 26.0f));
         LinearLayout linearLayoutColumn2 = Ui.column(mainActivityActivity);
-        linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, "DEUDAS POR COBRAR", 10.0f, d > 0.0d ? Ui.AMBER : Ui.DIM, true));
-        linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, d), 20.0f, d > 0.0d ? Ui.AMBER : -1, true), topMargin(mainActivityActivity, 3));
-        linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, iOpenDebtCount == 0 ? "Sin saldos pendientes" : iOpenDebtCount + (iOpenDebtCount == 1 ? " deuda pendiente" : " deudas pendientes"), 10.0f, d > 0.0d ? Ui.ON_DARK_DIM : Ui.DIM, false), topMargin(mainActivityActivity, 2));
+        linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, "DEUDAS POR COBRAR", 10.0f, debtMain, true));
+        linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, d), 20.0f, d > 0.0d ? debtMain : -1, true), topMargin(mainActivityActivity, 3));
+        linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, iOpenDebtCount == 0 ? "Sin saldos pendientes" : iOpenDebtCount + (iOpenDebtCount == 1 ? " deuda pendiente" : " deudas pendientes"), 10.0f, debtSub, false), topMargin(mainActivityActivity, 2));
         LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(0, -2, 1.0f);
         layoutParams.leftMargin = Ui.dp(mainActivityActivity, 12.0f);
         linearLayoutRow6.addView(linearLayoutColumn2, layoutParams);
@@ -118,16 +126,16 @@ public class DashboardScreen extends MainActivity.BaseScreen {
         LinearLayout linearLayoutCard;
         if (listProducts.isEmpty()) {
             linearLayoutCard = Ui.card(mainActivityActivity);
-            linearLayoutCard.setBackground(Ui.stroke(mainActivityActivity, -15656427, 1143129438, 18.0f, 1.0f));
+            linearLayoutCard.setBackground(Ui.stroke(mainActivityActivity, dark ? 0xFF111A15 : 0xFFF0FDF4, dark ? 0x1422C55E : 0xFF86EFAC, 18.0f, 1.0f));
             LinearLayout linearLayoutRow7 = Ui.row(mainActivityActivity);
-            linearLayoutRow7.addView(Ui.faIcon(mainActivityActivity, "\uf058", Ui.GREEN, 20.0f));
-            linearLayoutRow7.addView(Ui.tv(mainActivityActivity, "Todo en orden", 16.0f, Ui.GREEN, true), marginLeft(mainActivityActivity, 8));
+            linearLayoutRow7.addView(Ui.faIcon(mainActivityActivity, "\uf058", dark ? Ui.GREEN : 0xFF15803D, 20.0f));
+            linearLayoutRow7.addView(Ui.tv(mainActivityActivity, "Todo en orden", 16.0f, dark ? Ui.GREEN : 0xFF15803D, true), marginLeft(mainActivityActivity, 8));
             linearLayoutCard.addView(linearLayoutRow7);
-            linearLayoutCard.addView(Ui.tv(mainActivityActivity, "Ningún producto está por debajo de su mínimo.", 12.0f, Ui.ON_DARK_DIM, false), topMargin(mainActivityActivity, 4));
+            linearLayoutCard.addView(Ui.tv(mainActivityActivity, "Ningún producto está por debajo de su mínimo.", 12.0f, dark ? Ui.ON_DARK_DIM : 0xFF166534, false), topMargin(mainActivityActivity, 4));
         } else {
             linearLayoutCard = Ui.card(mainActivityActivity);
-            linearLayoutCard.setBackground(Ui.stroke(mainActivityActivity, -14477799, 1441743940, 18.0f, 1.0f));
-            linearLayoutCard.addView(Ui.tv(mainActivityActivity, listProducts.size() + (listProducts.size() == 1 ? " producto con stock bajo" : " productos con stock bajo"), 16.0f, Ui.RED, true));
+            linearLayoutCard.setBackground(Ui.stroke(mainActivityActivity, dark ? 0xFF231619 : 0xFFFEF2F2, dark ? 0x15EF4444 : 0xFFFCA5A5, 18.0f, 1.0f));
+            linearLayoutCard.addView(Ui.tv(mainActivityActivity, listProducts.size() + (listProducts.size() == 1 ? " producto con stock bajo" : " productos con stock bajo"), 16.0f, dark ? Ui.RED : 0xFFB91C1C, true));
             int i = 0;
             for (final Db.Product product : listProducts) {
                 if (i >= 4) {
@@ -135,14 +143,14 @@ public class DashboardScreen extends MainActivity.BaseScreen {
                 }
                 LinearLayout linearLayoutRow8 = Ui.row(mainActivityActivity);
                 LinearLayout linearLayoutColumn3 = Ui.column(mainActivityActivity);
-                linearLayoutColumn3.addView(Ui.tv(mainActivityActivity, product.name, 14.0f, Ui.ON_DARK, false));
+                linearLayoutColumn3.addView(Ui.tv(mainActivityActivity, product.name, 14.0f, dark ? Ui.ON_DARK : Ui.TEXT, false));
                 int i2 = i;
-                linearLayoutColumn3.addView(Ui.tv(mainActivityActivity, "quedan " + Ui.qty(product.stock) + "  -  mínimo " + Ui.qty(product.minStock > 0.0d ? product.minStock : db.defaultMinStock()), 11.0f, Ui.RED, false), topMargin(mainActivityActivity, 2));
+                linearLayoutColumn3.addView(Ui.tv(mainActivityActivity, "quedan " + Ui.qty(product.stock) + "  -  mínimo " + Ui.qty(product.minStock > 0.0d ? product.minStock : db.defaultMinStock()), 11.0f, dark ? Ui.RED : 0xFFB91C1C, false), topMargin(mainActivityActivity, 2));
                 linearLayoutRow8.addView(linearLayoutColumn3, new LinearLayout.LayoutParams(0, -2, 1.0f));
                 TextView textViewTv2 = Ui.tv(mainActivityActivity, "Reponer", 12.0f, Ui.ACCENT, true);
                 Ui.iconText(textViewTv2, "\uf2f1", "Reponer");
                 textViewTv2.setGravity(17);
-                textViewTv2.setBackground(Ui.ripple(mainActivityActivity, 523993846, 10.0f, 587202559));
+                textViewTv2.setBackground(Ui.ripple(mainActivityActivity, (Ui.ACCENT & 0x00FFFFFF) | 0x1F000000, 10.0f, 587202559));
                 textViewTv2.setPadding(Ui.dp(mainActivityActivity, 14.0f), Ui.dp(mainActivityActivity, 7.0f), Ui.dp(mainActivityActivity, 14.0f), Ui.dp(mainActivityActivity, 7.0f));
                 textViewTv2.setClickable(true);
                 textViewTv2.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.DashboardScreen.5
@@ -157,7 +165,7 @@ public class DashboardScreen extends MainActivity.BaseScreen {
             }
             if (listProducts.size() > i) {
                 String str = "y " + (listProducts.size() - i) + " más...";
-                linearLayoutCard.addView(Ui.tv(mainActivityActivity, str, 12.0f, Ui.ON_DARK_DIM, false), topMargin(mainActivityActivity, 6));
+                linearLayoutCard.addView(Ui.tv(mainActivityActivity, str, 12.0f, dark ? Ui.ON_DARK_DIM : Ui.DIM, false), topMargin(mainActivityActivity, 6));
             }
             TextView textViewButton3 = Ui.button(mainActivityActivity, "Ver todos los avisos", false, 42.0f);
             textViewButton3.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.DashboardScreen.6
@@ -370,10 +378,26 @@ public class DashboardScreen extends MainActivity.BaseScreen {
         addView(scrollView, new LinearLayout.LayoutParams(-1, -1));
     }
 
-    private LinearLayout metric(String str, String str2, int i, String str3) {
+    private LinearLayout metric(String str, String str2, int i, String str3, int tone) {
         MainActivity mainActivityActivity = activity();
+        boolean dark = Ui.isDark(mainActivityActivity);
+        int cardBg;
+        int cardBorder;
+        if (tone == 0) {
+            cardBg = dark ? 0xFF12243D : 0xFFF0F6FE;
+            cardBorder = dark ? 0xFF264B75 : 0xFFC6DBF5;
+        } else if (tone == 1) {
+            cardBg = dark ? 0xFF0F261B : 0xFFEDF8F1;
+            cardBorder = dark ? 0xFF1F5A3B : 0xFFB8E0C8;
+        } else if (tone == 2) {
+            cardBg = dark ? 0xFF2A2110 : 0xFFFFF6E5;
+            cardBorder = dark ? 0xFF6A4C17 : 0xFFF2D59A;
+        } else {
+            cardBg = dark ? 0xFF102832 : 0xFFEAF4FB;
+            cardBorder = dark ? 0xFF1F5568 : 0xFFB7D8EC;
+        }
         LinearLayout linearLayoutColumn = Ui.column(mainActivityActivity);
-        linearLayoutColumn.setBackground(Ui.stroke(mainActivityActivity, Ui.CARD, Ui.HAIR, 16.0f, 1.0f));
+        linearLayoutColumn.setBackground(Ui.stroke(mainActivityActivity, cardBg, cardBorder, 16.0f, 1.0f));
         linearLayoutColumn.setPadding(Ui.dp(mainActivityActivity, 14.0f), Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, 14.0f), Ui.dp(mainActivityActivity, 12.0f));
         TextView textViewTv = Ui.tv(mainActivityActivity, str.toUpperCase(Locale.US), 10.0f, Ui.DIM, true);
         textViewTv.setLetterSpacing(0.1f);

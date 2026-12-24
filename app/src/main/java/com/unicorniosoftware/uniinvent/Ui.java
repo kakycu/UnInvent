@@ -49,6 +49,8 @@ public final class Ui {
     // Textos para superficies oscuras fijas (visibles tanto en tema claro como oscuro).
     public static final int ON_DARK = 0xFFF8FAFC;
     public static final int ON_DARK_DIM = 0xFFD1D5DB;
+    /** Naranja oscuro usado para alertas de stock en cero en ambos temas. */
+    public static final int ORANGE_DARK = 0xFFC2410C;
     private static final DecimalFormat FMT = new DecimalFormat("#,##0.00", new DecimalFormatSymbols(Locale.US));
     private static final DecimalFormat CSV_FMT = new DecimalFormat("0.##", new DecimalFormatSymbols(Locale.US));
     private static Typeface FA_TYPEFACE;
@@ -472,6 +474,31 @@ public final class Ui {
         return new RippleDrawable(ColorStateList.valueOf(i2), bg(context, i, f), null);
     }
 
+    /** Tinte translúcido del acento activo (verde en oscuro, azul en claro). */
+    public static int accentTint(int alpha) {
+        return (ACCENT & 0x00FFFFFF) | ((alpha & 0xFF) << 24);
+    }
+
+    /** Colorea los interruptores con el acento del tema activo. */
+    public static void styleSwitch(android.widget.Switch sw) {
+        if (sw == null || android.os.Build.VERSION.SDK_INT < 23) {
+            return;
+        }
+        boolean dark = isDark(sw.getContext());
+        int accent = ACCENT;
+        int offThumb = dark ? 0xFF9AA7B8 : 0xFF7C8CA1;
+        int offTrack = dark ? 0xFF334155 : 0xFFB6C6D9;
+        int onTrack = accentTint(0x80);
+        ColorStateList thumb = new ColorStateList(
+                new int[][]{new int[]{android.R.attr.state_checked}, new int[]{}},
+                new int[]{accent, offThumb});
+        ColorStateList track = new ColorStateList(
+                new int[][]{new int[]{android.R.attr.state_checked}, new int[]{}},
+                new int[]{onTrack, offTrack});
+        sw.setThumbTintList(thumb);
+        sw.setTrackTintList(track);
+    }
+
     public static RippleDrawable rippleOutline(Context context, int i, int i2, float f, int i3) {
         return new RippleDrawable(ColorStateList.valueOf(i3), stroke(context, i, i2, f, 1.0f), null);
     }
@@ -825,6 +852,9 @@ public final class Ui {
             TEXT = -1;
             LINE = -14011584;
             HAIR = 536870911;
+            // En tema oscuro los acentos y botones marcados usan el verde de Bootstrap.
+            ACCENT = 0xFF198754;
+            BLUE = 0xFF198754;
         } else {
             BG = 0xFFDCE5F1;
             CARD = 0xFFFFFFFF;
@@ -833,6 +863,9 @@ public final class Ui {
             TEXT = 0xFF1B2A3D;
             LINE = 0xFF9FB0C4;
             HAIR = 0x40000000;
+            // En tema claro se conserva el azul de siempre.
+            ACCENT = 0xFF3B82F6;
+            BLUE = 0xFF3B82F6;
         }
     }
 }

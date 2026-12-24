@@ -59,7 +59,7 @@ public class DebtsScreen extends MainActivity.BaseScreen {
         TextView textViewTv = Ui.tv(mainActivityActivity, "Clientes", 12.0f, Ui.ACCENT, true);
         Ui.iconText(textViewTv, "\uf0c0", "Clientes");
         textViewTv.setPadding(Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, 9.0f), Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, 9.0f));
-        textViewTv.setBackground(Ui.ripple(mainActivityActivity, 523993846, 12.0f, 587202559));
+        textViewTv.setBackground(Ui.ripple(mainActivityActivity, Ui.accentTint(0x1F), 12.0f, 587202559));
         textViewTv.setClickable(true);
         textViewTv.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.DebtsScreen.1
             @Override // android.view.View.OnClickListener
@@ -69,11 +69,18 @@ public class DebtsScreen extends MainActivity.BaseScreen {
         });
         linearLayoutRow.addView(textViewTv);
         linearLayoutColumn.addView(linearLayoutRow);
+        boolean dark = Ui.isDark(mainActivityActivity);
         LinearLayout linearLayoutColumn3 = Ui.column(mainActivityActivity);
         if (d > 0.0d) {
-            gradientDrawableGradient = Ui.gradient(mainActivityActivity, -12903157, -4959479, 20.0f);
+            // Deuda pendiente: tonos ámbar/naranja adaptados a cada tema.
+            gradientDrawableGradient = Ui.gradient(mainActivityActivity,
+                    dark ? 0xFF3B1D0B : 0xFFD97706,
+                    dark ? 0xFFB45309 : 0xFFB45309, 20.0f);
         } else {
-            gradientDrawableGradient = Ui.gradient(mainActivityActivity, -15456740, -15368131, 20.0f);
+            // Sin deuda por cobrar: verde adaptado a cada tema.
+            gradientDrawableGradient = Ui.gradient(mainActivityActivity,
+                    dark ? 0xFF14261C : 0xFF22C55E,
+                    dark ? 0xFF15803D : 0xFF15803D, 20.0f);
         }
         linearLayoutColumn3.setBackground(gradientDrawableGradient);
         linearLayoutColumn3.setPadding(Ui.dp(mainActivityActivity, 18.0f), Ui.dp(mainActivityActivity, 16.0f), Ui.dp(mainActivityActivity, 18.0f), Ui.dp(mainActivityActivity, 16.0f));

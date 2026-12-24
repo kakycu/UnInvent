@@ -24,13 +24,14 @@ public class BarChartView extends View {
 
     private void init() {
         boolean dark = Ui.isDark(getContext());
-        barPaint.setColor(0xFF4C8DFF);
+        // Barras con color propio en cada tema: verde Bootstrap en oscuro, azul en claro.
+        barPaint.setColor(dark ? 0xFF198754 : 0xFF3B82F6);
         textPaint.setColor(dark ? 0xFFD2D2D2 : Ui.DIM);
         textPaint.setTextAlign(Paint.Align.CENTER);
         amountPaint.setColor(dark ? 0xFFFFFFFF : Ui.TEXT);
         amountPaint.setTextAlign(Paint.Align.CENTER);
         amountPaint.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-        axisPaint.setColor(dark ? 0xFF444444 : 0xFFB0B7C3);
+        axisPaint.setColor(dark ? 0xFF444444 : Ui.LINE);
         axisPaint.setStrokeWidth(2f);
     }
 
@@ -53,8 +54,10 @@ public class BarChartView extends View {
         boolean compact = n > 14;
         float labelSize = compact ? 8f * density : 12f * density;
         float amountSize = compact ? 7f * density : 10f * density;
+        boolean dark = Ui.isDark(getContext());
         textPaint.setTextSize(labelSize);
         amountPaint.setTextSize(amountSize);
+        amountPaint.setColor(compact || dark ? 0xFFFFFFFF : Ui.TEXT);
 
         float bottom = h - (labelSize + 6f * density);
         double max = 0;

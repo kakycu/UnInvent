@@ -17,6 +17,10 @@
 - Modal «Cerrar Sesión / Aplicación» estilo Windows 11 Fluent: adaptado a tema claro y oscuro, con animaciones en sus botones; se abre desde el botón de cierre del header y desde «Cerrar» en el pie.
 - Cambio de tema sin reiniciar la pantalla: conserva la posición de desplazamiento, no repite la comprobación de actualizaciones y actualiza fondos, tarjetas y botones flotantes en el sitio.
 - Compilación: GitHub Actions y la compilación local generan APK debug y release; ambos se adjuntan en las releases de GitHub.
+- Inicio: tarjeta de ventas de hoy y tarjetas del resumen general con colores propios por tema; barras del gráfico en verde Bootstrap para oscuro y azul para claro.
+- Deudas: tarjeta «TOTAL POR COBRAR» con colores adaptados al tema claro/oscuro; tarjeta de deuda asociada en el detalle de venta también adaptada.
+- Inventario: nuevo filtro «Stock en cero» en naranja oscuro junto a «Stock bajo», con botón en filtros y contador de productos en cero.
+- Botones, pestañas, chips e interruptores marcados: verde Bootstrap en tema oscuro y azul en tema claro.
 - Modal «Cobrar venta»: opciones y botones alcanzables con el teclado visible.
 - Ajustes: la tarjeta «Actualizaciones» muestra la versión y la compilación instaladas, igual que el modal al buscar una actualización.
 - Compilación: sin valores fijos de versión o build en Java; el número se deriva de `-PbuildNumber`, del entorno del CI o del mayor tag `build-N` publicado en GitHub (coordinado con las releases), con los tags locales y el historial git como respaldo; aparece junto a la versión y en el nombre del APK.

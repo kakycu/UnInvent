@@ -506,8 +506,9 @@ public class MainActivity extends Activity {
             label.setTypeface(Typeface.create(selected ? "sans-serif-medium" : "sans-serif", 0));
             this.icons[i].setTextColor(color);
             LinearLayout box = this.tabBoxes[i];
+            int selectedBg = (Ui.ACCENT & 0x00FFFFFF) | 0x1A000000;
             box.setBackground(selected
-                    ? Ui.ripple(this, 440107766, 14.0f, 587202559)
+                    ? Ui.ripple(this, selectedBg, 14.0f, 587202559)
                     : Ui.ripple(this, 0, 14.0f, 587202559));
         }
     }

@@ -558,6 +558,15 @@ public class Db extends SQLiteOpenHelper {
         }
     }
 
+    public int zeroStockCount() {
+        Cursor cursorRawQuery = getReadableDatabase().rawQuery("SELECT COUNT(*) FROM products WHERE stock = 0", null);
+        try {
+            return cursorRawQuery.moveToFirst() ? cursorRawQuery.getInt(0) : 0;
+        } finally {
+            cursorRawQuery.close();
+        }
+    }
+
     public List<Category> categories() {
         ArrayList arrayList = new ArrayList();
         Cursor cursorRawQuery = getReadableDatabase().rawQuery("SELECT * FROM categories ORDER BY name COLLATE NOCASE ASC", null);

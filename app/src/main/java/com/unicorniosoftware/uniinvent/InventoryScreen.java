@@ -34,10 +34,12 @@ public class InventoryScreen extends MainActivity.BaseScreen {
     private ProductAdapter adapter;
     private TextView chipAll;
     private TextView chipLow;
+    private TextView chipZero;
     private TextView empty;
     private LinearLayout emptyBox;
     private ListView list;
     private boolean lowOnly;
+    private boolean zeroOnly = false;
     private boolean showFilters = false;
     private String filterCategory = "";
     private String filterMinPrice = "";
@@ -73,6 +75,7 @@ public class InventoryScreen extends MainActivity.BaseScreen {
 
     public void setLowOnly(boolean z) {
         this.lowOnly = z;
+        this.zeroOnly = false;
     }
 
     @Override // com.unicorniosoftware.uniinvent.MainActivity.BaseScreen
@@ -220,20 +223,28 @@ public class InventoryScreen extends MainActivity.BaseScreen {
             priceRow.addView(maxE, maxLp);
             panel.addView(priceRow, marginTop(mainActivityActivity, 4));
             // Stock level chips
+            boolean darkFilter = Ui.isDark(mainActivityActivity);
             LinearLayout stockRow = Ui.row(mainActivityActivity);
-            TextView sAll = Ui.button(mainActivityActivity, "Todos stock", filterStock == 0, 34.0f);
+            TextView sAll = Ui.button(mainActivityActivity, "Todos", filterStock == 0, 34.0f);
             TextView sLow = Ui.button(mainActivityActivity, "Bajo", filterStock == 1, 34.0f);
+            TextView sZero = Ui.button(mainActivityActivity, "Cero", filterStock == 3, 34.0f);
             TextView sNorm = Ui.button(mainActivityActivity, "Normal", filterStock == 2, 34.0f);
             Ui.iconText(sLow, "\uf071", "Bajo");
             sLow.setTextColor(filterStock == 1 ? -1 : Ui.RED);
             sLow.setBackground(Ui.ripple(mainActivityActivity, filterStock == 1 ? Ui.RED : Ui.CARD2, 14.0f, filterStock == 1 ? 1157627903 : 587202559));
+            Ui.iconText(sZero, "\uf057", "Cero");
+            sZero.setTextColor(filterStock == 3 ? -1 : (darkFilter ? 0xFFFB923C : Ui.ORANGE_DARK));
+            sZero.setBackground(Ui.ripple(mainActivityActivity, filterStock == 3 ? Ui.ORANGE_DARK : Ui.CARD2, 14.0f, filterStock == 3 ? 1157627903 : 587202559));
             Ui.iconText(sNorm, "\uf058", "Normal");
             sAll.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { filterStock = 0; refresh(); } });
             sLow.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { filterStock = 1; refresh(); } });
+            sZero.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { filterStock = 3; refresh(); } });
             sNorm.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { filterStock = 2; refresh(); } });
             stockRow.addView(sAll, new LinearLayout.LayoutParams(0, -2, 1.0f));
             LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(0, -2, 1.0f); sl.leftMargin = Ui.dp(mainActivityActivity, 4);
             stockRow.addView(sLow, sl);
+            LinearLayout.LayoutParams sz = new LinearLayout.LayoutParams(0, -2, 1.0f); sz.leftMargin = Ui.dp(mainActivityActivity, 4);
+            stockRow.addView(sZero, sz);
             LinearLayout.LayoutParams sn = new LinearLayout.LayoutParams(0, -2, 1.0f); sn.leftMargin = Ui.dp(mainActivityActivity, 4);
             stockRow.addView(sNorm, sn);
             panel.addView(stockRow, marginTop(mainActivityActivity, 4));
@@ -242,10 +253,12 @@ public class InventoryScreen extends MainActivity.BaseScreen {
         HorizontalScrollView horizontalScrollView = new HorizontalScrollView(mainActivityActivity);
         horizontalScrollView.setHorizontalScrollBarEnabled(false);
         LinearLayout linearLayoutRow2 = Ui.row(mainActivityActivity);
-        this.chipAll = chip("Todos", false, "\uf03a");
-        this.chipLow = chip("Stock bajo", true, "\uf071");
+        this.chipAll = chip("Todos", 0, "\uf03a");
+        this.chipLow = chip("Stock bajo", 1, "\uf071");
+        this.chipZero = chip("Stock en cero", 2, "\uf057");
         linearLayoutRow2.addView(this.chipAll);
         linearLayoutRow2.addView(this.chipLow, marginLeft(mainActivityActivity, 8));
+        linearLayoutRow2.addView(this.chipZero, marginLeft(mainActivityActivity, 8));
         horizontalScrollView.addView(linearLayoutRow2);
         addView(horizontalScrollView, marginTop(mainActivityActivity, 10));
         FrameLayout frameLayout = new FrameLayout(mainActivityActivity);
@@ -313,40 +326,76 @@ public class InventoryScreen extends MainActivity.BaseScreen {
             if (!filterCategory.trim().isEmpty() && (p.category == null || !p.category.toLowerCase().contains(filterCategory.toLowerCase()))) continue;
             if (minP >= 0 && p.price < minP) continue;
             if (maxP >= 0 && p.price > maxP) continue;
+            if (this.zeroOnly && p.stock != 0.0d) continue;
             if (filterStock == 1 && !p.isLow(db.defaultMinStock())) continue;
             if (filterStock == 2 && p.isLow(db.defaultMinStock())) continue;
+            if (filterStock == 3 && p.stock != 0.0d) continue;
             filtered.add(p);
         }
         listProducts = filtered;
         this.adapter.setData(listProducts);
         TextView textView = this.empty;
         if (textView != null) {
-            textView.setText(this.lowOnly ? "Sin productos con stock bajo" : "No hay productos");
+            if (this.lowOnly) {
+                textView.setText("Sin productos con stock bajo");
+            } else if (this.zeroOnly || filterStock == 3) {
+                textView.setText("Sin productos con stock en cero");
+            } else {
+                textView.setText("No hay productos");
+            }
         }
         LinearLayout linearLayout = this.emptyBox;
         if (linearLayout != null) {
             linearLayout.setVisibility(listProducts.isEmpty() ? 0 : 8);
         }
         if (this.summary != null) {
-            this.summary.setText(listProducts.size() + (listProducts.size() == 1 ? " producto" : " productos") + "  -  " + db.lowStockCount() + " con stock bajo");
+            int lowCount = db.lowStockCount();
+            int zeroCount = db.zeroStockCount();
+            this.summary.setText(listProducts.size() + (listProducts.size() == 1 ? " producto" : " productos")
+                    + "  -  " + lowCount + " con stock bajo  -  " + zeroCount + " en cero");
         }
         TextView textView2 = this.chipLow;
         if (textView2 != null) {
             Ui.iconText(textView2, "\uf071", "Stock bajo (" + db.lowStockCount() + ")");
+        }
+        TextView textView3 = this.chipZero;
+        if (textView3 != null) {
+            Ui.iconText(textView3, "\uf057", "Stock en cero (" + db.zeroStockCount() + ")");
         }
     }
 
     /* JADX INFO: Access modifiers changed from: private */
     public void updateChips() {
         MainActivity mainActivityActivity = activity();
-        boolean z = this.lowOnly;
-        this.chipAll.setTextColor(z ? Ui.BLUE : (Ui.isDark(mainActivityActivity) ? -1 : Ui.TEXT));
-        this.chipAll.setBackground(z ? Ui.ripple(mainActivityActivity, Ui.CARD2, 20.0f, 587202559) : Ui.ripple(mainActivityActivity, Ui.BLUE, 20.0f, 0x33FFFFFF));
-        this.chipLow.setTextColor(z ? (Ui.isDark(mainActivityActivity) ? -1 : Ui.TEXT) : Ui.RED);
-        this.chipLow.setBackground(z ? Ui.ripple(mainActivityActivity, Ui.RED, 20.0f, 0x33FFFFFF) : Ui.ripple(mainActivityActivity, Ui.CARD2, 20.0f, 587202559));
+        boolean dark = Ui.isDark(mainActivityActivity);
+        boolean all = !this.lowOnly && !this.zeroOnly;
+        // Chip Todos: acento del tema (azul en claro, verde Bootstrap en oscuro).
+        if (all) {
+            this.chipAll.setTextColor(-1);
+            this.chipAll.setBackground(Ui.ripple(mainActivityActivity, Ui.ACCENT, 20.0f, 0x33FFFFFF));
+        } else {
+            this.chipAll.setTextColor(Ui.ACCENT);
+            this.chipAll.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 20.0f, 587202559));
+        }
+        // Chip Stock bajo: rojo.
+        if (this.lowOnly) {
+            this.chipLow.setTextColor(-1);
+            this.chipLow.setBackground(Ui.ripple(mainActivityActivity, Ui.RED, 20.0f, 0x33FFFFFF));
+        } else {
+            this.chipLow.setTextColor(Ui.RED);
+            this.chipLow.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 20.0f, 587202559));
+        }
+        // Chip Stock en cero: naranja oscuro en ambos temas.
+        if (this.zeroOnly) {
+            this.chipZero.setTextColor(-1);
+            this.chipZero.setBackground(Ui.ripple(mainActivityActivity, Ui.ORANGE_DARK, 20.0f, 0x33FFFFFF));
+        } else {
+            this.chipZero.setTextColor(dark ? 0xFFFB923C : Ui.ORANGE_DARK);
+            this.chipZero.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 20.0f, 587202559));
+        }
     }
 
-    private TextView chip(String str, final boolean z, String glyph) {
+    private TextView chip(String str, final int mode, String glyph) {
         MainActivity mainActivityActivity = activity();
         TextView textViewTv = Ui.tv(mainActivityActivity, str, 12.0f, Ui.DIM, true);
         Ui.iconText(textViewTv, glyph, str);
@@ -356,7 +405,11 @@ public class InventoryScreen extends MainActivity.BaseScreen {
         textViewTv.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.InventoryScreen.4
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
-                InventoryScreen.this.lowOnly = z;
+                InventoryScreen.this.lowOnly = mode == 1;
+                InventoryScreen.this.zeroOnly = mode == 2;
+                if (filterStock != 0) {
+                    filterStock = 0;
+                }
                 InventoryScreen.this.updateChips();
                 InventoryScreen.this.load();
             }

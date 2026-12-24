@@ -489,11 +489,14 @@ public class SalesScreen extends MainActivity.BaseScreen {
             z = true;
         }
         if (saleGroup.debtId > 0 && (debt = db.debt(saleGroup.debtId)) != null) {
+            boolean darkDebt = Ui.isDark(mainActivityActivity);
             LinearLayout linearLayoutCard2 = Ui.card(mainActivityActivity);
-            linearLayoutCard2.setBackground(Ui.stroke(mainActivityActivity, -14476789, 1727372811, 14.0f, 1.0f));
-            int i2 = Ui.AMBER;
-            linearLayoutCard2.addView(Ui.tv(mainActivityActivity, "Deuda asociada", 11.0f, Ui.AMBER, true));
-            linearLayoutCard2.addView(Ui.tv(mainActivityActivity, debt.customerName + "  -  saldo " + Ui.money(mainActivityActivity, debt.balance()), 14.0f, Ui.ON_DARK, true), marginTop(mainActivityActivity, 3));
+            linearLayoutCard2.setBackground(Ui.stroke(mainActivityActivity,
+                    darkDebt ? 0xFF231A0B : 0xFFFFF7E6,
+                    darkDebt ? 0x16F59E0B : 0xFFE9BE6A, 14.0f, 1.0f));
+            int i2 = darkDebt ? Ui.AMBER : 0xFFB45309;
+            linearLayoutCard2.addView(Ui.tv(mainActivityActivity, "Deuda asociada", 11.0f, i2, true));
+            linearLayoutCard2.addView(Ui.tv(mainActivityActivity, debt.customerName + "  -  saldo " + Ui.money(mainActivityActivity, debt.balance()), 14.0f, darkDebt ? Ui.ON_DARK : 0xFF1B2A3D, true), marginTop(mainActivityActivity, 3));
             String str = debt.isPaid() ? "Pagada" : "Pendiente";
             if (debt.isPaid()) {
                 i2 = Ui.GREEN;
@@ -994,7 +997,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         if (dDefaultPrice > 0.0d && Math.abs(dDefaultPrice - cartLine.price) > 0.005d) {
             TextView textViewTv5 = Ui.tv(mainActivityActivity, "usar " + Ui.money(mainActivityActivity, dDefaultPrice), 10.0f, Ui.ACCENT, true);
             Ui.iconText(textViewTv5, "\uf02b", "usar " + Ui.money(mainActivityActivity, dDefaultPrice));
-            textViewTv5.setBackground(Ui.ripple(mainActivityActivity, 523993846, 8.0f, 587202559));
+            textViewTv5.setBackground(Ui.ripple(mainActivityActivity, Ui.accentTint(0x1F), 8.0f, 587202559));
             textViewTv5.setPadding(Ui.dp(mainActivityActivity, 8.0f), Ui.dp(mainActivityActivity, 4.0f), Ui.dp(mainActivityActivity, 8.0f), Ui.dp(mainActivityActivity, 4.0f));
             textViewTv5.setClickable(true);
             LinearLayout.LayoutParams layoutParams3 = new LinearLayout.LayoutParams(-2, -2);
@@ -1207,6 +1210,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         roundSwitch.setText("Redondear el total al entero");
         roundSwitch.setTextColor(Ui.TEXT);
         roundSwitch.setTextSize(2, 12.0f);
+        Ui.styleSwitch(roundSwitch);
         roundSwitch.setPadding(0, Ui.dp(a, 4.0f), 0, Ui.dp(a, 4.0f));
         adjustCard.addView(roundSwitch, marginTop(a, 10));
         linearLayoutColumn.addView(adjustCard, marginTop(a, 7));
@@ -1259,7 +1263,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         final TextView exactButton = Ui.tv(a, "Exacto", 11.0f, Ui.ACCENT, true);
         Ui.iconText(exactButton, "\uf058", "Exacto (" + Ui.money(a, dCartTotal) + ")");
         exactButton.setPadding(Ui.dp(a, 10.0f), Ui.dp(a, 6.0f), Ui.dp(a, 10.0f), Ui.dp(a, 6.0f));
-        exactButton.setBackground(Ui.ripple(a, 523993846, 10.0f, 587202559));
+        exactButton.setBackground(Ui.ripple(a, Ui.accentTint(0x1F), 10.0f, 587202559));
         exactButton.setClickable(true);
         exactRow.addView(exactButton);
         cashBox.addView(exactRow, marginTop(a, 6));
