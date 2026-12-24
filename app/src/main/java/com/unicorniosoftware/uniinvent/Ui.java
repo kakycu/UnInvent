@@ -162,6 +162,9 @@ public final class Ui {
         if (s.contains("control de cambios") || s.contains("cambios")) {
             return "\uf1da";
         }
+        if (s.contains("acceso directo") || s.contains("icono") || s.contains("pantalla de inicio")) {
+            return "\uf015";
+        }
         if (s.startsWith("+")) {
             return "\uf067";
         }

@@ -337,6 +337,15 @@ public class SettingsScreen extends MainActivity.BaseScreen {
             }
         });
         linearLayoutCard4.addView(textViewChangelog, top(mainActivityActivity, 13));
+        TextView textViewShortcut = Ui.button(mainActivityActivity, "Crear acceso directo en Inicio", false, 46.0f);
+        textViewShortcut.setContentDescription("crear_acceso_directo");
+        textViewShortcut.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                SettingsScreen.this.createHomeShortcut();
+            }
+        });
+        linearLayoutCard4.addView(textViewShortcut, top(mainActivityActivity, 8));
         TextView textViewButton5 = Ui.button(mainActivityActivity, "Ver acuerdo de licencia", false, 46.0f);
         textViewButton5.setContentDescription("ver_licencia");
         textViewButton5.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.5
@@ -364,6 +373,60 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         });
         linearLayoutRow4.addView(textViewButton6, new LinearLayout.LayoutParams(-1, -2));
         addView(linearLayoutRow4);
+    }
+
+    /**
+     * Pide al lanzador crear un icono de acceso directo a la app en la pantalla de inicio.
+     * En Android 8+ usa el dialogo oficial requestPinShortcut; en versiones anteriores
+     * envia la accion clasica INSTALL_SHORTCUT.
+     */
+    private void createHomeShortcut() {
+        final Activity a = activity();
+        try {
+            Intent launch = new Intent(a, SplashActivity.class);
+            launch.setAction(Intent.ACTION_MAIN);
+            launch.addCategory(Intent.CATEGORY_LAUNCHER);
+            launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+
+            if (android.os.Build.VERSION.SDK_INT >= 26) {
+                android.content.pm.ShortcutManager sm = (android.content.pm.ShortcutManager)
+                        a.getSystemService(Activity.SHORTCUT_SERVICE);
+                if (sm == null || !sm.isRequestPinShortcutSupported()) {
+                    Ui.toast(a, "El lanzador no permite crear accesos directos.");
+                    return;
+                }
+                String id = "uninvent_inicio";
+                for (android.content.pm.ShortcutInfo existing : sm.getPinnedShortcuts()) {
+                    if (id.equals(existing.getId())) {
+                        Ui.toast(a, "El acceso directo ya está en la pantalla de inicio.");
+                        return;
+                    }
+                }
+                android.content.pm.ShortcutInfo info = new android.content.pm.ShortcutInfo.Builder(a, id)
+                        .setShortLabel("UnInvent")
+                        .setLongLabel("Sistema Control Ventas e Inventarios")
+                        .setIcon(android.graphics.drawable.Icon.createWithResource(a, R.mipmap.ic_launcher))
+                        .setIntent(launch)
+                        .build();
+                boolean solicitado = sm.requestPinShortcut(info, null);
+                if (solicitado) {
+                    Ui.toast(a, "Confirma la creación del acceso directo en el cuadro que aparece.");
+                } else {
+                    Ui.toast(a, "No se pudo solicitar el acceso directo.");
+                }
+            } else {
+                Intent add = new Intent("com.android.launcher.action.INSTALL_SHORTCUT");
+                add.putExtra(Intent.EXTRA_SHORTCUT_NAME, "UnInvent");
+                add.putExtra(Intent.EXTRA_SHORTCUT_INTENT, launch);
+                add.putExtra(Intent.EXTRA_SHORTCUT_ICON_RESOURCE,
+                        Intent.ShortcutIconResource.fromContext(a, R.mipmap.ic_launcher));
+                add.putExtra("duplicate", false);
+                a.sendBroadcast(add);
+                Ui.toast(a, "Solicitud de acceso directo enviada al inicio.");
+            }
+        } catch (Exception e) {
+            Ui.toast(a, "No se pudo crear el acceso directo.");
+        }
     }
 
     private View miniStat(String str, String str2, final int targetTab) {

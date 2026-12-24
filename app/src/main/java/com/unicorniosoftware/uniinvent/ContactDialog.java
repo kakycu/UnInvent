@@ -118,7 +118,7 @@ final class ContactDialog {
         content.setPadding(Ui.dp(activity, 24), Ui.dp(activity, 20),
                 Ui.dp(activity, 24), Ui.dp(activity, 20));
 
-        ScrollView scroll = new ScrollView(activity);
+        final ScrollView scroll = new ScrollView(activity);
         scroll.setVerticalScrollBarEnabled(false);
         scroll.addView(content, new ScrollView.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -252,7 +252,7 @@ final class ContactDialog {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         // ==================== PIE ====================
-        LinearLayout footer = new LinearLayout(activity);
+        final LinearLayout footer = new LinearLayout(activity);
         footer.setOrientation(LinearLayout.VERTICAL);
         footer.setPadding(Ui.dp(activity, 24), 0, Ui.dp(activity, 24), Ui.dp(activity, 16));
         window.addView(footer, new LinearLayout.LayoutParams(
@@ -268,7 +268,7 @@ final class ContactDialog {
         TextView btnClose = button(activity, "\uf011", "CERRAR",
                 secondaryBtnBg, secondaryBtnBorder, textColor);
         buttons.addView(btnClose, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         // ==================== ACCIONES ====================
         View.OnClickListener close = new View.OnClickListener() {
@@ -301,7 +301,13 @@ final class ContactDialog {
                 if (dialog.getWindow() == null) return;
                 int alto = card.getHeight();
                 if (alto > maxAlto) {
-                    dialog.getWindow().setLayout(ancho, maxAlto);
+                    int chrome = caption.getHeight() + captionLine.getHeight() + footer.getHeight();
+                    int scrollMax = Math.max(Ui.dp(activity, 120),
+                            maxAlto - chrome);
+                    LinearLayout.LayoutParams slp = (LinearLayout.LayoutParams) scroll.getLayoutParams();
+                    slp.height = scrollMax;
+                    scroll.setLayoutParams(slp);
+                    dialog.getWindow().setLayout(ancho, ViewGroup.LayoutParams.WRAP_CONTENT);
                 }
             }
         });
