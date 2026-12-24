@@ -93,6 +93,10 @@
 - Versión en el título del modal Acerca de.
 - Símbolo ® después de UnInvent.
 
+## build-6
+
+- feat: acceso directo en Inicio y corregir boton Cerrar del modal de ayuda
+
 ## build-5
 
 - chore: renumerar version a 1.0.5 build 5 con incremento automatico y assets debug/release separados
