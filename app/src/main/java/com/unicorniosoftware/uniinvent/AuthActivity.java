@@ -8,6 +8,7 @@ import android.os.Bundle;
 import android.text.InputFilter;
 import android.text.InputType;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
@@ -58,6 +59,28 @@ public class AuthActivity extends Activity {
         }
     }
 
+    @Override
+    public void onBackPressed() {
+        goToSplash();
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        if (event != null && event.getAction() == KeyEvent.ACTION_UP
+                && event.getKeyCode() == KeyEvent.KEYCODE_ESCAPE) {
+            goToSplash();
+            return true;
+        }
+        return super.dispatchKeyEvent(event);
+    }
+
+    private void goToSplash() {
+        Intent intent = new Intent(AuthActivity.this, SplashActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        finish();
+    }
+
     private int dp(float value) {
         return Ui.dp(this, value);
     }
@@ -77,6 +100,14 @@ public class AuthActivity extends Activity {
             g.setStroke(dp(strokeDp), strokeColor);
         }
         return g;
+    }
+
+    private android.graphics.drawable.StateListDrawable pressable(int normalColor, int pressedColor, float radiusDp, int strokeColor, float strokeDp) {
+        android.graphics.drawable.StateListDrawable states = new android.graphics.drawable.StateListDrawable();
+        states.addState(new int[]{android.R.attr.state_pressed},
+                round(pressedColor, radiusDp, AZUL, Math.max(strokeDp, 1f)));
+        states.addState(new int[]{}, round(normalColor, radiusDp, strokeColor, strokeDp));
+        return states;
     }
 
     private TextView text(String value, float sizeSp, int color, boolean bold) {
@@ -115,7 +146,7 @@ public class AuthActivity extends Activity {
     private TextView primaryButton(String value) {
         TextView tv = text(value, 16f, 0xFFFFFFFF, true);
         tv.setGravity(Gravity.CENTER);
-        tv.setBackground(round(VERDE, 14f, 0, 0));
+        tv.setBackground(pressable(VERDE, 0xFF16A34A, 14f, 0, 0));
         tv.setPadding(dp(16), dp(15), dp(16), dp(15));
         tv.setClickable(true);
         tv.setFocusable(true);
@@ -125,11 +156,20 @@ public class AuthActivity extends Activity {
     private TextView secondaryButton(String value) {
         TextView tv = text(value, 13.5f, 0xFFE2E8F0, true);
         tv.setGravity(Gravity.CENTER);
-        tv.setBackground(round(SECUNDARIO, 12f, BORDE, 1f));
+        tv.setBackground(pressable(SECUNDARIO, 0xFF1E3A5F, 12f, BORDE, 1f));
         tv.setPadding(dp(12), dp(14), dp(12), dp(14));
         tv.setClickable(true);
         tv.setFocusable(true);
         return tv;
+    }
+
+    private TextView backHomeButton() {
+        TextView backHome = secondaryButton("Regresar al Inicio");
+        Ui.iconText(backHome, "\uf060", "Regresar al Inicio");
+        backHome.setTextColor(0xFFFFFFFF);
+        backHome.setBackground(pressable(0xFF198754, 0xFF157347, 12f, 0, 0));
+        backHome.setGravity(Gravity.CENTER);
+        return backHome;
     }
 
     private void addLogo(LinearLayout col, int sizeDp) {
@@ -272,12 +312,15 @@ public class AuthActivity extends Activity {
         this.userScrollRef = null;
         LinearLayout col = Ui.column(this);
         col.setGravity(Gravity.CENTER_HORIZONTAL);
-        col.setPadding(dp(20), dp(20), dp(20), dp(110));
+        col.setPadding(dp(20), dp(4), dp(20), dp(24));
 
-        addBrand(col, 72);
-        addAdBanner(col);
+        addBrand(col, 60);
+        if (selected == null) {
+            addAdBanner(col);
+        }
 
         LinearLayout card = panel();
+        card.setPadding(dp(20), dp(16), dp(20), dp(16));
         TextView title = text("Iniciar sesión", 23f, TEXTO, true);
         Ui.iconText(title, "\uf023", "Iniciar sesión");
         card.addView(title);
@@ -289,105 +332,29 @@ public class AuthActivity extends Activity {
             buildPinEntry(card);
         }
 
-        col.addView(card, lp(-1, -2, 16, 0));
+        col.addView(card, lp(-1, -2, 10, 0));
+
+        if (selected == null) {
+            TextView backHome = backHomeButton();
+            backHome.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    goToSplash();
+                }
+            });
+            col.addView(backHome, lp(-1, -2, 8, 0));
+        }
 
         TextView foot = text("Copyright © UnicornioSoftware® " + java.util.Calendar.getInstance().get(java.util.Calendar.YEAR) + "\nTodos los derechos Reservados.", 11f, 0xFF7F97B5, false);
         foot.setGravity(Gravity.CENTER);
-        col.addView(foot, lp(-1, -2, 16, 0));
-
-        TextView backHome = secondaryButton("Regresar al Inicio");
-        Ui.iconText(backHome, "\uf060", "Regresar al Inicio");
-        backHome.setTextColor(0xFFFFFFFF);
-        backHome.setBackground(round(0xFF198754, 12f, 0, 0));
-        backHome.setGravity(Gravity.CENTER);
-        backHome.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(AuthActivity.this, SplashActivity.class);
-                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                startActivity(intent);
-                finish();
-            }
-        });
-        col.addView(backHome, lp(-1, -2, 12, 0));
+        col.addView(foot, lp(-1, -2, 10, 0));
 
         scroll.addView(col);
         setLoginContentView(scroll);
     }
 
     private void setLoginContentView(final ScrollView scroll) {
-        FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(FONDO);
-        root.addView(scroll, new FrameLayout.LayoutParams(-1, -1));
-        addFloatingButtons(root, scroll);
-        setContentView(root);
-    }
-
-    private void addFloatingButtons(FrameLayout host, final ScrollView scroll) {
-        int size = dp(42);
-        int margin = dp(12);
-
-        TextView down = Ui.faIcon(this, "\uf078", TEXTO, 16f);
-        down.setContentDescription("ir_final");
-        down.setGravity(Gravity.CENTER);
-        GradientDrawable bgDown = new GradientDrawable();
-        bgDown.setColor(SECUNDARIO);
-        bgDown.setCornerRadius(size / 2.0f);
-        bgDown.setStroke(dp(1), BORDE);
-        GradientDrawable bgDownPressed = new GradientDrawable();
-        bgDownPressed.setColor(AZUL);
-        bgDownPressed.setCornerRadius(size / 2.0f);
-        android.graphics.drawable.StateListDrawable contentDown = new android.graphics.drawable.StateListDrawable();
-        contentDown.addState(new int[]{android.R.attr.state_pressed}, bgDownPressed);
-        contentDown.addState(new int[]{}, bgDown);
-        down.setBackground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x33FFFFFF), contentDown, null));
-        down.setClickable(true);
-        down.setFocusable(true);
-        down.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                scroll.fullScroll(View.FOCUS_DOWN);
-                if (userScrollRef != null) {
-                    userScrollRef.fullScroll(View.FOCUS_DOWN);
-                }
-            }
-        });
-        FrameLayout.LayoutParams lpDown = new FrameLayout.LayoutParams(size, size);
-        lpDown.gravity = Gravity.BOTTOM | Gravity.END;
-        lpDown.rightMargin = margin;
-        lpDown.bottomMargin = dp(18);
-        host.addView(down, lpDown);
-
-        TextView up = Ui.faIcon(this, "\uf077", TEXTO, 16f);
-        up.setContentDescription("ir_inicio");
-        up.setGravity(Gravity.CENTER);
-        GradientDrawable bgUp = new GradientDrawable();
-        bgUp.setColor(SECUNDARIO);
-        bgUp.setCornerRadius(size / 2.0f);
-        bgUp.setStroke(dp(1), BORDE);
-        GradientDrawable bgUpPressed = new GradientDrawable();
-        bgUpPressed.setColor(AZUL);
-        bgUpPressed.setCornerRadius(size / 2.0f);
-        android.graphics.drawable.StateListDrawable contentUp = new android.graphics.drawable.StateListDrawable();
-        contentUp.addState(new int[]{android.R.attr.state_pressed}, bgUpPressed);
-        contentUp.addState(new int[]{}, bgUp);
-        up.setBackground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x33FFFFFF), contentUp, null));
-        up.setClickable(true);
-        up.setFocusable(true);
-        up.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                scroll.smoothScrollTo(0, 0);
-                if (userScrollRef != null) {
-                    userScrollRef.smoothScrollTo(0, 0);
-                }
-            }
-        });
-        FrameLayout.LayoutParams lpUp = new FrameLayout.LayoutParams(size, size);
-        lpUp.gravity = Gravity.BOTTOM | Gravity.END;
-        lpUp.rightMargin = margin;
-        lpUp.bottomMargin = dp(68);
-        host.addView(up, lpUp);
+        setContentView(scroll);
     }
 
     private void buildUserPicker(LinearLayout card, List<UserStore.User> list) {
@@ -402,12 +369,13 @@ public class AuthActivity extends Activity {
             final UserStore.User u = list.get(i);
             final boolean enabled = u.active;
             LinearLayout item = Ui.row(this);
-            GradientDrawable itemDrawable = userButtonBg(false);
+            GradientDrawable itemNormal = userButtonBg(false);
+            GradientDrawable itemPressed = userButtonBg(true);
             android.graphics.drawable.StateListDrawable itemBg = new android.graphics.drawable.StateListDrawable();
-            itemBg.addState(new int[]{android.R.attr.state_pressed}, itemDrawable);
-            itemBg.addState(new int[]{android.R.attr.state_focused}, itemDrawable);
-            itemBg.addState(new int[]{android.R.attr.state_selected}, itemDrawable);
-            itemBg.addState(new int[]{}, itemDrawable);
+            itemBg.addState(new int[]{android.R.attr.state_pressed}, itemPressed);
+            itemBg.addState(new int[]{android.R.attr.state_focused}, itemPressed);
+            itemBg.addState(new int[]{android.R.attr.state_selected}, itemPressed);
+            itemBg.addState(new int[]{}, itemNormal);
             item.setBackground(itemBg);
             item.setPadding(dp(14), dp(11), dp(14), dp(11));
             item.setClickable(enabled);
@@ -485,7 +453,7 @@ public class AuthActivity extends Activity {
         card.addView(userCard, lp(-1, -2, 14, 0));
 
         TextView prompt = text(u.name.toUpperCase(Locale.US) + " · escribe tu PIN", 14f, TEXTO, true);
-        card.addView(prompt, lp(-1, -2, 16, 0));
+        card.addView(prompt, lp(-1, -2, 10, 0));
 
         LinearLayout dots = Ui.row(this);
         dots.setGravity(Gravity.CENTER);
@@ -497,7 +465,7 @@ public class AuthActivity extends Activity {
             dots.addView(dot, dlp);
             pinDots.add(dot);
         }
-        card.addView(dots, lp(-1, -2, 16, 0));
+        card.addView(dots, lp(-1, -2, 10, 0));
 
         pinError = text("PIN incorrecto. Intenta de nuevo.", 12f, ROJO, true);
         pinError.setGravity(Gravity.CENTER);
@@ -510,7 +478,7 @@ public class AuthActivity extends Activity {
                 {"1", "2", "3"},
                 {"4", "5", "6"},
                 {"7", "8", "9"},
-                {"back", "0", ""}
+                {"back", "0", "bio"}
         };
         for (int r = 0; r < keys.length; r++) {
             LinearLayout keyRow = Ui.row(this);
@@ -520,11 +488,24 @@ public class AuthActivity extends Activity {
                 klp.leftMargin = dp(4);
                 klp.rightMargin = dp(4);
                 klp.topMargin = dp(6);
-                if (key.isEmpty()) {
-                    keyRow.addView(new View(this), klp);
+                if (key.equals("bio")) {
+                    TextView bioKey = text("", 12f, 0xFFE2E8F0, true);
+                    Ui.iconText(bioKey, "\uf577", "Huella");
+                    bioKey.setContentDescription("Usar huella o rostro");
+                    bioKey.setGravity(Gravity.CENTER);
+                    bioKey.setBackground(pressable(SECUNDARIO, 0xFF1E3A5F, 12f, BORDE, 1f));
+                    bioKey.setClickable(true);
+                    bioKey.setFocusable(true);
+                    bioKey.setOnClickListener(new View.OnClickListener() {
+                        @Override
+                        public void onClick(View v) {
+                            useBiometric();
+                        }
+                    });
+                    keyRow.addView(bioKey, klp);
                 } else if (key.equals("back")) {
                     TextView back = Ui.faIcon(this, "\uf55a", 0xFFE2E8F0, 18f);
-                    back.setBackground(round(SECUNDARIO, 12f, BORDE, 1f));
+                    back.setBackground(pressable(SECUNDARIO, 0xFF1E3A5F, 12f, BORDE, 1f));
                     back.setClickable(true);
                     back.setFocusable(true);
                     back.setOnClickListener(new View.OnClickListener() {
@@ -538,7 +519,7 @@ public class AuthActivity extends Activity {
                     final char digit = key.charAt(0);
                     TextView keyBtn = text(key, 20f, TEXTO, true);
                     keyBtn.setGravity(Gravity.CENTER);
-                    keyBtn.setBackground(round(SECUNDARIO, 12f, BORDE, 1f));
+                    keyBtn.setBackground(pressable(SECUNDARIO, 0xFF1E3A5F, 12f, BORDE, 1f));
                     keyBtn.setClickable(true);
                     keyBtn.setFocusable(true);
                     keyBtn.setOnClickListener(new View.OnClickListener() {
@@ -554,20 +535,13 @@ public class AuthActivity extends Activity {
         }
         card.addView(keypad, lp(-1, -2, 4, 0));
 
-        TextView bio = secondaryButton("Usar huella o rostro");
-        Ui.iconText(bio, "\uf577", "Usar huella o rostro");
-        bio.setTextSize(15f);
-        bio.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                useBiometric();
-            }
-        });
-        card.addView(bio, lp(-1, -2, 14, 0));
+        LinearLayout actions = Ui.row(this);
+        actions.setGravity(Gravity.CENTER_VERTICAL);
 
         TextView change = secondaryButton("Cambiar usuario");
         Ui.iconText(change, "\uf362", "Cambiar usuario");
-        change.setTextSize(15f);
+        change.setTextSize(13.5f);
+        change.setPadding(dp(8), dp(14), dp(8), dp(14));
         change.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -576,7 +550,24 @@ public class AuthActivity extends Activity {
                 showLogin();
             }
         });
-        card.addView(change, lp(-1, -2, 10, 0));
+        LinearLayout.LayoutParams changeLp = new LinearLayout.LayoutParams(0, -2, 1f);
+        changeLp.rightMargin = dp(5);
+        actions.addView(change, changeLp);
+
+        TextView backHome = backHomeButton();
+        backHome.setTextSize(13.5f);
+        backHome.setPadding(dp(8), dp(14), dp(8), dp(14));
+        backHome.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                goToSplash();
+            }
+        });
+        LinearLayout.LayoutParams homeLp = new LinearLayout.LayoutParams(0, -2, 1f);
+        homeLp.leftMargin = dp(5);
+        actions.addView(backHome, homeLp);
+
+        card.addView(actions, lp(-1, -2, 8, 0));
 
         updatePinDots();
     }
@@ -610,7 +601,7 @@ public class AuthActivity extends Activity {
                 pinError.setText("PIN incorrecto. Intenta de nuevo.");
                 pinError.setVisibility(View.VISIBLE);
             }
-            Ui.toast(this, "PIN incorrecto");
+            PinErrorDialog.show(this);
         }
     }
 
