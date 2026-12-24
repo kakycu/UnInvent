@@ -93,6 +93,10 @@
 - Versión en el título del modal Acerca de.
 - Símbolo ® después de UnInvent.
 
+## build-8
+
+- feat: modal nativo de PIN incorrecto y ajustes de inicio de sesión
+
 ## build-7
 
 - feat: PIN de 6 digitos, teclado compacto, iconos en botones y modal ¿Terminar Aplicación?
