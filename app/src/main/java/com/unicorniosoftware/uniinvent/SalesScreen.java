@@ -41,6 +41,9 @@ public class SalesScreen extends MainActivity.BaseScreen {
     private android.webkit.WebView pdfWebView;
     private static final int MODE_CART = 1;
     private static final int MODE_LIST = 0;
+    private static final int VIEW_DAY = 0;
+    private static final int VIEW_MONTH = 1;
+    private static final int VIEW_YEAR = 2;
     private final HashMap<Long, TextView> badges;
     private int calMonth;
     private int calYear;
@@ -48,7 +51,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
     private LinearLayout cartBox;
     private String cartQuery;
     private String searchQuery = "";
-    private boolean monthView = false;
+    private int viewMode = VIEW_DAY;
     private String date;
     private LinearLayout gridBox;
     private TextView mCheckout;
@@ -188,32 +191,81 @@ public class SalesScreen extends MainActivity.BaseScreen {
         linearLayoutColumn.addView(searchHistoryRow, marginTop(mainActivityActivity, 8));
         // Selector de modo con botones de opción y marca de verificación
         LinearLayout modeRow = Ui.row(mainActivityActivity);
-        final TextView modeDay = Ui.button(mainActivityActivity, "Día", !this.monthView, 38.0f);
-        Ui.iconText(modeDay, this.monthView ? "\uf111" : "\uf00c", "Día");
+        final TextView modeDay = Ui.button(mainActivityActivity, "Día", this.viewMode == VIEW_DAY, 38.0f);
+        Ui.iconText(modeDay, this.viewMode == VIEW_DAY ? "\uf00c" : "\uf111", "Día");
         modeDay.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
-                if (SalesScreen.this.monthView) {
-                    SalesScreen.this.monthView = false;
+                if (SalesScreen.this.viewMode != VIEW_DAY) {
+                    SalesScreen.this.viewMode = VIEW_DAY;
                     SalesScreen.this.refresh();
                 }
             }
         });
-        final TextView modeMonth = Ui.button(mainActivityActivity, "Mes", this.monthView, 38.0f);
-        Ui.iconText(modeMonth, this.monthView ? "\uf00c" : "\uf111", "Mes");
+        final TextView modeMonth = Ui.button(mainActivityActivity, "Mes", this.viewMode == VIEW_MONTH, 38.0f);
+        Ui.iconText(modeMonth, this.viewMode == VIEW_MONTH ? "\uf00c" : "\uf111", "Mes");
         modeMonth.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
-                if (!SalesScreen.this.monthView) {
-                    SalesScreen.this.monthView = true;
+                if (SalesScreen.this.viewMode != VIEW_MONTH) {
+                    SalesScreen.this.viewMode = VIEW_MONTH;
+                    SalesScreen.this.refresh();
+                }
+            }
+        });
+        final TextView modeYear = Ui.button(mainActivityActivity, "Año", this.viewMode == VIEW_YEAR, 38.0f);
+        Ui.iconText(modeYear, this.viewMode == VIEW_YEAR ? "\uf00c" : "\uf111", "Año");
+        modeYear.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                if (SalesScreen.this.viewMode != VIEW_YEAR) {
+                    SalesScreen.this.viewMode = VIEW_YEAR;
                     SalesScreen.this.refresh();
                 }
             }
         });
         modeRow.addView(modeDay, new LinearLayout.LayoutParams(0, -2, 1.0f));
         LinearLayout.LayoutParams modeMonthLp = new LinearLayout.LayoutParams(0, -2, 1.0f);
-        modeMonthLp.leftMargin = Ui.dp(mainActivityActivity, 8.0f);
+        modeMonthLp.leftMargin = Ui.dp(mainActivityActivity, 6.0f);
         modeRow.addView(modeMonth, modeMonthLp);
+        LinearLayout.LayoutParams modeYearLp = new LinearLayout.LayoutParams(0, -2, 1.0f);
+        modeYearLp.leftMargin = Ui.dp(mainActivityActivity, 6.0f);
+        modeRow.addView(modeYear, modeYearLp);
         linearLayoutColumn.addView(modeRow, marginTop(mainActivityActivity, 6));
-        String label = this.monthView ? ("Mes " + (this.calMonth + 1) + "/" + this.calYear) : dateText();
+
+        final LinearLayout dateDropdown = Ui.row(mainActivityActivity);
+        dateDropdown.setBackground(Ui.rippleOutline(mainActivityActivity, Ui.CARD, Ui.HAIR, 12.0f, 587202559));
+        dateDropdown.setPadding(Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, 9.0f), Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, 9.0f));
+        dateDropdown.setClickable(true);
+        dateDropdown.setFocusable(true);
+        dateDropdown.setContentDescription("buscar_fecha");
+        dateDropdown.addView(Ui.faIcon(mainActivityActivity, "\uf073", Ui.ACCENT, 15.0f));
+        TextView datePickLabel = Ui.tv(mainActivityActivity, "Fecha específica: " + Ui.prettyShortDate(this.date), 12.5f, Ui.TEXT, true);
+        LinearLayout.LayoutParams datePickLp = new LinearLayout.LayoutParams(0, -2, 1.0f);
+        datePickLp.leftMargin = Ui.dp(mainActivityActivity, 8.0f);
+        dateDropdown.addView(datePickLabel, datePickLp);
+        dateDropdown.addView(Ui.faIcon(mainActivityActivity, "\uf078", Ui.DIM, 12.0f));
+        dateDropdown.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Ui.pickDate(mainActivityActivity, SalesScreen.this.date, new Ui.DatePickListener() {
+                    @Override
+                    public void onDatePicked(String picked) {
+                        SalesScreen.this.date = picked;
+                        SalesScreen.this.viewMode = VIEW_DAY;
+                        SalesScreen.this.syncCalendarToDate();
+                        SalesScreen.this.refresh();
+                    }
+                });
+            }
+        });
+        linearLayoutColumn.addView(dateDropdown, marginTop(mainActivityActivity, 8));
+
+        String label;
+        if (this.viewMode == VIEW_YEAR) {
+            label = "Año " + this.calYear;
+        } else if (this.viewMode == VIEW_MONTH) {
+            label = "Mes " + monthLabel();
+        } else {
+            label = dateText();
+        }
         linearLayoutColumn.addView(Ui.tv(mainActivityActivity, label, 12.0f, Ui.DIM, false), marginTop(mainActivityActivity, 8));
         linearLayoutColumn.addView(saleHistoryResults);
         renderSaleHistory(saleHistoryResults);
@@ -230,7 +282,11 @@ public class SalesScreen extends MainActivity.BaseScreen {
         container.removeAllViews();
         double[] dArr;
         List<Db.SaleGroup> listSaleGroupsForDate;
-        if (this.monthView) {
+        if (this.viewMode == VIEW_YEAR) {
+            String yk = String.valueOf(this.calYear);
+            dArr = db.totalsForYear(yk);
+            listSaleGroupsForDate = db.saleGroupsForYear(yk);
+        } else if (this.viewMode == VIEW_MONTH) {
             String mk = String.format("%04d-%02d", this.calYear, this.calMonth + 1);
             dArr = db.totalsForMonth(mk);
             listSaleGroupsForDate = db.saleGroupsForMonth(mk);
@@ -267,15 +323,31 @@ public class SalesScreen extends MainActivity.BaseScreen {
             }
         });
         container.addView(textViewButton2, marginTop(mainActivityActivity, 10));
-        container.addView(Ui.section(mainActivityActivity, "Ventas del día"), marginTop(mainActivityActivity, 18));
+        container.addView(Ui.section(mainActivityActivity, "Reporte de ventas"), marginTop(mainActivityActivity, 18));
+        container.addView(Ui.tv(mainActivityActivity, reportScopeText(), 13.0f, Ui.TEXT, true), marginTop(mainActivityActivity, 4));
         if (!listSaleGroupsForDate.isEmpty()) {
             container.addView(Ui.tv(mainActivityActivity, "Toca una venta para ver el detalle; mantén pulsada para eliminarla.", 10.0f, Ui.DIM, false), marginTop(mainActivityActivity, 4));
         }
         if (listSaleGroupsForDate.isEmpty()) {
             LinearLayout linearLayoutCard2 = Ui.card(mainActivityActivity);
             boolean searching = this.searchQuery.trim().length() > 0;
-            linearLayoutCard2.addView(Ui.tv(mainActivityActivity, searching ? "Sin resultados" : "Sin ventas este día", 14.0f, Ui.DIM, true));
-            linearLayoutCard2.addView(Ui.tv(mainActivityActivity, searching ? "Prueba con otro nombre de producto." : "Elige otro día en el calendario o registra una nueva venta.", 11.0f, Ui.DIM, false), marginTop(mainActivityActivity, 3));
+            String emptyTitle;
+            String emptyHint;
+            if (searching) {
+                emptyTitle = "Sin resultados";
+                emptyHint = "Prueba con otro nombre de producto.";
+            } else if (this.viewMode == VIEW_YEAR) {
+                emptyTitle = "Sin ventas este año";
+                emptyHint = "Elige otro año con las flechas o registra una nueva venta.";
+            } else if (this.viewMode == VIEW_MONTH) {
+                emptyTitle = "Sin ventas este mes";
+                emptyHint = "Elige otro mes en el calendario o registra una nueva venta.";
+            } else {
+                emptyTitle = "Sin ventas este día";
+                emptyHint = "Elige otro día en el calendario, usa la fecha específica o registra una nueva venta.";
+            }
+            linearLayoutCard2.addView(Ui.tv(mainActivityActivity, emptyTitle, 14.0f, Ui.DIM, true));
+            linearLayoutCard2.addView(Ui.tv(mainActivityActivity, emptyHint, 11.0f, Ui.DIM, false), marginTop(mainActivityActivity, 3));
             container.addView(linearLayoutCard2, marginTop(mainActivityActivity, 8));
         } else {
             Iterator<Db.SaleGroup> it = listSaleGroupsForDate.iterator();
@@ -2118,18 +2190,26 @@ __TICKETS__
         textViewTv.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.27
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
-                SalesScreen.this.shiftMonth(-1);
+                if (SalesScreen.this.viewMode == VIEW_YEAR) {
+                    SalesScreen.this.calYear--;
+                } else {
+                    SalesScreen.this.shiftMonth(-1);
+                }
                 SalesScreen.this.refresh();
             }
         });
         textViewTv2.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.28
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
-                SalesScreen.this.shiftMonth(SalesScreen.MODE_CART);
+                if (SalesScreen.this.viewMode == VIEW_YEAR) {
+                    SalesScreen.this.calYear++;
+                } else {
+                    SalesScreen.this.shiftMonth(SalesScreen.MODE_CART);
+                }
                 SalesScreen.this.refresh();
             }
         });
-        TextView textViewTv3 = Ui.tv(mainActivityActivity, monthLabel(), 14.0f, Ui.TEXT, true);
+        TextView textViewTv3 = Ui.tv(mainActivityActivity, this.viewMode == VIEW_YEAR ? "Año " + this.calYear : monthLabel(), 14.0f, Ui.TEXT, true);
         textViewTv3.setGravity(17);
         TextView hoyButton = Ui.tv(mainActivityActivity, "Hoy", 11.0f, Ui.ACCENT, true);
         Ui.iconText(hoyButton, "\uf073", "Hoy");
@@ -2160,10 +2240,12 @@ __TICKETS__
         linearLayoutRow.addView(textViewTv, new LinearLayout.LayoutParams(Ui.dp(mainActivityActivity, 34.0f), Ui.dp(mainActivityActivity, 32.0f)));
         linearLayoutRow.addView(textViewTv3, new LinearLayout.LayoutParams(0, -2, 1.0f));
         linearLayoutRow.addView(hoyButton);
-        linearLayoutRow.addView(textViewTv4);
+        if (this.viewMode != VIEW_YEAR) {
+            linearLayoutRow.addView(textViewTv4);
+        }
         linearLayoutRow.addView(textViewTv2, new LinearLayout.LayoutParams(Ui.dp(mainActivityActivity, 34.0f), Ui.dp(mainActivityActivity, 32.0f)));
         linearLayoutCard.addView(linearLayoutRow);
-        if (this.showCalendar) {
+        if (this.showCalendar && this.viewMode != VIEW_YEAR) {
             String[] strArr = {"L", "M", "X", "J", "V", "S", "D"};
             LinearLayout linearLayoutRow2 = Ui.row(mainActivityActivity);
             int i2 = 0;
@@ -2210,7 +2292,14 @@ __TICKETS__
                 i = 7;
             }
         }
-        linearLayoutCard.addView(Ui.tv(mainActivityActivity, dArr[0] == 0.0d ? "Sin ventas este mes" : Ui.qty(dArr[0]) + " ventas  -  ingresos " + Ui.money(mainActivityActivity, dArr[MODE_CART]) + "  -  ganancia " + Ui.money(mainActivityActivity, dArr[2]), 10.0f, Ui.DIM, false), marginTop(mainActivityActivity, 8));
+        double[] summary = this.viewMode == VIEW_YEAR ? db.totalsForYear(String.valueOf(this.calYear)) : dArr;
+        String summaryText;
+        if (summary[0] == 0.0d) {
+            summaryText = this.viewMode == VIEW_YEAR ? "Sin ventas este año" : "Sin ventas este mes";
+        } else {
+            summaryText = Ui.qty(summary[0]) + " ventas  -  ingresos " + Ui.money(mainActivityActivity, summary[MODE_CART]) + "  -  ganancia " + Ui.money(mainActivityActivity, summary[2]);
+        }
+        linearLayoutCard.addView(Ui.tv(mainActivityActivity, summaryText, 10.0f, Ui.DIM, false), marginTop(mainActivityActivity, 8));
         return linearLayoutCard;
     }
 
@@ -2255,6 +2344,16 @@ __TICKETS__
         } catch (Exception e) {
             return str + this.date;
         }
+    }
+
+    private String reportScopeText() {
+        if (this.viewMode == VIEW_YEAR) {
+            return "Reportes de Ventas del año: " + this.calYear;
+        }
+        if (this.viewMode == VIEW_MONTH) {
+            return "Reportes de Ventas del Mes: " + monthLabel();
+        }
+        return "Reporte de Ventas del Día: " + Ui.prettyShortDate(this.date);
     }
 
     private static String timeText(long j) {

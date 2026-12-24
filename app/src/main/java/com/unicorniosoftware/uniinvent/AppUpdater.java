@@ -45,7 +45,6 @@ import java.util.regex.Pattern;
 public final class AppUpdater {
     private static final String PREFS = "uniinvent_prefs";
     private static final String KEY_BUILD = "installed_build";
-    public static final int CURRENT_BUILD = 3;
 
     // Colores del diseño HTML (dark)
     private static final int BG_DARK = 0xFF0B1118;
@@ -127,10 +126,22 @@ public final class AppUpdater {
         msg.setLineSpacing(0, 1.5f);
         LinearLayout.LayoutParams lpMsg = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lpMsg.bottomMargin = Ui.dp(activity, 30);
+        lpMsg.bottomMargin = Ui.dp(activity, 6);
         lpMsg.leftMargin = Ui.dp(activity, 4);
         lpMsg.rightMargin = Ui.dp(activity, 4);
         content.addView(msg, lpMsg);
+
+        // Version y compilacion instaladas siempre visibles mientras se comprueba.
+        TextView installedInfo = new TextView(activity);
+        installedInfo.setText("Instalada: v" + License.version(activity)
+                + " · Compilación " + installedBuild(activity));
+        installedInfo.setTextSize(12);
+        installedInfo.setTextColor(TEXT_DIM);
+        installedInfo.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams lpInfo = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpInfo.bottomMargin = Ui.dp(activity, 24);
+        content.addView(installedInfo, lpInfo);
 
         // Loader (doble anillo + core + badge)
         DoubleRingLoader loader = new DoubleRingLoader(activity);
@@ -1726,7 +1737,7 @@ public final class AppUpdater {
         if (BuildConfig.APP_BUILD > 0) {
             return BuildConfig.APP_BUILD;
         }
-        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY_BUILD, CURRENT_BUILD);
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY_BUILD, 0);
     }
 
     /** Quita las marcas de Markdown de GitHub y deja el texto limpio. */

@@ -12,6 +12,7 @@ import java.util.Locale;
 
 public class DashboardScreen extends MainActivity.BaseScreen {
     private int chartMode = 0; // 0 semana, 1 mes, 2 año
+    private String specificDate = null;
     private int pendingScrollY = -1;
     public DashboardScreen(Activity activity) {
         super(activity);
@@ -38,16 +39,6 @@ public class DashboardScreen extends MainActivity.BaseScreen {
         scrollView.setClipToPadding(false);
         LinearLayout column = Ui.column(mainActivityActivity);
         column.setPadding(Ui.dp(mainActivityActivity, 2.0f), Ui.dp(mainActivityActivity, 2.0f), Ui.dp(mainActivityActivity, 2.0f), Ui.dp(mainActivityActivity, 28.0f));
-        LinearLayout row = Ui.row(mainActivityActivity);
-        LinearLayout linearLayoutColumn = Ui.column(mainActivityActivity);
-        TextView textViewTitle = Ui.title(mainActivityActivity, db.business().isEmpty() ? "Mi negocio" : db.business());
-        Ui.iconText(textViewTitle, "\uf015", db.business().isEmpty() ? "Mi negocio" : db.business());
-        textViewTitle.setSingleLine(true);
-        textViewTitle.setEllipsize(TextUtils.TruncateAt.END);
-        linearLayoutColumn.addView(textViewTitle);
-        linearLayoutColumn.addView(Ui.tv(mainActivityActivity, prettyDate(Db.today()), 13.0f, Ui.DIM, false), topMargin(mainActivityActivity, 2));
-        row.addView(linearLayoutColumn, new LinearLayout.LayoutParams(0, -2, 1.0f));
-        column.addView(row);
         LinearLayout column2 = Ui.column(mainActivityActivity);
         column2.setBackground(Ui.gradient(mainActivityActivity, -14796150, -14326805, 20.0f));
         column2.setPadding(Ui.dp(mainActivityActivity, 18.0f), Ui.dp(mainActivityActivity, 16.0f), Ui.dp(mainActivityActivity, 18.0f), Ui.dp(mainActivityActivity, 16.0f));
@@ -206,19 +197,22 @@ public class DashboardScreen extends MainActivity.BaseScreen {
         }
         column.addView(card, topMargin(mainActivityActivity, 10));
         // Reporte grafico de ventas
+        final java.util.Calendar nowCal = java.util.Calendar.getInstance();
         String monthName = new java.text.SimpleDateFormat("MMMM", new java.util.Locale("es", "ES")).format(new java.util.Date());
         monthName = monthName.substring(0, 1).toUpperCase(new java.util.Locale("es", "ES")) + monthName.substring(1);
         LinearLayout chartHeader = Ui.row(mainActivityActivity);
         String[] modeLabels = {"Última Semana", "Mes", "Año"};
-        String chartTitleText;
-        if (this.chartMode == 0) {
-            chartTitleText = "Ventas Últimos 7 Días";
+        final String scopeText;
+        if (this.specificDate != null) {
+            scopeText = "Reporte de Ventas del Día: " + Ui.prettyShortDate(this.specificDate);
+        } else if (this.chartMode == 0) {
+            scopeText = "Reporte de Ventas de la Última Semana:";
         } else if (this.chartMode == 1) {
-            chartTitleText = "Ventas del Mes " + monthName;
+            scopeText = "Reportes de Ventas del Mes: " + monthName + " " + nowCal.get(java.util.Calendar.YEAR);
         } else {
-            chartTitleText = "Ventas del Año " + java.util.Calendar.getInstance().get(java.util.Calendar.YEAR);
+            scopeText = "Reportes de Ventas del año: " + nowCal.get(java.util.Calendar.YEAR);
         }
-        TextView chartTitle = Ui.section(mainActivityActivity, chartTitleText);
+        TextView chartTitle = Ui.section(mainActivityActivity, "Reporte de ventas");
         chartHeader.addView(chartTitle, new LinearLayout.LayoutParams(0, -2, 1.0f));
 
         final LinearLayout dropdown = new LinearLayout(mainActivityActivity);
@@ -229,16 +223,16 @@ public class DashboardScreen extends MainActivity.BaseScreen {
         trigger.setOrientation(LinearLayout.HORIZONTAL);
         trigger.setGravity(android.view.Gravity.CENTER_VERTICAL);
         trigger.setBackground(Ui.ripple(mainActivityActivity, Ui.ACCENT, 14.0f, 1157627903));
-        trigger.setPadding(Ui.dp(mainActivityActivity, 12), Ui.dp(mainActivityActivity, 8), Ui.dp(mainActivityActivity, 12), Ui.dp(mainActivityActivity, 8));
+        trigger.setPadding(Ui.dp(mainActivityActivity, 14), Ui.dp(mainActivityActivity, 8), Ui.dp(mainActivityActivity, 12), Ui.dp(mainActivityActivity, 8));
         trigger.setClickable(true);
         trigger.setFocusable(true);
         TextView triggerLabel = Ui.tv(mainActivityActivity, modeLabels[this.chartMode], 13.0f, -1, true);
         TextView triggerChevron = Ui.tv(mainActivityActivity, "\uf078", 11.0f, -1, true);
         triggerChevron.setTypeface(Ui.fa(mainActivityActivity));
-        triggerChevron.setPadding(Ui.dp(mainActivityActivity, 8), 0, 0, 0);
+        triggerChevron.setPadding(Ui.dp(mainActivityActivity, 14), 0, 0, 0);
         trigger.addView(triggerLabel);
         trigger.addView(triggerChevron);
-        dropdown.addView(trigger, new LinearLayout.LayoutParams(Ui.dp(mainActivityActivity, 130), -2));
+        dropdown.addView(trigger, new LinearLayout.LayoutParams(Ui.dp(mainActivityActivity, 142), -2));
 
         final LinearLayout options = new LinearLayout(mainActivityActivity);
         options.setOrientation(LinearLayout.VERTICAL);
@@ -253,7 +247,8 @@ public class DashboardScreen extends MainActivity.BaseScreen {
             opt.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    if (mode != DashboardScreen.this.chartMode) {
+                    if (mode != DashboardScreen.this.chartMode || DashboardScreen.this.specificDate != null) {
+                        DashboardScreen.this.specificDate = null;
                         DashboardScreen.this.switchChartMode(mode);
                     } else {
                         options.setVisibility(View.GONE);
@@ -263,7 +258,7 @@ public class DashboardScreen extends MainActivity.BaseScreen {
             });
             options.addView(opt, new LinearLayout.LayoutParams(-1, -2));
         }
-        dropdown.addView(options, new LinearLayout.LayoutParams(Ui.dp(mainActivityActivity, 130), -2));
+        dropdown.addView(options, new LinearLayout.LayoutParams(Ui.dp(mainActivityActivity, 142), -2));
 
         final boolean[] open = {false};
         trigger.setOnClickListener(new View.OnClickListener() {
@@ -283,9 +278,49 @@ public class DashboardScreen extends MainActivity.BaseScreen {
         chartHeader.addView(dropdown, new LinearLayout.LayoutParams(-2, -2));
         column.addView(chartHeader, topMargin(mainActivityActivity, 24));
 
+        TextView scopeView = Ui.tv(mainActivityActivity, scopeText, 13.0f, Ui.TEXT, true);
+        column.addView(scopeView, topMargin(mainActivityActivity, 4));
+
+        final LinearLayout dateDropdown = Ui.row(mainActivityActivity);
+        dateDropdown.setBackground(Ui.rippleOutline(mainActivityActivity, Ui.CARD, Ui.HAIR, 12.0f, 587202559));
+        dateDropdown.setPadding(Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, 9.0f), Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, 9.0f));
+        dateDropdown.setClickable(true);
+        dateDropdown.setFocusable(true);
+        dateDropdown.setContentDescription("buscar_fecha");
+        dateDropdown.addView(Ui.faIcon(mainActivityActivity, "\uf073", Ui.ACCENT, 15.0f));
+        TextView datePickText = Ui.tv(mainActivityActivity, this.specificDate == null ? "Buscar fecha específica" : ("Fecha: " + Ui.prettyShortDate(this.specificDate)), 12.5f, Ui.TEXT, true);
+        LinearLayout.LayoutParams datePickLp = new LinearLayout.LayoutParams(0, -2, 1.0f);
+        datePickLp.leftMargin = Ui.dp(mainActivityActivity, 8.0f);
+        dateDropdown.addView(datePickText, datePickLp);
+        dateDropdown.addView(Ui.faIcon(mainActivityActivity, "\uf078", Ui.DIM, 12.0f));
+        dateDropdown.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Ui.pickDate(mainActivityActivity, DashboardScreen.this.specificDate == null ? Db.today() : DashboardScreen.this.specificDate, new Ui.DatePickListener() {
+                    @Override
+                    public void onDatePicked(String picked) {
+                        DashboardScreen.this.pendingScrollY = ((ScrollView) getChildAt(0)).getScrollY();
+                        DashboardScreen.this.specificDate = picked;
+                        DashboardScreen.this.refresh();
+                    }
+                });
+            }
+        });
+        column.addView(dateDropdown, topMargin(mainActivityActivity, 8));
+
         List<String> chartLabels = new java.util.ArrayList<>();
         List<Double> chartVals = new java.util.ArrayList<>();
-        if (this.chartMode == 0) {
+        if (this.specificDate != null) {
+            double[] t = db.totalsForDate(this.specificDate);
+            String dayLabel = this.specificDate.length() >= 10 ? this.specificDate.substring(8, 10) : this.specificDate;
+            try {
+                dayLabel = String.valueOf(Integer.parseInt(dayLabel));
+            } catch (Exception ignored) {
+            }
+            chartLabels.add(dayLabel);
+            chartVals.add(t[1]);
+            column.addView(Ui.tv(mainActivityActivity, "Ventas: " + Ui.money(mainActivityActivity, t[1]) + "  ·  Ganancia: " + Ui.money(mainActivityActivity, t[2]) + "  ·  Unidades: " + Ui.qty(t[3]), 12.0f, Ui.DIM, false), topMargin(mainActivityActivity, 6));
+        } else if (this.chartMode == 0) {
             java.util.Calendar c = java.util.Calendar.getInstance();
             for (int i = 6; i >= 0; i--) {
                 java.util.Calendar day = (java.util.Calendar) c.clone();
@@ -316,7 +351,7 @@ public class DashboardScreen extends MainActivity.BaseScreen {
         }
         BarChartView chart = new BarChartView(mainActivityActivity);
         chart.setData(chartLabels, chartVals);
-        int chartHeight = (this.chartMode == 1) ? 260 : (this.chartMode == 2 ? 200 : 180);
+        int chartHeight = this.specificDate != null ? 180 : ((this.chartMode == 1) ? 260 : (this.chartMode == 2 ? 200 : 180));
         LinearLayout.LayoutParams chartLp = new LinearLayout.LayoutParams(-1, Ui.dp(mainActivityActivity, chartHeight));
         chartLp.topMargin = Ui.dp(mainActivityActivity, 8);
         column.addView(chart, chartLp);

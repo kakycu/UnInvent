@@ -7,6 +7,7 @@ import com.google.zxing.integration.android.IntentResult;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
@@ -27,6 +28,10 @@ public class MainActivity extends Activity {
     public static final int REQ_PICK_PDF_FOLDER = 7103;
     public static final int REQ_CAMERA = 7104;
     private FrameLayout content;
+    private AppHeader header;
+    private LinearLayout rootLayout;
+    private View footerDivider;
+    private LinearLayout footerBar;
     private View currentScreenView;
     private TextView floatingUp;
     private TextView floatingDown;
@@ -58,8 +63,9 @@ public class MainActivity extends Activity {
         }
         Ui.applyTheme(this);
         Window window = getWindow();
-        window.setStatusBarColor(Ui.BG);
+        window.setStatusBarColor(AppHeader.statusBarColor(this));
         window.setNavigationBarColor(Ui.BG);
+        applySystemBarIcons(window);
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
                 | WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
         this.dashboard = new DashboardScreen(this);
@@ -71,17 +77,23 @@ public class MainActivity extends Activity {
         LinearLayout linearLayout = new LinearLayout(this);
         linearLayout.setOrientation(1);
         linearLayout.setBackgroundColor(Ui.BG);
+        this.rootLayout = linearLayout;
+        // Header fijo: queda fuera del contenido desplazable de cada pantalla.
+        this.header = new AppHeader(this);
+        linearLayout.addView(this.header, new LinearLayout.LayoutParams(-1, -2));
         FrameLayout frameLayout = new FrameLayout(this);
         this.content = frameLayout;
         linearLayout.addView(frameLayout, new LinearLayout.LayoutParams(-1, 0, 1.0f));
         addFloatingButtons(frameLayout);
         View view = new View(this);
         view.setBackgroundColor(Ui.LINE);
+        this.footerDivider = view;
         linearLayout.addView(view, new LinearLayout.LayoutParams(-1, Ui.dp(this, 1.0f)));
         LinearLayout linearLayout2 = new LinearLayout(this);
         linearLayout2.setOrientation(0);
         linearLayout2.setBackgroundColor(Ui.CARD2);
         linearLayout2.setPadding(Ui.dp(this, 4.0f), Ui.dp(this, 6.0f), Ui.dp(this, 4.0f), Ui.dp(this, 8.0f));
+        this.footerBar = linearLayout2;
         linearLayout.addView(linearLayout2, new LinearLayout.LayoutParams(-1, -2));
         for (int i = 0; i < TAB_LABELS.length; i++) {
             LinearLayout tab = Ui.column(this);
@@ -248,6 +260,9 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (this.header != null) {
+            this.header.refreshHeader();
+        }
         screenAt(this.current).refresh();
     }
 
@@ -263,33 +278,8 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void confirmExit() {
-        UserStore.User u = UserStore.currentUser(this);
-        String userName = u == null ? "usuario" : u.name;
-        android.text.SpannableStringBuilder msg = new android.text.SpannableStringBuilder();
-        msg.append("¿Deseas cerrar la sesión de ");
-        int start = msg.length();
-        msg.append(userName);
-        msg.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), start, msg.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        msg.append(" o cerrar la aplicación UnInvent®?");
-        Ui.builder(this).setTitle("Cerrar aplicación")
-                .setMessage(msg)
-                .setPositiveButton("Sesión", new android.content.DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(android.content.DialogInterface dialogInterface, int i) {
-                        UserStore.logout(MainActivity.this);
-                        Intent intent = new Intent(MainActivity.this, AuthActivity.class);
-                        startActivity(intent);
-                        finishAffinity();
-                    }
-                })
-                .setNegativeButton("Cerrar APP", new android.content.DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(android.content.DialogInterface dialogInterface, int i) {
-                        finishAffinity();
-                    }
-                })
-                .setNeutralButton("Cancelar", (android.content.DialogInterface.OnClickListener) null).show();
+    public void confirmExit() {
+        ExitModal.show(this);
     }
 
     // ---------- Permisos por rol ----------
@@ -324,6 +314,9 @@ public class MainActivity extends Activity {
             return;
         }
         this.current = i;
+        if (this.header != null) {
+            this.header.refreshHeader();
+        }
         BaseScreen screen = screenAt(i);
         screen.refresh();
         if (this.currentScreenView != null) {
@@ -347,17 +340,7 @@ public class MainActivity extends Activity {
         this.floatingDown = Ui.faIcon(a, "\uf078", Ui.isDark(a) ? -1 : Ui.TEXT, 16.0f);
         this.floatingDown.setContentDescription("ir_final");
         this.floatingDown.setGravity(17);
-        GradientDrawable bgDown = new GradientDrawable();
-        bgDown.setColor(Ui.CARD2);
-        bgDown.setCornerRadius(size / 2.0f);
-        bgDown.setStroke(Ui.dp(a, 1.0f), Ui.HAIR);
-        GradientDrawable bgDownPressed = new GradientDrawable();
-        bgDownPressed.setColor(Ui.ACCENT);
-        bgDownPressed.setCornerRadius(size / 2.0f);
-        android.graphics.drawable.StateListDrawable contentDown = new android.graphics.drawable.StateListDrawable();
-        contentDown.addState(new int[]{android.R.attr.state_pressed}, bgDownPressed);
-        contentDown.addState(new int[]{}, bgDown);
-        this.floatingDown.setBackground(new RippleDrawable(android.content.res.ColorStateList.valueOf(0x33FFFFFF), contentDown, null));
+        styleFloatingButton(this.floatingDown);
         this.floatingDown.setClickable(true);
         this.floatingDown.setFocusable(true);
         this.floatingDown.setOnClickListener(new View.OnClickListener() {
@@ -375,17 +358,7 @@ public class MainActivity extends Activity {
         this.floatingUp = Ui.faIcon(a, "\uf077", Ui.isDark(a) ? -1 : Ui.TEXT, 16.0f);
         this.floatingUp.setContentDescription("ir_inicio");
         this.floatingUp.setGravity(17);
-        GradientDrawable bgUp = new GradientDrawable();
-        bgUp.setColor(Ui.CARD2);
-        bgUp.setCornerRadius(size / 2.0f);
-        bgUp.setStroke(Ui.dp(a, 1.0f), Ui.HAIR);
-        GradientDrawable bgUpPressed = new GradientDrawable();
-        bgUpPressed.setColor(Ui.ACCENT);
-        bgUpPressed.setCornerRadius(size / 2.0f);
-        android.graphics.drawable.StateListDrawable contentUp = new android.graphics.drawable.StateListDrawable();
-        contentUp.addState(new int[]{android.R.attr.state_pressed}, bgUpPressed);
-        contentUp.addState(new int[]{}, bgUp);
-        this.floatingUp.setBackground(new RippleDrawable(android.content.res.ColorStateList.valueOf(0x33FFFFFF), contentUp, null));
+        styleFloatingButton(this.floatingUp);
         this.floatingUp.setClickable(true);
         this.floatingUp.setFocusable(true);
         this.floatingUp.setOnClickListener(new View.OnClickListener() {
@@ -399,6 +372,25 @@ public class MainActivity extends Activity {
         lpUp.rightMargin = margin;
         lpUp.bottomMargin = Ui.dp(a, 124.0f);
         host.addView(this.floatingUp, lpUp);
+    }
+
+    private void styleFloatingButton(TextView button) {
+        if (button == null) {
+            return;
+        }
+        int size = Ui.dp(this, 42.0f);
+        button.setTextColor(Ui.isDark(this) ? -1 : Ui.TEXT);
+        GradientDrawable normal = new GradientDrawable();
+        normal.setColor(Ui.CARD2);
+        normal.setCornerRadius(size / 2.0f);
+        normal.setStroke(Ui.dp(this, 1.0f), Ui.HAIR);
+        GradientDrawable pressed = new GradientDrawable();
+        pressed.setColor(Ui.ACCENT);
+        pressed.setCornerRadius(size / 2.0f);
+        android.graphics.drawable.StateListDrawable content = new android.graphics.drawable.StateListDrawable();
+        content.addState(new int[]{android.R.attr.state_pressed}, pressed);
+        content.addState(new int[]{}, normal);
+        button.setBackground(new RippleDrawable(android.content.res.ColorStateList.valueOf(0x33FFFFFF), content, null));
     }
 
     private void addFooterAboutButton(LinearLayout footer) {
@@ -520,7 +512,105 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** Ajusta los iconos de las barras del sistema para que contrasten con el tema activo. */
+    private void applySystemBarIcons(Window window) {
+        View decor = window.getDecorView();
+        int flags = decor.getSystemUiVisibility();
+        boolean dark = Ui.isDark(this);
+        if (Build.VERSION.SDK_INT >= 23) {
+            if (dark) {
+                flags &= ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+            } else {
+                flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+            }
+        }
+        if (Build.VERSION.SDK_INT >= 26) {
+            if (dark) {
+                flags &= ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            } else {
+                flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            }
+        }
+        decor.setSystemUiVisibility(flags);
+    }
+
+    /** Cambia el tema sin recrear la actividad: no reinicia la pantalla ni repite comprobaciones. */
+    public void applyThemeInPlace() {
+        Ui.applyTheme(this);
+        Window window = getWindow();
+        window.setStatusBarColor(AppHeader.statusBarColor(this));
+        window.setNavigationBarColor(Ui.BG);
+        applySystemBarIcons(window);
+        if (this.rootLayout != null) {
+            this.rootLayout.setBackgroundColor(Ui.BG);
+        }
+        if (this.footerDivider != null) {
+            this.footerDivider.setBackgroundColor(Ui.LINE);
+        }
+        if (this.footerBar != null) {
+            this.footerBar.setBackgroundColor(Ui.CARD2);
+        }
+        if (this.header != null) {
+            this.header.refreshHeader();
+        }
+        for (int i = 0; i < TAB_PERMISSIONS.length; i++) {
+            BaseScreen s = screenAt(i);
+            if (s != null) {
+                s.setBackgroundColor(Ui.BG);
+            }
+        }
+        styleFloatingButton(this.floatingUp);
+        styleFloatingButton(this.floatingDown);
+        this.content.setBackgroundColor(Ui.BG);
+        BaseScreen screen = screenAt(this.current);
+        int savedScroll = -1;
+        int savedPosition = -1;
+        int savedTop = 0;
+        if (this.currentScreenView != null) {
+            ScrollView oldScroll = findScrollView(this.currentScreenView);
+            if (oldScroll != null) {
+                savedScroll = oldScroll.getScrollY();
+            }
+            ListView oldList = findListView(this.currentScreenView);
+            if (oldList != null) {
+                savedPosition = oldList.getFirstVisiblePosition();
+                View firstChild = oldList.getChildAt(0);
+                savedTop = firstChild == null ? 0 : firstChild.getTop();
+            }
+        }
+        screen.refresh();
+        final int targetScroll = savedScroll;
+        if (targetScroll >= 0) {
+            final ScrollView scroll = findScrollView(screen);
+            if (scroll != null) {
+                scroll.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        scroll.scrollTo(0, targetScroll);
+                    }
+                });
+            }
+        }
+        final int targetPosition = savedPosition;
+        final int targetTop = savedTop;
+        if (targetPosition >= 0) {
+            final ListView list = findListView(screen);
+            if (list != null) {
+                list.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        list.setSelectionFromTop(targetPosition, targetTop);
+                    }
+                });
+            }
+        }
+        updateTabs();
+    }
+
     public void refreshAll() {
+        if (this.header != null) {
+            this.header.refreshHeader();
+        }
         this.dashboard.refresh();
         this.inventory.refresh();
         this.sales.refresh();

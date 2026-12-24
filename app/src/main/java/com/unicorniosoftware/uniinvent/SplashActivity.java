@@ -65,7 +65,7 @@ public class SplashActivity extends Activity {
         title.setGravity(Gravity.CENTER);
         topPanel.addView(title);
         TextView subtitle = new TextView(this);
-        subtitle.setText("Sistema de Inventarios y Ventas en la palma de tu Mano");
+        subtitle.setText("Sistema de Inventarios, Ventas y Control de Deudas en la palma de tu mano");
         subtitle.setTextSize(14);
         subtitle.setTextColor(SUAVE);
         subtitle.setGravity(Gravity.CENTER);

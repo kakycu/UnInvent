@@ -15,6 +15,7 @@ import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.View.MeasureSpec;
 import android.view.ViewTreeObserver;
 import android.view.Window;
 import android.view.WindowInsets;
@@ -156,18 +157,18 @@ public class Modal extends Dialog {
         int chrome = 0;
         if (this.windowBox instanceof ViewGroup) {
             ViewGroup box = (ViewGroup) this.windowBox;
+            int width = this.rootView.getWidth();
+            if (width <= 0) {
+                width = box.getWidth();
+            }
             for (int i = 0; i < box.getChildCount(); i++) {
                 View child = box.getChildAt(i);
                 if (child == this.bodyScroll) {
                     continue;
                 }
-                int h = child.getHeight();
-                if (h <= 0) {
-                    h = child.getMeasuredHeight();
-                }
-                if (h > 0) {
-                    chrome += h;
-                }
+                int childWidthSpec = MeasureSpec.makeMeasureSpec(Math.max(0, width), MeasureSpec.AT_MOST);
+                child.measure(childWidthSpec, MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
+                chrome += child.getMeasuredHeight();
             }
         }
         int maxBody = Math.max(1, available - basePadding * 2 - chrome);

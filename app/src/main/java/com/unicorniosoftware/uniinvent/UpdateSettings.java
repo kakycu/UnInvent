@@ -56,6 +56,25 @@ public final class UpdateSettings {
 
         LinearLayout card = Ui.card(a);
         card.setTag(TAG_CARD);
+
+        // Version y compilacion instaladas, visibles en la tarjeta de Actualizaciones.
+        LinearLayout versionRow = Ui.row(a);
+        versionRow.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        versionRow.addView(Ui.faIcon(a, "\uf05a", Ui.ACCENT, 14.0f));
+        TextView installedVersion = Ui.tv(a, "Versión " + License.version(a)
+                + " · Compilación " + AppUpdater.installedBuild(a), 13.0f, Ui.TEXT, true);
+        installedVersion.setContentDescription("version_instalada");
+        LinearLayout.LayoutParams versionLp = new LinearLayout.LayoutParams(0, -2, 1.0f);
+        versionLp.leftMargin = Ui.dp(a, 8.0f);
+        versionRow.addView(installedVersion, versionLp);
+        card.addView(versionRow);
+
+        View versionDivider = Ui.divider(a);
+        LinearLayout.LayoutParams divLp = new LinearLayout.LayoutParams(-1, Ui.dp(a, 1.0f));
+        divLp.topMargin = Ui.dp(a, 10.0f);
+        divLp.bottomMargin = Ui.dp(a, 10.0f);
+        card.addView(versionDivider, divLp);
+
         LinearLayout row = Ui.row(a);
 
         LinearLayout textCol = Ui.column(a);

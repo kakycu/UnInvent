@@ -238,6 +238,25 @@ public final class UserStore {
         }
     }
 
+    /** Guarda los nombres con la primera letra de cada palabra en mayúscula. */
+    public static String titleCase(String name) {
+        if (name == null) return "";
+        String clean = name.trim().replaceAll("\\s+", " ");
+        StringBuilder sb = new StringBuilder(clean.length());
+        boolean upper = true;
+        for (int i = 0; i < clean.length(); i++) {
+            char c = clean.charAt(i);
+            if (Character.isLetter(c)) {
+                sb.append(upper ? Character.toUpperCase(c) : Character.toLowerCase(c));
+                upper = false;
+            } else {
+                sb.append(c);
+                upper = !Character.isLetterOrDigit(c);
+            }
+        }
+        return sb.toString();
+    }
+
     public long createUser(String name, String pin, String typeCode) {
         UserType type = userTypeByCode(typeCode);
         if (type == null) return -1;
@@ -248,7 +267,8 @@ public final class UserStore {
         if (name == null || name.trim().isEmpty()) return -1;
         if (pin == null || !pin.matches("\\d{4}")) return -1;
         if (typeId <= 0) return -1;
-        String clean = name.trim();
+        String clean = titleCase(name);
+        if (clean.isEmpty()) return -1;
         if (nameExists(clean, 0)) return -1;
         SQLiteDatabase db = open();
         try {
@@ -275,7 +295,8 @@ public final class UserStore {
         if (userId <= 0) return false;
         if (name == null || name.trim().isEmpty()) return false;
         if (typeId <= 0) return false;
-        String clean = name.trim();
+        String clean = titleCase(name);
+        if (clean.isEmpty()) return false;
         if (nameExists(clean, userId)) return false;
         boolean changePin = newPin != null && !newPin.isEmpty();
         if (changePin && !newPin.matches("\\d{4}")) return false;

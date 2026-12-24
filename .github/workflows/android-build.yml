@@ -17,7 +17,7 @@ env:
 
 jobs:
   build:
-    name: Build APK release
+    name: Build APK debug y release
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -39,12 +39,12 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x ./gradlew
 
-      - name: Build release APK
+      - name: Build debug and release APKs
         run: |
           ok=0
           for i in 1 2 3; do
             echo "Intento de compilacion $i de 3"
-            if ./gradlew assembleRelease -PbuildNumber=${{ github.run_number }} --console=plain --no-daemon; then
+            if ./gradlew assembleDebug assembleRelease -PbuildNumber=${{ github.run_number }} --console=plain --no-daemon; then
               ok=1
               break
             fi
@@ -52,7 +52,7 @@ jobs:
             sleep 10
           done
           if [ "$ok" != "1" ]; then
-            echo "::error::No se pudo compilar el APK release tras 3 intentos."
+            echo "::error::No se pudieron compilar los APK debug y release tras 3 intentos."
             exit 1
           fi
 
@@ -68,7 +68,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: UnInvent-v${{ steps.version.outputs.name }}-${{ github.run_number }}
-          path: app/build/outputs/apk/release/UnInvent-*.apk
+          path: |
+            app/build/outputs/apk/debug/UnInvent-*.apk
+            app/build/outputs/apk/release/UnInvent-*.apk
           if-no-files-found: error
 
       # Crea la seccion "## build-<run_number>" en CHANGELOG.md y la sube a la
@@ -133,7 +135,9 @@ jobs:
           name: UnInvent v${{ steps.version.outputs.name }}
           tag_name: ${{ github.ref_name }}
           generate_release_notes: true
-          files: app/build/outputs/apk/release/UnInvent-*.apk
+          files: |
+            app/build/outputs/apk/debug/UnInvent-*.apk
+            app/build/outputs/apk/release/UnInvent-*.apk
 
       - name: Release on main
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
@@ -143,4 +147,6 @@ jobs:
           tag_name: build-${{ github.run_number }}
           prerelease: false
           generate_release_notes: true
-          files: app/build/outputs/apk/release/UnInvent-*.apk
+          files: |
+            app/build/outputs/apk/debug/UnInvent-*.apk
+            app/build/outputs/apk/release/UnInvent-*.apk

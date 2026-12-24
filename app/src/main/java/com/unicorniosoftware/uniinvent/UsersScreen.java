@@ -260,8 +260,8 @@ public class UsersScreen extends MainActivity.BaseScreen {
         LinearLayout form = Ui.column(a);
         form.setPadding(Ui.dp(a, 4), 0, Ui.dp(a, 4), 0);
 
-        form.addView(Ui.tv(a, "Nombre", 12f, Ui.AMBER, true), top(2));
-        final EditText name = Ui.input(a, "Nombre del usuario", "");
+        form.addView(Ui.tv(a, "Nombre y Apellidos", 12f, Ui.AMBER, true), top(2));
+        final EditText name = Ui.input(a, "Nombre y apellidos del usuario", "");
         form.addView(name, top(6));
 
         form.addView(Ui.tv(a, "PIN (4 digitos)", 12f, Ui.AMBER, true), top(12));
@@ -303,7 +303,7 @@ public class UsersScreen extends MainActivity.BaseScreen {
         save.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                String n = name.getText().toString().trim();
+                String n = UserStore.titleCase(name.getText().toString());
                 String p1 = pin.getText().toString();
                 String p2 = pin2.getText().toString();
                 if (n.isEmpty()) {
@@ -360,8 +360,8 @@ public class UsersScreen extends MainActivity.BaseScreen {
         LinearLayout form = Ui.column(a);
         form.setPadding(Ui.dp(a, 4), 0, Ui.dp(a, 4), 0);
 
-        form.addView(Ui.tv(a, "Nombre", 12f, Ui.AMBER, true), top(2));
-        final EditText name = Ui.input(a, "Nombre del usuario", target.name);
+        form.addView(Ui.tv(a, "Nombre y Apellidos", 12f, Ui.AMBER, true), top(2));
+        final EditText name = Ui.input(a, "Nombre y apellidos del usuario", target.name);
         form.addView(name, top(6));
 
         form.addView(Ui.tv(a, "Nuevo PIN (dejalo vacio para no cambiar)", 12f, Ui.AMBER, true), top(12));
@@ -415,7 +415,7 @@ public class UsersScreen extends MainActivity.BaseScreen {
         save.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                String n = name.getText().toString().trim();
+                String n = UserStore.titleCase(name.getText().toString());
                 String p1 = pin.getText().toString();
                 String p2 = pin2.getText().toString();
                 if (n.isEmpty()) {
@@ -437,16 +437,29 @@ public class UsersScreen extends MainActivity.BaseScreen {
                     Ui.toast(a, "No puedes desactivar tu propio usuario");
                     return;
                 }
-                boolean ok = store.updateUser(target.id, n, changePin ? p1 : "", types.get(typeIndex[0]).id, activeState[0]);
-                if (!ok) {
-                    Ui.toast(a, "No se pudo guardar. Revisa el nombre o el PIN.");
+                final String finalPin = changePin ? p1 : "";
+                final UserStore.UserType newType = types.get(typeIndex[0]);
+                final boolean newActive = activeState[0];
+                if ("administrador".equals(target.typeCode) && !"administrador".equals(newType.code)) {
+                    String msg = "Vas a cambiar a \"" + target.name + "\" de Administrador a " + newType.name
+                            + ".\n\nSi el usuario cambia de rol podría quedarse sin un administrador activo "
+                            + "y nadie podría gestionar usuarios, permisos ni ajustes.";
+                    if (isLastAdmin(store, target)) {
+                        msg += "\n\n\"" + target.name + "\" es el único administrador activo.";
+                    }
+                    msg += "\n\n¿Deseas guardar los cambios?";
+                    Ui.builder(a).setTitle("Confirmar cambio de rol")
+                            .setMessage(msg)
+                            .setPositiveButton("Guardar cambios", new DialogInterface.OnClickListener() {
+                                @Override
+                                public void onClick(DialogInterface d, int w) {
+                                    applyEditedUser(a, store, target, holder, n, finalPin, newType.id, newActive);
+                                }
+                            })
+                            .setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null).show();
                     return;
                 }
-                if (holder[0] != null) {
-                    holder[0].dismiss();
-                }
-                Ui.toast(a, "Usuario actualizado");
-                refresh();
+                applyEditedUser(a, store, target, holder, n, finalPin, newType.id, newActive);
             }
         });
         form.addView(save, top(16));
@@ -454,6 +467,20 @@ public class UsersScreen extends MainActivity.BaseScreen {
         holder[0] = Ui.builder(a).setTitle("Editar usuario").setView(form)
                 .setNegativeButton("Cancelar", null).create();
         holder[0].show();
+    }
+
+    private void applyEditedUser(Activity a, UserStore store, UserStore.User target, Modal[] holder,
+                                 String n, String pin, long typeId, boolean active) {
+        boolean ok = store.updateUser(target.id, n, pin, typeId, active);
+        if (!ok) {
+            Ui.toast(a, "No se pudo guardar. Revisa el nombre o el PIN.");
+            return;
+        }
+        if (holder[0] != null) {
+            holder[0].dismiss();
+        }
+        Ui.toast(a, "Usuario actualizado");
+        refresh();
     }
 
     private LinearLayout.LayoutParams top(int dp) {

@@ -10,8 +10,9 @@ Desarrollada por **Kaky-Franklyn Ramos Lamadrid**. Copyright © 2026 UnicornioSo
 
 - Administrar productos y categorías con costo, precio, existencias y nivel mínimo.
 - Registrar ventas de varios artículos en una sola operación mediante un carrito editable, con descuento en dinero, impuesto en porcentaje, propina y redondeo opcional al entero.
-- Consultar tus ventas por día en un calendario y revisar el resumen de cada fecha.
+- Consultar tus ventas por día, mes o año, buscar una fecha específica y revisar el resumen de cada período.
 - Ver tus cifras con claridad: ganancia real, ingresos del día, ventas del mes e inversión recuperada.
+- Gestionar usuarios con nombre y apellidos, roles, permisos y confirmación cuando un administrador cambia a un rol sin privilegios de administración.
 - Recibir avisos cuando las existencias estén bajas para no quedarte sin mercancía.
 - Exportar e importar tus datos en CSV para respaldarlos o transferirlos entre dispositivos (botones lado a lado en Ajustes). La exportación usa el selector de archivos de Android, conserva la hora de las ventas e incluye el código de barras de los productos; se puede compartir el archivo al terminar.
 - Personalizar la aplicación: nombre del negocio, moneda, nivel mínimo de existencias y un tema oscuro cómodo para usar de noche.
@@ -25,7 +26,8 @@ Desarrollada por **Kaky-Franklyn Ramos Lamadrid**. Copyright © 2026 UnicornioSo
 - Funciona sin conexión a internet, ideal para negocios con conectividad limitada.
 - Sin anuncios ni rastreadores.
 - Muy ligera: el APK release ocupa aproximadamente 3.5 MB.
-- Interfaz en español, clara y con tema oscuro.
+- Interfaz en español, clara, con tema oscuro y tema claro.
+- Header fijo en todas las pantallas con el negocio y la versión, la fecha, accesos rápidos a tema, Ajustes y Acerca de, y el usuario con su rol.
 - Tus datos se guardan únicamente en tu teléfono; tú decides cuándo exportarlos.
 - Botones, pestañas, filtros y ventanas modales con iconos de Font Awesome.
 
@@ -40,9 +42,22 @@ Desarrollada por **Kaky-Franklyn Ramos Lamadrid**. Copyright © 2026 UnicornioSo
 - Botones de actualización con iconos del mismo tamaño y formato.
 - Modal de cierre con 3 botones («Sesión», «Cerrar APP», «Cancelar») y texto explicativo con el nombre del usuario en negrita.
 - Creación de datos de ejemplo borra todos los datos actuales y los reemplaza; aviso de que no incluyen imágenes.
-- Pantalla de iniciar sesión: nuevo botón «<-- Regresar al Inicio» debajo del pie de página.
+- Pantalla de iniciar sesión: botón «Regresar al Inicio» debajo del pie de página, con icono de retroceso y color verde.
 - Tab Inicio: dropdown con chevron animado para elegir período (Última Semana, Mes, Año) con vista de ventas por año.
-- Tab Ajustes: reporte de ventas ahora permite elegir período (Día, Mes, Año) con dropdown animado y muestra totales + gráfico.
+- Tab Inicio y Ventas: reporte de ventas con alcance visible («Reporte de Ventas del Día», «Reportes de Ventas del Mes» y «Reportes de Ventas del año») y selector de fecha específica.
+- Tab Ventas: filtro de Año junto a Día y Mes para ver todas las ventas del año en el calendario, el resumen y el historial.
+- Tab Ajustes: un solo modal «Reporte de ventas» que se actualiza al cambiar entre Día, Mes y Año, con el chevron separado de los textos y un segundo dropdown para buscar una fecha específica.
+- Tab Usuarios: campo «Nombre y Apellidos» con formato título automático; confirmación antes de guardar cuando un administrador pasa a un rol no administrador por el riesgo de quedar sin administrador.
+- Botón «Regresar al Inicio» en la pantalla de inicio de sesión con icono de retroceso y color verde que vuelve a la pantalla de bienvenida.
+- Pantallas de inicio de sesión y selección de usuarios: botones rápidos para ir al principio y al final, scroll interno corregido y sin cambio de color al tocar una tarjeta de usuario.
+- Modal de cierre con icono de Font Awesome restaurado en «Cerrar sesión»/«Sesión».
+- Tema claro: textos legibles sobre fondos oscuros o coloreados, gráficos con ejes y valores visibles, y fondos de pantalla y botones flotantes actualizados al cambiar de tema.
+- Header fijo en todas las pantallas con negocio y versión, fecha en español, botones de tema, Ajustes y Acerca de, franja de usuario con rol, botón de cierre a la derecha y línea dorada inferior.
+- Header y tema claro renovados: el header y todos sus componentes cambian de color con el tema; el logotipo usa `LogoTemaLight.png` en tema claro y `LogoTemaDark.png` en tema oscuro; el fondo claro es azul grisáceo y el card de usuario tiene un color claro propio.
+- Modal «Cerrar Sesión / Aplicación» estilo Windows 11 Fluent, con tema claro/oscuro y animaciones en los botones; se abre desde el botón de cierre del header y desde «Cerrar» del pie.
+- Cambio de tema en el sitio: conserva el desplazamiento de la pantalla y no vuelve a comprobar actualizaciones.
+- Modal «Cobrar venta»: las opciones y botones se pueden alcanzar y usar con el teclado en pantalla visible.
+- Texto de marca actualizado a «Sistema de Inventarios, Ventas y Control de Deudas en la palma de tu mano».
 - Se agregó el método saleMonths() en Db para obtener los meses con ventas.
 
 ## Novedades de la versión 1.0.4
@@ -106,7 +121,8 @@ Desarrollada por **Kaky-Franklyn Ramos Lamadrid**. Copyright © 2026 UnicornioSo
   - `Csv`, `CsvImport`: exportar e importar CSV (incluye productos con código de barras y ventas con hora).
   - `Ui`, `Modal`, `AppToast`, `License`: interfaz, iconos, ventanas modales, avisos y acuerdo de licencia.
   - `AppUpdater`: comprobación de actualizaciones y descarga del APK.
-  - `AboutDialog`, `ContactDialog`: información de la app y datos de contacto.
+  - `AboutDialog`, `ContactDialog`, `ExitModal`: información de la app, datos de contacto y modal de cierre de sesión/aplicación.
+  - `AppHeader`: header fijo temático con negocio, versión, fecha, accesos rápidos y usuario.
   - `SplashActivity`: pantalla de inicio.
 - `app/src/main/assets/fonts/fa-solid-900.ttf`: fuente Font Awesome Free (licencia en `FontAwesome-LICENSE.txt`).
 - `app/src/main/res/`: iconos, tema, colores y rutas del `FileProvider` para compartir recibos PDF.
@@ -120,10 +136,10 @@ Desarrollada por **Kaky-Franklyn Ramos Lamadrid**. Copyright © 2026 UnicornioSo
 Cada `git push` a `main` ejecuta el workflow **Android Build (UnInvent)** en GitHub Actions:
 
 1. Prepara JDK 17 y Android SDK (plataforma 36 y build-tools 36).
-2. Compila el APK release con la clave de producción.
-3. Sube el APK como artefacto del workflow.
+2. Compila los APK debug y release (el release con la clave de producción).
+3. Sube ambos APK como artefacto del workflow.
 4. Agrega la sección `build-<número de ejecución>` en la rama `changelog`.
-5. Publica la release **UnInvent vX.Y.Z (build N)** en GitHub con el tag `build-<número de ejecución>` y el APK adjunto.
+5. Publica la release **UnInvent vX.Y.Z (build N)** en GitHub con el tag `build-<número de ejecución>` y ambos APK adjuntos.
 
 También se ejecuta en cada Pull Request (solo compila y sube el artefacto) y se puede lanzar a mano con **Run workflow**.
 Para una versión estable con tag propio, sube un tag `vX.Y.Z` (por ejemplo `v1.0.6`): el workflow publica una release con ese tag y el APK adjunto.
@@ -142,11 +158,13 @@ export ANDROID_HOME="C:/Users/kakyc/AppData/Local/Android/Sdk"
 ./gradlew assembleDebug
 
 # APK release (distribución); -PbuildNumber es opcional y equivale a APP_BUILD
-./gradlew assembleRelease -PbuildNumber=60
+./gradlew assembleRelease -PbuildNumber=<numero-de-compilacion>
 ```
 
-- Debug: `app/build/outputs/apk/debug/UnInvent-1.0.6.apk` (firmado con `debug.keystore`).
-- Release: `app/build/outputs/apk/release/UnInvent-1.0.6.apk` (firmado con `release.keystore`).
+El número de compilación nunca se escribe a mano en el código y se coordina con GitHub: se toma de `-PbuildNumber` (GitHub Actions pasa `github.run_number`), de la variable de entorno `GITHUB_RUN_NUMBER`/`BUILD_NUMBER` o, en compilaciones locales, del mayor tag `build-N` publicado en `origin` (el mismo número que usan las releases de GitHub); si no hay red ni tags, usa los tags locales y, como último recurso, el número de commits del repositorio. Ese valor se muestra junto a la versión en la pantalla de bienvenida, el login, la tarjeta «Actualizaciones» de Ajustes y el modal de búsqueda de actualizaciones, y se añade al nombre del APK.
+
+- Debug: `app/build/outputs/apk/debug/UnInvent-1.0.6-build<compilacion>.apk` (firmado con `debug.keystore`).
+- Release: `app/build/outputs/apk/release/UnInvent-1.0.6-build<compilacion>.apk` (firmado con `release.keystore`).
 
 Si las dependencias ya están en la caché de Gradle, agrega `--offline` para compilar sin conexión. Debug y release usan firmas distintas: para cambiar de una a otra en el mismo teléfono hay que desinstalar primero.
 

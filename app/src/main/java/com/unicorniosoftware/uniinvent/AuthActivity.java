@@ -13,6 +13,7 @@ import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -39,6 +40,7 @@ public class AuthActivity extends Activity {
     private final StringBuilder pinBuffer = new StringBuilder();
     private final List<View> pinDots = new ArrayList<>();
     private TextView pinError;
+    private ScrollView userScrollRef;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -169,7 +171,7 @@ public class AuthActivity extends Activity {
         tag.setLetterSpacing(0.16f);
         texts.addView(tag);
         texts.addView(text("UnInvent® · Control total de tu negocio", 13.5f, TEXTO, true), lp(-1, -2, 2, 0));
-        texts.addView(text("Sistema de Inventarios y Ventas en la palma de tu Mano", 11.5f, 0xFFD1E4F7, false), lp(-1, -2, 1, 0));
+        texts.addView(text("Sistema de Inventarios, Ventas y Control de Deudas en la palma de tu mano", 11.5f, 0xFFD1E4F7, false), lp(-1, -2, 1, 0));
         banner.addView(texts, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         col.addView(banner, lp(-1, -2, 12, 0));
     }
@@ -177,13 +179,14 @@ public class AuthActivity extends Activity {
     // ---------- Primer arranque: crear administrador ----------
 
     private void showRegister() {
+        this.userScrollRef = null;
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
         scroll.setBackgroundColor(FONDO);
 
         LinearLayout col = Ui.column(this);
         col.setGravity(Gravity.CENTER_HORIZONTAL);
-        col.setPadding(dp(22), dp(28), dp(22), dp(28));
+        col.setPadding(dp(22), dp(28), dp(22), dp(110));
 
         addBrand(col, 92);
         TextView sub = text("El control total de tu negocio", 13.5f, SUAVE, false);
@@ -194,8 +197,8 @@ public class AuthActivity extends Activity {
         card.addView(text("Iniciar sesión", 24f, TEXTO, true));
         card.addView(text("Crea tu usuario administrador para empezar.", 13f, SUAVE, false), lp(-1, -2, 4, 0));
 
-        card.addView(label("Nombre"), lp(-1, -2, 18, 6));
-        final EditText name = field("Tu nombre", false);
+        card.addView(label("Nombre y Apellidos"), lp(-1, -2, 18, 6));
+        final EditText name = field("Tu nombre y apellidos", false);
         card.addView(name, lp(-1, -2, 0, 0));
 
         card.addView(label("PIN (4 dígitos)"), lp(-1, -2, 14, 6));
@@ -249,7 +252,7 @@ public class AuthActivity extends Activity {
         col.addView(foot, lp(-1, -2, 18, 0));
 
         scroll.addView(col);
-        setContentView(scroll);
+        setLoginContentView(scroll);
     }
 
     // ---------- Arranque normal: credenciales ----------
@@ -266,9 +269,10 @@ public class AuthActivity extends Activity {
         scroll.setFillViewport(true);
         scroll.setBackgroundColor(FONDO);
 
+        this.userScrollRef = null;
         LinearLayout col = Ui.column(this);
         col.setGravity(Gravity.CENTER_HORIZONTAL);
-        col.setPadding(dp(20), dp(20), dp(20), dp(24));
+        col.setPadding(dp(20), dp(20), dp(20), dp(110));
 
         addBrand(col, 72);
         addAdBanner(col);
@@ -291,18 +295,99 @@ public class AuthActivity extends Activity {
         foot.setGravity(Gravity.CENTER);
         col.addView(foot, lp(-1, -2, 16, 0));
 
-        TextView backHome = secondaryButton("<-- Regresar al Inicio");
+        TextView backHome = secondaryButton("Regresar al Inicio");
+        Ui.iconText(backHome, "\uf060", "Regresar al Inicio");
+        backHome.setTextColor(0xFFFFFFFF);
+        backHome.setBackground(round(0xFF198754, 12f, 0, 0));
         backHome.setGravity(Gravity.CENTER);
         backHome.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                Intent intent = new Intent(AuthActivity.this, SplashActivity.class);
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                startActivity(intent);
                 finish();
             }
         });
         col.addView(backHome, lp(-1, -2, 12, 0));
 
         scroll.addView(col);
-        setContentView(scroll);
+        setLoginContentView(scroll);
+    }
+
+    private void setLoginContentView(final ScrollView scroll) {
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(FONDO);
+        root.addView(scroll, new FrameLayout.LayoutParams(-1, -1));
+        addFloatingButtons(root, scroll);
+        setContentView(root);
+    }
+
+    private void addFloatingButtons(FrameLayout host, final ScrollView scroll) {
+        int size = dp(42);
+        int margin = dp(12);
+
+        TextView down = Ui.faIcon(this, "\uf078", TEXTO, 16f);
+        down.setContentDescription("ir_final");
+        down.setGravity(Gravity.CENTER);
+        GradientDrawable bgDown = new GradientDrawable();
+        bgDown.setColor(SECUNDARIO);
+        bgDown.setCornerRadius(size / 2.0f);
+        bgDown.setStroke(dp(1), BORDE);
+        GradientDrawable bgDownPressed = new GradientDrawable();
+        bgDownPressed.setColor(AZUL);
+        bgDownPressed.setCornerRadius(size / 2.0f);
+        android.graphics.drawable.StateListDrawable contentDown = new android.graphics.drawable.StateListDrawable();
+        contentDown.addState(new int[]{android.R.attr.state_pressed}, bgDownPressed);
+        contentDown.addState(new int[]{}, bgDown);
+        down.setBackground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x33FFFFFF), contentDown, null));
+        down.setClickable(true);
+        down.setFocusable(true);
+        down.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                scroll.fullScroll(View.FOCUS_DOWN);
+                if (userScrollRef != null) {
+                    userScrollRef.fullScroll(View.FOCUS_DOWN);
+                }
+            }
+        });
+        FrameLayout.LayoutParams lpDown = new FrameLayout.LayoutParams(size, size);
+        lpDown.gravity = Gravity.BOTTOM | Gravity.END;
+        lpDown.rightMargin = margin;
+        lpDown.bottomMargin = dp(18);
+        host.addView(down, lpDown);
+
+        TextView up = Ui.faIcon(this, "\uf077", TEXTO, 16f);
+        up.setContentDescription("ir_inicio");
+        up.setGravity(Gravity.CENTER);
+        GradientDrawable bgUp = new GradientDrawable();
+        bgUp.setColor(SECUNDARIO);
+        bgUp.setCornerRadius(size / 2.0f);
+        bgUp.setStroke(dp(1), BORDE);
+        GradientDrawable bgUpPressed = new GradientDrawable();
+        bgUpPressed.setColor(AZUL);
+        bgUpPressed.setCornerRadius(size / 2.0f);
+        android.graphics.drawable.StateListDrawable contentUp = new android.graphics.drawable.StateListDrawable();
+        contentUp.addState(new int[]{android.R.attr.state_pressed}, bgUpPressed);
+        contentUp.addState(new int[]{}, bgUp);
+        up.setBackground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x33FFFFFF), contentUp, null));
+        up.setClickable(true);
+        up.setFocusable(true);
+        up.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                scroll.smoothScrollTo(0, 0);
+                if (userScrollRef != null) {
+                    userScrollRef.smoothScrollTo(0, 0);
+                }
+            }
+        });
+        FrameLayout.LayoutParams lpUp = new FrameLayout.LayoutParams(size, size);
+        lpUp.gravity = Gravity.BOTTOM | Gravity.END;
+        lpUp.rightMargin = margin;
+        lpUp.bottomMargin = dp(68);
+        host.addView(up, lpUp);
     }
 
     private void buildUserPicker(LinearLayout card, List<UserStore.User> list) {
@@ -317,11 +402,20 @@ public class AuthActivity extends Activity {
             final UserStore.User u = list.get(i);
             final boolean enabled = u.active;
             LinearLayout item = Ui.row(this);
-            item.setBackground(userButtonBg(false));
+            GradientDrawable itemDrawable = userButtonBg(false);
+            android.graphics.drawable.StateListDrawable itemBg = new android.graphics.drawable.StateListDrawable();
+            itemBg.addState(new int[]{android.R.attr.state_pressed}, itemDrawable);
+            itemBg.addState(new int[]{android.R.attr.state_focused}, itemDrawable);
+            itemBg.addState(new int[]{android.R.attr.state_selected}, itemDrawable);
+            itemBg.addState(new int[]{}, itemDrawable);
+            item.setBackground(itemBg);
             item.setPadding(dp(14), dp(11), dp(14), dp(11));
             item.setClickable(enabled);
             item.setFocusable(enabled);
             item.setEnabled(enabled);
+            if (android.os.Build.VERSION.SDK_INT >= 26) {
+                item.setDefaultFocusHighlightEnabled(false);
+            }
             item.addView(Ui.faIcon(this, "\uf2bd", enabled ? ORO : 0xFF5B708C, 20f));
             LinearLayout texts = Ui.column(this);
             texts.setPadding(dp(10), 0, 0, 0);
@@ -347,11 +441,31 @@ public class AuthActivity extends Activity {
             userBox.addView(item, lp(-1, -2, i == 0 ? 0 : 8, 0));
         }
         ScrollView userScroll = Ui.maxHeightScroll(this, dp(300));
+        this.userScrollRef = userScroll;
+        userScroll.setFillViewport(false);
+        userScroll.setNestedScrollingEnabled(true);
+        userScroll.setOnTouchListener(new View.OnTouchListener() {
+            @Override
+            public boolean onTouch(View v, android.view.MotionEvent event) {
+                int action = event.getActionMasked();
+                if (action == android.view.MotionEvent.ACTION_DOWN || action == android.view.MotionEvent.ACTION_MOVE) {
+                    if (v.getParent() != null) {
+                        v.getParent().requestDisallowInterceptTouchEvent(true);
+                    }
+                } else if (action == android.view.MotionEvent.ACTION_UP || action == android.view.MotionEvent.ACTION_CANCEL) {
+                    if (v.getParent() != null) {
+                        v.getParent().requestDisallowInterceptTouchEvent(false);
+                    }
+                }
+                return false;
+            }
+        });
         userScroll.addView(userBox);
         card.addView(userScroll, lp(-1, -2, 14, 0));
     }
 
     private void buildPinEntry(LinearLayout card) {
+        this.userScrollRef = null;
         final UserStore.User u = selected;
         if (u == null) return;
         pinBuffer.setLength(0);

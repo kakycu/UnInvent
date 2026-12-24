@@ -950,6 +950,16 @@ public class Db extends SQLiteOpenHelper {
         return result;
     }
 
+    public List<SaleGroup> saleGroupsForYear(String str) {
+        ArrayList<SaleGroup> result = new ArrayList();
+        Cursor cursor = getReadableDatabase().rawQuery("SELECT DISTINCT date FROM sales WHERE date LIKE ? ORDER BY date DESC", new String[]{str + "-%"});
+        while (cursor.moveToNext()) {
+            result.addAll(saleGroupsForDate(cursor.getString(0)));
+        }
+        cursor.close();
+        return result;
+    }
+
     public List<SaleGroup> saleGroupsForDate(String str) {
         List<Sale> listSalesForDate = salesForDate(str);
         LinkedHashMap linkedHashMap = new LinkedHashMap();
@@ -1107,6 +1117,15 @@ public class Db extends SQLiteOpenHelper {
     }
 
     public double[] totalsForMonth(String str) {
+        Cursor cursorRawQuery = getReadableDatabase().rawQuery("SELECT COUNT(*), IFNULL(SUM(total),0), IFNULL(SUM(profit),0), IFNULL(SUM(qty),0), IFNULL(SUM(unit_cost*qty),0) FROM sales WHERE date LIKE ?", new String[]{str + "-%"});
+        try {
+            return cursorRawQuery.moveToFirst() ? new double[]{cursorRawQuery.getDouble(0), cursorRawQuery.getDouble(1), cursorRawQuery.getDouble(2), cursorRawQuery.getDouble(3), cursorRawQuery.getDouble(4)} : new double[]{0.0d, 0.0d, 0.0d, 0.0d, 0.0d};
+        } finally {
+            cursorRawQuery.close();
+        }
+    }
+
+    public double[] totalsForYear(String str) {
         Cursor cursorRawQuery = getReadableDatabase().rawQuery("SELECT COUNT(*), IFNULL(SUM(total),0), IFNULL(SUM(profit),0), IFNULL(SUM(qty),0), IFNULL(SUM(unit_cost*qty),0) FROM sales WHERE date LIKE ?", new String[]{str + "-%"});
         try {
             return cursorRawQuery.moveToFirst() ? new double[]{cursorRawQuery.getDouble(0), cursorRawQuery.getDouble(1), cursorRawQuery.getDouble(2), cursorRawQuery.getDouble(3), cursorRawQuery.getDouble(4)} : new double[]{0.0d, 0.0d, 0.0d, 0.0d, 0.0d};

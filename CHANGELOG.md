@@ -1,5 +1,26 @@
 # Control de cambios de UnInvent®
 
+## Próxima compilación
+
+- Texto de marca actualizado a «Sistema de Inventarios, Ventas y Control de Deudas en la palma de tu mano».
+- Ventas: filtro de Año, búsqueda por fecha específica y alcance visible bajo «Reporte de ventas» (Día, Mes, Año).
+- Inicio: búsqueda por fecha específica y alcance visible en el reporte de ventas.
+- Ajustes: modal único «Reporte de ventas» que se automodifica al elegir Día, Mes o Año; chevron separado de los textos y dropdown adicional para buscar una fecha específica.
+- Usuarios: campo «Nombre y Apellidos» con formato título automático; confirmación al cambiar un administrador a un rol no administrador.
+- Login: botón «Regresar al Inicio» con icono de retroceso y color verde que vuelve a la pantalla de bienvenida.
+- Login y selección de usuarios: acciones rápidas para ir al principio y al final; scroll de usuarios corregido y sin cambio de color por toque.
+- Modal de cierre: icono de Font Awesome restaurado en el botón «Cerrar sesión»/«Sesión».
+- Tema claro: contraste corregido en textos sobre fondos coloreados y gráficos con ejes y valores visibles.
+- Header fijo en todas las pantallas: negocio y versión, fecha en español, botones de tema, Ajustes y Acerca de, franja con usuario y rol, botón de cierre a la derecha y línea dorada inferior.
+- Header temático: todas sus piezas cambian de color con el tema aplicado; el logotipo usa `LogoTemaLight.png` en tema claro y `LogoTemaDark.png` en tema oscuro.
+- Tema claro renovado: fondo azul grisáceo, header azul claro, card de usuario claro con contraste propio e iconos oscuros en las barras del sistema.
+- Modal «Cerrar Sesión / Aplicación» estilo Windows 11 Fluent: adaptado a tema claro y oscuro, con animaciones en sus botones; se abre desde el botón de cierre del header y desde «Cerrar» en el pie.
+- Cambio de tema sin reiniciar la pantalla: conserva la posición de desplazamiento, no repite la comprobación de actualizaciones y actualiza fondos, tarjetas y botones flotantes en el sitio.
+- Compilación: GitHub Actions y la compilación local generan APK debug y release; ambos se adjuntan en las releases de GitHub.
+- Modal «Cobrar venta»: opciones y botones alcanzables con el teclado visible.
+- Ajustes: la tarjeta «Actualizaciones» muestra la versión y la compilación instaladas, igual que el modal al buscar una actualización.
+- Compilación: sin valores fijos de versión o build en Java; el número se deriva de `-PbuildNumber`, del entorno del CI o del mayor tag `build-N` publicado en GitHub (coordinado con las releases), con los tags locales y el historial git como respaldo; aparece junto a la versión y en el nombre del APK.
+
 ## build-185 (v1.0.6)
 
 - Tab Inicio: dropdown con chevron animado para elegir período (Última Semana, Mes, Año) con vista de ventas por año.

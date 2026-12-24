@@ -211,8 +211,7 @@ public class SettingsScreen extends MainActivity.BaseScreen {
             @Override
             public void onClick(View view) {
                 Ui.setThemeMode(mainActivityActivity, "system");
-                Ui.applyTheme(mainActivityActivity);
-                mainActivityActivity.recreate();
+                mainActivityActivity.applyThemeInPlace();
             }
         });
         TextView btnLight = Ui.button(mainActivityActivity, "Claro", "light".equals(currentTheme), 46.0f);
@@ -222,8 +221,7 @@ public class SettingsScreen extends MainActivity.BaseScreen {
             @Override
             public void onClick(View view) {
                 Ui.setThemeMode(mainActivityActivity, "light");
-                Ui.applyTheme(mainActivityActivity);
-                mainActivityActivity.recreate();
+                mainActivityActivity.applyThemeInPlace();
             }
         });
         TextView btnDark = Ui.button(mainActivityActivity, "Oscuro", "dark".equals(currentTheme), 46.0f);
@@ -233,8 +231,7 @@ public class SettingsScreen extends MainActivity.BaseScreen {
             @Override
             public void onClick(View view) {
                 Ui.setThemeMode(mainActivityActivity, "dark");
-                Ui.applyTheme(mainActivityActivity);
-                mainActivityActivity.recreate();
+                mainActivityActivity.applyThemeInPlace();
             }
         });
         linearLayoutThemeRow.addView(btnSystem, weight(mainActivityActivity, 1.0f, 0, 4));
@@ -514,18 +511,20 @@ public class SettingsScreen extends MainActivity.BaseScreen {
     }
 
     /* JADX INFO: Access modifiers changed from: private */
-    public void showSalesReport(final int mode) {
+    public void showSalesReport(final int initialMode) {
         final Activity a = activity();
         final Db db = Db.get(a);
         final String[] modeLabels = {"Día", "Mes", "Año"};
-        java.util.Calendar cal = java.util.Calendar.getInstance();
-        int year = cal.get(java.util.Calendar.YEAR);
-        int month = cal.get(java.util.Calendar.MONTH) + 1;
+        final java.util.Calendar cal = java.util.Calendar.getInstance();
+        final int year = cal.get(java.util.Calendar.YEAR);
+        final int month = cal.get(java.util.Calendar.MONTH) + 1;
+        final int[] currentMode = {initialMode < 0 || initialMode > 2 ? 1 : initialMode};
+        final String[] specificDate = {Db.today()};
 
-        LinearLayout col = Ui.column(a);
+        final LinearLayout col = Ui.column(a);
         col.setPadding(Ui.dp(a, 16), Ui.dp(a, 8), Ui.dp(a, 16), Ui.dp(a, 8));
 
-        // Dropdown con chevron animado
+        // Dropdown con chevron animado: un solo modal que se actualiza en el mismo lugar.
         final LinearLayout dropdown = new LinearLayout(a);
         dropdown.setOrientation(LinearLayout.VERTICAL);
         dropdown.setGravity(android.view.Gravity.END);
@@ -533,38 +532,57 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         trigger.setOrientation(LinearLayout.HORIZONTAL);
         trigger.setGravity(android.view.Gravity.CENTER_VERTICAL);
         trigger.setBackground(Ui.ripple(a, Ui.ACCENT, 14.0f, 1157627903));
-        trigger.setPadding(Ui.dp(a, 12), Ui.dp(a, 8), Ui.dp(a, 12), Ui.dp(a, 8));
+        trigger.setPadding(Ui.dp(a, 14), Ui.dp(a, 8), Ui.dp(a, 12), Ui.dp(a, 8));
         trigger.setClickable(true);
         trigger.setFocusable(true);
-        TextView triggerLabel = Ui.tv(a, modeLabels[mode], 13.0f, -1, true);
-        TextView triggerChevron = Ui.tv(a, "\uf078", 11.0f, -1, true);
+        final TextView triggerLabel = Ui.tv(a, modeLabels[currentMode[0]], 13.0f, -1, true);
+        triggerLabel.setGravity(android.view.Gravity.END);
+        final TextView triggerChevron = Ui.tv(a, "\uf078", 11.0f, -1, true);
         triggerChevron.setTypeface(Ui.fa(a));
-        triggerChevron.setPadding(Ui.dp(a, 8), 0, 0, 0);
-        trigger.addView(triggerLabel);
+        triggerChevron.setPadding(Ui.dp(a, 20), 0, 0, 0);
+        trigger.addView(triggerLabel, new LinearLayout.LayoutParams(0, -2, 1.0f));
         trigger.addView(triggerChevron);
-        dropdown.addView(trigger, new LinearLayout.LayoutParams(Ui.dp(a, 110), -2));
+        dropdown.addView(trigger, new LinearLayout.LayoutParams(Ui.dp(a, 142), -2));
 
         final LinearLayout options = new LinearLayout(a);
         options.setOrientation(LinearLayout.VERTICAL);
         options.setBackground(Ui.stroke(a, Ui.CARD, Ui.HAIR, 12.0f, 1.0f));
         options.setVisibility(View.GONE);
+        final boolean[] open = {false};
+        final Runnable[] updateContent = new Runnable[1];
+        final Runnable[] syncModeUi = new Runnable[1];
+        final TextView[] optViews = new TextView[modeLabels.length];
         for (int mi = 0; mi < modeLabels.length; mi++) {
             final int m = mi;
-            TextView opt = Ui.tv(a, modeLabels[mi], 13.0f, Ui.TEXT, (m == mode));
-            opt.setPadding(Ui.dp(a, 12), Ui.dp(a, 10), Ui.dp(a, 12), Ui.dp(a, 10));
+            final TextView opt = Ui.tv(a, modeLabels[mi], 13.0f, Ui.TEXT, (m == currentMode[0]));
+            opt.setPadding(Ui.dp(a, 14), Ui.dp(a, 10), Ui.dp(a, 14), Ui.dp(a, 10));
             opt.setClickable(true);
             opt.setFocusable(true);
+            optViews[mi] = opt;
             opt.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    SettingsScreen.this.showSalesReport(m);
+                    currentMode[0] = m;
+                    syncModeUi[0].run();
+                    open[0] = false;
+                    options.setVisibility(View.GONE);
+                    triggerChevron.animate().rotation(0f).setDuration(180).start();
+                    updateContent[0].run();
                 }
             });
             options.addView(opt, new LinearLayout.LayoutParams(-1, -2));
         }
-        dropdown.addView(options, new LinearLayout.LayoutParams(Ui.dp(a, 110), -2));
+        syncModeUi[0] = new Runnable() {
+            @Override
+            public void run() {
+                triggerLabel.setText(modeLabels[currentMode[0]]);
+                for (int oi = 0; oi < optViews.length; oi++) {
+                    optViews[oi].setTypeface(Typeface.create(oi == currentMode[0] ? "sans-serif-medium" : "sans-serif", 0));
+                }
+            }
+        };
+        dropdown.addView(options, new LinearLayout.LayoutParams(Ui.dp(a, 142), -2));
 
-        final boolean[] open = {false};
         trigger.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -585,63 +603,138 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         headerRow.addView(dropdown, new LinearLayout.LayoutParams(-2, -2));
         col.addView(headerRow, top(a, 4));
 
-        // Totals + chart based on mode
-        if (mode == 0) {
-            String today = Db.today();
-            double[] t = db.totalsForDate(today);
-            col.addView(Ui.tv(a, "Ventas: " + Ui.money(a, t[1]), 14.0f, Ui.TEXT, true), top(a, 8));
-            col.addView(Ui.tv(a, "Ganancia: " + Ui.money(a, t[2]), 14.0f, Ui.TEXT, false), top(a, 4));
-            col.addView(Ui.tv(a, "Unidades: " + Ui.qty(t[3]), 14.0f, Ui.TEXT, false), top(a, 4));
-        } else if (mode == 1) {
-            java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("yyyy-MM", java.util.Locale.getDefault());
-            String monthStr = sdf.format(new java.util.Date());
-            double[] t = db.totalsForMonth(monthStr);
-            col.addView(Ui.tv(a, "Ventas: " + Ui.money(a, t[1]), 14.0f, Ui.TEXT, true), top(a, 8));
-            col.addView(Ui.tv(a, "Ganancia: " + Ui.money(a, t[2]), 14.0f, Ui.TEXT, false), top(a, 4));
-            col.addView(Ui.tv(a, "Unidades: " + Ui.qty(t[3]), 14.0f, Ui.TEXT, false), top(a, 4));
+        final TextView scopeTv = Ui.tv(a, "", 12.5f, Ui.TEXT, true);
+        col.addView(scopeTv, top(a, 6));
 
-            int lastDay = cal.getActualMaximum(java.util.Calendar.DAY_OF_MONTH);
-            List<String> labels = new java.util.ArrayList<>();
-            List<Double> vals = new java.util.ArrayList<>();
-            for (int d = 1; d <= lastDay; d++) {
-                String ds = String.format("%04d-%02d-%02d", year, month, d);
-                labels.add(String.valueOf(d));
-                vals.add(db.totalsForDate(ds)[1]);
+        // Segundo dropdown: buscar una fecha específica dentro del mismo modal.
+        final TextView dateLabel = Ui.tv(a, "Buscar fecha específica", 12.5f, Ui.TEXT, true);
+        final LinearLayout dateDropdown = Ui.row(a);
+        dateDropdown.setBackground(Ui.rippleOutline(a, Ui.CARD, Ui.HAIR, 12.0f, 587202559));
+        dateDropdown.setPadding(Ui.dp(a, 12), Ui.dp(a, 9), Ui.dp(a, 12), Ui.dp(a, 9));
+        dateDropdown.setClickable(true);
+        dateDropdown.setFocusable(true);
+        dateDropdown.setContentDescription("buscar_fecha_reporte");
+        dateDropdown.addView(Ui.faIcon(a, "\uf073", Ui.ACCENT, 15.0f));
+        LinearLayout.LayoutParams dateLp = new LinearLayout.LayoutParams(0, -2, 1.0f);
+        dateLp.leftMargin = Ui.dp(a, 10);
+        dateDropdown.addView(dateLabel, dateLp);
+        TextView dateChevron = Ui.faIcon(a, "\uf078", Ui.DIM, 12.0f);
+        dateChevron.setPadding(Ui.dp(a, 12), 0, 0, 0);
+        dateDropdown.addView(dateChevron);
+        dateDropdown.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Ui.pickDate(a, specificDate[0], new Ui.DatePickListener() {
+                    @Override
+                    public void onDatePicked(String picked) {
+                        specificDate[0] = picked;
+                        currentMode[0] = 0;
+                        dateLabel.setText("Fecha: " + Ui.prettyShortDate(picked));
+                        syncModeUi[0].run();
+                        updateContent[0].run();
+                    }
+                });
             }
-            BarChartView chart = new BarChartView(a);
-            chart.setData(labels, vals);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, Ui.dp(a, 160));
-            lp.topMargin = Ui.dp(a, 8);
-            col.addView(chart, lp);
-        } else {
-            double totalVentas = 0, totalGan = 0, totalUnid = 0;
-            String[] monthShort = {"Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"};
-            List<String> labels = new java.util.ArrayList<>();
-            List<Double> vals = new java.util.ArrayList<>();
-            for (int m = 1; m <= 12; m++) {
-                String key = String.format("%04d-%02d", year, m);
-                double[] t = db.totalsForMonth(key);
-                totalVentas += t[1];
-                totalGan += t[2];
-                totalUnid += t[3];
-                labels.add(monthShort[m-1]);
-                vals.add(t[1]);
+        });
+        col.addView(dateDropdown, top(a, 10));
+
+        final LinearLayout contentBox = Ui.column(a);
+        col.addView(contentBox);
+
+        updateContent[0] = new Runnable() {
+            @Override
+            public void run() {
+                int mode = currentMode[0];
+                contentBox.removeAllViews();
+                if (mode == 0) {
+                    String day = specificDate[0];
+                    double[] t = db.totalsForDate(day);
+                    scopeTv.setText("Reporte de Ventas del Día: " + Ui.prettyShortDate(day));
+                    contentBox.addView(Ui.tv(a, "Ventas: " + Ui.money(a, t[1]), 14.0f, Ui.TEXT, true), top(a, 8));
+                    contentBox.addView(Ui.tv(a, "Ganancia: " + Ui.money(a, t[2]), 14.0f, Ui.TEXT, false), top(a, 4));
+                    contentBox.addView(Ui.tv(a, "Unidades: " + Ui.qty(t[3]), 14.0f, Ui.TEXT, false), top(a, 4));
+                    double[] hours = new double[24];
+                    java.util.Calendar c = java.util.Calendar.getInstance();
+                    for (Db.SaleGroup g : db.saleGroupsForDate(day)) {
+                        c.setTimeInMillis(g.createdAt);
+                        int h = c.get(java.util.Calendar.HOUR_OF_DAY);
+                        if (h >= 0 && h < 24) hours[h] += g.total;
+                    }
+                    List<String> labels = new java.util.ArrayList<>();
+                    List<Double> vals = new java.util.ArrayList<>();
+                    for (int h = 0; h < 24; h++) {
+                        labels.add(String.valueOf(h));
+                        vals.add(hours[h]);
+                    }
+                    BarChartView chart = new BarChartView(a);
+                    chart.setData(labels, vals);
+                    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, Ui.dp(a, 160));
+                    lp.topMargin = Ui.dp(a, 8);
+                    contentBox.addView(chart, lp);
+                } else if (mode == 1) {
+                    String monthStr = String.format(java.util.Locale.US, "%04d-%02d", year, month);
+                    double[] t = db.totalsForMonth(monthStr);
+                    scopeTv.setText("Reportes de Ventas del Mes: " + monthTitle(year, month));
+                    contentBox.addView(Ui.tv(a, "Ventas: " + Ui.money(a, t[1]), 14.0f, Ui.TEXT, true), top(a, 8));
+                    contentBox.addView(Ui.tv(a, "Ganancia: " + Ui.money(a, t[2]), 14.0f, Ui.TEXT, false), top(a, 4));
+                    contentBox.addView(Ui.tv(a, "Unidades: " + Ui.qty(t[3]), 14.0f, Ui.TEXT, false), top(a, 4));
+
+                    int lastDay = cal.getActualMaximum(java.util.Calendar.DAY_OF_MONTH);
+                    List<String> labels = new java.util.ArrayList<>();
+                    List<Double> vals = new java.util.ArrayList<>();
+                    for (int d = 1; d <= lastDay; d++) {
+                        String ds = String.format("%04d-%02d-%02d", year, month, d);
+                        labels.add(String.valueOf(d));
+                        vals.add(db.totalsForDate(ds)[1]);
+                    }
+                    BarChartView chart = new BarChartView(a);
+                    chart.setData(labels, vals);
+                    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, Ui.dp(a, 160));
+                    lp.topMargin = Ui.dp(a, 8);
+                    contentBox.addView(chart, lp);
+                } else {
+                    double totalVentas = 0, totalGan = 0, totalUnid = 0;
+                    String[] monthShort = {"Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"};
+                    List<String> labels = new java.util.ArrayList<>();
+                    List<Double> vals = new java.util.ArrayList<>();
+                    for (int m = 1; m <= 12; m++) {
+                        String key = String.format("%04d-%02d", year, m);
+                        double[] t = db.totalsForMonth(key);
+                        totalVentas += t[1];
+                        totalGan += t[2];
+                        totalUnid += t[3];
+                        labels.add(monthShort[m-1]);
+                        vals.add(t[1]);
+                    }
+                    scopeTv.setText("Reportes de Ventas del año: " + year);
+                    contentBox.addView(Ui.tv(a, "Ventas: " + Ui.money(a, totalVentas), 14.0f, Ui.TEXT, true), top(a, 8));
+                    contentBox.addView(Ui.tv(a, "Ganancia: " + Ui.money(a, totalGan), 14.0f, Ui.TEXT, false), top(a, 4));
+                    contentBox.addView(Ui.tv(a, "Unidades: " + Ui.qty(totalUnid), 14.0f, Ui.TEXT, false), top(a, 4));
+                    BarChartView chart = new BarChartView(a);
+                    chart.setData(labels, vals);
+                    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, Ui.dp(a, 160));
+                    lp.topMargin = Ui.dp(a, 8);
+                    contentBox.addView(chart, lp);
+                }
             }
-            col.addView(Ui.tv(a, "Ventas: " + Ui.money(a, totalVentas), 14.0f, Ui.TEXT, true), top(a, 8));
-            col.addView(Ui.tv(a, "Ganancia: " + Ui.money(a, totalGan), 14.0f, Ui.TEXT, false), top(a, 4));
-            col.addView(Ui.tv(a, "Unidades: " + Ui.qty(totalUnid), 14.0f, Ui.TEXT, false), top(a, 4));
-            BarChartView chart = new BarChartView(a);
-            chart.setData(labels, vals);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, Ui.dp(a, 160));
-            lp.topMargin = Ui.dp(a, 8);
-            col.addView(chart, lp);
-        }
+        };
+        updateContent[0].run();
 
         ScrollView scroll = new ScrollView(a);
         scroll.addView(col);
-        String title = (mode == 0) ? "Reporte del día" : (mode == 1 ? "Reporte del mes" : "Reporte del año");
-        Ui.builder(a).setTitle(title).setView(scroll)
+        Ui.builder(a).setTitle("Reporte de ventas").setView(scroll)
                 .setPositiveButton("Cerrar", (android.content.DialogInterface.OnClickListener) null).show();
+    }
+
+    private static String monthTitle(int year, int month) {
+        try {
+            java.util.Calendar c = java.util.Calendar.getInstance();
+            c.set(year, month - 1, 1);
+            String s = new SimpleDateFormat("MMMM yyyy", new Locale("es", "ES")).format(c.getTime());
+            return s.substring(0, 1).toUpperCase(new Locale("es", "ES")) + s.substring(1);
+        } catch (Exception e) {
+            return month + "/" + year;
+        }
     }
 
     public void manageCategories(final Activity activity) {

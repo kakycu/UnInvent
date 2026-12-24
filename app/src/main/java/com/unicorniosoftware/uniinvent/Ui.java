@@ -141,7 +141,8 @@ public final class Ui {
         if (s.contains("cerrar aplicación") || s.contains("cerrar aplicacion") || s.contains("cerrar app")) {
             return "\uf011";
         }
-        if (s.contains("cerrar sesión") || s.contains("cerrar sesion") || s.contains("cerrar secion") || s.startsWith("salir")) {
+        if (s.contains("cerrar sesión") || s.contains("cerrar sesion") || s.contains("cerrar secion")
+                || s.equals("sesión") || s.equals("sesion") || s.startsWith("salir")) {
             return "\uf2f5";
         }
         if (s.contains("descargar") || s.contains("download")) {
@@ -645,8 +646,16 @@ public final class Ui {
         showDatePicker(activity, editText);
     }
 
-    private static void showDatePicker(Activity activity, EditText editText) {
-        String current = editText.getText().toString().trim();
+    public interface DatePickListener {
+        void onDatePicked(String date);
+    }
+
+    /** Abre el selector de fecha y devuelve la fecha elegida en formato yyyy-MM-dd. */
+    public static void pickDate(Activity activity, String currentDate, final DatePickListener listener) {
+        if (activity == null) {
+            return;
+        }
+        String current = currentDate == null ? "" : currentDate.trim();
         Calendar cal = Calendar.getInstance();
         try {
             if (current.matches("\\d{4}-\\d{2}-\\d{2}")) {
@@ -659,7 +668,10 @@ public final class Ui {
         final DatePickerDialog dialog = new DatePickerDialog(activity, new DatePickerDialog.OnDateSetListener() {
             @Override
             public void onDateSet(android.widget.DatePicker datePicker, int year, int month, int dayOfMonth) {
-                editText.setText(String.format(Locale.US, "%04d-%02d-%02d", year, month + 1, dayOfMonth));
+                String picked = String.format(Locale.US, "%04d-%02d-%02d", year, month + 1, dayOfMonth);
+                if (listener != null) {
+                    listener.onDatePicked(picked);
+                }
             }
         }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH));
         dialog.setButton(DialogInterface.BUTTON_NEUTRAL, "Hoy", new DialogInterface.OnClickListener() {
@@ -683,6 +695,15 @@ public final class Ui {
             }
         });
         dialog.show();
+    }
+
+    private static void showDatePicker(Activity activity, final EditText editText) {
+        pickDate(activity, editText.getText() == null ? "" : editText.getText().toString(), new DatePickListener() {
+            @Override
+            public void onDatePicked(String date) {
+                editText.setText(date);
+            }
+        });
     }
 
     public static EditText number(Context context, String str, String str2) {
@@ -805,12 +826,12 @@ public final class Ui {
             LINE = -14011584;
             HAIR = 536870911;
         } else {
-            BG = 0xFFF5F7FA;
+            BG = 0xFFDCE5F1;
             CARD = 0xFFFFFFFF;
-            CARD2 = 0xFFDCE3EE;
-            DIM = 0xFF6B7280;
-            TEXT = 0xFF1F2937;
-            LINE = 0xFFB0B7C3;
+            CARD2 = 0xFFC5D4E6;
+            DIM = 0xFF5A687C;
+            TEXT = 0xFF1B2A3D;
+            LINE = 0xFF9FB0C4;
             HAIR = 0x40000000;
         }
     }
