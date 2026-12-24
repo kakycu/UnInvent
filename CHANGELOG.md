@@ -93,6 +93,10 @@
 - Versión en el título del modal Acerca de.
 - Símbolo ® después de UnInvent.
 
+## build-10
+
+- feat: boton de permisos por usuario y actualizacion de UI
+
 ## build-9
 
 - fix: espaciado vertical del teclado del PIN en inicio de sesión
