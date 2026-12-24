@@ -1,33 +1,5 @@
 # Control de cambios de UnInvent®
 
-## Próxima compilación
-
-- Texto de marca actualizado a «Sistema de Inventarios, Ventas y Control de Deudas en la palma de tu mano».
-- Ventas: filtro de Año, búsqueda por fecha específica y alcance visible bajo «Reporte de ventas» (Día, Mes, Año).
-- Inicio: búsqueda por fecha específica y alcance visible en el reporte de ventas.
-- Ajustes: modal único «Reporte de ventas» que se automodifica al elegir Día, Mes o Año; chevron separado de los textos y dropdown adicional para buscar una fecha específica.
-- Usuarios: campo «Nombre y Apellidos» con formato título automático; confirmación al cambiar un administrador a un rol no administrador.
-- Login: botón «Regresar al Inicio» con icono de retroceso y color verde que vuelve a la pantalla de bienvenida.
-- Login y selección de usuarios: acciones rápidas para ir al principio y al final; scroll de usuarios corregido y sin cambio de color por toque.
-- Modal de cierre: icono de Font Awesome restaurado en el botón «Cerrar sesión»/«Sesión».
-- Tema claro: contraste corregido en textos sobre fondos coloreados y gráficos con ejes y valores visibles.
-- Header fijo en todas las pantallas: negocio y versión, fecha en español, botones de tema, Ajustes y Acerca de, franja con usuario y rol, botón de cierre a la derecha y línea dorada inferior.
-- Header temático: todas sus piezas cambian de color con el tema aplicado; el logotipo usa `LogoTemaLight.png` en tema claro y `LogoTemaDark.png` en tema oscuro.
-- Tema claro renovado: fondo azul grisáceo, header azul claro, card de usuario claro con contraste propio e iconos oscuros en las barras del sistema.
-- Modal «Cerrar Sesión / Aplicación» estilo Windows 11 Fluent: adaptado a tema claro y oscuro, con animaciones en sus botones; se abre desde el botón de cierre del header y desde «Cerrar» en el pie.
-- Cambio de tema sin reiniciar la pantalla: conserva la posición de desplazamiento, no repite la comprobación de actualizaciones y actualiza fondos, tarjetas y botones flotantes en el sitio.
-- Compilación: GitHub Actions y la compilación local generan APK debug y release; ambos se adjuntan en las releases de GitHub.
-- Inicio: tarjeta de ventas de hoy y tarjetas del resumen general con colores propios por tema; barras del gráfico en verde Bootstrap para oscuro y azul para claro.
-- Deudas: tarjeta «TOTAL POR COBRAR» con colores adaptados al tema claro/oscuro; tarjeta de deuda asociada en el detalle de venta también adaptada.
-- Inventario: nuevo filtro «Stock en cero» en naranja oscuro junto a «Stock bajo», con botón en filtros y contador de productos en cero.
-- Botones, pestañas, chips e interruptores marcados: verde Bootstrap en tema oscuro y azul en tema claro.
-- Versión renumerada a 1.0.5 Build 5; los builds siguientes se incrementan automáticamente (6, 7, 8...) usando el último tag `build-N`.
-- Actualizador: descarga el APK correspondiente al tipo instalado (debug o release) y los assets de GitHub llevan nombres distintos para no sobrescribirse.
-- Modal «¿Necesitas ayuda?»: enlace clicable «Sitio web» con https://www.unicorniosoftware.gt.tc/ después de Autor y Compañía.
-- Modal «Cobrar venta»: opciones y botones alcanzables con el teclado visible.
-- Ajustes: la tarjeta «Actualizaciones» muestra la versión y la compilación instaladas, igual que el modal al buscar una actualización.
-- Compilación: sin valores fijos de versión o build en Java; el número se deriva de `-PbuildNumber`, del entorno del CI o del mayor tag `build-N` publicado en GitHub (coordinado con las releases), con los tags locales y el historial git como respaldo; aparece junto a la versión y en el nombre del APK.
-
 ## build-185 (v1.0.6)
 
 - Tab Inicio: dropdown con chevron animado para elegir período (Última Semana, Mes, Año) con vista de ventas por año.
@@ -46,16 +18,6 @@
 
 - Modal de cierre con 3 botones (Sesión, Cerrar APP, Cancelar) y texto explicativo.
 - Creación de datos de ejemplo borra todos los datos actuales y los reemplaza; aviso de que no incluyen imágenes.
-
-## build-3 (v1.0.5)
-
-- Nuevo modal "Todo Actualizado" con diseño de ventana de Windows 11 (hero, comparación de versiones y botón "Comprobar de nuevo").
-- En Ajustes, sección Datos: se deshabilita "Exportar CSV" cuando no hay productos en la base de datos.
-- Versión actualizada a 1.0.5 (build 3).
-
-Cada compilación de GitHub tiene su sección. La app abre la sección de la versión instalada.
-Si la sección de una compilación no existe todavía, el enlace de NOVEDADES abre la página de esa release.
-Cada build de GitHub añade su propia sección en este archivo, en la rama changelog. La rama main no cambia.
 
 ## build-58
 
@@ -130,3 +92,45 @@ Cada build de GitHub añade su propia sección en este archivo, en la rama chang
 - Botón Cerrar en el splash, junto a Entrar.
 - Versión en el título del modal Acerca de.
 - Símbolo ® después de UnInvent.
+
+## build-5
+
+- chore: renumerar version a 1.0.5 build 5 con incremento automatico y assets debug/release separados
+
+## build-3 (v1.0.5)
+
+- Nuevo modal "Todo Actualizado" con diseño de ventana de Windows 11 (hero, comparación de versiones y botón "Comprobar de nuevo").
+- En Ajustes, sección Datos: se deshabilita "Exportar CSV" cuando no hay productos en la base de datos.
+- Versión actualizada a 1.0.5 (build 3).
+
+Cada compilación de GitHub tiene su sección. La app abre la sección de la versión instalada.
+Si la sección de una compilación no existe todavía, el enlace de NOVEDADES abre la página de esa release.
+Cada build de GitHub añade su propia sección en este archivo, en la rama changelog. La rama main no cambia.
+
+## Próxima compilación
+
+- Texto de marca actualizado a «Sistema de Inventarios, Ventas y Control de Deudas en la palma de tu mano».
+- Ventas: filtro de Año, búsqueda por fecha específica y alcance visible bajo «Reporte de ventas» (Día, Mes, Año).
+- Inicio: búsqueda por fecha específica y alcance visible en el reporte de ventas.
+- Ajustes: modal único «Reporte de ventas» que se automodifica al elegir Día, Mes o Año; chevron separado de los textos y dropdown adicional para buscar una fecha específica.
+- Usuarios: campo «Nombre y Apellidos» con formato título automático; confirmación al cambiar un administrador a un rol no administrador.
+- Login: botón «Regresar al Inicio» con icono de retroceso y color verde que vuelve a la pantalla de bienvenida.
+- Login y selección de usuarios: acciones rápidas para ir al principio y al final; scroll de usuarios corregido y sin cambio de color por toque.
+- Modal de cierre: icono de Font Awesome restaurado en el botón «Cerrar sesión»/«Sesión».
+- Tema claro: contraste corregido en textos sobre fondos coloreados y gráficos con ejes y valores visibles.
+- Header fijo en todas las pantallas: negocio y versión, fecha en español, botones de tema, Ajustes y Acerca de, franja con usuario y rol, botón de cierre a la derecha y línea dorada inferior.
+- Header temático: todas sus piezas cambian de color con el tema aplicado; el logotipo usa `LogoTemaLight.png` en tema claro y `LogoTemaDark.png` en tema oscuro.
+- Tema claro renovado: fondo azul grisáceo, header azul claro, card de usuario claro con contraste propio e iconos oscuros en las barras del sistema.
+- Modal «Cerrar Sesión / Aplicación» estilo Windows 11 Fluent: adaptado a tema claro y oscuro, con animaciones en sus botones; se abre desde el botón de cierre del header y desde «Cerrar» en el pie.
+- Cambio de tema sin reiniciar la pantalla: conserva la posición de desplazamiento, no repite la comprobación de actualizaciones y actualiza fondos, tarjetas y botones flotantes en el sitio.
+- Compilación: GitHub Actions y la compilación local generan APK debug y release; ambos se adjuntan en las releases de GitHub.
+- Inicio: tarjeta de ventas de hoy y tarjetas del resumen general con colores propios por tema; barras del gráfico en verde Bootstrap para oscuro y azul para claro.
+- Deudas: tarjeta «TOTAL POR COBRAR» con colores adaptados al tema claro/oscuro; tarjeta de deuda asociada en el detalle de venta también adaptada.
+- Inventario: nuevo filtro «Stock en cero» en naranja oscuro junto a «Stock bajo», con botón en filtros y contador de productos en cero.
+- Botones, pestañas, chips e interruptores marcados: verde Bootstrap en tema oscuro y azul en tema claro.
+- Versión renumerada a 1.0.5 Build 5; los builds siguientes se incrementan automáticamente (6, 7, 8...) usando el último tag `build-N`.
+- Actualizador: descarga el APK correspondiente al tipo instalado (debug o release) y los assets de GitHub llevan nombres distintos para no sobrescribirse.
+- Modal «¿Necesitas ayuda?»: enlace clicable «Sitio web» con https://www.unicorniosoftware.gt.tc/ después de Autor y Compañía.
+- Modal «Cobrar venta»: opciones y botones alcanzables con el teclado visible.
+- Ajustes: la tarjeta «Actualizaciones» muestra la versión y la compilación instaladas, igual que el modal al buscar una actualización.
+- Compilación: sin valores fijos de versión o build en Java; el número se deriva de `-PbuildNumber`, del entorno del CI o del mayor tag `build-N` publicado en GitHub (coordinado con las releases), con los tags locales y el historial git como respaldo; aparece junto a la versión y en el nombre del APK.
