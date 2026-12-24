@@ -103,10 +103,13 @@ created_at  TEXT NOT NULL DEFAULT ''       Fecha de creación (YYYY-MM-DD HH:MM:
 
 TABLA: users_uninvent (usuarios)
 ---------------------------------
+Nota: el PIN siempre tiene 6 dígitos. La app lo valida antes de cifrarlo con PBKDF2 y sal
+aleatoria; en la base solo se guarda el hash, por eso el esquema no cambia al fijar la
+longitud de 6 dígitos. Los usuarios creados con PIN de 4 dígitos deben actualizar su PIN.
 id               INTEGER PRIMARY KEY AUTOINCREMENT
 name             TEXT NOT NULL                 Nombre del usuario
-pin              TEXT NOT NULL                 PIN cifrado
-pin_salt         TEXT NOT NULL DEFAULT ''      Sal (para el cifrado del PIN)
+pin              TEXT NOT NULL                 PIN de 6 dígitos cifrado (nunca en texto plano)
+pin_salt         TEXT NOT NULL DEFAULT ''      Sal aleatoria para el cifrado del PIN
 user_type_id     INTEGER NOT NULL DEFAULT 1    ID del tipo de usuario
 active           INTEGER NOT NULL DEFAULT 1    1 = activo, 0 = inactivo
 biometric_enabled INTEGER NOT NULL DEFAULT 1   1 = biometría habilitada

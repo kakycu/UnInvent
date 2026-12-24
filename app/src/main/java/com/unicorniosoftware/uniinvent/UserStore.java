@@ -265,7 +265,7 @@ public final class UserStore {
 
     public long createUser(String name, String pin, long typeId) {
         if (name == null || name.trim().isEmpty()) return -1;
-        if (pin == null || !pin.matches("\\d{4}")) return -1;
+        if (pin == null || !pin.matches("\\d{6}")) return -1;
         if (typeId <= 0) return -1;
         String clean = titleCase(name);
         if (clean.isEmpty()) return -1;
@@ -299,7 +299,7 @@ public final class UserStore {
         if (clean.isEmpty()) return false;
         if (nameExists(clean, userId)) return false;
         boolean changePin = newPin != null && !newPin.isEmpty();
-        if (changePin && !newPin.matches("\\d{4}")) return false;
+        if (changePin && !newPin.matches("\\d{6}")) return false;
         SQLiteDatabase db = open();
         try {
             ContentValues v = new ContentValues();
@@ -329,7 +329,7 @@ public final class UserStore {
     }
 
     public User login(long userId, String pin) {
-        if (userId <= 0 || pin == null || !pin.matches("\\d{4}")) return null;
+        if (userId <= 0 || pin == null || !pin.matches("\\d{6}")) return null;
         SQLiteDatabase db = open();
         String storedPin = null;
         String salt = null;

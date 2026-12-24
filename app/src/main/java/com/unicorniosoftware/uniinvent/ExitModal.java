@@ -356,7 +356,7 @@ public final class ExitModal extends Dialog {
         text.setSpan(new ForegroundColorSpan(this.palette.orText), orStart, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         text.append("  ");
         int terminateStart = text.length();
-        text.append("¿Terminar la Aplicación Completamente?");
+        text.append("¿Terminar Aplicación?");
         text.setSpan(new ForegroundColorSpan(this.palette.terminateText), terminateStart, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         question.setText(text);
         question.setTextColor(this.palette.questionText);

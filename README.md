@@ -33,6 +33,8 @@ Desarrollada por **Kaky-Franklyn Ramos Lamadrid**. Copyright © 2026 UnicornioSo
 
 ## Novedades de la versión 1.0.6
 
+- PIN de usuarios: siempre 6 dígitos en la creación, edición e inicio de sesión; el teclado PIN es más compacto y muestra 6 puntos.
+- Botones con icono acorde a su acción en todo el proyecto; el modal de cierre pregunta «¿Terminar Aplicación?».
 - Ventas: el selector de día o mes ahora usa dos botones de opción («Día» y «Mes») con marca de verificación en el modo activo.
 - Inventario: el botón «Filtros» y los botones de anular usan iconos de Font Awesome acordes con su acción.
 - Inicio: cambiar entre «Última Semana» y «Mes» en el gráfico conserva la posición de desplazamiento.
@@ -106,6 +108,7 @@ Desarrollada por **Kaky-Franklyn Ramos Lamadrid**. Copyright © 2026 UnicornioSo
   - Tablas: `products`, `categories`, `sales`, `customers`, `debts`, `debt_payments`
   - Índices: `idx_sales_date`, `idx_debts_customer`, `idx_payments_debt`
   - `products` incluye `barcode` (código de barras en texto, conserva ceros a la izquierda) y `expiry_date` (vencimiento opcional). `image_path` guarda la ruta relativa de la foto del producto en `files/product_images/`.
+  - `users_uninvent` guarda el PIN de 6 dígitos cifrado (PBKDF2 con sal aleatoria); la longitud se valida en la app, por eso el esquema no cambia.
   - `sales` incluye `discount`, `tax_rate`, `tax`, `tip` y `rounding` para conservar el desglose de cada venta; las ventas anteriores quedan con esos valores en 0.
   - Fechas guardadas como texto legible: `date` y `due_date` en `YYYY-MM-DD`; `created_at` en `YYYY-MM-DD HH:MM:SS`. Las versiones anteriores migran sus marcas numéricas al abrir la app.
 - 5 pestañas: Inicio, Inventario, Ventas, Deudas y Ajustes.
@@ -129,7 +132,7 @@ Desarrollada por **Kaky-Franklyn Ramos Lamadrid**. Copyright © 2026 UnicornioSo
 - `.github/workflows/android-build.yml`: compilación automática del APK en GitHub Actions.
 - `estructura_bd.txt`: estructura de la base de datos SQLite (tablas, columnas, índices y DDL, esquema versión 8).
 - `datos_ejemplo.csv`: datos de ejemplo compatibles con Ajustes > Importar CSV y con la exportación CSV (150 productos de impresión, ropa, calzado y aseo con código de barras; 30 categorías; 30 clientes; 250 ventas con horas distintas y 75 deudas de todos los tipos). También se incluye en los assets de la app para el botón «Crear Datos de Ejemplo».
-- `univent_demo.db`: base SQLite de demostración con esos mismos datos y el esquema actual (versión 7, con `barcode` y `expiry_date` en `products` y los ajustes de venta en `sales`).
+- `univent_demo.db`: base SQLite de demostración con esos mismos datos y el esquema actual (versión 8, con `barcode`, `expiry_date` e `image_path` en `products` y los ajustes de venta en `sales`).
 
 ## Control de versiones y compilación automática
 

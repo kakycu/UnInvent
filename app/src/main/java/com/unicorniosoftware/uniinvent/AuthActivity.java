@@ -105,7 +105,7 @@ public class AuthActivity extends Activity {
         et.setPadding(dp(14), dp(13), dp(14), dp(13));
         if (pin) {
             et.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
-            et.setFilters(new InputFilter[]{new InputFilter.LengthFilter(4)});
+            et.setFilters(new InputFilter[]{new InputFilter.LengthFilter(6)});
             et.setTypeface(Typeface.MONOSPACE);
             et.setLetterSpacing(0.25f);
         }
@@ -201,12 +201,12 @@ public class AuthActivity extends Activity {
         final EditText name = field("Tu nombre y apellidos", false);
         card.addView(name, lp(-1, -2, 0, 0));
 
-        card.addView(label("PIN (4 dígitos)"), lp(-1, -2, 14, 6));
-        final EditText pin = field("••••", true);
+        card.addView(label("PIN (6 dígitos)"), lp(-1, -2, 14, 6));
+        final EditText pin = field("••••••", true);
         card.addView(pin, lp(-1, -2, 0, 0));
 
         card.addView(label("Repite el PIN"), lp(-1, -2, 14, 6));
-        final EditText pin2 = field("••••", true);
+        final EditText pin2 = field("••••••", true);
         card.addView(pin2, lp(-1, -2, 0, 0));
 
         TextView create = primaryButton("Crear administrador");
@@ -221,8 +221,8 @@ public class AuthActivity extends Activity {
                     Ui.toast(AuthActivity.this, "Escribe tu nombre");
                     return;
                 }
-                if (!p1.matches("\\d{4}")) {
-                    Ui.toast(AuthActivity.this, "El PIN debe tener 4 dígitos");
+                if (!p1.matches("\\d{6}")) {
+                    Ui.toast(AuthActivity.this, "El PIN debe tener 6 dígitos");
                     return;
                 }
                 if (!p1.equals(p2)) {
@@ -489,11 +489,11 @@ public class AuthActivity extends Activity {
 
         LinearLayout dots = Ui.row(this);
         dots.setGravity(Gravity.CENTER);
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < 6; i++) {
             View dot = new View(this);
-            LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(dp(18), dp(18));
-            dlp.leftMargin = dp(9);
-            dlp.rightMargin = dp(9);
+            LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(dp(16), dp(16));
+            dlp.leftMargin = dp(7);
+            dlp.rightMargin = dp(7);
             dots.addView(dot, dlp);
             pinDots.add(dot);
         }
@@ -516,15 +516,15 @@ public class AuthActivity extends Activity {
             LinearLayout keyRow = Ui.row(this);
             for (int c = 0; c < 3; c++) {
                 String key = keys[r][c];
-                LinearLayout.LayoutParams klp = new LinearLayout.LayoutParams(0, dp(56), 1f);
+                LinearLayout.LayoutParams klp = new LinearLayout.LayoutParams(0, dp(48), 1f);
                 klp.leftMargin = dp(4);
                 klp.rightMargin = dp(4);
-                klp.topMargin = dp(7);
+                klp.topMargin = dp(6);
                 if (key.isEmpty()) {
                     keyRow.addView(new View(this), klp);
                 } else if (key.equals("back")) {
-                    TextView back = Ui.faIcon(this, "\uf55a", 0xFFE2E8F0, 20f);
-                    back.setBackground(round(SECUNDARIO, 14f, BORDE, 1f));
+                    TextView back = Ui.faIcon(this, "\uf55a", 0xFFE2E8F0, 18f);
+                    back.setBackground(round(SECUNDARIO, 12f, BORDE, 1f));
                     back.setClickable(true);
                     back.setFocusable(true);
                     back.setOnClickListener(new View.OnClickListener() {
@@ -536,9 +536,9 @@ public class AuthActivity extends Activity {
                     keyRow.addView(back, klp);
                 } else {
                     final char digit = key.charAt(0);
-                    TextView keyBtn = text(key, 22f, TEXTO, true);
+                    TextView keyBtn = text(key, 20f, TEXTO, true);
                     keyBtn.setGravity(Gravity.CENTER);
-                    keyBtn.setBackground(round(SECUNDARIO, 14f, BORDE, 1f));
+                    keyBtn.setBackground(round(SECUNDARIO, 12f, BORDE, 1f));
                     keyBtn.setClickable(true);
                     keyBtn.setFocusable(true);
                     keyBtn.setOnClickListener(new View.OnClickListener() {
@@ -554,7 +554,8 @@ public class AuthActivity extends Activity {
         }
         card.addView(keypad, lp(-1, -2, 4, 0));
 
-        TextView bio = secondaryButton("👆 Usar huella o rostro");
+        TextView bio = secondaryButton("Usar huella o rostro");
+        Ui.iconText(bio, "\uf577", "Usar huella o rostro");
         bio.setTextSize(15f);
         bio.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -564,7 +565,8 @@ public class AuthActivity extends Activity {
         });
         card.addView(bio, lp(-1, -2, 14, 0));
 
-        TextView change = secondaryButton("← Cambiar usuario");
+        TextView change = secondaryButton("Cambiar usuario");
+        Ui.iconText(change, "\uf362", "Cambiar usuario");
         change.setTextSize(15f);
         change.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -591,18 +593,18 @@ public class AuthActivity extends Activity {
     }
 
     private void onDigit(char digit) {
-        if (selected == null || !selected.active || pinBuffer.length() >= 4) return;
+        if (selected == null || !selected.active || pinBuffer.length() >= 6) return;
         pinBuffer.append(digit);
         if (pinError != null) pinError.setVisibility(View.GONE);
         updatePinDots();
-        if (pinBuffer.length() == 4) {
+        if (pinBuffer.length() == 6) {
             String pin = pinBuffer.toString();
-            pinBuffer.setLength(0);
             UserStore.User ok = store.login(selected.id, pin);
             if (ok != null) {
                 enterSystem(ok);
                 return;
             }
+            pinBuffer.setLength(0);
             updatePinDots();
             if (pinError != null) {
                 pinError.setText("PIN incorrecto. Intenta de nuevo.");

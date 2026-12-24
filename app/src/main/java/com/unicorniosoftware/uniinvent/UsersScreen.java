@@ -264,16 +264,16 @@ public class UsersScreen extends MainActivity.BaseScreen {
         final EditText name = Ui.input(a, "Nombre y apellidos del usuario", "");
         form.addView(name, top(6));
 
-        form.addView(Ui.tv(a, "PIN (4 digitos)", 12f, Ui.AMBER, true), top(12));
+        form.addView(Ui.tv(a, "PIN (6 digitos)", 12f, Ui.AMBER, true), top(12));
         final EditText pin = Ui.input(a, "PIN", "");
         pin.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
-        pin.setFilters(new InputFilter[]{new InputFilter.LengthFilter(4)});
+        pin.setFilters(new InputFilter[]{new InputFilter.LengthFilter(6)});
         form.addView(pin, top(6));
 
         form.addView(Ui.tv(a, "Repite el PIN", 12f, Ui.AMBER, true), top(12));
         final EditText pin2 = Ui.input(a, "Repite el PIN", "");
         pin2.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
-        pin2.setFilters(new InputFilter[]{new InputFilter.LengthFilter(4)});
+        pin2.setFilters(new InputFilter[]{new InputFilter.LengthFilter(6)});
         form.addView(pin2, top(6));
 
         form.addView(Ui.tv(a, "Tipo de usuario", 12f, Ui.AMBER, true), top(12));
@@ -310,8 +310,8 @@ public class UsersScreen extends MainActivity.BaseScreen {
                     Ui.toast(a, "Escribe el nombre del usuario");
                     return;
                 }
-                if (!p1.matches("\\d{4}")) {
-                    Ui.toast(a, "El PIN debe tener 4 digitos");
+                if (!p1.matches("\\d{6}")) {
+                    Ui.toast(a, "El PIN debe tener 6 digitos");
                     return;
                 }
                 if (!p1.equals(p2)) {
@@ -367,13 +367,13 @@ public class UsersScreen extends MainActivity.BaseScreen {
         form.addView(Ui.tv(a, "Nuevo PIN (dejalo vacio para no cambiar)", 12f, Ui.AMBER, true), top(12));
         final EditText pin = Ui.input(a, "PIN", "");
         pin.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
-        pin.setFilters(new InputFilter[]{new InputFilter.LengthFilter(4)});
+        pin.setFilters(new InputFilter[]{new InputFilter.LengthFilter(6)});
         form.addView(pin, top(6));
 
         form.addView(Ui.tv(a, "Repite el nuevo PIN", 12f, Ui.AMBER, true), top(12));
         final EditText pin2 = Ui.input(a, "Repite el PIN", "");
         pin2.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
-        pin2.setFilters(new InputFilter[]{new InputFilter.LengthFilter(4)});
+        pin2.setFilters(new InputFilter[]{new InputFilter.LengthFilter(6)});
         form.addView(pin2, top(6));
 
         form.addView(Ui.tv(a, "Tipo de usuario", 12f, Ui.AMBER, true), top(12));
@@ -404,10 +404,10 @@ public class UsersScreen extends MainActivity.BaseScreen {
             @Override
             public void onClick(View v) {
                 activeState[0] = !activeState[0];
-                Ui.iconText(activeBtn, "\uf2bd", "Estado: " + (activeState[0] ? "Activo" : "Inactivo"));
+                Ui.iconText(activeBtn, activeState[0] ? "\uf205" : "\uf204", "Estado: " + (activeState[0] ? "Activo" : "Inactivo"));
             }
         });
-        Ui.iconText(activeBtn, "\uf2bd", "Estado: " + (target.active ? "Activo" : "Inactivo"));
+        Ui.iconText(activeBtn, target.active ? "\uf205" : "\uf204", "Estado: " + (target.active ? "Activo" : "Inactivo"));
         form.addView(activeBtn, top(6));
 
         final Modal[] holder = new Modal[1];
@@ -424,8 +424,8 @@ public class UsersScreen extends MainActivity.BaseScreen {
                 }
                 boolean changePin = !p1.isEmpty() || !p2.isEmpty();
                 if (changePin) {
-                    if (!p1.matches("\\d{4}")) {
-                        Ui.toast(a, "El PIN debe tener 4 digitos");
+                    if (!p1.matches("\\d{6}")) {
+                        Ui.toast(a, "El PIN debe tener 6 digitos");
                         return;
                     }
                     if (!p1.equals(p2)) {

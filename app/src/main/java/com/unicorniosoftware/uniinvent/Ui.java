@@ -98,8 +98,29 @@ public final class Ui {
         if (s.equals("bajo")) {
             return "\uf071";
         }
+        if (s.equals("cero")) {
+            return "\uf057";
+        }
         if (s.equals("normal")) {
             return "\uf058";
+        }
+        if (s.contains("foto") || s.contains("camara") || s.contains("cámara")) {
+            return "\uf030";
+        }
+        if (s.contains("galer")) {
+            return "\uf03e";
+        }
+        if (s.contains("huella") || s.contains("rostro") || s.contains("biometr")) {
+            return "\uf577";
+        }
+        if (s.startsWith("cambiar")) {
+            return "\uf362";
+        }
+        if (s.startsWith("editar")) {
+            return "\uf044";
+        }
+        if (s.contains("estado") || s.equals("activo") || s.equals("inactivo") || s.equals("activa") || s.equals("inactiva")) {
+            return (s.contains("inactivo") || s.contains("inactiva")) ? "\uf204" : "\uf205";
         }
         if (s.equals("sistema")) {
             return "\uf108";
@@ -174,8 +195,14 @@ public final class Ui {
         if (s.contains("anular") || s.contains("anulada") || s.contains("anulado")) {
             return "\uf05e";
         }
-        if (s.contains("comprobar")) {
+        if (s.contains("comprobar") || s.contains("reintentar")) {
             return "\uf021";
+        }
+        if (s.contains("más tarde") || s.contains("mas tarde")) {
+            return "\uf017";
+        }
+        if (s.contains("entendido")) {
+            return "\uf00c";
         }
         if (s.contains("eliminar") || s.contains("borrar")) {
             return "\uf2ed";

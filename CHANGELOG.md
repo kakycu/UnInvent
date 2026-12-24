@@ -2,6 +2,10 @@
 
 ## Próxima compilación
 
+- PIN de usuarios: siempre 6 dígitos. El registro, la edición y el inicio de sesión exigen 6 dígitos; el teclado prueba solo al completar los 6.
+- Login: teclado PIN más compacto (botones de 48 dp, dígitos de 20 sp) y 6 puntos indicadores.
+- Botones con icono acorde a su acción en todo el proyecto (Entendido, Estado, huella, cambiar usuario, formas de pago, cerrar, actualizador).
+- Modal «Cerrar Sesión / Aplicación»: la pregunta ahora dice «¿Terminar Aplicación?» (se quitó «Completamente»).
 - Texto de marca actualizado a «Sistema de Inventarios, Ventas y Control de Deudas en la palma de tu mano».
 - Ventas: filtro de Año, búsqueda por fecha específica y alcance visible bajo «Reporte de ventas» (Día, Mes, Año).
 - Inicio: búsqueda por fecha específica y alcance visible en el reporte de ventas.

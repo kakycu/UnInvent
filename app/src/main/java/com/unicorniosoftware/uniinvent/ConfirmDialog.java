@@ -121,13 +121,21 @@ public final class ConfirmDialog {
         footer.setBackgroundColor(footerBg);
         footer.setPadding(dp(a, 24), dp(a, 14), dp(a, 24), dp(a, 14));
 
-        View cancel = button(a, cancelText, "\uf00d", btnBg, btnStroke, cancelColor, 0xFFFF8A80, narrow, new View.OnClickListener() {
+        String cancelGlyph = Ui.faGlyphFor(cancelText);
+        if (cancelGlyph == null || cancelGlyph.isEmpty()) {
+            cancelGlyph = "\uf00d";
+        }
+        String confirmGlyph = Ui.faGlyphFor(confirmText);
+        if (confirmGlyph == null || confirmGlyph.isEmpty()) {
+            confirmGlyph = "\uf071";
+        }
+        View cancel = button(a, cancelText, cancelGlyph, btnBg, btnStroke, cancelColor, 0xFFFF8A80, narrow, new View.OnClickListener() {
             @Override
             public void onClick(View view) {
                 dialog.dismiss();
             }
         });
-        View confirm = button(a, confirmText, "\uf071", accent, 0, 0xFF1A1A1A, 0xFF1A1A1A, narrow, new View.OnClickListener() {
+        View confirm = button(a, confirmText, confirmGlyph, accent, 0, 0xFF1A1A1A, 0xFF1A1A1A, narrow, new View.OnClickListener() {
             @Override
             public void onClick(View view) {
                 dialog.dismiss();

@@ -151,7 +151,7 @@ public final class AppUpdater {
         content.addView(loader, lpLoader);
 
         // Botón Cerrar
-        TextView btnClose = createButton(activity, "☑️  Cerrar", BTN_SECONDARY_BG,
+        TextView btnClose = createButton(activity, "Cerrar", BTN_SECONDARY_BG,
                 BTN_SECONDARY_BORDER, TEXT_PRIMARY, false);
         LinearLayout.LayoutParams lpBtn = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -804,14 +804,14 @@ public final class AppUpdater {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         content.addView(actions, lpActions);
 
-        TextView btnLater = createButton(activity, "⏰  Más tarde", BTN_SECONDARY_BG,
+        TextView btnLater = createButton(activity, "Más tarde", BTN_SECONDARY_BG,
                 BTN_SECONDARY_BORDER, 0xFFC3CFDD, false);
         LinearLayout.LayoutParams lpLater = new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         lpLater.rightMargin = Ui.dp(activity, 6);
         actions.addView(btnLater, lpLater);
 
-        TextView btnUpdate = createButton(activity, "⬇️  Actualizar", BTN_PRIMARY_START,
+        TextView btnUpdate = createButton(activity, "Actualizar", BTN_PRIMARY_START,
                 BTN_PRIMARY_END, Color.WHITE, true);
         LinearLayout.LayoutParams lpUpdate = new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
@@ -941,7 +941,7 @@ public final class AppUpdater {
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         // Botón cancelar
-        TextView btnCancel = createButton(activity, "❌  Cancelar descarga", BTN_CANCEL_BG,
+        TextView btnCancel = createButton(activity, "Cancelar descarga", BTN_CANCEL_BG,
                 BTN_CANCEL_BORDER, BTN_CANCEL_TEXT, false);
         LinearLayout.LayoutParams lpCancel = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -1647,8 +1647,8 @@ public final class AppUpdater {
     private static TextView createButton(Activity activity, String text, int bgStart, int bgEnd,
             int textColor, boolean isGradient) {
         TextView btn = new TextView(activity);
-        btn.setText(text);
         btn.setTextSize(14);
+        Ui.iconText(btn, Ui.faGlyphFor(text), text);
         btn.setTypeface(null, android.graphics.Typeface.BOLD);
         btn.setTextColor(textColor);
         btn.setGravity(Gravity.CENTER);

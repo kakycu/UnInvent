@@ -1251,6 +1251,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         final String[] paymentKeys = {"efectivo", "transferencia", "cheque", "pago en linea", "fiado"};
         final String[] paymentLabels = {"Efectivo", "Transferencia", "Cheque", "Pago en Línea", "Fiado"};
         final TextView paymentButton = Ui.tv(a, "Forma de pago: Efectivo", 13.0f, Ui.TEXT, true);
+        Ui.iconText(paymentButton, "\uf155", "Forma de pago: Efectivo");
         paymentButton.setPadding(Ui.dp(a, 12.0f), Ui.dp(a, 10.0f), Ui.dp(a, 12.0f), Ui.dp(a, 10.0f));
         paymentButton.setBackground(Ui.ripple(a, Ui.CARD2, 10.0f, 587202559));
         paymentButton.setClickable(true);
@@ -1438,7 +1439,19 @@ public class SalesScreen extends MainActivity.BaseScreen {
                         break;
                     }
                 }
-                paymentButton.setText("Forma de pago: " + label);
+                String payGlyph = "\uf0d6";
+                if ("efectivo".equals(strArr[0])) {
+                    payGlyph = "\uf155";
+                } else if ("transferencia".equals(strArr[0])) {
+                    payGlyph = "\uf362";
+                } else if ("cheque".equals(strArr[0])) {
+                    payGlyph = "\uf53c";
+                } else if ("pago en linea".equals(strArr[0])) {
+                    payGlyph = "\uf09d";
+                } else if ("fiado".equals(strArr[0])) {
+                    payGlyph = "\uf4c0";
+                }
+                Ui.iconText(paymentButton, payGlyph, "Forma de pago: " + label);
             }
         };
         paymentButton.setOnClickListener(new View.OnClickListener() {

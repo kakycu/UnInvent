@@ -265,7 +265,7 @@ final class ContactDialog {
         footer.addView(buttons, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        TextView btnClose = button(activity, "\uf011", "CERRAR",
+        TextView btnClose = button(activity, "\uf00d", "CERRAR",
                 secondaryBtnBg, secondaryBtnBorder, textColor);
         buttons.addView(btnClose, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
