@@ -207,22 +207,33 @@ public final class AppUpdater {
                     final String remoteVersionName = parseVersionName(remoteReleaseName, tag);
                     String apkUrl = null;
                     long apkSize = 0;
+                    String fallbackApkUrl = null;
+                    long fallbackApkSize = 0;
                     JSONArray assets = json.optJSONArray("assets");
                     if (assets != null) {
+                        boolean wantDebug = BuildConfig.DEBUG;
                         for (int i = 0; i < assets.length(); i++) {
                             JSONObject asset = assets.getJSONObject(i);
                             String name = asset.optString("name", "");
-                            if (name.toLowerCase().endsWith(".apk")) {
-                                if (name.toLowerCase().contains("uninvent")) {
+                            String lower = name.toLowerCase(java.util.Locale.US);
+                            if (lower.endsWith(".apk")) {
+                                if (fallbackApkUrl == null) {
+                                    fallbackApkUrl = asset.optString("browser_download_url", null);
+                                    fallbackApkSize = asset.optLong("size", 0);
+                                }
+                                boolean isDebug = lower.contains("debug");
+                                // La copia debug solo actualiza instalaciones debug y la release
+                                // solo actualiza instalaciones release (firmas distintas).
+                                if (wantDebug == isDebug) {
                                     apkUrl = asset.optString("browser_download_url", null);
                                     apkSize = asset.optLong("size", 0);
                                     break;
                                 }
-                                if (apkUrl == null) {
-                                    apkUrl = asset.optString("browser_download_url", null);
-                                    apkSize = asset.optLong("size", 0);
-                                }
                             }
+                        }
+                        if (apkUrl == null) {
+                            apkUrl = fallbackApkUrl;
+                            apkSize = fallbackApkSize;
                         }
                     }
                     final String finalApkUrl = apkUrl;

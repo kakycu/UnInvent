@@ -10,10 +10,18 @@ dependencies {
     implementation("androidx.core:core:1.13.1")
 }
 
-// Numero de compilacion siempre dinamico y coordinado con GitHub:
-// -PbuildNumber (GitHub Actions pasa github.run_number), entorno del CI,
-// tags publicados "build-N" en origin, tags locales o, como ultimo recurso,
-// el numero de commits. Nunca un valor fijo escrito en el codigo.
+// Version y numeracion controladas desde gradle.properties.
+val appVersionName: String = (project.findProperty("appVersionName") as String?)?.trim()
+    ?.takeIf { it.isNotEmpty() } ?: "1.0.5"
+val appBaseBuild: Int = (project.findProperty("appBaseBuild") as String?)?.toIntOrNull()
+    ?.takeIf { it > 0 } ?: 5
+val appVersionCodeBase: Int = (project.findProperty("appVersionCodeBase") as String?)?.toIntOrNull()
+    ?.takeIf { it > 0 } ?: 10000
+
+// Numero de compilacion dinamico y coordinado con GitHub:
+// -PbuildNumber (lo pasa GitHub Actions o un build manual), el mayor tag
+// "build-N" en origin (siempre desde appBaseBuild), tags locales o, como
+// ultimo recurso, appBaseBuild. Cada build nuevo suma uno sobre el anterior.
 fun maxBuildFromGit(vararg args: String): Int {
     val outFile: File = File.createTempFile("univent-tags", ".txt")
     return try {
@@ -39,24 +47,12 @@ fun maxBuildFromGit(vararg args: String): Int {
 
 val buildNumber: Int = run {
     val fromProperty = (project.findProperty("buildNumber") as String?)?.toIntOrNull()
-    if (fromProperty != null && fromProperty > 0) return@run fromProperty
-    val fromEnv = (System.getenv("GITHUB_RUN_NUMBER") ?: System.getenv("BUILD_NUMBER"))?.toIntOrNull()
-    if (fromEnv != null && fromEnv > 0) return@run fromEnv
+    if (fromProperty != null && fromProperty >= appBaseBuild) return@run fromProperty
     val fromRemoteTags = maxBuildFromGit("ls-remote", "--tags", "origin", "refs/tags/build-*")
-    if (fromRemoteTags > 0) return@run fromRemoteTags
+    if (fromRemoteTags >= appBaseBuild) return@run fromRemoteTags + 1
     val fromLocalTags = maxBuildFromGit("tag", "--list", "build-*")
-    if (fromLocalTags > 0) return@run fromLocalTags
-    try {
-        val proc = ProcessBuilder("git", "rev-list", "--count", "HEAD")
-            .directory(rootProject.projectDir)
-            .redirectErrorStream(true)
-            .start()
-        val count = proc.inputStream.bufferedReader().use { it.readLine() }?.trim()?.toIntOrNull() ?: 0
-        proc.waitFor()
-        if (count > 0) count else 0
-    } catch (e: Exception) {
-        0
-    }
+    if (fromLocalTags >= appBaseBuild) return@run fromLocalTags + 1
+    appBaseBuild
 }
 
 android {
@@ -67,8 +63,8 @@ android {
         applicationId = "com.unicorniosoftware.uniinvent"
         minSdk = 21
         targetSdk = 30
-        versionCode = 106
-        versionName = "1.0.6"
+        versionCode = appVersionCodeBase + buildNumber
+        versionName = appVersionName
         buildConfigField("int", "APP_BUILD", buildNumber.toString())
     }
 
@@ -115,10 +111,11 @@ android {
     }
 
     applicationVariants.all {
+        val variantName = name
         outputs.all {
+            val suffix = if (variantName == "debug") "-debug" else ""
             (this as com.android.build.gradle.internal.api.BaseVariantOutputImpl).outputFileName =
-                if (buildNumber > 0) "UnInvent-${versionName}-build${buildNumber}.apk"
-                else "UnInvent-${versionName}.apk"
+                "UnInvent-${versionName}-build${buildNumber}${suffix}.apk"
         }
     }
 }
