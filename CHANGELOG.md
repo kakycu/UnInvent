@@ -93,6 +93,10 @@
 - Versión en el título del modal Acerca de.
 - Símbolo ® después de UnInvent.
 
+## build-9
+
+- fix: espaciado vertical del teclado del PIN en inicio de sesión
+
 ## build-8
 
 - feat: modal nativo de PIN incorrecto y ajustes de inicio de sesión
