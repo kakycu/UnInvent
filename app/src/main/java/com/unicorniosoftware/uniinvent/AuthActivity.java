@@ -473,7 +473,7 @@ public class AuthActivity extends Activity {
         card.addView(pinError, lp(-1, -2, 8, 0));
 
         LinearLayout keypad = Ui.column(this);
-        keypad.setPadding(0, dp(6), 0, 0);
+        keypad.setPadding(0, dp(8), 0, 0);
         String[][] keys = {
                 {"1", "2", "3"},
                 {"4", "5", "6"},
@@ -484,10 +484,11 @@ public class AuthActivity extends Activity {
             LinearLayout keyRow = Ui.row(this);
             for (int c = 0; c < 3; c++) {
                 String key = keys[r][c];
-                LinearLayout.LayoutParams klp = new LinearLayout.LayoutParams(0, dp(48), 1f);
+                LinearLayout.LayoutParams klp = new LinearLayout.LayoutParams(0, dp(50), 1f);
                 klp.leftMargin = dp(4);
                 klp.rightMargin = dp(4);
-                klp.topMargin = dp(6);
+                klp.topMargin = dp(8);
+                klp.bottomMargin = dp(3);
                 if (key.equals("bio")) {
                     TextView bioKey = text("", 12f, 0xFFE2E8F0, true);
                     Ui.iconText(bioKey, "\uf577", "Huella");
@@ -533,7 +534,7 @@ public class AuthActivity extends Activity {
             }
             keypad.addView(keyRow);
         }
-        card.addView(keypad, lp(-1, -2, 4, 0));
+        card.addView(keypad, lp(-1, -2, 6, 0));
 
         LinearLayout actions = Ui.row(this);
         actions.setGravity(Gravity.CENTER_VERTICAL);
