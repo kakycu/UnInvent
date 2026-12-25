@@ -93,6 +93,10 @@
 - Versión en el título del modal Acerca de.
 - Símbolo ® después de UnInvent.
 
+## build-27
+
+- Corregir modal caja cerrada: fecha debajo e iconos en botones
+
 ## build-26
 
 - Quitar Caja del footer y modal nativo de caja cerrada
