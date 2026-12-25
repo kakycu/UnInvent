@@ -93,6 +93,10 @@
 - Versión en el título del modal Acerca de.
 - Símbolo ® después de UnInvent.
 
+## build-21
+
+- Corregir modal primer inicio y agregar icono a boton reabrir
+
 ## build-20
 
 - Implementar modal nativo con diseño exacto para primer inicio
