@@ -93,6 +93,10 @@
 - Versión en el título del modal Acerca de.
 - Símbolo ® después de UnInvent.
 
+## build-15
+
+- feat: modal de respaldo y restauracion con progreso real, scroll estable en Ajustes y footer sin pestana Ajustes
+
 ## build-14
 
 - feat: paginacion en productos, ventas y deudas, y feedback tactil adaptativo en modales
