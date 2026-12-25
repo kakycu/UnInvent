@@ -285,7 +285,12 @@ public class AuthActivity extends Activity {
                     Ui.toast(AuthActivity.this, "No se pudo crear el usuario");
                     return;
                 }
-                showFirstRunSampleDialog(admin);
+                FirstRunSampleDialog.show(AuthActivity.this, admin, new Runnable() {
+                    @Override
+                    public void run() {
+                        enterSystem(admin);
+                    }
+                });
             }
         });
         card.addView(create, lp(-1, -2, 20, 0));
