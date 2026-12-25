@@ -93,6 +93,10 @@
 - Versión en el título del modal Acerca de.
 - Símbolo ® después de UnInvent.
 
+## build-16
+
+- feat: modal de restaurar datos con el diseno Touch Moderno
+
 ## build-15
 
 - feat: modal de respaldo y restauracion con progreso real, scroll estable en Ajustes y footer sin pestana Ajustes
