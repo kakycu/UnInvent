@@ -321,6 +321,69 @@ public final class Ui {
         if (s.contains("ajuste")) {
             return "\uf013";
         }
+        if (s.contains("confirmar") || s.contains("confirmación") || s.contains("confirmacion")) {
+            return "\uf00c";
+        }
+        if (s.contains("cerrar período") || s.contains("cerrar periodo") || s.contains("cierre")) {
+            return "\uf023";
+        }
+        if (s.contains("reabrir")) {
+            return "\uf021";
+        }
+        if (s.contains("imprimir")) {
+            return "\uf02f";
+        }
+        if (s.contains("excel") || s.contains("csv")) {
+            return "\uf1c3";
+        }
+        if (s.contains("whatsapp")) {
+            return "\uf232";
+        }
+        if (s.contains("pdf")) {
+            return "\uf1c1";
+        }
+        if (s.contains("siguiente") || s.contains("continuar")) {
+            return "\uf054";
+        }
+        if (s.contains("anterior")) {
+            return "\uf053";
+        }
+        if (s.contains("finalizar") || s.contains("terminar")) {
+            return "\uf058";
+        }
+        if (s.contains("abrir")) {
+            return "\uf07c";
+        }
+        if (s.contains("reporte") || s.contains("informe")) {
+            return "\uf201";
+        }
+        if (s.contains("caja")) {
+            return "\uf555";
+        }
+        if (s.contains("gasto")) {
+            return "\uf0d6";
+        }
+        if (s.contains("cliente")) {
+            return "\uf007";
+        }
+        if (s.contains("usuario")) {
+            return "\uf007";
+        }
+        if (s.contains("producto")) {
+            return "\uf468";
+        }
+        if (s.contains("precio")) {
+            return "\uf155";
+        }
+        if (s.contains("historial")) {
+            return "\uf1da";
+        }
+        if (s.contains("arqueo")) {
+            return "\uf0d6";
+        }
+        if (s.contains("estado")) {
+            return "\uf205";
+        }
         return "";
     }
 
