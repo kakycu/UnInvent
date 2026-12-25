@@ -110,11 +110,8 @@ public class CashClosedNoticeDialog {
         LinearLayout.LayoutParams ncLp = new LinearLayout.LayoutParams(0, -2, 1f);
         notice.addView(noticeContent, ncLp);
 
-        LinearLayout titleRow = new LinearLayout(activity);
-        titleRow.setOrientation(LinearLayout.HORIZONTAL);
-        titleRow.setGravity(Gravity.CENTER_VERTICAL);
-        TextView noticeTitle = Ui.tv(activity, "No puedes efectuar ventas para el día", 13.8f, 0xFFFCD34D, true);
-        titleRow.addView(noticeTitle);
+        TextView noticeTitle = Ui.tv(activity, "No puedes efectuar ventas para el día:", 13.8f, 0xFFFCD34D, true);
+        noticeContent.addView(noticeTitle);
 
         TextView dateHighlight = Ui.tv(activity, fecha, 13.8f, DATE_COLOR, true);
         android.graphics.drawable.GradientDrawable dateBg = new android.graphics.drawable.GradientDrawable();
@@ -124,9 +121,8 @@ public class CashClosedNoticeDialog {
         dateHighlight.setBackground(dateBg);
         dateHighlight.setPadding(Ui.dp(activity, 6f), Ui.dp(activity, 1f), Ui.dp(activity, 6f), Ui.dp(activity, 1f));
         LinearLayout.LayoutParams dhLp = new LinearLayout.LayoutParams(-2, -2);
-        dhLp.leftMargin = Ui.dp(activity, 4f);
-        titleRow.addView(dateHighlight, dhLp);
-        noticeContent.addView(titleRow);
+        dhLp.topMargin = Ui.dp(activity, 4f);
+        noticeContent.addView(dateHighlight, dhLp);
 
         TextView noticeText = Ui.tv(activity, "hasta tanto no abras la Caja.", 12.5f, TEXT_MAIN, false);
         LinearLayout.LayoutParams ntLp = new LinearLayout.LayoutParams(-1, -2);
@@ -149,52 +145,47 @@ public class CashClosedNoticeDialog {
         actLp.topMargin = Ui.dp(activity, 10f);
         body.addView(actions, actLp);
 
-        TextView cancelBtn = Ui.tv(activity, "CANCELAR", 13.6f, TEXT_MAIN, true);
+        LinearLayout cancelBtn = new LinearLayout(activity);
+        cancelBtn.setOrientation(LinearLayout.HORIZONTAL);
         cancelBtn.setGravity(Gravity.CENTER);
-        cancelBtn.setClickable(true);
-        cancelBtn.setFocusable(true);
         cancelBtn.setPadding(0, Ui.dp(activity, 12f), 0, Ui.dp(activity, 12f));
         android.graphics.drawable.GradientDrawable cancelBg = new android.graphics.drawable.GradientDrawable();
         cancelBg.setColor(0x0FFFFFFF);
         cancelBg.setCornerRadius(Ui.dp(activity, 11f));
         cancelBg.setStroke(Ui.dp(activity, 1f), 0x1AFFFFFF);
         cancelBtn.setBackground(cancelBg);
+        cancelBtn.setClickable(true);
+        cancelBtn.setFocusable(true);
+        TextView cancelIcon = Ui.faIcon(activity, "\uf00d", TEXT_MAIN, 13f);
+        cancelIcon.setPadding(0, 0, Ui.dp(activity, 7f), 0);
+        cancelBtn.addView(cancelIcon);
+        TextView cancelLabel = Ui.tv(activity, "CANCELAR", 13.6f, TEXT_MAIN, true);
+        cancelBtn.addView(cancelLabel);
         LinearLayout.LayoutParams cancelLp = new LinearLayout.LayoutParams(0, -2, 1f);
         cancelLp.rightMargin = Ui.dp(activity, 8f);
         cancelBtn.setOnClickListener(v -> dialog.dismiss());
         actions.addView(cancelBtn, cancelLp);
 
-        TextView goBtn = Ui.tv(activity, "IR A CAJA", 13.6f, 0xFFFFFFFF, true);
+        LinearLayout goBtn = new LinearLayout(activity);
+        goBtn.setOrientation(LinearLayout.HORIZONTAL);
         goBtn.setGravity(Gravity.CENTER);
-        goBtn.setClickable(true);
-        goBtn.setFocusable(true);
         goBtn.setPadding(0, Ui.dp(activity, 12f), 0, Ui.dp(activity, 12f));
         android.graphics.drawable.GradientDrawable goBg = new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR, new int[]{SUCCESS, SUCCESS2});
         goBg.setCornerRadius(Ui.dp(activity, 11f));
         goBtn.setBackground(goBg);
+        goBtn.setClickable(true);
+        goBtn.setFocusable(true);
+        TextView goIcon = Ui.faIcon(activity, "\uf4b2", 0xFFFFFFFF, 13f);
+        goIcon.setPadding(0, 0, Ui.dp(activity, 7f), 0);
+        goBtn.addView(goIcon);
+        TextView goLabel = Ui.tv(activity, "IR A CAJA", 13.6f, 0xFFFFFFFF, true);
+        goBtn.addView(goLabel);
         LinearLayout.LayoutParams goLp = new LinearLayout.LayoutParams(0, -2, 1f);
         goBtn.setOnClickListener(v -> {
             dialog.dismiss();
             if (onGoToCash != null) onGoToCash.run();
         });
         actions.addView(goBtn, goLp);
-
-        // icons in buttons
-        // prepend icons by using compound? We'll add icon TextViews instead.
-        // Rebuild buttons with icons:
-        cancelBtn.setText("");
-        LinearLayout cancelContent = new LinearLayout(activity);
-        cancelContent.setOrientation(LinearLayout.HORIZONTAL);
-        cancelContent.setGravity(Gravity.CENTER);
-        TextView cancelIcon = Ui.faIcon(activity, "\uf00d", TEXT_MAIN, 13f);
-        cancelIcon.setPadding(0, 0, Ui.dp(activity, 7f), 0);
-        cancelContent.addView(cancelIcon);
-        TextView cancelLabel = Ui.tv(activity, "CANCELAR", 13.6f, TEXT_MAIN, true);
-        cancelContent.addView(cancelLabel);
-        // replace cancelBtn view with container? Instead just set text with icon via FA typeface on whole text is unreadable.
-        // Simpler: keep text only, no icon (acceptable).
-        cancelBtn.setText("CANCELAR");
-        goBtn.setText("IR A CAJA");
 
         modal.addView(body);
 
