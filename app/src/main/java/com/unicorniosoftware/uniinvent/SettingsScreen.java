@@ -1277,7 +1277,12 @@ public class SettingsScreen extends MainActivity.BaseScreen {
     }
 
     public static void createDemoData(Activity activity, boolean showDialog) {
+        createDemoData(activity, showDialog, null);
+    }
+
+    public static void createDemoData(Activity activity, boolean showDialog, DemoDataProgressDialog.Progress progress) {
         Db db = Db.get(activity);
+        if (progress != null) progress.step(0);
         db.clearAll();
         ProductImages.clearAll(activity);
         File temp = new File(activity.getCacheDir(), "datos_ejemplo.csv");
@@ -1291,9 +1296,12 @@ public class SettingsScreen extends MainActivity.BaseScreen {
             }
             inputStream.close();
             fileOutputStream.close();
+            if (progress != null) progress.step(1);
             CsvImport.Result result = CsvImport.importFrom(activity, Uri.fromFile(temp), false);
             temp.delete();
+            if (progress != null) progress.step(2);
             int images = applyDemoImages(activity, db);
+            if (progress != null) progress.step(3);
             int[] cashDemo = db.seedDemoCashData();
             if (activity instanceof MainActivity) {
                 ((MainActivity) activity).refreshAll();
@@ -1305,14 +1313,18 @@ public class SettingsScreen extends MainActivity.BaseScreen {
                     + "\nGastos: " + (cashDemo == null ? 0 : cashDemo[1])
                     + "\nMovimientos: " + (cashDemo == null ? 0 : cashDemo[2])
                     + "\nCierres contables: " + (cashDemo == null ? 0 : cashDemo[3]);
-            if (showDialog) {
+            if (progress != null) {
+                progress.done();
+            } else if (showDialog) {
                 Ui.builder(activity).setTitle("Datos de ejemplo creados").setMessage(message).setPositiveButton("Aceptar", (DialogInterface.OnClickListener) null).show();
             } else {
                 // Silencioso en primer arranque; el llamador muestra el resultado.
             }
         } catch (Exception e) {
             temp.delete();
-            if (showDialog) {
+            if (progress != null) {
+                progress.error(e.getMessage());
+            } else if (showDialog) {
                 Ui.toast(activity, "No se pudieron crear los datos: " + e.getMessage());
             } else {
                 android.util.Log.e("SettingsScreen", "No se pudieron crear los datos", e);

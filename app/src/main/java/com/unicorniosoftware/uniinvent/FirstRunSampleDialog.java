@@ -183,33 +183,13 @@ public final class FirstRunSampleDialog {
         primaryRow.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                dialog.dismiss();
-                final ProgressDialog progress = new ProgressDialog(activity);
-                progress.setMessage("Creando datos de ejemplo...");
-                progress.setCancelable(false);
-                progress.show();
-                new Thread(new Runnable() {
+                                dialog.dismiss();
+                DemoDataProgressDialog.show(activity, new DemoDataProgressDialog.Runner() {
                     @Override
-                    public void run() {
-                        Exception error = null;
-                        try {
-                            SettingsScreen.createDemoData(activity, false);
-                        } catch (Exception e) {
-                            error = e;
-                        }
-                        final Exception err = error;
-                        activity.runOnUiThread(new Runnable() {
-                            @Override
-                            public void run() {
-                                try { progress.dismiss(); } catch (Exception ignored) {}
-                                if (err != null) {
-                                    Ui.toast(activity, "No se pudieron crear los datos: " + err.getMessage());
-                                }
-                                if (onComplete != null) onComplete.run();
-                            }
-                        });
+                    public void run(DemoDataProgressDialog.Progress progress) {
+                        SettingsScreen.createDemoData(activity, false, progress);
                     }
-                }).start();
+                }, onComplete);
             }
         });
         choiceGroup.addView(primaryRow);
