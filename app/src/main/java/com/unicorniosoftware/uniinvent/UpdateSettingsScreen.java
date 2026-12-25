@@ -132,10 +132,23 @@ public class UpdateSettingsScreen extends SettingsScreen {
         if (modal == null) {
             return;
         }
+        String fileName = uri.getLastPathSegment();
+        if (fileName == null || fileName.trim().isEmpty()) {
+            fileName = "Copia de seguridad seleccionada";
+        } else {
+            int slash = fileName.lastIndexOf('/');
+            if (slash >= 0) {
+                fileName = fileName.substring(slash + 1);
+            }
+            int colon = fileName.lastIndexOf(':');
+            if (colon >= 0) {
+                fileName = fileName.substring(colon + 1);
+            }
+        }
         modal.showConfirm(
-                "¿Restaurar datos?",
-                "Se reemplazarán todos los datos actuales: productos, ventas, deudas, clientes, usuarios y ajustes.",
-                "Restaurar ahora",
+                "Listo para restaurar",
+                fileName,
+                "Restaurar datos",
                 new Runnable() {
                     @Override
                     public void run() {

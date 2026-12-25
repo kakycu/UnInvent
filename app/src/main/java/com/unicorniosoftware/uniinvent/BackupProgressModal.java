@@ -65,6 +65,7 @@ public class BackupProgressModal extends Dialog {
     private TextView percentText;
     private ProgressFillView progressFill;
     private LinearLayout doneBanner;
+    private TextView bannerText;
     private LinearLayout primaryBtn;
     private TextView primaryIcon;
     private TextView primaryLabel;
@@ -284,9 +285,36 @@ public class BackupProgressModal extends Dialog {
         box.addView(body, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         TextView sectionLabel = text(
-                this.restore ? "Restauración de la base de datos" : "Copia de seguridad de la base de datos",
+                this.restore ? "Copia de seguridad seleccionada" : "Copia de seguridad de la base de datos",
                 11.5f, this.labelColor, true);
         body.addView(sectionLabel);
+
+        if (this.restore) {
+            boolean dark = Ui.isDark(this.context);
+            LinearLayout warningBox = new LinearLayout(this.context);
+            warningBox.setOrientation(LinearLayout.HORIZONTAL);
+            warningBox.setGravity(Gravity.TOP);
+            GradientDrawable warningBg = new GradientDrawable();
+            warningBg.setColor(0x1FF59E0B);
+            warningBg.setCornerRadius(dp(10.0f));
+            warningBg.setStroke(dp(1.0f), 0x47F59E0B);
+            warningBox.setBackground(warningBg);
+            warningBox.setPadding(dp(11.0f), dp(9.0f), dp(11.0f), dp(9.0f));
+            TextView warningIcon = icon("\uf071", 14.4f, this.labelColor);
+            LinearLayout.LayoutParams warningIconParams = new LinearLayout.LayoutParams(dp(18.0f), ViewGroup.LayoutParams.WRAP_CONTENT);
+            warningIconParams.topMargin = dp(1.0f);
+            warningBox.addView(warningIcon, warningIconParams);
+            TextView warningText = text(
+                    "Esta acción reemplazará los datos actuales. Asegúrate de tener un respaldo reciente.",
+                    12.5f, dark ? 0xFFFCD34D : 0xFF92400E, false);
+            warningText.setLineSpacing(dp(2.0f), 1.2f);
+            LinearLayout.LayoutParams warningTextParams = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.0f);
+            warningTextParams.leftMargin = dp(9.0f);
+            warningBox.addView(warningText, warningTextParams);
+            LinearLayout.LayoutParams warningParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            warningParams.topMargin = dp(10.0f);
+            body.addView(warningBox, warningParams);
+        }
 
         LinearLayout card = new LinearLayout(this.context);
         card.setOrientation(LinearLayout.VERTICAL);
@@ -305,7 +333,7 @@ public class BackupProgressModal extends Dialog {
         cardTop.setGravity(Gravity.CENTER_VERTICAL);
         card.addView(cardTop, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        this.cardIcon = icon("\uf1c0", 15.2f, this.accent);
+        this.cardIcon = icon(this.restore ? "\uf0ee" : "\uf1c0", 15.2f, this.accent);
         this.cardIconDrawable = Ui.bg(this.context, this.cardIconAccentBg, 9.0f);
         this.cardIcon.setBackground(this.cardIconDrawable);
         cardTop.addView(this.cardIcon, new LinearLayout.LayoutParams(dp(34.0f), dp(34.0f)));
@@ -348,10 +376,10 @@ public class BackupProgressModal extends Dialog {
         this.doneBanner.setVisibility(View.GONE);
         TextView bannerIcon = icon("\uf058", 13.1f, this.successBright);
         this.doneBanner.addView(bannerIcon, new LinearLayout.LayoutParams(dp(16.0f), ViewGroup.LayoutParams.WRAP_CONTENT));
-        TextView bannerText = text("Proceso terminado correctamente", 13.1f, this.successBright, true);
+        this.bannerText = text("Proceso terminado correctamente", 13.1f, this.successBright, true);
         LinearLayout.LayoutParams bannerTextParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         bannerTextParams.leftMargin = dp(8.0f);
-        this.doneBanner.addView(bannerText, bannerTextParams);
+        this.doneBanner.addView(this.bannerText, bannerTextParams);
         LinearLayout.LayoutParams bannerParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(40.0f));
         bannerParams.topMargin = dp(10.0f);
         card.addView(this.doneBanner, bannerParams);
@@ -534,14 +562,14 @@ public class BackupProgressModal extends Dialog {
         this.progressFill.setProgress(0);
         this.percentText.setText("0%");
         setCardDone(false);
-        this.cardIcon.setText("\uf1c0");
+        this.cardIcon.setText(this.restore ? "\uf0ee" : "\uf1c0");
         this.statusTitle.setText(this.restore ? "Listo para restaurar" : "Listo para respaldar");
         this.statusSubtitle.setText(this.restore
-                ? "Pulsa el botón para elegir el archivo"
+                ? "Ningún archivo seleccionado"
                 : "Pulsa el botón para iniciar el proceso");
         this.doneBanner.setVisibility(View.GONE);
         setButton(this.restore ? "\uf0ed" : "\uf0ee",
-                this.restore ? "Iniciar restauración" : "Iniciar respaldo", true, false);
+                this.restore ? "Restaurar datos" : "Iniciar respaldo", true, false);
         this.closeIcon.setEnabled(true);
         this.closeIcon.setAlpha(1f);
     }
@@ -556,7 +584,7 @@ public class BackupProgressModal extends Dialog {
         this.progressFill.setProgress(0);
         this.percentText.setText("0%");
         setCardDone(false);
-        this.cardIcon.setText("\uf1c0");
+        this.cardIcon.setText(this.restore ? "\uf0ee" : "\uf1c0");
         this.statusTitle.setText(title);
         this.statusSubtitle.setText(subtitle);
         this.doneBanner.setVisibility(View.GONE);
@@ -611,10 +639,13 @@ public class BackupProgressModal extends Dialog {
         this.percentText.setText("100%");
         setCardDone(true);
         this.cardIcon.setText("\uf058");
-        this.statusTitle.setText(this.restore ? "Restauración completada" : "Respaldo completado");
+        this.statusTitle.setText(this.restore ? "Datos restaurados" : "Respaldo completado");
         this.statusSubtitle.setText(this.restore
-                ? "Los datos se restauraron correctamente"
+                ? "Base de datos actualizada"
                 : "Archivo guardado en el dispositivo");
+        this.bannerText.setText(this.restore
+                ? "Restauración terminada correctamente"
+                : "Proceso terminado correctamente");
         this.doneBanner.setVisibility(View.VISIBLE);
         setButton("\uf2f9", this.restore ? "Restaurar de nuevo" : "Respaldar de nuevo", true, false);
         this.closeIcon.setAlpha(1f);

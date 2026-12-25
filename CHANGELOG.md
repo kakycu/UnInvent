@@ -2,6 +2,7 @@
 
 ## Próxima compilación
 
+- Restaurar datos: el modal sigue el diseño «Touch Moderno» con la etiqueta «Copia de seguridad seleccionada», el aviso ámbar «Esta acción reemplazará los datos actuales. Asegúrate de tener un respaldo reciente.», la tarjeta con el nombre del archivo elegido, el botón «Restaurar datos» y, al terminar, «Datos restaurados» con el banner «Restauración terminada correctamente».
 - Footer: se eliminó la pestaña «Ajustes» porque ya existe el icono de ajustes en el header; las demás pestañas se reparten el ancho disponible.
 - Ajustes: guardar los ajustes, cambiar el tema, gestionar categorías, crear datos de ejemplo o usar el respaldo ya no devuelve la pantalla al inicio; se conserva la posición de desplazamiento.
 - Respaldo y restauración de datos: nuevo modal con el diseño de tarjeta de progreso (cabecera compacta, tarjeta de estado, barra degradada rojo-ámbar-verde con brillo animado, banner de éxito y botón principal). La barra muestra el progreso real de la exportación y de la importación (filas, imágenes y ajustes procesados), con estados de listo, en proceso, completado y error.
