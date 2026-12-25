@@ -93,6 +93,10 @@
 - Versión en el título del modal Acerca de.
 - Símbolo ® después de UnInvent.
 
+## build-23
+
+- Permitir reabrir caja cerrada del dia para vender
+
 ## build-22
 
 - Limpiar assets y codigo WebView no usado; corregir boton reabrir
