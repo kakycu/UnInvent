@@ -93,6 +93,10 @@
 - Versión en el título del modal Acerca de.
 - Símbolo ® después de UnInvent.
 
+## build-30
+
+- Hacer backdrop del modal caja cerrada semitransparente
+
 ## build-29
 
 - Corregir icono Ir a Caja en modal caja cerrada
