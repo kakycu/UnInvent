@@ -26,11 +26,11 @@ public class Db extends SQLiteOpenHelper {
     private static final String CREATE_DEBTS = "CREATE TABLE IF NOT EXISTS debts (id INTEGER PRIMARY KEY AUTOINCREMENT,customer_id INTEGER NOT NULL DEFAULT 0,customer_name TEXT NOT NULL,group_id INTEGER NOT NULL DEFAULT 0,date TEXT NOT NULL,due_date TEXT,amount REAL NOT NULL DEFAULT 0,note TEXT,created_at TEXT NOT NULL DEFAULT '')";
     private static final String CREATE_DEBT_PAYMENTS = "CREATE TABLE IF NOT EXISTS debt_payments (id INTEGER PRIMARY KEY AUTOINCREMENT,debt_id INTEGER NOT NULL,amount REAL NOT NULL DEFAULT 0,date TEXT NOT NULL,note TEXT,created_at TEXT NOT NULL DEFAULT '')";
     private static final String CREATE_PRODUCTS = "CREATE TABLE IF NOT EXISTS products (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,category TEXT,cost REAL NOT NULL DEFAULT 0,price REAL NOT NULL DEFAULT 0,stock REAL NOT NULL DEFAULT 0,min_stock REAL NOT NULL DEFAULT 0,barcode TEXT,expiry_date TEXT,image_path TEXT,created_at TEXT NOT NULL DEFAULT '')";
-    private static final String CREATE_SALES = "CREATE TABLE IF NOT EXISTS sales (id INTEGER PRIMARY KEY AUTOINCREMENT,product_id INTEGER,product_name TEXT,qty REAL NOT NULL,unit_price REAL NOT NULL,unit_cost REAL NOT NULL,total REAL NOT NULL,profit REAL NOT NULL,date TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT '',group_id INTEGER NOT NULL DEFAULT 0,payment TEXT NOT NULL DEFAULT 'efectivo',discount REAL NOT NULL DEFAULT 0,tax_rate REAL NOT NULL DEFAULT 0,tax REAL NOT NULL DEFAULT 0,tip REAL NOT NULL DEFAULT 0,rounding REAL NOT NULL DEFAULT 0)";
+    private static final String CREATE_SALES = "CREATE TABLE IF NOT EXISTS sales (id INTEGER PRIMARY KEY AUTOINCREMENT,product_id INTEGER,product_name TEXT,qty REAL NOT NULL,unit_price REAL NOT NULL,unit_cost REAL NOT NULL,total REAL NOT NULL,profit REAL NOT NULL,date TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT '',group_id INTEGER NOT NULL DEFAULT 0,payment TEXT NOT NULL DEFAULT 'efectivo',discount REAL NOT NULL DEFAULT 0,tax_rate REAL NOT NULL DEFAULT 0,tax REAL NOT NULL DEFAULT 0,tip REAL NOT NULL DEFAULT 0,rounding REAL NOT NULL DEFAULT 0,user_name TEXT NOT NULL DEFAULT '')";
     private static final String DEBT_SELECT = "SELECT d.id, d.customer_id, d.customer_name, d.group_id, d.date, IFNULL(d.due_date,''), d.amount, IFNULL((SELECT SUM(p.amount) FROM debt_payments p WHERE p.debt_id=d.id),0) AS paid, IFNULL(d.note,'') FROM debts d ";
     private static final String NAME = "uniinvent.db";
     public static final String DEFAULT_WA_MESSAGE = "¡Hola!\n\nSomos {negocio}.\nDirección: {direccion}\nTeléfono: {telefono}\nCorreo: {correo}\nWhatsApp: {whatsapp}\n\n¡Gracias por tu preferencia!";
-    private static final int VERSION = 8;
+    private static final int VERSION = 9;
     private static Db instance;
     private final SharedPreferences prefs;
     private final Context appContext;
@@ -85,6 +85,7 @@ public class Db extends SQLiteOpenHelper {
         public String productName = "";
         public String date = "";
         public String payment = "efectivo";
+        public String userName = "";
 
         public double subtotal() {
             return Db.round2(this.total + this.discount - this.tax - this.tip - this.rounding);
@@ -162,6 +163,9 @@ public class Db extends SQLiteOpenHelper {
         if (i < 8) {
             try { sQLiteDatabase.execSQL("ALTER TABLE products ADD COLUMN image_path TEXT"); } catch (Exception ignored) {}
         }
+        if (i < 9) {
+            try { sQLiteDatabase.execSQL("ALTER TABLE sales ADD COLUMN user_name TEXT NOT NULL DEFAULT ''"); } catch (Exception ignored) {}
+        }
     }
 
     public static class Product {
@@ -200,6 +204,7 @@ public class Db extends SQLiteOpenHelper {
         public double rounding;
         public String date = "";
         public String payment = "efectivo";
+        public String userName = "";
         public final List<Sale> lines = new ArrayList();
 
         public boolean hasAdjustments() {
@@ -214,6 +219,25 @@ public class Db extends SQLiteOpenHelper {
             }
             return d;
         }
+
+        public String sellerName() {
+            String name = this.userName == null ? "" : this.userName.trim();
+            return name.isEmpty() ? "No registrado" : name;
+        }
+
+        public String paymentLabel() {
+            return Db.paymentLabel(this.payment);
+        }
+    }
+
+    /** Nombre visible de la forma de pago almacenada en la venta. */
+    public static String paymentLabel(String key) {
+        String k = key == null ? "" : key.trim().toLowerCase(java.util.Locale.US);
+        if (k.equals("transferencia")) return "Transferencia";
+        if (k.equals("cheque")) return "Cheque";
+        if (k.equals("pago en linea") || k.equals("pago en línea")) return "Pago en Línea";
+        if (k.equals("fiado")) return "Fiado";
+        return "Efectivo";
     }
 
     public static class Charges {
@@ -724,10 +748,14 @@ public class Db extends SQLiteOpenHelper {
     }
 
     public SaleResult registerSale(List<SaleItem> list, String str, long j, String str2, String str3, String str4) {
-        return registerSale(list, str, j, str2, str3, str4, 0.0d, 0.0d, 0.0d, false);
+        return registerSale(list, str, j, str2, str3, str4, 0.0d, 0.0d, 0.0d, false, "");
     }
 
     public SaleResult registerSale(List<SaleItem> list, String str, long j, String str2, String str3, String str4, double discount, double taxRate, double tip, boolean roundTotal) {
+        return registerSale(list, str, j, str2, str3, str4, discount, taxRate, tip, roundTotal, "");
+    }
+
+    public SaleResult registerSale(List<SaleItem> list, String str, long j, String str2, String str3, String str4, double discount, double taxRate, double tip, boolean roundTotal, String userName) {
         SaleResult saleResult = new SaleResult();
         if (list == null || list.isEmpty()) {
             saleResult.error = "No hay productos en la venta";
@@ -744,6 +772,7 @@ public class Db extends SQLiteOpenHelper {
             return saleResult;
         }
         String strTrim2 = str3 != null ? str3.trim() : "";
+        String strUser = userName == null ? "" : userName.trim();
         SQLiteDatabase writableDatabase = getWritableDatabase();
         writableDatabase.beginTransaction();
         try {
@@ -820,6 +849,7 @@ public class Db extends SQLiteOpenHelper {
                 contentValues.put("tax", Double.valueOf(taxAlloc[idx]));
                 contentValues.put("tip", Double.valueOf(tipAlloc[idx]));
                 contentValues.put("rounding", Double.valueOf(roundingAlloc[idx]));
+                contentValues.put("user_name", strUser);
                 writableDatabase.insert("sales", null, contentValues);
             }
             for (Map.Entry<Long, Double> entry : map.entrySet()) {
@@ -941,6 +971,9 @@ public class Db extends SQLiteOpenHelper {
         sale.tax = readColumnDouble(cursor, "tax");
         sale.tip = readColumnDouble(cursor, "tip");
         sale.rounding = readColumnDouble(cursor, "rounding");
+        int userIndex = cursor.getColumnIndex("user_name");
+        String userName = userIndex >= 0 ? cursor.getString(userIndex) : "";
+        sale.userName = userName == null ? "" : userName.trim();
         return sale;
     }
 
@@ -984,6 +1017,9 @@ public class Db extends SQLiteOpenHelper {
                 saleGroup.payment = sale.payment;
                 saleGroup.taxRate = sale.taxRate;
                 linkedHashMap.put(Long.valueOf(j), saleGroup);
+            }
+            if (saleGroup.userName.isEmpty() && !sale.userName.isEmpty()) {
+                saleGroup.userName = sale.userName;
             }
             saleGroup.lines.add(sale);
             saleGroup.total = round2(saleGroup.total + sale.total);
@@ -1746,6 +1782,7 @@ public class Db extends SQLiteOpenHelper {
             contentValues3.put("created_at", textTime(next3.createdAt > 0 ? next3.createdAt : jCurrentTimeMillis));
             contentValues3.put("group_id", (Integer) 0);
             contentValues3.put("payment", (next3.payment == null || next3.payment.isEmpty()) ? "efectivo" : next3.payment);
+            contentValues3.put("user_name", next3.userName == null ? "" : next3.userName.trim());
             if (writableDatabase.insert("sales", null, contentValues3) > 0) {
                 i7++;
             }

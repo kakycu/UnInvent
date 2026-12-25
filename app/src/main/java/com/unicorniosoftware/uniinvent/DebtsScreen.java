@@ -24,10 +24,14 @@ public class DebtsScreen extends MainActivity.BaseScreen {
     private static final int FILTER_ALL = 1;
     private static final int FILTER_OPEN = 0;
     private static final int FILTER_OVERDUE = 2;
+    private static final int PAGE_SIZE = 10;
     private int filter;
+    private int page = 0;
+    private String pageKey = "";
     private String debtQuery = "";
     private LinearLayout debtSection;
     private EditText debtSearch;
+    private ScrollView debtScrollView;
 
     public DebtsScreen(Activity activity) {
         super(activity);
@@ -45,6 +49,7 @@ public class DebtsScreen extends MainActivity.BaseScreen {
         int iOverdueDebtCount = db.overdueDebtCount();
         List<Db.Debt> listDebts = db.debts(false);
         ScrollView scrollView = new ScrollView(mainActivityActivity);
+        this.debtScrollView = scrollView;
         scrollView.setFillViewport(true);
         scrollView.setClipToPadding(false);
         LinearLayout linearLayoutColumn = Ui.column(mainActivityActivity);
@@ -233,6 +238,19 @@ public class DebtsScreen extends MainActivity.BaseScreen {
             }
             filtered.add(debt);
         }
+        String key = this.filter + "|" + (this.debtQuery == null ? "" : this.debtQuery);
+        if (!key.equals(this.pageKey)) {
+            this.pageKey = key;
+            this.page = 0;
+        }
+        int total = filtered.size();
+        int totalPages = Math.max(1, (total + PAGE_SIZE - 1) / PAGE_SIZE);
+        if (this.page >= totalPages) {
+            this.page = totalPages - 1;
+        }
+        if (this.page < 0) {
+            this.page = 0;
+        }
         LinearLayout row = Ui.row(mainActivityActivity);
         row.addView(Ui.section(mainActivityActivity, "Deudas"), new LinearLayout.LayoutParams(FILTER_OPEN, -2, 1.0f));
         row.addView(Ui.pill(mainActivityActivity, String.valueOf(filtered.size()), Ui.DIM));
@@ -244,8 +262,35 @@ public class DebtsScreen extends MainActivity.BaseScreen {
             this.debtSection.addView(card, top(mainActivityActivity, 8));
             return;
         }
-        for (Db.Debt debt : filtered) {
-            this.debtSection.addView(debtCard(debt), top(mainActivityActivity, 8));
+        Ui.PageListener pageListener = new Ui.PageListener() {
+            @Override
+            public void onPageSelected(int newPage) {
+                DebtsScreen.this.page = newPage;
+                DebtsScreen.this.renderDebtSection();
+                final ScrollView sv = DebtsScreen.this.debtScrollView;
+                final LinearLayout section = DebtsScreen.this.debtSection;
+                if (sv != null && section != null) {
+                    sv.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            sv.smoothScrollTo(0, section.getTop());
+                        }
+                    });
+                }
+            }
+        };
+        View topPager = Ui.pager(mainActivityActivity, this.page, total, PAGE_SIZE, pageListener);
+        if (topPager != null) {
+            this.debtSection.addView(topPager, top(mainActivityActivity, 8));
+        }
+        int start = this.page * PAGE_SIZE;
+        int end = Math.min(total, start + PAGE_SIZE);
+        for (int i = start; i < end; i++) {
+            this.debtSection.addView(debtCard(filtered.get(i)), top(mainActivityActivity, 8));
+        }
+        View bottomPager = Ui.pager(mainActivityActivity, this.page, total, PAGE_SIZE, pageListener);
+        if (bottomPager != null) {
+            this.debtSection.addView(bottomPager, top(mainActivityActivity, 10));
         }
     }
 

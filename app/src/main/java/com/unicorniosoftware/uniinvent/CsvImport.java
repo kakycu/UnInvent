@@ -18,6 +18,7 @@ import java.util.regex.Pattern;
 /* JADX INFO: loaded from: classes.dex */
 public final class CsvImport {
     private static boolean productsHaveBarcode = false;
+    private static int salesUserColumn = -1;
     private static final Pattern SINGLE = Pattern.compile("-?\\d+(?:\\.\\d+)?");
     private static final Pattern GROUPED = Pattern.compile("-?\\d{1,3}(?:,\\d{3})+(?:\\.\\d+)?");
 
@@ -56,6 +57,14 @@ public final class CsvImport {
                         productsHaveBarcode = strArr.length >= 3 && (norm(strArr[2]).startsWith("codigo") || norm(strArr[2]).contains("barcode") || norm(strArr[2]).contains("code"));
                     } else if (isSalesHeader(strArr)) {
                         c = 2;
+                        salesUserColumn = -1;
+                        for (int col = 0; col < strArr.length; col++) {
+                            String header = norm(strArr[col]);
+                            if (header.startsWith("usuario") || header.startsWith("vendedor")) {
+                                salesUserColumn = col;
+                                break;
+                            }
+                        }
                     } else if (isCustomersHeader(strArr)) {
                         c = 3;
                     } else if (isDebtsHeader(strArr)) {
@@ -230,7 +239,9 @@ public final class CsvImport {
         if (strTrim2.length() == 0) {
             return null;
         }
-        double[] dArrNumbers = numbers(values, 2, 5);
+        // Las cinco columnas numericas ocupan siempre los indices 2 a 6;
+        // columnas adicionales (como Usuario) van despues de Ganancia.
+        double[] dArrNumbers = numbers(Arrays.copyOf(values, Math.min(values.length, 7)), 2, 5);
         if (dArrNumbers.length < 5) {
             return null;
         }
@@ -256,6 +267,13 @@ public final class CsvImport {
         sale.total = d4;
         sale.profit = d5;
         sale.date = strTrim;
+        if (salesUserColumn >= 0 && salesUserColumn < values.length) {
+            String user = values[salesUserColumn].trim();
+            if (user.equalsIgnoreCase("no registrado")) {
+                user = "";
+            }
+            sale.userName = user;
+        }
         if (!time.isEmpty()) {
             sale.createdAt = dateTime(strTrim, time);
         }

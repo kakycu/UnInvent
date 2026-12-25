@@ -309,6 +309,16 @@ public class Modal extends Dialog {
             footer.setBackgroundColor(FOOTER_BG);
             footer.setPadding(dp(20.0f), dp(14.0f), dp(20.0f), dp(14.0f));
             windowBox.addView(footer, new LinearLayout.LayoutParams(-1, -2));
+            if (this.config.footerText != null && this.config.footerText.length() > 0) {
+                CharSequence footerValue = this.config.footerText;
+                TextView footerLabel = Ui.tv(context, footerValue.toString(), 11.5f, TITLE_ICON_TEXT, false);
+                footerLabel.setText(footerValue);
+                footerLabel.setMaxLines(2);
+                footerLabel.setEllipsize(TextUtils.TruncateAt.END);
+                LinearLayout.LayoutParams footerTextParams = new LinearLayout.LayoutParams(0, -2, 1.0f);
+                footerTextParams.rightMargin = dp(12.0f);
+                footer.addView(footerLabel, footerTextParams);
+            }
             boolean first = true;
             first = addButton(footer, DialogInterface.BUTTON_NEUTRAL, this.config.neutralText, this.config.neutralListener, first);
             first = addButton(footer, DialogInterface.BUTTON_NEGATIVE, this.config.negativeText, this.config.negativeListener, first);
@@ -353,8 +363,30 @@ public class Modal extends Dialog {
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setPadding(dp(18.0f), dp(13.0f), dp(16.0f), dp(13.0f));
-            row.setBackground(Ui.ripple(context, 0, 0.0f, 0x1FFFFFFF));
+            final int rippleColor = Ui.isDark(context) ? 0x55A78BFA : 0x406D5EFC;
+            final int pressedColor = Ui.isDark(context) ? 0x33A78BFA : 0x266D5EFC;
+            final int selectedColor = Ui.isDark(context) ? 0x66A78BFA : 0x4D6D5EFC;
+            final android.graphics.drawable.Drawable normalBg = Ui.ripple(context, 0, 0.0f, rippleColor);
+            final android.graphics.drawable.Drawable pressedBg = Ui.ripple(context, pressedColor, 10.0f, rippleColor);
+            final android.graphics.drawable.Drawable selectedBg = Ui.bg(context, selectedColor, 10.0f);
+            row.setBackground(normalBg);
             row.setClickable(true);
+            final boolean[] selected = {false};
+            row.setOnTouchListener(new View.OnTouchListener() {
+                @Override
+                public boolean onTouch(View view, android.view.MotionEvent event) {
+                    if (selected[0]) {
+                        return false;
+                    }
+                    int action = event.getActionMasked();
+                    if (action == android.view.MotionEvent.ACTION_DOWN) {
+                        view.setBackground(pressedBg);
+                    } else if (action == android.view.MotionEvent.ACTION_UP || action == android.view.MotionEvent.ACTION_CANCEL) {
+                        view.setBackground(normalBg);
+                    }
+                    return false;
+                }
+            });
 
             TextView icon = new TextView(context);
             String itemGlyph = Ui.faGlyphFor(items[i]);
@@ -375,11 +407,21 @@ public class Modal extends Dialog {
 
             row.setOnClickListener(new View.OnClickListener() {
                 @Override
-                public void onClick(View view) {
-                    dismiss();
-                    if (Modal.this.config.itemsListener != null) {
-                        Modal.this.config.itemsListener.onClick(Modal.this, index);
+                public void onClick(final View view) {
+                    if (selected[0]) {
+                        return;
                     }
+                    selected[0] = true;
+                    view.setBackground(selectedBg);
+                    view.postDelayed(new Runnable() {
+                        @Override
+                        public void run() {
+                            dismiss();
+                            if (Modal.this.config.itemsListener != null) {
+                                Modal.this.config.itemsListener.onClick(Modal.this, index);
+                            }
+                        }
+                    }, 130L);
                 }
             });
             list.addView(row, new LinearLayout.LayoutParams(-1, -2));
@@ -521,6 +563,7 @@ public class Modal extends Dialog {
         String positiveText;
         String negativeText;
         String neutralText;
+        CharSequence footerText;
         DialogInterface.OnClickListener positiveListener;
         DialogInterface.OnClickListener negativeListener;
         DialogInterface.OnClickListener neutralListener;
@@ -571,6 +614,11 @@ public class Modal extends Dialog {
         public Builder setNeutralButton(CharSequence text, DialogInterface.OnClickListener listener) {
             this.neutralText = text == null ? null : text.toString();
             this.neutralListener = listener;
+            return this;
+        }
+
+        public Builder setFooterText(CharSequence text) {
+            this.footerText = text;
             return this;
         }
 

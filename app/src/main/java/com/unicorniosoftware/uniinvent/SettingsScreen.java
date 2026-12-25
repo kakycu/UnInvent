@@ -1188,7 +1188,7 @@ public class SettingsScreen extends MainActivity.BaseScreen {
             outputStreamWriter.close();
             Ui.builder(mainActivityActivity)
                     .setTitle("CSV exportado")
-                    .setMessage("El archivo se guardó correctamente.\n\nIncluye productos, ventas con su hora, clientes y deudas.")
+                    .setMessage("El archivo se guardó correctamente.\n\nIncluye productos, ventas con su hora y usuario, clientes y deudas.")
                     .setPositiveButton("Aceptar", (DialogInterface.OnClickListener) null)
                     .setNeutralButton("Compartir", new DialogInterface.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.17
                         @Override // android.content.DialogInterface.OnClickListener
@@ -1208,9 +1208,9 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         for (Db.Product product : db.products(null, false)) {
             outputStreamWriter.write(csv(product.name) + "," + csv(product.category) + "," + csv(product.barcode) + "," + Ui.csvNum(product.cost) + "," + Ui.csvNum(product.price) + "," + Ui.csvNum(product.stock) + "," + Ui.csvNum(product.minStock) + "\n");
         }
-        outputStreamWriter.write("\nFecha,Producto,Cantidad,PrecioUnitario,CostoUnitario,Total,Ganancia,Hora\n");
+        outputStreamWriter.write("\nFecha,Producto,Cantidad,PrecioUnitario,CostoUnitario,Total,Ganancia,Usuario,Hora\n");
         for (Db.Sale sale : db.allSales()) {
-            outputStreamWriter.write(sale.date + "," + csv(sale.productName) + "," + Ui.csvNum(sale.qty) + "," + Ui.csvNum(sale.unitPrice) + "," + Ui.csvNum(sale.unitCost) + "," + Ui.csvNum(sale.total) + "," + Ui.csvNum(sale.profit) + "," + timeOf(sale.createdAt) + "\n");
+            outputStreamWriter.write(sale.date + "," + csv(sale.productName) + "," + Ui.csvNum(sale.qty) + "," + Ui.csvNum(sale.unitPrice) + "," + Ui.csvNum(sale.unitCost) + "," + Ui.csvNum(sale.total) + "," + Ui.csvNum(sale.profit) + "," + csv(sale.userName) + "," + timeOf(sale.createdAt) + "\n");
         }
         outputStreamWriter.write("\nCliente,Teléfono,Dirección,WhatsApp,Nota\n");
         for (Db.Customer customer : db.customers()) {

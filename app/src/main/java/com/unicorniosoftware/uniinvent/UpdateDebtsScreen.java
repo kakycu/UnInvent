@@ -21,6 +21,9 @@ public class UpdateDebtsScreen extends DebtsScreen {
     private static final int FILTER_PENDING = 0;
     private static final int FILTER_ALL = 1;
     private static final int FILTER_OVERDUE = 2;
+    private static final int PAID_PAGE_SIZE = 10;
+    private int paidPage = 0;
+    private String paidKey = "";
     private boolean paidOnly = false;
 
     public UpdateDebtsScreen(Activity activity) {
@@ -173,8 +176,40 @@ public class UpdateDebtsScreen extends DebtsScreen {
             section.addView(card, top(a, 8));
             return;
         }
-        for (Db.Debt debt : filtered) {
-            section.addView(paidCard(debt), top(a, 8));
+        String key = q;
+        if (!key.equals(this.paidKey)) {
+            this.paidKey = key;
+            this.paidPage = 0;
+        }
+        int total = filtered.size();
+        int totalPages = Math.max(1, (total + PAID_PAGE_SIZE - 1) / PAID_PAGE_SIZE);
+        if (this.paidPage >= totalPages) {
+            this.paidPage = totalPages - 1;
+        }
+        if (this.paidPage < 0) {
+            this.paidPage = 0;
+        }
+        final LinearLayout paidSection = section;
+        final String paidQuery = q;
+        Ui.PageListener pageListener = new Ui.PageListener() {
+            @Override
+            public void onPageSelected(int newPage) {
+                UpdateDebtsScreen.this.paidPage = newPage;
+                UpdateDebtsScreen.this.renderPaid(paidSection, paidQuery);
+            }
+        };
+        View topPager = Ui.pager(a, this.paidPage, total, PAID_PAGE_SIZE, pageListener);
+        if (topPager != null) {
+            section.addView(topPager, top(a, 8));
+        }
+        int start = this.paidPage * PAID_PAGE_SIZE;
+        int end = Math.min(total, start + PAID_PAGE_SIZE);
+        for (int i = start; i < end; i++) {
+            section.addView(paidCard(filtered.get(i)), top(a, 8));
+        }
+        View bottomPager = Ui.pager(a, this.paidPage, total, PAID_PAGE_SIZE, pageListener);
+        if (bottomPager != null) {
+            section.addView(bottomPager, top(a, 10));
         }
     }
 

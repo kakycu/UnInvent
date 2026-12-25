@@ -62,6 +62,7 @@ public final class ReceiptPaper {
             }
             if (sg.hasAdjustments()) itemLines += 3;
             if (sg.debtId > 0) itemLines += 4;
+            itemLines += 1;
         }
         int layout = db.receiptLayout();
         int copies = layout == 0 ? 1 : 2;
@@ -102,6 +103,8 @@ public final class ReceiptPaper {
             + ".desc{flex:1;word-wrap:break-word;overflow-wrap:anywhere;}"
             + ".unit{font-size:7.5pt;padding-left:4mm;}"
             + ".total{font-size:12pt;font-weight:700;border-top:1px solid #000;border-bottom:1px solid #000;padding:1mm 0;margin:1mm 0;}"
+            + ".seller{font-size:8pt;line-height:1.35;margin:0 0 1mm;}"
+            + ".seller .seller-name{font-weight:700;}"
             + ".thanks{text-align:center;font-weight:700;font-size:10pt;margin-top:2mm;}"
             + ".footer{text-align:center;font-size:7.5pt;margin-top:1mm;}"
             + ".narrow .ticket{font-size:7.5pt;line-height:1.3;}"
@@ -109,7 +112,8 @@ public final class ReceiptPaper {
             + ".narrow .doc{font-size:9pt;}"
             + ".narrow .total{font-size:10pt;}"
             + ".narrow .contact{font-size:7pt;}"
-            + ".narrow .thanks{font-size:9pt;}";
+            + ".narrow .thanks{font-size:9pt;}"
+            + ".narrow .seller{font-size:7pt;}";
         return "<!DOCTYPE html><html lang=\"es\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"><title>Comprobante de venta</title><style>"
             + css
             + "</style></head><body class=\"" + (narrow ? "narrow" : "wide") + "\"><div class=\"page\">"
@@ -151,6 +155,7 @@ public final class ReceiptPaper {
             if (Math.abs(sg.rounding) > 0.005d) row(sb, "Redondeo", (sg.rounding < 0 ? "-" : "+") + Ui.money(ctx, Math.abs(sg.rounding)));
         }
         sb.append("<div class=\"row total\"><span>TOTAL</span><span>").append(esc(Ui.money(ctx, sg.total))).append("</span></div>");
+        sb.append("<div class=\"seller\">Venta Realizada Por: <strong class=\"seller-name\">").append(esc(sg.sellerName())).append("</strong></div>");
         row(sb, "Pago", paymentLabel(sg.payment));
         if ("fiado".equals(sg.payment)) row(sb, "Estado", "Fiado");
         if (sg.debtId > 0) {
@@ -190,13 +195,7 @@ public final class ReceiptPaper {
     }
 
     private static String paymentLabel(String key) {
-        if (key == null || key.trim().isEmpty()) return "Efectivo";
-        if ("transferencia".equals(key)) return "Transferencia";
-        if ("cheque".equals(key)) return "Cheque";
-        if ("pago en linea".equals(key) || "pago en l\u00ednea".equals(key)) return "Pago en L\u00ednea";
-        if ("fiado".equals(key)) return "Fiado";
-        String s = key.trim();
-        return Character.toUpperCase(s.charAt(0)) + s.substring(1);
+        return Db.paymentLabel(key);
     }
 
     private static String dateText(String raw) {

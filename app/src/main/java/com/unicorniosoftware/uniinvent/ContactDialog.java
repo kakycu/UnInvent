@@ -561,7 +561,9 @@ final class ContactDialog {
         gd.setColor(bg);
         gd.setCornerRadius(Ui.dp(activity, 5));
         gd.setStroke(1, border);
-        btn.setBackground(gd);
+        int rippleColor = Ui.isDark(activity) ? 0x33FFFFFF : 0x33000000;
+        btn.setBackground(new android.graphics.drawable.RippleDrawable(
+                android.content.res.ColorStateList.valueOf(rippleColor), gd, null));
         return btn;
     }
 }

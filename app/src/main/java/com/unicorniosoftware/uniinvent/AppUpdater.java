@@ -362,7 +362,8 @@ public final class AppUpdater {
         closeBtn.setPadding(0, 0, 0, 0);
         android.graphics.drawable.GradientDrawable closeBg = new android.graphics.drawable.GradientDrawable();
         closeBg.setColor(0x00000000);
-        closeBtn.setBackground(closeBg);
+        closeBtn.setBackground(new android.graphics.drawable.RippleDrawable(
+                android.content.res.ColorStateList.valueOf(0x33FFFFFF), closeBg, null));
         LinearLayout.LayoutParams lpClose = new LinearLayout.LayoutParams(
                 Ui.dp(activity, 42), Ui.dp(activity, 36));
         titlebar.addView(closeBtn, lpClose);
@@ -564,7 +565,8 @@ public final class AppUpdater {
                 android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
                 new int[]{WIN_ACCENT, WIN_ACCENT});
         btnBg.setCornerRadius(Ui.dp(activity, 6));
-        btnRecheck.setBackground(btnBg);
+        btnRecheck.setBackground(new android.graphics.drawable.RippleDrawable(
+                android.content.res.ColorStateList.valueOf(0x33FFFFFF), btnBg, null));
         LinearLayout.LayoutParams lpBtn = new LinearLayout.LayoutParams(
                 Ui.dp(activity, 150), ViewGroup.LayoutParams.WRAP_CONTENT);
         footer.addView(btnRecheck, lpBtn);
@@ -580,7 +582,8 @@ public final class AppUpdater {
         btnCloseBg.setColor(WIN_BTN_BG);
         btnCloseBg.setCornerRadius(Ui.dp(activity, 6));
         btnCloseBg.setStroke(1, WIN_BORDER);
-        btnCloseFooter.setBackground(btnCloseBg);
+        btnCloseFooter.setBackground(new android.graphics.drawable.RippleDrawable(
+                android.content.res.ColorStateList.valueOf(0x33FFFFFF), btnCloseBg, null));
         LinearLayout.LayoutParams lpCloseFooter = new LinearLayout.LayoutParams(
                 Ui.dp(activity, 120), ViewGroup.LayoutParams.WRAP_CONTENT);
         lpCloseFooter.leftMargin = Ui.dp(activity, 8);
@@ -1113,7 +1116,8 @@ public final class AppUpdater {
         closeBtn.setGravity(Gravity.CENTER);
         GradientDrawable closeBg = new GradientDrawable();
         closeBg.setColor(0x00000000);
-        closeBtn.setBackground(closeBg);
+        closeBtn.setBackground(new android.graphics.drawable.RippleDrawable(
+                android.content.res.ColorStateList.valueOf(dark ? 0x33FFFFFF : 0x33000000), closeBg, null));
         closeBtn.setClickable(true);
         closeBtn.setFocusable(true);
         LinearLayout.LayoutParams lpClose = new LinearLayout.LayoutParams(
@@ -1257,7 +1261,8 @@ public final class AppUpdater {
         laterBg.setColor(winBtnBg);
         laterBg.setCornerRadius(Ui.dp(activity, 6));
         laterBg.setStroke(Math.max(1, Ui.dp(activity, 1)), winBtnBorder);
-        btnLater.setBackground(laterBg);
+        btnLater.setBackground(new android.graphics.drawable.RippleDrawable(
+                android.content.res.ColorStateList.valueOf(dark ? 0x33FFFFFF : 0x33000000), laterBg, null));
         btnLater.setMinimumWidth(Ui.dp(activity, 124));
         btnLater.setMinimumHeight(Ui.dp(activity, 40));
         btnLater.setPadding(Ui.dp(activity, 16), 0, Ui.dp(activity, 16), 0);
@@ -1292,7 +1297,8 @@ public final class AppUpdater {
                 new int[]{winAccent, winAccent});
         installBg.setCornerRadius(Ui.dp(activity, 6));
         installBg.setStroke(Math.max(1, Ui.dp(activity, 1)), winAccent);
-        btnInstall.setBackground(installBg);
+        btnInstall.setBackground(new android.graphics.drawable.RippleDrawable(
+                android.content.res.ColorStateList.valueOf(dark ? 0x33FFFFFF : 0x33000000), installBg, null));
         btnInstall.setMinimumWidth(Ui.dp(activity, 124));
         btnInstall.setMinimumHeight(Ui.dp(activity, 40));
         btnInstall.setPadding(Ui.dp(activity, 16), 0, Ui.dp(activity, 16), 0);
@@ -1658,14 +1664,16 @@ public final class AppUpdater {
                     new int[]{bgStart, bgEnd});
             gd.setCornerRadius(Ui.dp(activity, 60));
             gd.setStroke(1, 0x1AFFFFFF);
-            btn.setBackground(gd);
+            btn.setBackground(new android.graphics.drawable.RippleDrawable(
+                    android.content.res.ColorStateList.valueOf(0x33FFFFFF), gd, null));
         } else {
             GradientDrawable gd = new GradientDrawable();
             gd.setShape(GradientDrawable.RECTANGLE);
             gd.setColor(bgStart);
             gd.setCornerRadius(Ui.dp(activity, 60));
             gd.setStroke(1, bgEnd);
-            btn.setBackground(gd);
+            btn.setBackground(new android.graphics.drawable.RippleDrawable(
+                    android.content.res.ColorStateList.valueOf(0x33FFFFFF), gd, null));
         }
         return btn;
     }

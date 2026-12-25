@@ -397,6 +397,18 @@ public final class Ui {
         return spannableStringBuilder;
     }
 
+    public static CharSequence boldSuffix(String prefix, String boldRest) {
+        SpannableStringBuilder spannableStringBuilder = new SpannableStringBuilder();
+        String safePrefix = prefix == null ? "" : prefix;
+        String safeRest = boldRest == null ? "" : boldRest;
+        spannableStringBuilder.append(safePrefix).append(safeRest);
+        if (safeRest.length() > 0) {
+            spannableStringBuilder.setSpan(new StyleSpan(Typeface.BOLD),
+                    safePrefix.length(), safePrefix.length() + safeRest.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+        return spannableStringBuilder;
+    }
+
     public static void iconText(TextView textView, String glyph, String text) {
         if (glyph == null || glyph.isEmpty()) {
             textView.setText(text == null ? "" : text);
@@ -503,8 +515,30 @@ public final class Ui {
         return gradientDrawableBg;
     }
 
+    /** Indica si un color de fondo es claro o translucido (superficie clara). */
+    private static boolean isLightSurface(int color) {
+        if ((color >>> 24) < 0x80) {
+            return true;
+        }
+        int r = (color >> 16) & 0xFF;
+        int g = (color >> 8) & 0xFF;
+        int b = color & 0xFF;
+        return (r * 299 + g * 587 + b * 114) / 1000 >= 170;
+    }
+
+    /** En tema claro, un ripple blanco sobre superficie clara no se ve: se usa negro. */
+    private static int adaptRipple(Context context, int backgroundColor, int rippleColor) {
+        if ((rippleColor & 0x00FFFFFF) != 0x00FFFFFF) {
+            return rippleColor;
+        }
+        if (isDark(context) || !isLightSurface(backgroundColor)) {
+            return rippleColor;
+        }
+        return rippleColor & 0xFF000000;
+    }
+
     public static RippleDrawable ripple(Context context, int i, float f, int i2) {
-        return new RippleDrawable(ColorStateList.valueOf(i2), bg(context, i, f), null);
+        return new RippleDrawable(ColorStateList.valueOf(adaptRipple(context, i, i2)), bg(context, i, f), null);
     }
 
     /** Tinte translúcido del acento activo (verde en oscuro, azul en claro). */
@@ -533,7 +567,7 @@ public final class Ui {
     }
 
     public static RippleDrawable rippleOutline(Context context, int i, int i2, float f, int i3) {
-        return new RippleDrawable(ColorStateList.valueOf(i3), stroke(context, i, i2, f, 1.0f), null);
+        return new RippleDrawable(ColorStateList.valueOf(adaptRipple(context, i, i3)), stroke(context, i, i2, f, 1.0f), null);
     }
 
     public static void pad(View view, Context context, float f, float f2, float f3, float f4) {
@@ -648,7 +682,11 @@ public final class Ui {
     public static TextView button(Context context, String str, boolean z, float f) {
         TextView textViewTv = tv(context, str, 15.0f, z ? -1 : TEXT, true);
         textViewTv.setGravity(17);
-        textViewTv.setBackground(ripple(context, z ? ACCENT : CARD2, 14.0f, z ? 1157627903 : 587202559));
+        // En tema claro el fondo del boton secundario es claro: el ripple debe ser oscuro.
+        int rippleColor = z
+                ? 1157627903
+                : (isDark(context) ? 587202559 : 0x33000000);
+        textViewTv.setBackground(ripple(context, z ? ACCENT : CARD2, 14.0f, rippleColor));
         if (z) {
             textViewTv.setTextColor(-1);
         }
@@ -657,6 +695,104 @@ public final class Ui {
         textViewTv.setMinHeight(dp(context, f));
         applyButtonIcon(textViewTv);
         return textViewTv;
+    }
+
+    /** Callback al cambiar de página; el índice de página empieza en cero. */
+    public interface PageListener {
+        void onPageSelected(int page);
+    }
+
+    private static TextView pagerButton(Context context, String glyph, String label, boolean iconRight, boolean enabled) {
+        TextView button = tv(context, label, 12.0f, enabled ? ACCENT : DIM, true);
+        if (glyph != null && glyph.length() > 0) {
+            if (iconRight) {
+                SpannableStringBuilder sb = new SpannableStringBuilder();
+                sb.append(label).append("  ").append(glyph);
+                sb.setSpan(new FaSpan(fa(context)), label.length() + 2, label.length() + 2 + glyph.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                button.setText(sb);
+            } else {
+                iconText(button, glyph, label);
+            }
+        }
+        button.setGravity(17);
+        button.setSingleLine(true);
+        button.setPadding(dp(context, 9.0f), dp(context, 8.0f), dp(context, 9.0f), dp(context, 8.0f));
+        button.setMinHeight(dp(context, 38.0f));
+        button.setBackground(ripple(context, enabled ? accentTint(0x22) : CARD2, 10.0f,
+                enabled ? accentTint(0x66) : 587202559));
+        if (enabled) {
+            button.setClickable(true);
+            button.setFocusable(true);
+        } else {
+            button.setAlpha(0.42f);
+        }
+        return button;
+    }
+
+    /**
+     * Barra de paginación: «Anterior», «Página X de Y» con el rango visible y «Siguiente».
+     * Devuelve null cuando todos los elementos caben en una sola página.
+     */
+    public static View pager(Context context, int page, int totalItems, int pageSize, final PageListener listener) {
+        if (context == null || pageSize <= 0 || totalItems <= pageSize) {
+            return null;
+        }
+        final int totalPages = (totalItems + pageSize - 1) / pageSize;
+        int current = Math.max(0, Math.min(page, totalPages - 1));
+        final int safePage = current;
+        int first = (current * pageSize) + 1;
+        int last = Math.min(totalItems, (current + 1) * pageSize);
+
+        LinearLayout bar = row(context);
+        bar.setBackground(stroke(context, CARD, HAIR, 12.0f, 1.0f));
+        bar.setPadding(dp(context, 8.0f), dp(context, 6.0f), dp(context, 8.0f), dp(context, 6.0f));
+        bar.setContentDescription("paginacion");
+
+        final boolean hasPrev = current > 0;
+        final boolean hasNext = current < totalPages - 1;
+        TextView prev = pagerButton(context, "\uf053", "Anterior", false, hasPrev);
+        prev.setContentDescription("pagina_anterior");
+        if (hasPrev) {
+            prev.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View view) {
+                    if (listener != null) {
+                        listener.onPageSelected(safePage - 1);
+                    }
+                }
+            });
+        }
+        bar.addView(prev);
+
+        LinearLayout center = column(context);
+        center.setGravity(17);
+        center.setPadding(dp(context, 6.0f), 0, dp(context, 6.0f), 0);
+        TextView pageLabel = tv(context, "Página " + (current + 1) + " de " + totalPages, 11.5f, TEXT, true);
+        pageLabel.setGravity(17);
+        pageLabel.setSingleLine(true);
+        center.addView(pageLabel);
+        TextView rangeLabel = tv(context, first + "–" + last + " de " + totalItems, 9.5f, DIM, false);
+        rangeLabel.setGravity(17);
+        rangeLabel.setSingleLine(true);
+        LinearLayout.LayoutParams rangeLp = new LinearLayout.LayoutParams(-2, -2);
+        rangeLp.topMargin = dp(context, 1.0f);
+        center.addView(rangeLabel, rangeLp);
+        bar.addView(center, new LinearLayout.LayoutParams(0, -2, 1.0f));
+
+        TextView next = pagerButton(context, "\uf054", "Siguiente", true, hasNext);
+        next.setContentDescription("pagina_siguiente");
+        if (hasNext) {
+            next.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View view) {
+                    if (listener != null) {
+                        listener.onPageSelected(safePage + 1);
+                    }
+                }
+            });
+        }
+        bar.addView(next);
+        return bar;
     }
 
     public static EditText input(Context context, String str, String str2) {

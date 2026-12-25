@@ -44,7 +44,8 @@ public final class ReceiptText {
             }
         }
         sb.append("TOTAL: ").append(Ui.money(ctx, sg.total)).append("\n");
-        sb.append("Pago: ").append(sg.payment).append("\n");
+        sb.append("Venta Realizada Por: ").append(sg.sellerName()).append("\n");
+        sb.append("Pago: ").append(sg.paymentLabel()).append("\n");
         if ("fiado".equals(sg.payment)) {
             sb.append("Estado: Fiado\n");
         }

@@ -2,6 +2,16 @@
 
 ## Próxima compilación
 
+- Paginación: Inventario y la cuadrícula de productos de «Nueva venta» muestran 20 productos por página; el historial de ventas, las deudas pendientes y las deudas pagadas muestran 10 por página, con barra de páginas reutilizable.
+- Feedback táctil (ripple) adaptado al tema: en tema claro se ve oscuro y en tema oscuro se ve claro; los botones de los modales «Todo Actualizado», «Descarga completa», «Acerca de» y «Contactar al autor» ahora muestran efecto al tocar.
+- Ventas: cada venta registra el usuario que la realizó (columna `user_name` en `sales`, esquema versión 9). El modal «Detalle de la venta» muestra «Venta Realizada Por: [Nombre]» en el pie, a la izquierda de «Cerrar», con el nombre en negritas; los comprobantes imprimibles, PDF, WhatsApp, correo y texto lo muestran debajo del total (con el nombre en negritas en los comprobantes impresos y PDF). Las ventas antiguas sin usuario se muestran como «No registrado».
+- Ventas: cantidad de ventas del período junto a la fecha del historial: «(N Ventas en el día)», «(N Ventas en el mes)» o «(N Ventas en el año)» según el botón seleccionado. El botón «Día» del selector de período ahora se muestra como «Hoy».
+- Ventas: la tarjeta del historial muestra la forma de pago real (Efectivo, Transferencia, Cheque, Pago en Línea o Fiado) con su color; el detalle y los comprobantes imprimibles, PDF, WhatsApp, correo y texto muestran el nombre visible de la forma de pago.
+- Ventas: la fila «Recibo: ...» del detalle muestra un chevron para indicar que abre el modal «Formato del recibo».
+- Ventanas modales de selección: las opciones muestran animación de color al tocar y un resaltado al seleccionarlas.
+- Inventario: chip «Todos (N)» con la cantidad total de productos, igual que «Stock bajo (N)» y «Stock en cero (N)».
+- Exportación e importación CSV: la sección de ventas incluye la columna Usuario antes de Hora; los CSV antiguos sin usuario se siguen importando. Los respaldos JSON incluyen y restauran el nuevo campo.
+- Datos de ejemplo: `datos_ejemplo.csv` y `univent_demo.db` incluyen el usuario vendedor en las 1200 ventas; `estructura_bd.txt` actualizado al esquema versión 9.
 - Inventario: el modal de acciones del producto (Editar producto, Agregar stock, Vender, Compartir por WhatsApp, Ver imagen del producto y Eliminar) usa el diseño compacto nativo con iconos, animaciones de pulsación y adaptación a los temas claro y oscuro.
 - Ajustes: «Crear Datos de Ejemplo» ahora crea 1200 ventas distribuidas de enero a diciembre de 2026, mantiene 150 productos, 30 categorías, 30 clientes y 75 deudas de todos los tipos, e incluye 150 imágenes reales y actuales de los productos (integradas en la app, sin necesitar internet) que se asignan automáticamente al inventario.
 - Permisos por usuario: botón con icono de llave al lado de editar usuario abre un modal "Permisos" para seleccionar permisos individuales; al guardar se actualizan en la base de datos y, si es el usuario en sesión, el footer bar (pestañas).

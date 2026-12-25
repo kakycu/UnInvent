@@ -44,6 +44,8 @@ public class SalesScreen extends MainActivity.BaseScreen {
     private static final int VIEW_DAY = 0;
     private static final int VIEW_MONTH = 1;
     private static final int VIEW_YEAR = 2;
+    private static final int HISTORY_PAGE_SIZE = 10;
+    private static final int PRODUCT_PAGE_SIZE = 20;
     private final HashMap<Long, TextView> badges;
     private int calMonth;
     private int calYear;
@@ -54,6 +56,13 @@ public class SalesScreen extends MainActivity.BaseScreen {
     private int viewMode = VIEW_DAY;
     private String date;
     private LinearLayout gridBox;
+    private List<Db.Product> gridProducts = new ArrayList();
+    private String gridKey = "";
+    private int productPage = 0;
+    private int historyPage = 0;
+    private String historyKey = "";
+    private ScrollView listScrollView;
+    private ScrollView cartScrollView;
     private TextView mCheckout;
     private TextView mCount;
     private TextView mTotal;
@@ -127,6 +136,8 @@ public class SalesScreen extends MainActivity.BaseScreen {
         removeAllViews();
         this.cartBox = null;
         this.gridBox = null;
+        this.listScrollView = null;
+        this.cartScrollView = null;
         this.mTotal = null;
         this.mCount = null;
         this.mCheckout = null;
@@ -142,6 +153,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         MainActivity mainActivityActivity = activity();
         Db db = Db.get(mainActivityActivity);
         ScrollView scrollView = new ScrollView(mainActivityActivity);
+        this.listScrollView = scrollView;
         scrollView.setFillViewport(true);
         scrollView.setClipToPadding(false);
         LinearLayout linearLayoutColumn = Ui.column(mainActivityActivity);
@@ -191,8 +203,8 @@ public class SalesScreen extends MainActivity.BaseScreen {
         linearLayoutColumn.addView(searchHistoryRow, marginTop(mainActivityActivity, 8));
         // Selector de modo con botones de opción y marca de verificación
         LinearLayout modeRow = Ui.row(mainActivityActivity);
-        final TextView modeDay = Ui.button(mainActivityActivity, "Día", this.viewMode == VIEW_DAY, 38.0f);
-        Ui.iconText(modeDay, this.viewMode == VIEW_DAY ? "\uf00c" : "\uf111", "Día");
+        final TextView modeDay = Ui.button(mainActivityActivity, "Hoy", this.viewMode == VIEW_DAY, 38.0f);
+        Ui.iconText(modeDay, this.viewMode == VIEW_DAY ? "\uf00c" : "\uf111", "Hoy");
         modeDay.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 if (SalesScreen.this.viewMode != VIEW_DAY) {
@@ -266,7 +278,27 @@ public class SalesScreen extends MainActivity.BaseScreen {
         } else {
             label = dateText();
         }
-        linearLayoutColumn.addView(Ui.tv(mainActivityActivity, label, 12.0f, Ui.DIM, false), marginTop(mainActivityActivity, 8));
+        LinearLayout dateSummaryRow = Ui.row(mainActivityActivity);
+        dateSummaryRow.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        dateSummaryRow.addView(Ui.tv(mainActivityActivity, label, 12.0f, Ui.DIM, false));
+        String countLabel;
+        int count;
+        if (this.viewMode == VIEW_YEAR) {
+            count = db.saleGroupsForYear(String.valueOf(this.calYear)).size();
+            countLabel = "(" + count + (count == 1 ? " Venta en el año" : " Ventas en el año") + ")";
+        } else if (this.viewMode == VIEW_MONTH) {
+            count = db.saleGroupsForMonth(String.format("%04d-%02d", this.calYear, this.calMonth + 1)).size();
+            countLabel = "(" + count + (count == 1 ? " Venta en el mes" : " Ventas en el mes") + ")";
+        } else {
+            count = db.saleGroupsForDate(this.date).size();
+            countLabel = "(" + count + (count == 1 ? " Venta en el día" : " Ventas en el día") + ")";
+        }
+        TextView dateSaleCount = Ui.tv(mainActivityActivity, countLabel, 12.0f, Ui.ACCENT, true);
+        LinearLayout.LayoutParams countLp = new LinearLayout.LayoutParams(-2, -2);
+        countLp.leftMargin = Ui.dp(mainActivityActivity, 6.0f);
+        dateSaleCount.setTag("ventas_periodo");
+        dateSummaryRow.addView(dateSaleCount, countLp);
+        linearLayoutColumn.addView(dateSummaryRow, marginTop(mainActivityActivity, 8));
         linearLayoutColumn.addView(saleHistoryResults);
         renderSaleHistory(saleHistoryResults);
         scrollView.addView(linearLayoutColumn);
@@ -280,6 +312,11 @@ public class SalesScreen extends MainActivity.BaseScreen {
         MainActivity mainActivityActivity = activity();
         Db db = Db.get(mainActivityActivity);
         container.removeAllViews();
+        String key = this.viewMode + "|" + this.date + "|" + this.calYear + "|" + this.calMonth + "|" + this.searchQuery;
+        if (!key.equals(this.historyKey)) {
+            this.historyKey = key;
+            this.historyPage = 0;
+        }
         double[] dArr;
         List<Db.SaleGroup> listSaleGroupsForDate;
         if (this.viewMode == VIEW_YEAR) {
@@ -350,9 +387,42 @@ public class SalesScreen extends MainActivity.BaseScreen {
             linearLayoutCard2.addView(Ui.tv(mainActivityActivity, emptyHint, 11.0f, Ui.DIM, false), marginTop(mainActivityActivity, 3));
             container.addView(linearLayoutCard2, marginTop(mainActivityActivity, 8));
         } else {
-            Iterator<Db.SaleGroup> it = listSaleGroupsForDate.iterator();
-            while (it.hasNext()) {
-                container.addView(groupCard(it.next()), marginTop(mainActivityActivity, 8));
+            final int totalSales = listSaleGroupsForDate.size();
+            int totalPages = Math.max(1, (totalSales + HISTORY_PAGE_SIZE - 1) / HISTORY_PAGE_SIZE);
+            if (this.historyPage >= totalPages) {
+                this.historyPage = totalPages - 1;
+            }
+            if (this.historyPage < 0) {
+                this.historyPage = 0;
+            }
+            Ui.PageListener historyPageListener = new Ui.PageListener() {
+                @Override
+                public void onPageSelected(int newPage) {
+                    SalesScreen.this.historyPage = newPage;
+                    SalesScreen.this.renderSaleHistory(container);
+                    final ScrollView sv = SalesScreen.this.listScrollView;
+                    if (sv != null) {
+                        sv.post(new Runnable() {
+                            @Override
+                            public void run() {
+                                sv.smoothScrollTo(0, container.getTop());
+                            }
+                        });
+                    }
+                }
+            };
+            View topPager = Ui.pager(mainActivityActivity, this.historyPage, totalSales, HISTORY_PAGE_SIZE, historyPageListener);
+            if (topPager != null) {
+                container.addView(topPager, marginTop(mainActivityActivity, 8));
+            }
+            int start = this.historyPage * HISTORY_PAGE_SIZE;
+            int end = Math.min(totalSales, start + HISTORY_PAGE_SIZE);
+            for (int i = start; i < end; i++) {
+                container.addView(groupCard(listSaleGroupsForDate.get(i)), marginTop(mainActivityActivity, 8));
+            }
+            View bottomPager = Ui.pager(mainActivityActivity, this.historyPage, totalSales, HISTORY_PAGE_SIZE, historyPageListener);
+            if (bottomPager != null) {
+                container.addView(bottomPager, marginTop(mainActivityActivity, 10));
             }
         }
     }
@@ -375,9 +445,12 @@ public class SalesScreen extends MainActivity.BaseScreen {
         LinearLayout linearLayoutColumn3 = Ui.column(mainActivityActivity);
         linearLayoutColumn3.setGravity(8388613);
         linearLayoutColumn3.addView(Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, saleGroup.total), 16.0f, Ui.TEXT, true));
-        boolean zEquals = "fiado".equals(saleGroup.payment);
+        String payKey = saleGroup.payment == null || saleGroup.payment.trim().isEmpty()
+                ? "efectivo" : saleGroup.payment.trim().toLowerCase(java.util.Locale.US);
+        boolean zEquals = "fiado".equals(payKey);
+        int paymentColor = zEquals ? Ui.AMBER : ("efectivo".equals(payKey) ? Ui.GREEN : Ui.ACCENT);
         int i = 3;
-        linearLayoutColumn3.addView(Ui.pill(mainActivityActivity, zEquals ? "FIADO" : "EFECTIVO", zEquals ? Ui.AMBER : Ui.GREEN), marginTop(mainActivityActivity, 3));
+        linearLayoutColumn3.addView(Ui.pill(mainActivityActivity, saleGroup.paymentLabel().toUpperCase(java.util.Locale.US), paymentColor), marginTop(mainActivityActivity, 3));
         linearLayoutRow.addView(linearLayoutColumn3);
         linearLayoutColumn.addView(linearLayoutRow);
         int i2 = 0;
@@ -506,10 +579,17 @@ public class SalesScreen extends MainActivity.BaseScreen {
         }
         final TextView formatButton = Ui.tv(mainActivityActivity, "Recibo: " + receiptLayoutLabel(db.receiptLayout()), 12.0f, Ui.ACCENT, true);
         Ui.iconText(formatButton, "\uf1c1", "Recibo: " + receiptLayoutLabel(db.receiptLayout()));
-        formatButton.setPadding(Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 8.0f), Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 8.0f));
-        formatButton.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 10.0f, 587202559));
-        formatButton.setClickable(true);
-        formatButton.setOnClickListener(new View.OnClickListener() {
+        formatButton.setPadding(Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 8.0f), Ui.dp(mainActivityActivity, 6.0f), Ui.dp(mainActivityActivity, 8.0f));
+        final LinearLayout formatRow = Ui.row(mainActivityActivity);
+        formatRow.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 10.0f, 587202559));
+        formatRow.setClickable(true);
+        formatRow.setContentDescription("Recibo: " + receiptLayoutLabel(db.receiptLayout()));
+        TextView formatChevron = Ui.faIcon(mainActivityActivity, "\uf078", Ui.DIM, 12.0f);
+        formatRow.addView(formatButton, new LinearLayout.LayoutParams(0, -2, 1.0f));
+        LinearLayout.LayoutParams formatChevronLp = new LinearLayout.LayoutParams(-2, -2);
+        formatChevronLp.rightMargin = Ui.dp(mainActivityActivity, 12.0f);
+        formatRow.addView(formatChevron, formatChevronLp);
+        formatRow.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
                 Ui.builder(mainActivityActivity).setTitle("Formato del recibo").setItems(new String[]{"Un recibo por página", "Copia cliente + copia negocio (2 por página)", "Dos recibos iguales por página"}, new android.content.DialogInterface.OnClickListener() {
@@ -517,11 +597,12 @@ public class SalesScreen extends MainActivity.BaseScreen {
                     public void onClick(DialogInterface dialogInterface, int which) {
                         db.setReceiptLayout(which);
                         Ui.iconText(formatButton, "\uf1c1", "Recibo: " + receiptLayoutLabel(which));
+                        formatRow.setContentDescription("Recibo: " + receiptLayoutLabel(which));
                     }
                 }).setNegativeButton("Cerrar", (DialogInterface.OnClickListener) null).show();
             }
         });
-        linearLayoutColumn.addView(formatButton, marginTop(mainActivityActivity, 10));
+        linearLayoutColumn.addView(formatRow, marginTop(mainActivityActivity, 10));
         TextView pdfButton = Ui.button(mainActivityActivity, "Reimprimir / guardar PDF", false, 46.0f);
         pdfButton.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -573,7 +654,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         linearLayoutColumn.addView(textViewButton, marginTop(mainActivityActivity, 16));
         ScrollView scrollView = new ScrollView(mainActivityActivity);
         scrollView.addView(linearLayoutColumn);
-        this.currentSaleDetailDialog = Ui.builder(mainActivityActivity).setTitle("Detalle de la venta").setView(scrollView).setNegativeButton("Cerrar", (DialogInterface.OnClickListener) null).create();
+        this.currentSaleDetailDialog = Ui.builder(mainActivityActivity).setTitle("Detalle de la venta").setView(scrollView).setFooterText(Ui.boldSuffix("Venta Realizada Por: ", saleGroup.sellerName())).setNegativeButton("Cerrar", (DialogInterface.OnClickListener) null).create();
         this.currentSaleDetailDialog.setOnDismissListener(new DialogInterface.OnDismissListener() {
             @Override
             public void onDismiss(DialogInterface dialogInterface) {
@@ -735,6 +816,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         });
         addView(searchRow, marginTop(mainActivityActivity, 10));
         ScrollView scrollView = new ScrollView(mainActivityActivity);
+        this.cartScrollView = scrollView;
         scrollView.setFillViewport(false);
         scrollView.setClipToPadding(false);
         LinearLayout linearLayoutColumn2 = Ui.column(mainActivityActivity);
@@ -839,18 +921,58 @@ public class SalesScreen extends MainActivity.BaseScreen {
             this.gridBox.addView(linearLayoutCard);
             return;
         }
-        int i = 0;
-        while (i < list.size()) {
+        String key = this.cartQuery == null ? "" : this.cartQuery;
+        if (!key.equals(this.gridKey)) {
+            this.gridKey = key;
+            this.productPage = 0;
+        }
+        this.gridProducts = list;
+        int total = list.size();
+        int totalPages = Math.max(1, (total + PRODUCT_PAGE_SIZE - 1) / PRODUCT_PAGE_SIZE);
+        if (this.productPage >= totalPages) {
+            this.productPage = totalPages - 1;
+        }
+        if (this.productPage < 0) {
+            this.productPage = 0;
+        }
+        Ui.PageListener productPageListener = new Ui.PageListener() {
+            @Override
+            public void onPageSelected(int newPage) {
+                SalesScreen.this.productPage = newPage;
+                SalesScreen.this.refreshGrid(SalesScreen.this.gridProducts);
+                final ScrollView sv = SalesScreen.this.cartScrollView;
+                if (sv != null) {
+                    sv.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            sv.smoothScrollTo(0, SalesScreen.this.gridBox != null ? SalesScreen.this.gridBox.getTop() : 0);
+                        }
+                    });
+                }
+            }
+        };
+        View topPager = Ui.pager(mainActivityActivity, this.productPage, total, PRODUCT_PAGE_SIZE, productPageListener);
+        if (topPager != null) {
+            this.gridBox.addView(topPager);
+        }
+        int start = this.productPage * PRODUCT_PAGE_SIZE;
+        int end = Math.min(total, start + PRODUCT_PAGE_SIZE);
+        int i = start;
+        while (i < end) {
             LinearLayout linearLayoutRow = Ui.row(mainActivityActivity);
             linearLayoutRow.addView(productCard(list.get(i)), weight(mainActivityActivity, 1.0f, 0, 5));
             int i2 = i + MODE_CART;
-            if (i2 < list.size()) {
+            if (i2 < end) {
                 linearLayoutRow.addView(productCard(list.get(i2)), weight(mainActivityActivity, 1.0f, 5, 0));
             } else {
                 linearLayoutRow.addView(new View(mainActivityActivity), weight(mainActivityActivity, 1.0f, 5, 0));
             }
-            this.gridBox.addView(linearLayoutRow, marginTop(mainActivityActivity, i == 0 ? 0 : 8));
+            this.gridBox.addView(linearLayoutRow, marginTop(mainActivityActivity, i == start ? (topPager != null ? 8 : 0) : 8));
             i += 2;
+        }
+        View bottomPager = Ui.pager(mainActivityActivity, this.productPage, total, PRODUCT_PAGE_SIZE, productPageListener);
+        if (bottomPager != null) {
+            this.gridBox.addView(bottomPager, marginTop(mainActivityActivity, 8));
         }
         updateBadges();
     }
@@ -1524,7 +1646,9 @@ public class SalesScreen extends MainActivity.BaseScreen {
                         for (CartLine cartLine3 : SalesScreen.this.cart) {
                             arrayList.add(new Db.SaleItem(cartLine3.product.id, cartLine3.qty, cartLine3.price));
                         }
-                        Db.SaleResult saleResultRegisterSale = Db.get(a).registerSale(arrayList, strArr[0], j2, customerName, dueDate, noteInput.getText().toString(), discount, taxRate, tip, roundOn);
+                        UserStore.User currentUser = UserStore.currentUser(a);
+                        String sellerName = currentUser != null && currentUser.name != null ? currentUser.name : "";
+                        Db.SaleResult saleResultRegisterSale = Db.get(a).registerSale(arrayList, strArr[0], j2, customerName, dueDate, noteInput.getText().toString(), discount, taxRate, tip, roundOn, sellerName);
                         if (saleResultRegisterSale.error != null) {
                             Ui.toast(a, saleResultRegisterSale.error);
                             return;
@@ -1574,12 +1698,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
 
     /* JADX INFO: Access modifiers changed from: private */
     private String paymentLabel(String key) {
-        if (key == null) return "Efectivo";
-        if (key.equals("transferencia")) return "Transferencia";
-        if (key.equals("cheque")) return "Cheque";
-        if (key.equals("pago en linea")) return "Pago en Línea";
-        if (key.equals("fiado")) return "Fiado";
-        return "Efectivo";
+        return Db.paymentLabel(key);
     }
 
     public void paintPayChip(TextView textView, boolean z, int color) {
@@ -1663,6 +1782,8 @@ body { font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; col
 .row .v { font-weight: 700; text-align: right; }
 .total-row { display: flex; justify-content: space-between; align-items: baseline; padding: 1mm 0 2mm; font-size: 15pt; font-weight: 800; }
 .total-row .v { font-size: 16pt; white-space: nowrap; }
+.seller-row { padding: 0 0 1.5mm; font-size: 9pt; color: #4b515a; }
+.seller-row .v { color: #2b2f36; font-weight: 700; }
 .note-box { margin: 2mm 0; padding: 2.5mm 3mm; border: 1px dashed #c9ced6; border-radius: 1.5mm; font-size: 8.5pt; page-break-inside: avoid; }
 .note-box .title { margin-bottom: 1mm; color: #6b7280; font-size: 7pt; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
 .note-box .name { margin-bottom: 1.5mm; font-size: 10.5pt; font-weight: 800; }
@@ -1741,6 +1862,7 @@ __TICKETS__
             + "<div class=\"stars\">* * * * * * * * * * * * * * * * * *</div>"
             + receiptBreakdownRows(ctx, saleGroup)
             + "<div class=\"total-row\"><span>Total</span><span class=\"v\">" + escapeHtml(Ui.money(ctx, saleGroup.total)) + "</span></div>"
+            + "<div class=\"seller-row\">Venta Realizada Por: <span class=\"v\">" + escapeHtml(saleGroup.sellerName()) + "</span></div>"
             + receiptSummaryRows(saleGroup, payment)
             + receiptCustomerBlock(ctx, debt)
             + "<div class=\"codes\">" + receiptCodes(saleGroup, business, db) + "</div>"

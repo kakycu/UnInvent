@@ -30,6 +30,7 @@ import java.util.List;
 
 /* JADX INFO: loaded from: classes.dex */
 public class InventoryScreen extends MainActivity.BaseScreen {
+    private static final int PAGE_SIZE = 20;
     private EditText pendingBarcodeInput;
     private ProductAdapter adapter;
     private TextView chipAll;
@@ -38,6 +39,8 @@ public class InventoryScreen extends MainActivity.BaseScreen {
     private TextView empty;
     private LinearLayout emptyBox;
     private ListView list;
+    private LinearLayout pagerBox;
+    private int page = 0;
     private boolean lowOnly;
     private boolean zeroOnly = false;
     private boolean showFilters = false;
@@ -144,6 +147,7 @@ public class InventoryScreen extends MainActivity.BaseScreen {
             @Override // android.text.TextWatcher
             public void afterTextChanged(Editable editable) {
                 clearSearch.setVisibility(editable.length() > 0 ? View.VISIBLE : View.GONE);
+                page = 0;
                 InventoryScreen.this.load();
             }
         });
@@ -199,6 +203,7 @@ public class InventoryScreen extends MainActivity.BaseScreen {
                 @Override public void afterTextChanged(Editable e) {
                     filterCategory = e.toString();
                     clearCat.setVisibility(e.length() > 0 ? View.VISIBLE : View.GONE);
+                    page = 0;
                     load();
                 }
             });
@@ -209,13 +214,13 @@ public class InventoryScreen extends MainActivity.BaseScreen {
             minE.addTextChangedListener(new TextWatcher() {
                 @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
                 @Override public void onTextChanged(CharSequence s, int a, int b, int c) {}
-                @Override public void afterTextChanged(Editable e) { filterMinPrice = e.toString(); load(); }
+                @Override public void afterTextChanged(Editable e) { filterMinPrice = e.toString(); page = 0; load(); }
             });
             EditText maxE = Ui.number(mainActivityActivity, "Precio max", filterMaxPrice);
             maxE.addTextChangedListener(new TextWatcher() {
                 @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
                 @Override public void onTextChanged(CharSequence s, int a, int b, int c) {}
-                @Override public void afterTextChanged(Editable e) { filterMaxPrice = e.toString(); load(); }
+                @Override public void afterTextChanged(Editable e) { filterMaxPrice = e.toString(); page = 0; load(); }
             });
             priceRow.addView(minE, new LinearLayout.LayoutParams(0, -2, 1.0f));
             LinearLayout.LayoutParams maxLp = new LinearLayout.LayoutParams(0, -2, 1.0f);
@@ -225,7 +230,7 @@ public class InventoryScreen extends MainActivity.BaseScreen {
             // Stock level chips
             boolean darkFilter = Ui.isDark(mainActivityActivity);
             LinearLayout stockRow = Ui.row(mainActivityActivity);
-            TextView sAll = Ui.button(mainActivityActivity, "Todos", filterStock == 0, 34.0f);
+            TextView sAll = Ui.button(mainActivityActivity, "Todos (" + Db.get(mainActivityActivity).productCount() + ")", filterStock == 0, 34.0f);
             TextView sLow = Ui.button(mainActivityActivity, "Bajo", filterStock == 1, 34.0f);
             TextView sZero = Ui.button(mainActivityActivity, "Cero", filterStock == 3, 34.0f);
             TextView sNorm = Ui.button(mainActivityActivity, "Normal", filterStock == 2, 34.0f);
@@ -236,10 +241,10 @@ public class InventoryScreen extends MainActivity.BaseScreen {
             sZero.setTextColor(filterStock == 3 ? -1 : (darkFilter ? 0xFFFB923C : Ui.ORANGE_DARK));
             sZero.setBackground(Ui.ripple(mainActivityActivity, filterStock == 3 ? Ui.ORANGE_DARK : Ui.CARD2, 14.0f, filterStock == 3 ? 1157627903 : 587202559));
             Ui.iconText(sNorm, "\uf058", "Normal");
-            sAll.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { filterStock = 0; refresh(); } });
-            sLow.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { filterStock = 1; refresh(); } });
-            sZero.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { filterStock = 3; refresh(); } });
-            sNorm.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { filterStock = 2; refresh(); } });
+            sAll.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { filterStock = 0; page = 0; refresh(); } });
+            sLow.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { filterStock = 1; page = 0; refresh(); } });
+            sZero.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { filterStock = 3; page = 0; refresh(); } });
+            sNorm.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { filterStock = 2; page = 0; refresh(); } });
             stockRow.addView(sAll, new LinearLayout.LayoutParams(0, -2, 1.0f));
             LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(0, -2, 1.0f); sl.leftMargin = Ui.dp(mainActivityActivity, 4);
             stockRow.addView(sLow, sl);
@@ -298,6 +303,9 @@ public class InventoryScreen extends MainActivity.BaseScreen {
         LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(-1, 0, 1.0f);
         layoutParams.topMargin = Ui.dp(mainActivityActivity, 10.0f);
         addView(frameLayout, layoutParams);
+        this.pagerBox = Ui.column(mainActivityActivity);
+        this.pagerBox.setPadding(0, Ui.dp(mainActivityActivity, 8.0f), 0, Ui.dp(mainActivityActivity, 10.0f));
+        addView(this.pagerBox);
         updateChips();
         load();
     }
@@ -333,7 +341,24 @@ public class InventoryScreen extends MainActivity.BaseScreen {
             filtered.add(p);
         }
         listProducts = filtered;
-        this.adapter.setData(listProducts);
+        int totalFiltered = listProducts.size();
+        int totalPages = Math.max(1, (totalFiltered + PAGE_SIZE - 1) / PAGE_SIZE);
+        if (this.page >= totalPages) {
+            this.page = totalPages - 1;
+        }
+        if (this.page < 0) {
+            this.page = 0;
+        }
+        int start = this.page * PAGE_SIZE;
+        int end = Math.min(totalFiltered, start + PAGE_SIZE);
+        List<Db.Product> pageItems = new ArrayList<>();
+        if (start < end) {
+            pageItems.addAll(listProducts.subList(start, end));
+        }
+        this.adapter.setData(pageItems);
+        if (this.list != null) {
+            this.list.setSelection(0);
+        }
         TextView textView = this.empty;
         if (textView != null) {
             if (this.lowOnly) {
@@ -361,6 +386,23 @@ public class InventoryScreen extends MainActivity.BaseScreen {
         TextView textView3 = this.chipZero;
         if (textView3 != null) {
             Ui.iconText(textView3, "\uf057", "Stock en cero (" + db.zeroStockCount() + ")");
+        }
+        TextView textViewAll = this.chipAll;
+        if (textViewAll != null) {
+            Ui.iconText(textViewAll, "\uf03a", "Todos (" + db.productCount() + ")");
+        }
+        if (this.pagerBox != null) {
+            this.pagerBox.removeAllViews();
+            View pager = Ui.pager(activity(), this.page, totalFiltered, PAGE_SIZE, new Ui.PageListener() {
+                @Override
+                public void onPageSelected(int page) {
+                    InventoryScreen.this.page = page;
+                    InventoryScreen.this.load();
+                }
+            });
+            if (pager != null) {
+                this.pagerBox.addView(pager);
+            }
         }
     }
 
@@ -407,6 +449,7 @@ public class InventoryScreen extends MainActivity.BaseScreen {
             public void onClick(View view) {
                 InventoryScreen.this.lowOnly = mode == 1;
                 InventoryScreen.this.zeroOnly = mode == 2;
+                InventoryScreen.this.page = 0;
                 if (filterStock != 0) {
                     filterStock = 0;
                 }
