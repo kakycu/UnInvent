@@ -176,7 +176,7 @@ public final class FirstRunSampleDialog {
         choiceGroup.setOrientation(LinearLayout.VERTICAL);
         LinearLayout.LayoutParams cgLp = new LinearLayout.LayoutParams(-1, -2);
         cgLp.topMargin = Ui.dp(activity, 10.0f);
-        body.addView(choiceGroup, cgLp);
+        // choiceGroup se agrega al body al final, despues de sus botones.
 
         // primary button
         LinearLayout primaryRow = choiceButtonRow(activity, true, "\uf72b", "Crear datos de ejemplo (Recomendado)");
@@ -226,7 +226,7 @@ public final class FirstRunSampleDialog {
         secLp.topMargin = Ui.dp(activity, 8.0f);
         choiceGroup.addView(secondaryRow, secLp);
 
-        body.addView(choiceGroup);
+        body.addView(choiceGroup, cgLp);
         modal.addView(body);
 
         // Footer
