@@ -93,6 +93,10 @@
 - Versión en el título del modal Acerca de.
 - Símbolo ® después de UnInvent.
 
+## build-39
+
+- Incluir codigo en listado de precios
+
 ## build-38
 
 - Incluir codigo en listado de precios
