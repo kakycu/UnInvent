@@ -40,6 +40,14 @@ public class ReportsScreen extends MainActivity.BaseScreen {
     private String closureObs = "";
     private int reportTab = 0;
 
+    private java.util.List<String[]> priceListRows(Db db) {
+        java.util.List<String[]> rows = new java.util.ArrayList<>();
+        for (Db.Product p : db.products("", false)) {
+            rows.add(new String[]{p.name, p.barcode == null ? "" : p.barcode, money(db, p.price)});
+        }
+        return rows;
+    }
+
     public void showPriceList() {
         reportTab = 2;
         refresh();
@@ -735,13 +743,13 @@ public class ReportsScreen extends MainActivity.BaseScreen {
                 sharePdf(a, "listado-precios", ReportsCalc.priceListHtml(Db.get(a)), "Listado de precios");
             }
         });
-        TextView csvBtn = Ui.button(a, "Excel", false, 44.0f);
-        Ui.iconText(csvBtn, "\uf1c3", "Excel");
-        csvBtn.setTextSize(2, 12.0f);
-        csvBtn.setOnClickListener(new View.OnClickListener() {
+        TextView xlsxBtn = Ui.button(a, "Excel", false, 44.0f);
+        Ui.iconText(xlsxBtn, "\uf1c3", "Excel");
+        xlsxBtn.setTextSize(2, 12.0f);
+        xlsxBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                shareCsv(a, "listado-precios", ReportsCalc.priceListCsv(Db.get(a)), "Listado de precios");
+                shareXlsx(a, "listado-precios", "Listado de precios", new String[]{"Producto", "Código", "Precio"}, priceListRows(Db.get(a)), "Listado de precios");
             }
         });
         TextView waBtn = Ui.button(a, "WhatsApp", false, 44.0f);
@@ -758,7 +766,7 @@ public class ReportsScreen extends MainActivity.BaseScreen {
         LinearLayout.LayoutParams bp2 = new LinearLayout.LayoutParams(0, -2, 1.0f);
         btnRow.addView(printBtn, bp);
         btnRow.addView(pdfBtn, bp);
-        btnRow.addView(csvBtn, bp);
+        btnRow.addView(xlsxBtn, bp);
         btnRow.addView(waBtn, bp2);
         card.addView(btnRow, top(a, 10));
         return card;
@@ -946,6 +954,22 @@ public class ReportsScreen extends MainActivity.BaseScreen {
                 out.close();
             }
             shareFile(a, file, "text/csv", title);
+        } catch (Exception e) {
+            Ui.toast(a, "No se pudo generar el archivo: " + e.getMessage());
+        }
+    }
+
+    private void shareXlsx(final Activity a, String baseName, String sheetName, String[] headers, java.util.List<String[]> rows, final String title) {
+        try {
+            File file = getReportFile(a, baseName, "xlsx");
+            FileOutputStream out = new FileOutputStream(file);
+            try {
+                XlsxWriter.write(out, sheetName, headers, rows);
+                out.flush();
+            } finally {
+                out.close();
+            }
+            shareFile(a, file, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", title);
         } catch (Exception e) {
             Ui.toast(a, "No se pudo generar el archivo: " + e.getMessage());
         }
