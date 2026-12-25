@@ -1224,7 +1224,7 @@ public class ReportsScreen extends MainActivity.BaseScreen {
         Db db = Db.get(a);
         StringBuilder sb = new StringBuilder();
         sb.append("<html><head><meta charset='UTF-8'><style>")
-            .append("body{font-family:Arial,sans-serif;margin:10mm;} .grid{display:flex;flex-wrap:wrap;gap:8mm;} .card{width:45mm;text-align:center;border:1px solid #ccc;padding:4mm;border-radius:4mm;} .name{font-size:10pt;font-weight:bold;margin-bottom:2mm;} .code{font-size:9pt;color:#555;margin-top:2mm;} img{width:40mm;height:12mm;} .title{font-size:14pt;font-weight:bold;margin-bottom:8mm;}")
+            .append("body{font-family:Arial,sans-serif;margin:10mm;} .grid{display:flex;flex-wrap:wrap;gap:8mm;} .card{width:45mm;text-align:center;border:1px solid #ccc;padding:4mm;border-radius:4mm;break-inside:avoid;page-break-inside:avoid;} .name{font-size:10pt;font-weight:bold;margin-bottom:2mm;} .code{font-size:9pt;color:#555;margin-top:2mm;} img{width:40mm;height:12mm;} .title{font-size:14pt;font-weight:bold;margin-bottom:8mm;}")
             .append("</style></head><body><div class='title'>Códigos de barras de productos</div><div class='grid'>");
         for (Db.Product p : db.products("", false)) {
             String bc = p.barcode == null ? "" : p.barcode.trim();
