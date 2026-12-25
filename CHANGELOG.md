@@ -93,6 +93,10 @@
 - Versión en el título del modal Acerca de.
 - Símbolo ® después de UnInvent.
 
+## build-20
+
+- Implementar modal nativo con diseño exacto para primer inicio
+
 ## build-19
 
 - Corregir visibilidad del modal de primer inicio
