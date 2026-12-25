@@ -725,11 +725,34 @@ public class AuthActivity extends Activity {
                         if (firstRunHandled) return;
                         firstRunHandled = true;
                         dialog.dismiss();
-                        try {
-                            if ("sample".equals(option)) {
-                                SettingsScreen.createDemoData(AuthActivity.this, false);
-                            }
-                        } finally {
+                        if ("sample".equals(option)) {
+                            final android.app.ProgressDialog progress = new android.app.ProgressDialog(AuthActivity.this);
+                            progress.setMessage("Creando datos de ejemplo...");
+                            progress.setCancelable(false);
+                            progress.show();
+                            new Thread(new Runnable() {
+                                @Override
+                                public void run() {
+                                    Exception error = null;
+                                    try {
+                                        SettingsScreen.createDemoData(AuthActivity.this, false);
+                                    } catch (Exception e) {
+                                        error = e;
+                                    }
+                                    final Exception err = error;
+                                    runOnUiThread(new Runnable() {
+                                        @Override
+                                        public void run() {
+                                            try { progress.dismiss(); } catch (Exception ignored) {}
+                                            if (err != null) {
+                                                Ui.toast(AuthActivity.this, "No se pudieron crear los datos: " + err.getMessage());
+                                            }
+                                            enterSystem(admin);
+                                        }
+                                    });
+                                }
+                            }).start();
+                        } else {
                             enterSystem(admin);
                         }
                     }

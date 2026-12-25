@@ -1308,11 +1308,15 @@ public class SettingsScreen extends MainActivity.BaseScreen {
             if (showDialog) {
                 Ui.builder(activity).setTitle("Datos de ejemplo creados").setMessage(message).setPositiveButton("Aceptar", (DialogInterface.OnClickListener) null).show();
             } else {
-                Ui.toast(activity, "Datos de ejemplo creados");
+                // Silencioso en primer arranque; el llamador muestra el resultado.
             }
         } catch (Exception e) {
             temp.delete();
-            Ui.toast(activity, "No se pudieron crear los datos: " + e.getMessage());
+            if (showDialog) {
+                Ui.toast(activity, "No se pudieron crear los datos: " + e.getMessage());
+            } else {
+                android.util.Log.e("SettingsScreen", "No se pudieron crear los datos", e);
+            }
         }
     }
 
