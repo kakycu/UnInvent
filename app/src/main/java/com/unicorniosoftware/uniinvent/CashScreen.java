@@ -192,6 +192,23 @@ public class CashScreen extends MainActivity.BaseScreen {
                     }
                 });
                 estadoCard.addView(viewBtn, top(a, 8));
+                TextView reopenBtn = Ui.button(a, "Reabrir caja", false, 40.0f);
+                Ui.iconText(reopenBtn, "\uf09c", "Reabrir caja");
+                reopenBtn.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        UserStore.User user = UserStore.currentUser(a);
+                        String userName = user != null && user.name != null ? user.name : "";
+                        boolean ok = db.reopenCashSession(last.id, userName);
+                        if (!ok) {
+                            Ui.toast(a, "No se pudo reabrir la caja");
+                            return;
+                        }
+                        Ui.toast(a, "Caja reabierta. Ya se puede vender.");
+                        CashScreen.this.refresh();
+                    }
+                });
+                estadoCard.addView(reopenBtn, top(a, 6));
             }
             estadoCard.addView(Ui.tv(a, "Fondo inicial", 11.0f, Ui.DIM, false), top(a, 12));
             final EditText fondo = Ui.number(a, "0", "0");

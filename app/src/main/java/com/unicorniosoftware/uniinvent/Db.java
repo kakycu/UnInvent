@@ -2277,6 +2277,19 @@ public class Db extends SQLiteOpenHelper {
         return getWritableDatabase().update("cash_sessions", v, "id=? AND status='open'", new String[]{String.valueOf(id)}) > 0;
     }
 
+    /** Reabre una caja cerrada del mismo día para poder seguir vendiendo. */
+    public boolean reopenCashSession(long id, String userName) {
+        CashSession s = cashSession(id);
+        if (s == null || s.isOpen() || !s.date.equals(today())) {
+            return false;
+        }
+        ContentValues v = new ContentValues();
+        v.put("status", "open");
+        v.put("closed_at", "");
+        v.put("closed_by", "");
+        return getWritableDatabase().update("cash_sessions", v, "id=? AND status='closed'", new String[]{String.valueOf(id)}) > 0;
+    }
+
     /** Hora de cierre programado (HH:MM) o cadena vacía si no está activo. */
     public String autoCloseTime() {
         String t = this.prefs.getString("cash_auto_close_time", "");
