@@ -16,6 +16,8 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.zip.GZIPInputStream;
+import java.util.zip.GZIPOutputStream;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Iterator;
@@ -129,10 +131,11 @@ public final class BackupJson {
         report(listener, 0);
         String json = buildJson(context, result, listener);
         byte[] bytes = json.getBytes(StandardCharsets.UTF_8);
-        OutputStream out = context.getContentResolver().openOutputStream(uri);
-        if (out == null) {
+        OutputStream raw = context.getContentResolver().openOutputStream(uri);
+        if (raw == null) {
             throw new Exception("No se pudo abrir el archivo de destino.");
         }
+        GZIPOutputStream out = new GZIPOutputStream(raw);
         Phase writePhase = new Phase(listener, 90, 100, bytes.length);
         try {
             int offset = 0;
@@ -142,6 +145,7 @@ public final class BackupJson {
                 offset += count;
                 writePhase.step(count);
             }
+            out.finish();
             out.flush();
         } finally {
             out.close();
@@ -344,6 +348,19 @@ public final class BackupJson {
             in.close();
         }
         readPhase.complete();
+
+        // Descomprimir si el archivo está en gzip
+        if (data.length >= 2 && (data[0] & 0xFF) == 0x1F && (data[1] & 0xFF) == 0x8B) {
+            GZIPInputStream gz = new GZIPInputStream(new java.io.ByteArrayInputStream(data));
+            ByteArrayOutputStream bos2 = new ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            int r;
+            while ((r = gz.read(buf)) != -1) {
+                bos2.write(buf, 0, r);
+            }
+            gz.close();
+            data = bos2.toByteArray();
+        }
 
         JSONObject root;
         try {
