@@ -363,15 +363,6 @@ public final class Ui {
         if (s.contains("gasto")) {
             return "\uf0d6";
         }
-        if (s.contains("cliente")) {
-            return "\uf007";
-        }
-        if (s.contains("usuario")) {
-            return "\uf007";
-        }
-        if (s.contains("producto")) {
-            return "\uf468";
-        }
         if (s.contains("precio")) {
             return "\uf155";
         }
@@ -380,9 +371,6 @@ public final class Ui {
         }
         if (s.contains("arqueo")) {
             return "\uf0d6";
-        }
-        if (s.contains("estado")) {
-            return "\uf205";
         }
         return "";
     }
