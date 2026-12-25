@@ -50,6 +50,7 @@ Desarrollada por **Kaky-Franklyn Ramos Lamadrid**. Copyright © 2026 UnicornioSo
 - Tab Ventas: filtro de Año junto a Día y Mes para ver todas las ventas del año en el calendario, el resumen y el historial.
 - Tab Ajustes: un solo modal «Reporte de ventas» que se actualiza al cambiar entre Día, Mes y Año, con el chevron separado de los textos y un segundo dropdown para buscar una fecha específica.
 - Tab Usuarios: campo «Nombre y Apellidos» con formato título automático; confirmación antes de guardar cuando un administrador pasa a un rol no administrador por el riesgo de quedar sin administrador.
+- Tab Usuarios: botón con icono de llave al lado de editar para abrir un modal "Permisos" por usuario; al guardar se actualizan los permisos y el footer bar si es el usuario en sesión.
 - Botón «Regresar al Inicio» en la pantalla de inicio de sesión con icono de retroceso y color verde que vuelve a la pantalla de bienvenida.
 - Pantallas de inicio de sesión y selección de usuarios: botones rápidos para ir al principio y al final, scroll interno corregido y sin cambio de color al tocar una tarjeta de usuario.
 - Modal de cierre con icono de Font Awesome restaurado en «Cerrar sesión»/«Sesión».

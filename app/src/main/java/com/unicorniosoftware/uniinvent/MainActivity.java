@@ -496,6 +496,11 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** Actualiza el footer bar segun los permisos actuales del usuario en sesion. */
+    public void updateTabPermissions() {
+        updateTabs();
+    }
+
     private void updateTabs() {
         for (int i = 0; i < this.tabs.length; i++) {
             boolean selected = i == this.current;

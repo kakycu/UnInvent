@@ -12,6 +12,7 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import android.widget.Switch;
 import java.util.List;
 
 /** Tab Usuarios: lista los usuarios creados y permite agregar, editar y eliminar usuarios. */
@@ -135,6 +136,17 @@ public class UsersScreen extends MainActivity.BaseScreen {
                     LinearLayout.LayoutParams editLp = new LinearLayout.LayoutParams(Ui.dp(a, 44), Ui.dp(a, 44));
                     editLp.leftMargin = Ui.dp(a, 10);
                     row.addView(edit, editLp);
+
+                    TextView perm = actionIcon(a, "\uf084", Ui.BLUE, "permisos_usuario_" + u.id);
+                    perm.setOnClickListener(new View.OnClickListener() {
+                        @Override
+                        public void onClick(View v) {
+                            openPermissionsDialog(a, store, u);
+                        }
+                    });
+                    LinearLayout.LayoutParams permLp = new LinearLayout.LayoutParams(Ui.dp(a, 44), Ui.dp(a, 44));
+                    permLp.leftMargin = Ui.dp(a, 8);
+                    row.addView(perm, permLp);
 
                     TextView del = actionIcon(a, "\uf2ed", Ui.TEXT, "eliminar_usuario_" + u.id);
                     del.setOnClickListener(new View.OnClickListener() {
@@ -465,6 +477,69 @@ public class UsersScreen extends MainActivity.BaseScreen {
         form.addView(save, top(16));
 
         holder[0] = Ui.builder(a).setTitle("Editar usuario").setView(form)
+                .setNegativeButton("Cancelar", null).create();
+        holder[0].show();
+    }
+
+    private void openPermissionsDialog(final Activity a, final UserStore store, final UserStore.User target) {
+        if (!UserStore.allowed(a, "usuarios")) {
+            Ui.toast(a, "Tu rol no permite modificar permisos");
+            return;
+        }
+        final boolean[] permState = store.effectivePermissions(target).clone();
+        LinearLayout form = Ui.column(a);
+        form.setPadding(Ui.dp(a, 4), 0, Ui.dp(a, 4), 0);
+        form.addView(Ui.tv(a, "Permisos de " + target.name, 12f, Ui.AMBER, true), top(2));
+        boolean isAdmin = "administrador".equals(target.typeCode);
+        for (int pi = 0; pi < UserStore.PERM_KEYS.length; pi++) {
+            LinearLayout prow = Ui.row(a);
+            prow.setGravity(Gravity.CENTER_VERTICAL);
+            TextView plabel = Ui.tv(a, UserStore.PERM_LABELS[pi], 13f, Ui.TEXT, false);
+            prow.addView(plabel, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            Switch sw = new Switch(a);
+            Ui.styleSwitch(sw);
+            sw.setChecked(permState[pi]);
+            final int pidx = pi;
+            sw.setOnCheckedChangeListener(new android.widget.CompoundButton.OnCheckedChangeListener() {
+                @Override
+                public void onCheckedChanged(android.widget.CompoundButton buttonView, boolean isChecked) {
+                    permState[pidx] = isChecked;
+                }
+            });
+            sw.setEnabled(!isAdmin);
+            prow.addView(sw);
+            form.addView(prow, top(4));
+        }
+        if (isAdmin) {
+            for (int pi = 0; pi < UserStore.PERM_KEYS.length; pi++) {
+                permState[pi] = true;
+            }
+        }
+
+        final Modal[] holder = new Modal[1];
+        TextView save = Ui.button(a, "Guardar permisos", true, 46f);
+        save.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                String permsJson = UserStore.permissionsJson(permState);
+                boolean ok = store.updateUserPermissions(target.id, permsJson);
+                if (!ok) {
+                    Ui.toast(a, "No se pudo guardar los permisos");
+                    return;
+                }
+                if (target.id == UserStore.currentUserId(a)) {
+                    ((MainActivity) a).updateTabPermissions();
+                }
+                if (holder[0] != null) {
+                    holder[0].dismiss();
+                }
+                Ui.toast(a, "Permisos actualizados");
+                refresh();
+            }
+        });
+        form.addView(save, top(16));
+
+        holder[0] = Ui.builder(a).setTitle("Permisos").setView(form)
                 .setNegativeButton("Cancelar", null).create();
         holder[0].show();
     }

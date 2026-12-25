@@ -2,6 +2,9 @@
 
 ## Próxima compilación
 
+- Permisos por usuario: botón con icono de llave al lado de editar usuario abre un modal "Permisos" para seleccionar permisos individuales; al guardar se actualizan en la base de datos y, si es el usuario en sesión, el footer bar (pestañas).
+- Eliminada la sección de permisos del modal de editar usuario para evitar duplicidad; los permisos se gestionan desde el nuevo botón.
+
 - PIN de usuarios: siempre 6 dígitos. El registro, la edición y el inicio de sesión exigen 6 dígitos; el teclado prueba solo al completar los 6.
 - Login: teclado PIN más compacto (botones de 48 dp, dígitos de 20 sp) y 6 puntos indicadores.
 - Botones con icono acorde a su acción en todo el proyecto (Entendido, Estado, huella, cambiar usuario, formas de pago, cerrar, actualizador).

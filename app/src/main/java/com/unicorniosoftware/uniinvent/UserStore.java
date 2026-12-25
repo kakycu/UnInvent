@@ -51,6 +51,9 @@ public final class UserStore {
         }
     }
 
+    public static final String[] PERM_KEYS = {"inventario", "ventas", "deudas", "usuarios", "ajustes", "reportes"};
+    public static final String[] PERM_LABELS = {"Inventario", "Ventas", "Deudas", "Usuarios", "Ajustes", "Reportes"};
+
     public static class User {
         public long id;
         public String name = "";
@@ -60,6 +63,7 @@ public final class UserStore {
         public boolean active = true;
         public boolean biometricEnabled = true;
         public String createdAt = "";
+        public String permissions = "{}";
 
         public String role() {
             return (typeName == null || typeName.trim().isEmpty()) ? "Sin rol" : typeName;
@@ -170,7 +174,7 @@ public final class UserStore {
         List<User> list = new ArrayList<>();
         SQLiteDatabase db = open();
         try {
-            Cursor c = db.rawQuery("SELECT u.id, u.name, u.user_type_id, IFNULL(t.code,''), IFNULL(t.name,''), u.active, u.biometric_enabled, IFNULL(u.created_at,'') FROM users_uninvent u LEFT JOIN user_types t ON t.id = u.user_type_id ORDER BY u.name COLLATE NOCASE ASC", null);
+            Cursor c = db.rawQuery("SELECT u.id, u.name, u.user_type_id, IFNULL(t.code,''), IFNULL(t.name,''), u.active, u.biometric_enabled, IFNULL(u.created_at,''), IFNULL(u.permissions,'{}') FROM users_uninvent u LEFT JOIN user_types t ON t.id = u.user_type_id ORDER BY u.name COLLATE NOCASE ASC", null);
             while (c.moveToNext()) {
                 list.add(readUser(c));
             }
@@ -185,7 +189,7 @@ public final class UserStore {
         if (id <= 0) return null;
         SQLiteDatabase db = open();
         try {
-            Cursor c = db.rawQuery("SELECT u.id, u.name, u.user_type_id, IFNULL(t.code,''), IFNULL(t.name,''), u.active, u.biometric_enabled, IFNULL(u.created_at,'') FROM users_uninvent u LEFT JOIN user_types t ON t.id = u.user_type_id WHERE u.id = ?", new String[]{String.valueOf(id)});
+            Cursor c = db.rawQuery("SELECT u.id, u.name, u.user_type_id, IFNULL(t.code,''), IFNULL(t.name,''), u.active, u.biometric_enabled, IFNULL(u.created_at,''), IFNULL(u.permissions,'{}') FROM users_uninvent u LEFT JOIN user_types t ON t.id = u.user_type_id WHERE u.id = ?", new String[]{String.valueOf(id)});
             try {
                 return c.moveToFirst() ? readUser(c) : null;
             } finally {
@@ -206,6 +210,8 @@ public final class UserStore {
         u.active = c.getInt(5) != 0;
         u.biometricEnabled = c.getInt(6) != 0;
         u.createdAt = c.getString(7);
+        u.permissions = c.getString(8);
+        if (u.permissions == null) u.permissions = "{}";
         return u;
     }
 
@@ -258,18 +264,27 @@ public final class UserStore {
     }
 
     public long createUser(String name, String pin, String typeCode) {
+        return createUser(name, pin, typeCode, null);
+    }
+
+    public long createUser(String name, String pin, String typeCode, String permissionsJson) {
         UserType type = userTypeByCode(typeCode);
         if (type == null) return -1;
-        return createUser(name, pin, type.id);
+        return createUser(name, pin, type.id, permissionsJson);
     }
 
     public long createUser(String name, String pin, long typeId) {
+        return createUser(name, pin, typeId, null);
+    }
+
+    public long createUser(String name, String pin, long typeId, String permissionsJson) {
         if (name == null || name.trim().isEmpty()) return -1;
         if (pin == null || !pin.matches("\\d{6}")) return -1;
         if (typeId <= 0) return -1;
         String clean = titleCase(name);
         if (clean.isEmpty()) return -1;
         if (nameExists(clean, 0)) return -1;
+        String perms = (permissionsJson == null || permissionsJson.trim().isEmpty()) ? "{}" : permissionsJson.trim();
         SQLiteDatabase db = open();
         try {
             String now = now();
@@ -281,7 +296,7 @@ public final class UserStore {
             v.put("user_type_id", typeId);
             v.put("active", 1);
             v.put("biometric_enabled", 1);
-            v.put("permissions", "{}");
+            v.put("permissions", perms);
             v.put("created_at", now);
             v.put("updated_at", now);
             v.put("last_login", "");
@@ -292,6 +307,10 @@ public final class UserStore {
     }
 
     public boolean updateUser(long userId, String name, String newPin, long typeId, boolean active) {
+        return updateUser(userId, name, newPin, typeId, active, null);
+    }
+
+    public boolean updateUser(long userId, String name, String newPin, long typeId, boolean active, String permissionsJson) {
         if (userId <= 0) return false;
         if (name == null || name.trim().isEmpty()) return false;
         if (typeId <= 0) return false;
@@ -310,6 +329,9 @@ public final class UserStore {
                 String salt = newSalt();
                 v.put("pin", hashPin(newPin, salt));
                 v.put("pin_salt", salt);
+            }
+            if (permissionsJson != null && !permissionsJson.trim().isEmpty()) {
+                v.put("permissions", permissionsJson.trim());
             }
             v.put("updated_at", now());
             return db.update("users_uninvent", v, "id=?", new String[]{String.valueOf(userId)}) > 0;
@@ -518,6 +540,80 @@ public final class UserStore {
                 target.put(k, o.opt(k));
             }
         } catch (Exception ignored) {
+        }
+    }
+
+    /** Convierte un arreglo de permisos seleccionados a JSON. */
+    public static String permissionsJson(boolean[] selected) {
+        org.json.JSONObject o = new org.json.JSONObject();
+        for (int i = 0; i < PERM_KEYS.length; i++) {
+            try {
+                o.put(PERM_KEYS[i], selected != null && i < selected.length && selected[i]);
+            } catch (Exception ignored) {
+            }
+        }
+        return o.toString();
+    }
+
+    /** Permisos por defecto de un tipo de usuario. */
+    public boolean[] typePermissions(UserType type) {
+        boolean[] out = new boolean[PERM_KEYS.length];
+        if (type == null) return out;
+        if ("administrador".equals(type.code)) {
+            for (int i = 0; i < out.length; i++) out[i] = true;
+            return out;
+        }
+        org.json.JSONObject perms = new org.json.JSONObject();
+        mergeJson(perms, type.permissions);
+        for (int i = 0; i < PERM_KEYS.length; i++) {
+            out[i] = perms.optBoolean(PERM_KEYS[i], false);
+        }
+        return out;
+    }
+
+    /** Permisos efectivos de un usuario (tipo + permisos propios). */
+    public boolean[] effectivePermissions(User user) {
+        boolean[] out = new boolean[PERM_KEYS.length];
+        if (user == null) return out;
+        if ("administrador".equals(user.typeCode)) {
+            for (int i = 0; i < out.length; i++) out[i] = true;
+            return out;
+        }
+        org.json.JSONObject perms = new org.json.JSONObject();
+        SQLiteDatabase db = open();
+        try {
+            Cursor c = db.rawQuery("SELECT permissions FROM user_types WHERE id = ?", new String[]{String.valueOf(user.typeId)});
+            try {
+                if (c.moveToFirst()) mergeJson(perms, c.getString(0));
+            } finally {
+                c.close();
+            }
+            Cursor u = db.rawQuery("SELECT permissions FROM users_uninvent WHERE id = ?", new String[]{String.valueOf(user.id)});
+            try {
+                if (u.moveToFirst()) mergeJson(perms, u.getString(0));
+            } finally {
+                u.close();
+            }
+        } finally {
+            db.close();
+        }
+        for (int i = 0; i < PERM_KEYS.length; i++) {
+            out[i] = perms.optBoolean(PERM_KEYS[i], false);
+        }
+        return out;
+    }
+
+    /** Actualiza solo los permisos de un usuario. */
+    public boolean updateUserPermissions(long userId, String permissionsJson) {
+        if (userId <= 0) return false;
+        SQLiteDatabase db = open();
+        try {
+            ContentValues v = new ContentValues();
+            v.put("permissions", (permissionsJson == null || permissionsJson.trim().isEmpty()) ? "{}" : permissionsJson.trim());
+            v.put("updated_at", now());
+            return db.update("users_uninvent", v, "id=?", new String[]{String.valueOf(userId)}) > 0;
+        } finally {
+            db.close();
         }
     }
 
