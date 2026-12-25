@@ -323,8 +323,7 @@ public class DemoDataProgressDialog {
         mbLp.topMargin = dp(10);
         mainBtn.setBackground(gradient(new int[]{SUCCESS, 0xFF15803D}, 11));
         // spinner prefix
-        mainBtn.setText("\uf110  Creando datos...");
-        mainBtn.setTypeface(Ui.fa(activity));
+        mainBtn.setText("Creando datos...");
         body.addView(mainBtn, mbLp);
 
         // Footer
@@ -408,8 +407,7 @@ public class DemoDataProgressDialog {
         }
         doneBanner.setVisibility(View.VISIBLE);
 
-        mainBtn.setText("\uf061  Comenzar a usar la app");
-        mainBtn.setTypeface(Ui.fa(activity));
+        mainBtn.setText("Comenzar a usar la app");
         mainBtn.setClickable(true);
         mainBtn.setFocusable(true);
         mainBtn.setOnClickListener(v -> {
@@ -425,8 +423,7 @@ public class DemoDataProgressDialog {
         progressIcon.setText("\uf00d");
         progressIcon.setTextColor(DANGER);
         progressIcon.clearAnimation();
-        mainBtn.setText("\uf00d  Cerrar");
-        mainBtn.setTypeface(Ui.fa(activity));
+        mainBtn.setText("Cerrar");
         mainBtn.setClickable(true);
         mainBtn.setFocusable(true);
         mainBtn.setOnClickListener(v -> dialog.dismiss());
