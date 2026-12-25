@@ -93,6 +93,10 @@
 - Versión en el título del modal Acerca de.
 - Símbolo ® después de UnInvent.
 
+## build-31
+
+- Agrandar boton Nueva Venta
+
 ## build-30
 
 - Hacer backdrop del modal caja cerrada semitransparente
