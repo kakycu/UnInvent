@@ -46,7 +46,7 @@ public class UpdateSettingsScreen extends SettingsScreen {
         }
         TextView importBtn = findByContentDescription(this, "importar_csv");
         if (importBtn != null) {
-            Ui.iconText(importBtn, "\uf56f", "Importar");
+            Ui.iconText(importBtn, "\uf0e2", "Restaurar");
             importBtn.setTextSize(2, 13.0f);
             importBtn.setContentDescription("importar_json");
             importBtn.setOnClickListener(new View.OnClickListener() {
@@ -91,9 +91,9 @@ public class UpdateSettingsScreen extends SettingsScreen {
     @Override
     public void onCsvPicked(final Uri uri) {
         final MainActivity a = activity();
-        Ui.builder(a).setTitle("Importar respaldo JSON")
+        Ui.builder(a).setTitle("Restaurar respaldo JSON")
                 .setMessage("El archivo reemplaza todos los datos actuales: productos e imágenes, ventas, deudas, clientes, usuarios y ajustes.\n\n¿Deseas continuar?")
-                .setPositiveButton("Importar", new DialogInterface.OnClickListener() {
+                .setPositiveButton("Restaurar", new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
                         doImportJson(a, uri);

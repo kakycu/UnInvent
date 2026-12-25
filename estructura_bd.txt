@@ -41,6 +41,8 @@ TABLA: customers (clientes)
 id          INTEGER PRIMARY KEY AUTOINCREMENT
 name        TEXT NOT NULL                 Nombre del cliente
 phone       TEXT                          Teléfono
+address     TEXT                          Dirección
+whatsapp    TEXT                          Número de WhatsApp
 note        TEXT                          Nota
 created_at  TEXT NOT NULL DEFAULT ''       Fecha de creación (YYYY-MM-DD HH:MM:SS)
 
@@ -172,5 +174,6 @@ datos_ejemplo.csv    Respaldo CSV compatible con Ajustes > Importar CSV y con la
                      La sección de ventas incluye la columna Hora (HH:MM:SS) al final.
 univent_demo.db      Base SQLite de demostración con el esquema actual (versión 8),
                      que incluye barcode y expiry_date en products, los ajustes de venta
-                     en sales y los mismos datos.
+                     en sales, las columnas de permisos en user_types y users_uninvent,
+                     y los mismos datos.
                      Se puede abrir con cualquier visor SQLite.

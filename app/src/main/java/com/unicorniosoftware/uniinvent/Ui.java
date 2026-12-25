@@ -228,6 +228,9 @@ public final class Ui {
         if (s.contains("importar")) {
             return "\uf56f";
         }
+        if (s.contains("restaurar")) {
+            return "\uf0e2";
+        }
         if (s.contains("copiar")) {
             return "\uf0c5";
         }
@@ -707,50 +710,77 @@ public final class Ui {
         void onDatePicked(String date);
     }
 
-    /** Abre el selector de fecha y devuelve la fecha elegida en formato yyyy-MM-dd. */
+    /** Abre el selector de fecha (diseño calendario modal) y devuelve la fecha elegida en formato yyyy-MM-dd. */
     public static void pickDate(Activity activity, String currentDate, final DatePickListener listener) {
         if (activity == null) {
             return;
         }
         String current = currentDate == null ? "" : currentDate.trim();
-        Calendar cal = Calendar.getInstance();
-        try {
-            if (current.matches("\\d{4}-\\d{2}-\\d{2}")) {
-                SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
-                sdf.setLenient(false);
-                cal.setTime(sdf.parse(current));
-            }
-        } catch (Exception ignored) {
+        if (!current.matches("\\d{4}-\\d{2}-\\d{2}")) {
+            current = "";
         }
-        final DatePickerDialog dialog = new DatePickerDialog(activity, new DatePickerDialog.OnDateSetListener() {
+        final String initial = current;
+        final android.app.Dialog dialog = new android.app.Dialog(activity);
+        dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+        dialog.setCancelable(true);
+        dialog.setCanceledOnTouchOutside(true);
+
+        final android.webkit.WebView webView = new android.webkit.WebView(activity);
+        webView.setLayerType(View.LAYER_TYPE_SOFTWARE, null);
+        webView.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+        webView.setBackgroundResource(0);
+        android.webkit.WebSettings ws = webView.getSettings();
+        ws.setJavaScriptEnabled(true);
+        ws.setDomStorageEnabled(true);
+        ws.setAllowFileAccess(true);
+
+        final boolean[] done = { false };
+        class Bridge {
+            @android.webkit.JavascriptInterface
+            public void onDateSelected(final String date) {
+                activity.runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (done[0]) return;
+                        done[0] = true;
+                        if (listener != null) listener.onDatePicked(date);
+                        if (dialog.isShowing()) dialog.dismiss();
+                    }
+                });
+            }
+            @android.webkit.JavascriptInterface
+            public void onCancel() {
+                activity.runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (done[0]) return;
+                        done[0] = true;
+                        if (dialog.isShowing()) dialog.dismiss();
+                    }
+                });
+            }
+        }
+        webView.addJavascriptInterface(new Bridge(), "Android");
+
+        webView.setWebViewClient(new android.webkit.WebViewClient() {
             @Override
-            public void onDateSet(android.widget.DatePicker datePicker, int year, int month, int dayOfMonth) {
-                String picked = String.format(Locale.US, "%04d-%02d-%02d", year, month + 1, dayOfMonth);
-                if (listener != null) {
-                    listener.onDatePicked(picked);
+            public void onPageFinished(android.webkit.WebView view, String url) {
+                if (initial.length() > 0) {
+                    view.evaluateJavascript("setInitialDate('" + initial + "')", null);
                 }
             }
-        }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH));
-        dialog.setButton(DialogInterface.BUTTON_NEUTRAL, "Hoy", new DialogInterface.OnClickListener() {
-            @Override
-            public void onClick(DialogInterface dialogInterface, int i) {
-            }
         });
-        dialog.setOnShowListener(new DialogInterface.OnShowListener() {
-            @Override
-            public void onShow(DialogInterface dialogInterface) {
-                Button todayButton = dialog.getButton(DialogInterface.BUTTON_NEUTRAL);
-                if (todayButton != null) {
-                    todayButton.setOnClickListener(new View.OnClickListener() {
-                        @Override
-                        public void onClick(View view) {
-                            Calendar today = Calendar.getInstance();
-                            dialog.getDatePicker().updateDate(today.get(Calendar.YEAR), today.get(Calendar.MONTH), today.get(Calendar.DAY_OF_MONTH));
-                        }
-                    });
-                }
-            }
-        });
+
+        webView.loadUrl("file:///android_asset/calendar_modal.html");
+
+        dialog.setContentView(webView);
+        android.view.Window w = dialog.getWindow();
+        if (w != null) {
+            w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+            w.clearFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+            w.setDimAmount(0f);
+            w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+        }
         dialog.show();
     }
 

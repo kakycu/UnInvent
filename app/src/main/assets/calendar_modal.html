@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modal Calendario</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI Variable', 'Segoe UI', Roboto, sans-serif; }
+
+  body {
+    background: transparent;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.6);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 1;
+    visibility: visible;
+    z-index: 1000;
+  }
+
+  .calendar-modal {
+    background: #202020;
+    width: 94%;
+    max-width: 300px;
+    border-radius: 8px;
+    box-shadow: 0 20px 50px rgba(0,0,0,.7),
+                0 0 0 1px rgba(255,255,255,.08);
+    color: #ffffff;
+    position: relative;
+  }
+
+  .titlebar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 4px 6px 10px;
+    background: #2b2b2b;
+    border-bottom: 1px solid rgba(255,255,255,.06);
+    border-radius: 8px 8px 0 0;
+    position: relative;
+  }
+
+  .title-block { display: flex; flex-direction: column; line-height: 1.1; }
+
+  .title-year {
+    font-size: 11px;
+    font-weight: 700;
+    color: #9e9e9e;
+    letter-spacing: 1px;
+    background: transparent;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    text-align: left;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    transition: color .15s;
+  }
+  .title-year:hover { color: #4cc2ff; }
+  .title-year::after {
+    content: "▾";
+    font-size: 8px;
+    opacity: .7;
+  }
+
+  .title-date {
+    font-size: 14px;
+    font-weight: 600;
+    color: #ffffff;
+    margin-top: 1px;
+  }
+
+  .btn-close {
+    width: 28px;
+    height: 28px;
+    border: none;
+    background: transparent;
+    color: #cccccc;
+    border-radius: 5px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background .15s, color .15s;
+  }
+  .btn-close:hover { background: #e81123; color: #fff; }
+  .btn-close svg { width: 14px; height: 14px; }
+
+  .calendar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 8px 2px;
+    position: relative;
+  }
+  .calendar-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: #ffffff;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    transition: background .15s, color .15s;
+  }
+  .calendar-title:hover { background: rgba(255,255,255,.08); color: #4cc2ff; }
+  .calendar-title::after {
+    content: "▾";
+    font-size: 8px;
+    opacity: .7;
+  }
+
+  .nav-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 5px;
+    border: none;
+    background: transparent;
+    color: #cccccc;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background .15s, color .15s;
+  }
+  .nav-btn:hover { background: rgba(255,255,255,.08); color: #fff; }
+  .nav-btn svg { width: 15px; height: 15px; }
+
+  .dropdown {
+    position: absolute;
+    background: #2b2b2b;
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 6px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.6);
+    z-index: 200;
+    display: none;
+    overflow: hidden;
+  }
+  .dropdown.open { display: block; }
+
+  .dropdown-years {
+    top: calc(100% + 2px);
+    left: 10px;
+    width: 70px;
+    max-height: 160px;
+    overflow-y: auto;
+  }
+  .dropdown-years::-webkit-scrollbar { width: 4px; }
+  .dropdown-years::-webkit-scrollbar-thumb { background: #555; border-radius: 2px; }
+  .dropdown-years .item {
+    padding: 4px 8px;
+    font-size: 11px;
+    color: #e0e0e0;
+    cursor: pointer;
+    text-align: center;
+    transition: background .1s;
+  }
+  .dropdown-years .item:hover { background: rgba(76,194,255,.2); }
+  .dropdown-years .item.active {
+    background: #4cc2ff;
+    color: #001a2e;
+    font-weight: 700;
+  }
+
+  .dropdown-months {
+    top: calc(100% + 2px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: 110px;
+    max-height: 200px;
+    overflow-y: auto;
+  }
+  .dropdown-months::-webkit-scrollbar { width: 4px; }
+  .dropdown-months::-webkit-scrollbar-thumb { background: #555; border-radius: 2px; }
+  .dropdown-months .item {
+    padding: 5px 10px;
+    font-size: 11px;
+    color: #e0e0e0;
+    cursor: pointer;
+    transition: background .1s;
+  }
+  .dropdown-months .item:hover { background: rgba(76,194,255,.2); }
+  .dropdown-months .item.active {
+    background: #4cc2ff;
+    color: #001a2e;
+    font-weight: 700;
+  }
+
+  .weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    padding: 0 5px;
+    margin-bottom: 0;
+  }
+  .weekdays span {
+    text-align: center;
+    font-size: 9px;
+    font-weight: 600;
+    color: #8a8a8a;
+    padding: 2px 0;
+  }
+
+  .days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0;
+    padding: 0 5px;
+  }
+  .day {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 10px;
+    font-weight: 500;
+    color: #e0e0e0;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    transition: all .15s;
+    position: relative;
+  }
+  .day:hover:not(.empty):not(.disabled) { background: rgba(255,255,255,.09); }
+  .day.empty { visibility: hidden; }
+
+  .day.today::after {
+    content: "";
+    position: absolute;
+    width: 70%;
+    height: 70%;
+    border-radius: 50%;
+    border: 1.2px solid #4cc2ff;
+    pointer-events: none;
+  }
+  .day.today { color: #4cc2ff; font-weight: 700; }
+
+  .day.selected::before {
+    content: "";
+    position: absolute;
+    width: 72%;
+    height: 72%;
+    border-radius: 50%;
+    background: #4cc2ff;
+    box-shadow: 0 0 0 1.5px rgba(76,194,255,.25);
+    z-index: 0;
+  }
+  .day.selected { color: #001a2e !important; font-weight: 700; }
+  .day.selected span { position: relative; z-index: 1; }
+
+  .calendar-actions {
+    display: flex;
+    gap: 4px;
+    padding: 6px 8px 8px;
+    border-top: 1px solid rgba(255,255,255,.06);
+    margin-top: 4px;
+    background: #1a1a1a;
+    border-radius: 0 0 8px 8px;
+  }
+  .calendar-actions button {
+    flex: 1;
+    padding: 6px 4px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid rgba(255,255,255,.1);
+    transition: all .15s;
+    background: #2d2d2d;
+    color: #e0e0e0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .calendar-actions button:hover { background: #3a3a3a; }
+  .calendar-actions button:active { transform: scale(.97); }
+  .calendar-actions button svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+  .btn-today {
+    background: transparent;
+    color: #4cc2ff;
+    border: 1px solid rgba(76,194,255,.4);
+  }
+  .btn-today:hover { background: rgba(76,194,255,.12); }
+
+  .btn-confirm {
+    background: #4cc2ff;
+    color: #001a2e;
+    border-color: #4cc2ff;
+  }
+  .btn-confirm:hover { background: #5fcaff; }
+</style>
+</head>
+<body>
+
+<div class="modal-overlay" id="overlay">
+  <div class="calendar-modal">
+
+    <div class="titlebar">
+      <div class="title-block">
+        <button class="title-year" id="titleYearBtn" onclick="toggleYearDropdown(event)">
+          <span id="titleYear">2026</span>
+        </button>
+        <span class="title-date" id="titleDate">Viernes, 24 de Diciembre</span>
+      </div>
+      <button class="btn-close" onclick="cancelDate()" title="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/>
+        </svg>
+      </button>
+      <div class="dropdown dropdown-years" id="yearDropdown"></div>
+    </div>
+
+    <div class="calendar-header">
+      <button class="nav-btn" onclick="prevMonth()" title="Mes anterior">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+      </button>
+      <button class="calendar-title" id="monthBtn" onclick="toggleMonthDropdown(event)">
+        <span id="monthYear">Diciembre 2026</span>
+      </button>
+      <button class="nav-btn" onclick="nextMonth()" title="Mes siguiente">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6"/>
+        </svg>
+      </button>
+      <div class="dropdown dropdown-months" id="monthDropdown"></div>
+    </div>
+
+    <div class="weekdays">
+      <span>Lu</span><span>Ma</span><span>Mi</span><span>Ju</span>
+      <span>Vi</span><span>Sá</span><span>Do</span>
+    </div>
+
+    <div class="days" id="daysGrid"></div>
+
+    <div class="calendar-actions">
+      <button class="btn-today" onclick="goToday()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+        </svg>
+        Hoy
+      </button>
+      <button class="btn-cancel" onclick="cancelDate()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/>
+        </svg>
+        Cancelar
+      </button>
+      <button class="btn-confirm" onclick="confirmDate()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        Aceptar
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const overlay   = document.getElementById('overlay');
+  const daysGrid  = document.getElementById('daysGrid');
+  const monthYear = document.getElementById('monthYear');
+  const titleYear = document.getElementById('titleYear');
+  const titleDate = document.getElementById('titleDate');
+  const yearDropdown  = document.getElementById('yearDropdown');
+  const monthDropdown = document.getElementById('monthDropdown');
+
+  const monthNames = ["Enero","Febrero","Marzo","Abril","Mayo","Junio",
+                      "Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+  const dayNames = ["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
+
+  const today = new Date();
+  let selectedDate = new Date(today);
+  let viewDate = new Date(today.getFullYear(), today.getMonth(), 1);
+
+  function pad(n){ return n < 10 ? '0'+n : ''+n; }
+  function iso(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+
+  function setInitialDate(isoStr) {
+    if (!isoStr) return;
+    var m = isoStr.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return;
+    var y = parseInt(m[1],10), mo = parseInt(m[2],10)-1, da = parseInt(m[3],10);
+    var maxDay = new Date(y, mo+1, 0).getDate();
+    if (da > maxDay) da = maxDay;
+    selectedDate = new Date(y, mo, da);
+    viewDate = new Date(y, mo, 1);
+    updateTitle(selectedDate);
+    renderCalendar();
+  }
+
+  function buildYearDropdown() {
+    yearDropdown.innerHTML = '';
+    const currentYear = viewDate.getFullYear();
+    for (let y = 1900; y <= 3000; y++) {
+      const item = document.createElement('div');
+      item.className = 'item' + (y === currentYear ? ' active' : '');
+      item.textContent = y;
+      item.onclick = (e) => {
+        e.stopPropagation();
+        const target = selectedDate || viewDate;
+        const month = target.getMonth();
+        const maxDay = new Date(y, month + 1, 0).getDate();
+        const day = Math.min(target.getDate(), maxDay);
+        selectedDate = new Date(y, month, day);
+        viewDate = new Date(y, viewDate.getMonth(), 1);
+        closeAllDropdowns();
+        updateTitle(selectedDate);
+        renderCalendar();
+      };
+      yearDropdown.appendChild(item);
+    }
+    const active = yearDropdown.querySelector('.active');
+    if (active) {
+      setTimeout(() => {
+        yearDropdown.scrollTop = active.offsetTop - yearDropdown.clientHeight / 2;
+      }, 0);
+    }
+  }
+
+  function buildMonthDropdown() {
+    monthDropdown.innerHTML = '';
+    const currentMonth = viewDate.getMonth();
+    monthNames.forEach((name, i) => {
+      const item = document.createElement('div');
+      item.className = 'item' + (i === currentMonth ? ' active' : '');
+      item.textContent = name;
+      item.onclick = (e) => {
+        e.stopPropagation();
+        const target = selectedDate || viewDate;
+        const year = target.getFullYear();
+        const maxDay = new Date(year, i + 1, 0).getDate();
+        const day = Math.min(target.getDate(), maxDay);
+        selectedDate = new Date(year, i, day);
+        viewDate = new Date(viewDate.getFullYear(), i, 1);
+        closeAllDropdowns();
+        updateTitle(selectedDate);
+        renderCalendar();
+      };
+      monthDropdown.appendChild(item);
+    });
+  }
+
+  function toggleYearDropdown(e) {
+    e.stopPropagation();
+    const isOpen = yearDropdown.classList.contains('open');
+    closeAllDropdowns();
+    if (!isOpen) {
+      buildYearDropdown();
+      yearDropdown.classList.add('open');
+    }
+  }
+
+  function toggleMonthDropdown(e) {
+    e.stopPropagation();
+    const isOpen = monthDropdown.classList.contains('open');
+    closeAllDropdowns();
+    if (!isOpen) {
+      buildMonthDropdown();
+      monthDropdown.classList.add('open');
+    }
+  }
+
+  function closeAllDropdowns() {
+    yearDropdown.classList.remove('open');
+    monthDropdown.classList.remove('open');
+  }
+
+  document.addEventListener('click', (e) => {
+    if (!yearDropdown.contains(e.target) && !monthDropdown.contains(e.target)) {
+      closeAllDropdowns();
+    }
+  });
+
+  function updateTitle(date) {
+    titleYear.textContent = date.getFullYear();
+    titleDate.textContent =
+      `${dayNames[date.getDay()]}, ${date.getDate()} de ${monthNames[date.getMonth()]}`;
+  }
+
+  function renderCalendar() {
+    daysGrid.innerHTML = '';
+    const year  = viewDate.getFullYear();
+    const month = viewDate.getMonth();
+    monthYear.textContent = `${monthNames[month]} ${year}`;
+
+    const firstDay = new Date(year, month, 1).getDay();
+    const startOffset = (firstDay + 6) % 7;
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+    for (let i = 0; i < startOffset; i++) {
+      const div = document.createElement('div');
+      div.className = 'day empty';
+      daysGrid.appendChild(div);
+    }
+
+    for (let day = 1; day <= daysInMonth; day++) {
+      const btn = document.createElement('button');
+      btn.className = 'day';
+      btn.innerHTML = `<span>${day}</span>`;
+
+      const isToday = day === today.getDate() &&
+                      month === today.getMonth() &&
+                      year === today.getFullYear();
+      if (isToday) btn.classList.add('today');
+
+      if (selectedDate &&
+          day === selectedDate.getDate() &&
+          month === selectedDate.getMonth() &&
+          year === selectedDate.getFullYear()) {
+        btn.classList.add('selected');
+      }
+
+      btn.onclick = () => {
+        selectedDate = new Date(year, month, day);
+        updateTitle(selectedDate);
+        renderCalendar();
+      };
+      daysGrid.appendChild(btn);
+    }
+  }
+
+  function prevMonth() { viewDate.setMonth(viewDate.getMonth() - 1); renderCalendar(); }
+  function nextMonth() { viewDate.setMonth(viewDate.getMonth() + 1); renderCalendar(); }
+
+  function goToday() {
+    selectedDate = new Date(today);
+    viewDate = new Date(today.getFullYear(), today.getMonth(), 1);
+    updateTitle(selectedDate);
+    renderCalendar();
+  }
+
+  function cancelDate() {
+    if (window.Android && window.Android.onCancel) {
+      window.Android.onCancel();
+    }
+  }
+
+  function confirmDate() {
+    if (!selectedDate) return;
+    if (window.Android && window.Android.onDateSelected) {
+      window.Android.onDateSelected(iso(selectedDate));
+    }
+  }
+
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) cancelDate();
+  });
+
+  updateTitle(selectedDate);
+  renderCalendar();
+</script>
+</body>
+</html>

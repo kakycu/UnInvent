@@ -267,7 +267,7 @@ public class SettingsScreen extends MainActivity.BaseScreen {
                 SettingsScreen.this.exportCsv(mainActivityActivity);
             }
         });
-        TextView textViewButton3 = Ui.button(mainActivityActivity, "Importar CSV", false, 46.0f);
+        TextView textViewButton3 = Ui.button(mainActivityActivity, "Restaurar CSV", false, 46.0f);
         textViewButton3.setTextSize(2, 13.0f);
         textViewButton3.setContentDescription("importar_csv");
         textViewButton3.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.3
@@ -578,7 +578,7 @@ public class SettingsScreen extends MainActivity.BaseScreen {
     public void showSalesReport(final int initialMode) {
         final Activity a = activity();
         final Db db = Db.get(a);
-        final String[] modeLabels = {"Día", "Mes", "Año"};
+        final String[] modeLabels = {"Hoy", "Mes", "Año"};
         final java.util.Calendar cal = java.util.Calendar.getInstance();
         final int year = cal.get(java.util.Calendar.YEAR);
         final int month = cal.get(java.util.Calendar.MONTH) + 1;
@@ -616,6 +616,7 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         final Runnable[] updateContent = new Runnable[1];
         final Runnable[] syncModeUi = new Runnable[1];
         final TextView[] optViews = new TextView[modeLabels.length];
+        final TextView[] dateLabelRef = new TextView[1];
         for (int mi = 0; mi < modeLabels.length; mi++) {
             final int m = mi;
             final TextView opt = Ui.tv(a, modeLabels[mi], 13.0f, Ui.TEXT, (m == currentMode[0]));
@@ -631,6 +632,8 @@ public class SettingsScreen extends MainActivity.BaseScreen {
                     open[0] = false;
                     options.setVisibility(View.GONE);
                     triggerChevron.animate().rotation(0f).setDuration(180).start();
+                    specificDate[0] = Db.today();
+                    if (dateLabelRef[0] != null) dateLabelRef[0].setText("Buscar fecha específica");
                     updateContent[0].run();
                 }
             });
@@ -672,6 +675,7 @@ public class SettingsScreen extends MainActivity.BaseScreen {
 
         // Segundo dropdown: buscar una fecha específica dentro del mismo modal.
         final TextView dateLabel = Ui.tv(a, "Buscar fecha específica", 12.5f, Ui.TEXT, true);
+        dateLabelRef[0] = dateLabel;
         final LinearLayout dateDropdown = Ui.row(a);
         dateDropdown.setBackground(Ui.rippleOutline(a, Ui.CARD, Ui.HAIR, 12.0f, 587202559));
         dateDropdown.setPadding(Ui.dp(a, 12), Ui.dp(a, 9), Ui.dp(a, 12), Ui.dp(a, 9));
@@ -717,19 +721,15 @@ public class SettingsScreen extends MainActivity.BaseScreen {
                     contentBox.addView(Ui.tv(a, "Ventas: " + Ui.money(a, t[1]), 14.0f, Ui.TEXT, true), top(a, 8));
                     contentBox.addView(Ui.tv(a, "Ganancia: " + Ui.money(a, t[2]), 14.0f, Ui.TEXT, false), top(a, 4));
                     contentBox.addView(Ui.tv(a, "Unidades: " + Ui.qty(t[3]), 14.0f, Ui.TEXT, false), top(a, 4));
-                    double[] hours = new double[24];
-                    java.util.Calendar c = java.util.Calendar.getInstance();
-                    for (Db.SaleGroup g : db.saleGroupsForDate(day)) {
-                        c.setTimeInMillis(g.createdAt);
-                        int h = c.get(java.util.Calendar.HOUR_OF_DAY);
-                        if (h >= 0 && h < 24) hours[h] += g.total;
+                    String dayLabel = day.length() >= 10 ? day.substring(8, 10) : day;
+                    try {
+                        dayLabel = String.valueOf(Integer.parseInt(dayLabel));
+                    } catch (Exception ignored) {
                     }
                     List<String> labels = new java.util.ArrayList<>();
                     List<Double> vals = new java.util.ArrayList<>();
-                    for (int h = 0; h < 24; h++) {
-                        labels.add(String.valueOf(h));
-                        vals.add(hours[h]);
-                    }
+                    labels.add(dayLabel);
+                    vals.add(t[1]);
                     BarChartView chart = new BarChartView(a);
                     chart.setData(labels, vals);
                     LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, Ui.dp(a, 160));
@@ -1134,7 +1134,7 @@ public class SettingsScreen extends MainActivity.BaseScreen {
             }
         }
         final String fileName = name;
-        Ui.builder(mainActivityActivity).setTitle("Importar CSV").setMessage((fileName == null ? "" : "Archivo: " + fileName + "\n\n") + "Reemplazar: borra los productos, ventas, clientes y deudas actuales y restaura el archivo.\n\nAgregar: conserva lo actual y añade lo nuevo. Los productos con el mismo nombre no se duplican.").setPositiveButton("Reemplazar", new DialogInterface.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.11
+        Ui.builder(mainActivityActivity).setTitle("Restaurar CSV").setMessage((fileName == null ? "" : "Archivo: " + fileName + "\n\n") + "Reemplazar: borra los productos, ventas, clientes y deudas actuales y restaura el archivo.\n\nAgregar: conserva lo actual y añade lo nuevo. Los productos con el mismo nombre no se duplican.").setPositiveButton("Reemplazar", new DialogInterface.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.11
             @Override // android.content.DialogInterface.OnClickListener
             public void onClick(DialogInterface dialogInterface, int i) {
                 SettingsScreen.this.doImport(mainActivityActivity, uri, true);

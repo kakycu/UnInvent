@@ -56,6 +56,19 @@ public class DebtsScreen extends MainActivity.BaseScreen {
         linearLayoutColumn2.addView(titleDebts);
         linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, "Cuentas por cobrar y abonos", 12.0f, Ui.DIM, false));
         linearLayoutRow.addView(linearLayoutColumn2, new LinearLayout.LayoutParams(FILTER_OPEN, -2, 1.0f));
+        TextView deletePaidBtn = Ui.tv(mainActivityActivity, "Eliminar Pagadas", 12.0f, Ui.RED, true);
+        Ui.iconText(deletePaidBtn, "\uf1f8", "Eliminar Pagadas");
+        deletePaidBtn.setPadding(Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, 9.0f), Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, 9.0f));
+        deletePaidBtn.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 12.0f, 0x33FF0000));
+        deletePaidBtn.setClickable(true);
+        deletePaidBtn.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.DebtsScreen.DeletePaid
+            @Override // android.view.View.OnClickListener
+            public void onClick(View view) {
+                DebtsScreen.this.confirmDeletePaidDebts();
+            }
+        });
+        linearLayoutRow.addView(deletePaidBtn);
+
         TextView textViewTv = Ui.tv(mainActivityActivity, "Clientes", 12.0f, Ui.ACCENT, true);
         Ui.iconText(textViewTv, "\uf0c0", "Clientes");
         textViewTv.setPadding(Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, 9.0f), Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, 9.0f));
@@ -451,6 +464,19 @@ public class DebtsScreen extends MainActivity.BaseScreen {
                 DebtsScreen.this.activity().refreshAll();
             }
         }).setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null).show();
+    }
+
+    /* JADX INFO: Access modifiers changed from: private */
+    public void confirmDeletePaidDebts() {
+        final MainActivity mainActivityActivity = activity();
+        Ui.builder(mainActivityActivity).setTitle("Eliminar deudas pagadas").setMessage("¿Seguro que desea eliminar los Datos de las Deudas que ya están saldadas?").setPositiveButton("Sí", new DialogInterface.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.DebtsScreen.DeletePaidConfirm
+            @Override // android.content.DialogInterface.OnClickListener
+            public void onClick(DialogInterface dialogInterface, int i) {
+                int n = Db.get(mainActivityActivity).deletePaidDebts();
+                Ui.toast(mainActivityActivity, n + " deuda(s) pagada(s) eliminada(s)");
+                DebtsScreen.this.activity().refreshAll();
+            }
+        }).setNegativeButton("No", (DialogInterface.OnClickListener) null).setNeutralButton("Cancelar", (DialogInterface.OnClickListener) null).show();
     }
 
     /* JADX INFO: Access modifiers changed from: private */

@@ -345,6 +345,11 @@ public class AuthActivity extends Activity {
             col.addView(backHome, lp(-1, -2, 8, 0));
         }
 
+        if (selected != null) {
+            TextView sec = text("🔐  Sistema y datos protegidos con PBKDF2 + HMAC-SHA1.", 11f, 0xFFFFD700, true);
+            sec.setGravity(Gravity.CENTER);
+            col.addView(sec, lp(-1, -2, 6, 0));
+        }
         TextView foot = text("Copyright © UnicornioSoftware® " + java.util.Calendar.getInstance().get(java.util.Calendar.YEAR) + "\nTodos los derechos Reservados.", 11f, 0xFF7F97B5, false);
         foot.setGravity(Gravity.CENTER);
         col.addView(foot, lp(-1, -2, 10, 0));

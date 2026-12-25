@@ -1490,6 +1490,18 @@ public class Db extends SQLiteOpenHelper {
         }
     }
 
+    public int deletePaidDebts() {
+        int count = 0;
+        List<Debt> all = debts(false);
+        for (Debt d : all) {
+            if (d.isPaid()) {
+                deleteDebt(d.id);
+                count++;
+            }
+        }
+        return count;
+    }
+
     public List<Payment> paymentsForDebt(long j) {
         ArrayList arrayList = new ArrayList();
         Cursor cursorRawQuery = getReadableDatabase().rawQuery("SELECT id, debt_id, amount, date, IFNULL(note,'') FROM debt_payments WHERE debt_id=? ORDER BY date DESC, id DESC", new String[]{String.valueOf(j)});
