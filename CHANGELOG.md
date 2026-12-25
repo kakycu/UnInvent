@@ -93,6 +93,10 @@
 - Versión en el título del modal Acerca de.
 - Símbolo ® después de UnInvent.
 
+## build-12
+
+- feat: mejora modal de usuarios, imagenes de productos y datos demo
+
 ## build-11
 
 - feat: calendario WebView, seguridad PIN, Eliminar Pagadas, reporte ventas y Restaurar
