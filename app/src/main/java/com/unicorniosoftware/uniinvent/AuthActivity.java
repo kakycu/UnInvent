@@ -285,7 +285,6 @@ public class AuthActivity extends Activity {
                     Ui.toast(AuthActivity.this, "No se pudo crear el usuario");
                     return;
                 }
-                Ui.toast(AuthActivity.this, "Administrador creado");
                 showFirstRunSampleDialog(admin);
             }
         });
@@ -711,7 +710,7 @@ public class AuthActivity extends Activity {
             }
         });
         WebView webView = new WebView(this);
-        webView.setLayoutParams(new android.view.ViewGroup.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
+        webView.setLayoutParams(new android.view.ViewGroup.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT));
         webView.getSettings().setJavaScriptEnabled(true);
         webView.getSettings().setDomStorageEnabled(true);
         webView.getSettings().setAllowFileAccess(true);
@@ -776,7 +775,7 @@ public class AuthActivity extends Activity {
         webView.loadUrl("file:///android_asset/first_run.html");
         dialog.setContentView(webView);
         if (dialog.getWindow() != null) {
-            dialog.getWindow().setLayout(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+            dialog.getWindow().setLayout(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT);
             dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0x00000000));
         }
         dialog.show();
