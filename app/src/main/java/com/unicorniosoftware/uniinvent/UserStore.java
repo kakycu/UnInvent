@@ -30,12 +30,12 @@ public final class UserStore {
     private static final String CREATE_USERS = "CREATE TABLE IF NOT EXISTS users_uninvent (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,pin TEXT NOT NULL,pin_salt TEXT NOT NULL DEFAULT '',user_type_id INTEGER NOT NULL DEFAULT 1,active INTEGER NOT NULL DEFAULT 1,biometric_enabled INTEGER NOT NULL DEFAULT 1,permissions TEXT NOT NULL DEFAULT '{}',created_at TEXT NOT NULL DEFAULT '',updated_at TEXT NOT NULL DEFAULT '',last_login TEXT NOT NULL DEFAULT '')";
 
     private static final String[][] DEFAULT_TYPES = {
-        {"administrador", "Administrador", "Control total de la aplicacion", "{\"inventario\":true,\"ventas\":true,\"deudas\":true,\"usuarios\":true,\"ajustes\":true,\"reportes\":true}"},
-        {"dependiente", "Dependiente", "Atencion al cliente y ventas", "{\"inventario\":false,\"ventas\":true,\"deudas\":true,\"usuarios\":false,\"ajustes\":false,\"reportes\":true}"},
-        {"almacenero", "Almacenero", "Control de inventario y almacen", "{\"inventario\":true,\"ventas\":false,\"deudas\":false,\"usuarios\":false,\"ajustes\":false,\"reportes\":false}"},
-        {"comercial", "Comercial", "Ventas y relacion con clientes", "{\"inventario\":false,\"ventas\":true,\"deudas\":true,\"usuarios\":false,\"ajustes\":false,\"reportes\":true}"},
-        {"comprador", "Comprador", "Compras y reposicion de stock", "{\"inventario\":true,\"ventas\":false,\"deudas\":false,\"usuarios\":false,\"ajustes\":false,\"reportes\":false}"},
-        {"economico", "Economico", "Control economico y reportes", "{\"inventario\":false,\"ventas\":false,\"deudas\":true,\"usuarios\":false,\"ajustes\":false,\"reportes\":true}"}
+        {"administrador", "Administrador", "Control total de la aplicacion", "{\"inventario\":true,\"ventas\":true,\"caja\":true,\"deudas\":true,\"usuarios\":true,\"ajustes\":true,\"reportes\":true}"},
+        {"dependiente", "Dependiente", "Atencion al cliente y ventas", "{\"inventario\":false,\"ventas\":true,\"caja\":true,\"deudas\":true,\"usuarios\":false,\"ajustes\":false,\"reportes\":true}"},
+        {"almacenero", "Almacenero", "Control de inventario y almacen", "{\"inventario\":true,\"ventas\":false,\"caja\":false,\"deudas\":false,\"usuarios\":false,\"ajustes\":false,\"reportes\":false}"},
+        {"comercial", "Comercial", "Ventas y relacion con clientes", "{\"inventario\":false,\"ventas\":true,\"caja\":true,\"deudas\":true,\"usuarios\":false,\"ajustes\":false,\"reportes\":true}"},
+        {"comprador", "Comprador", "Compras y reposicion de stock", "{\"inventario\":true,\"ventas\":false,\"caja\":false,\"deudas\":false,\"usuarios\":false,\"ajustes\":false,\"reportes\":false}"},
+        {"economico", "Economico", "Control economico y reportes", "{\"inventario\":false,\"ventas\":false,\"caja\":false,\"deudas\":true,\"usuarios\":false,\"ajustes\":false,\"reportes\":true}"}
     };
 
     public static class UserType {
@@ -51,8 +51,8 @@ public final class UserStore {
         }
     }
 
-    public static final String[] PERM_KEYS = {"inventario", "ventas", "deudas", "usuarios", "ajustes", "reportes"};
-    public static final String[] PERM_LABELS = {"Inventario", "Ventas", "Deudas", "Usuarios", "Ajustes", "Reportes"};
+    public static final String[] PERM_KEYS = {"inventario", "ventas", "caja", "deudas", "usuarios", "ajustes", "reportes"};
+    public static final String[] PERM_LABELS = {"Inventario", "Ventas", "Caja", "Deudas", "Usuarios", "Ajustes", "Reportes"};
 
     public static class User {
         public long id;
@@ -90,6 +90,7 @@ public final class UserStore {
         db.execSQL(CREATE_USERS);
         ensureColumn(db, "users_uninvent", "pin_salt", "TEXT NOT NULL DEFAULT ''");
         seedTypes(db);
+        migratePermissions(db);
         return db;
     }
 
@@ -127,6 +128,60 @@ public final class UserStore {
                 db.insertWithOnConflict("user_types", null, v, SQLiteDatabase.CONFLICT_IGNORE);
             } catch (Exception ignored) {
             }
+        }
+    }
+
+    private void migratePermissions(SQLiteDatabase db) {
+        try {
+            Cursor c = db.rawQuery("SELECT id, permissions FROM user_types", null);
+            List<Long> ids = new ArrayList<Long>();
+            List<String> perms = new ArrayList<String>();
+            while (c.moveToNext()) {
+                ids.add(Long.valueOf(c.getLong(0)));
+                perms.add(c.getString(1));
+            }
+            c.close();
+            for (int i = 0; i < ids.size(); i++) {
+                try {
+                    String raw = perms.get(i);
+                    org.json.JSONObject o = new org.json.JSONObject(raw == null ? "{}" : raw);
+                    if (!o.has("caja")) {
+                        o.put("caja", o.optBoolean("ventas", false));
+                    }
+                    if (!o.has("reportes")) {
+                        o.put("reportes", false);
+                    }
+                    ContentValues v = new ContentValues();
+                    v.put("permissions", o.toString());
+                    db.update("user_types", v, "id=?", new String[]{String.valueOf(ids.get(i))});
+                } catch (Exception ignored) {
+                }
+            }
+            Cursor c2 = db.rawQuery("SELECT id, permissions FROM users_uninvent", null);
+            ids.clear();
+            perms.clear();
+            while (c2.moveToNext()) {
+                ids.add(Long.valueOf(c2.getLong(0)));
+                perms.add(c2.getString(1));
+            }
+            c2.close();
+            for (int i = 0; i < ids.size(); i++) {
+                try {
+                    String raw = perms.get(i);
+                    org.json.JSONObject o = new org.json.JSONObject(raw == null ? "{}" : raw);
+                    if (!o.has("caja")) {
+                        o.put("caja", o.optBoolean("ventas", false));
+                    }
+                    if (!o.has("reportes")) {
+                        o.put("reportes", false);
+                    }
+                    ContentValues v = new ContentValues();
+                    v.put("permissions", o.toString());
+                    db.update("users_uninvent", v, "id=?", new String[]{String.valueOf(ids.get(i))});
+                } catch (Exception ignored) {
+                }
+            }
+        } catch (Exception ignored) {
         }
     }
 

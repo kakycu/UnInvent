@@ -1272,7 +1272,11 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         }).setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null).show();
     }
 
-    private void createDemoData(Activity activity) {
+    public static void createDemoData(Activity activity) {
+        createDemoData(activity, true);
+    }
+
+    public static void createDemoData(Activity activity, boolean showDialog) {
         Db db = Db.get(activity);
         db.clearAll();
         ProductImages.clearAll(activity);
@@ -1290,11 +1294,22 @@ public class SettingsScreen extends MainActivity.BaseScreen {
             CsvImport.Result result = CsvImport.importFrom(activity, Uri.fromFile(temp), false);
             temp.delete();
             int images = applyDemoImages(activity, db);
-            activity().refreshAll();
+            int[] cashDemo = db.seedDemoCashData();
+            if (activity instanceof MainActivity) {
+                ((MainActivity) activity).refreshAll();
+            }
             String message = "Productos: " + result.products + "\nImágenes: " + images
                     + "\nVentas: " + result.sales + "\nCategorías: " + result.categories
-                    + "\nClientes: " + result.customers + "\nDeudas: " + result.debts;
-            Ui.builder(activity).setTitle("Datos de ejemplo creados").setMessage(message).setPositiveButton("Aceptar", (DialogInterface.OnClickListener) null).show();
+                    + "\nClientes: " + result.customers + "\nDeudas: " + result.debts
+                    + "\nSesiones de caja: " + (cashDemo == null ? 0 : cashDemo[0])
+                    + "\nGastos: " + (cashDemo == null ? 0 : cashDemo[1])
+                    + "\nMovimientos: " + (cashDemo == null ? 0 : cashDemo[2])
+                    + "\nCierres contables: " + (cashDemo == null ? 0 : cashDemo[3]);
+            if (showDialog) {
+                Ui.builder(activity).setTitle("Datos de ejemplo creados").setMessage(message).setPositiveButton("Aceptar", (DialogInterface.OnClickListener) null).show();
+            } else {
+                Ui.toast(activity, "Datos de ejemplo creados");
+            }
         } catch (Exception e) {
             temp.delete();
             Ui.toast(activity, "No se pudieron crear los datos: " + e.getMessage());
@@ -1302,7 +1317,7 @@ public class SettingsScreen extends MainActivity.BaseScreen {
     }
 
     /** Asigna a cada producto de ejemplo su imagen incluida en assets/demo_images. */
-    private int applyDemoImages(Activity activity, Db db) {
+    private static int applyDemoImages(Activity activity, Db db) {
         int count = 0;
         for (Db.Product product : db.products(null, false)) {
             String barcode = product.barcode == null ? "" : product.barcode.trim();

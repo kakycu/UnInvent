@@ -58,7 +58,8 @@ public final class AppHeader extends LinearLayout {
     private final TextView userRoleView;
     private final TextView themeButton;
     private final TextView settingsButton;
-    private final TextView aboutButton;
+    private final TextView reportsButton;
+    private final TextView cashButton;
     private final TextView logoutButton;
     private final LinearLayout userBox;
     private final View accentLine;
@@ -122,18 +123,18 @@ public final class AppHeader extends LinearLayout {
         settingsButton = actionButton("\uf013", "abrir_ajustes", new OnClickListener() {
             @Override
             public void onClick(View v) {
-                activity.show(5);
+                activity.show(6);
             }
         });
         actions.addView(settingsButton);
 
-        aboutButton = actionButton("\uf05a", "abrir_acerca_de", new OnClickListener() {
+        reportsButton = actionButton("\uf201", "abrir_reportes", new OnClickListener() {
             @Override
             public void onClick(View v) {
-                activity.showAbout();
+                activity.openReports();
             }
         });
-        actions.addView(aboutButton);
+        actions.addView(reportsButton);
 
         top.addView(actions);
         addView(top, new LinearLayout.LayoutParams(-1, -2));
@@ -156,6 +157,21 @@ public final class AppHeader extends LinearLayout {
         roleLp.topMargin = Ui.dp(activity, 1.0f);
         userInfo.addView(userRoleView, roleLp);
         userBox.addView(userInfo, new LinearLayout.LayoutParams(0, -2, 1.0f));
+
+        cashButton = Ui.faIcon(activity, "\uf788", 0, 16.0f);
+        cashButton.setGravity(Gravity.CENTER);
+        cashButton.setContentDescription("estado_caja");
+        cashButton.setClickable(true);
+        cashButton.setFocusable(true);
+        cashButton.setOnClickListener(new OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                activity.show(1);
+            }
+        });
+        LinearLayout.LayoutParams cashLp = new LinearLayout.LayoutParams(Ui.dp(activity, 38.0f), Ui.dp(activity, 38.0f));
+        cashLp.leftMargin = Ui.dp(activity, 8.0f);
+        userBox.addView(cashButton, cashLp);
 
         logoutButton = Ui.faIcon(activity, "\uf2f5", 0, 16.0f);
         logoutButton.setGravity(Gravity.CENTER);
@@ -219,11 +235,16 @@ public final class AppHeader extends LinearLayout {
         userRoleView.setTextColor(dark ? DARK_ROLE : LIGHT_PILL_ROLE);
         themeButton.setTextColor(gold);
         settingsButton.setTextColor(icon);
-        aboutButton.setTextColor(icon);
+        reportsButton.setTextColor(icon);
+        Db.CashSession openToday = Db.get(activity).openSessionForDate(Db.today());
+        boolean cajaOpen = openToday != null;
+        cashButton.setTextColor(cajaOpen ? Ui.GREEN : Ui.RED);
+        cashButton.setContentDescription(cajaOpen ? "caja_abierta" : "caja_cerrada");
+        cashButton.setBackground(Ui.ripple(activity, actionBg, 12.0f, ripple));
         logoutButton.setTextColor(dark ? DARK_ROLE : LIGHT_PILL_ICON);
         themeButton.setBackground(Ui.ripple(activity, actionBg, 11.0f, ripple));
         settingsButton.setBackground(Ui.ripple(activity, actionBg, 11.0f, ripple));
-        aboutButton.setBackground(Ui.ripple(activity, actionBg, 11.0f, ripple));
+        reportsButton.setBackground(Ui.ripple(activity, actionBg, 11.0f, ripple));
         logoutButton.setBackground(Ui.ripple(activity,
                 dark ? actionBg : LIGHT_PILL_ACTION_BG, 12.0f,
                 dark ? ripple : LIGHT_PILL_RIPPLE));

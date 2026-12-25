@@ -53,6 +53,8 @@ public class SalesScreen extends MainActivity.BaseScreen {
     private LinearLayout cartBox;
     private String cartQuery;
     private String searchQuery = "";
+    private String filterSeller = "";
+    private String filterPayment = "";
     private int viewMode = VIEW_DAY;
     private String date;
     private LinearLayout gridBox;
@@ -166,6 +168,9 @@ public class SalesScreen extends MainActivity.BaseScreen {
         linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, "Historial y registro de ventas", 12.0f, Ui.DIM, false));
         linearLayoutRow.addView(linearLayoutColumn2, new LinearLayout.LayoutParams(0, -2, 1.0f));
         linearLayoutColumn.addView(linearLayoutRow);
+        Db.CashSession openToday = db.openSessionForDate(Db.today());
+        TextView cajaStatus = Ui.tv(mainActivityActivity, openToday != null ? "Caja abierta" : "Caja cerrada: no se puede vender", 11.5f, openToday != null ? Ui.GREEN : Ui.RED, true);
+        linearLayoutColumn.addView(cajaStatus, marginTop(mainActivityActivity, 6));
         linearLayoutColumn.addView(calendarCard(), marginTop(mainActivityActivity, 12));
         // Busqueda por producto/cliente
         final EditText searchBox = Ui.input(mainActivityActivity, "Buscar por producto", "");
@@ -201,6 +206,49 @@ public class SalesScreen extends MainActivity.BaseScreen {
             }
         });
         linearLayoutColumn.addView(searchHistoryRow, marginTop(mainActivityActivity, 8));
+        // Filtros por vendedor y forma de pago
+        LinearLayout filterRow = Ui.row(mainActivityActivity);
+        TextView sellerBtn = Ui.button(mainActivityActivity, "Vendedor: " + (filterSeller.isEmpty() ? "Todos" : filterSeller), false, 38.0f);
+        sellerBtn.setTextSize(2, 12.0f);
+        sellerBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                List<String> sellers = Db.get(mainActivityActivity).sellers();
+                String[] items = new String[sellers.size() + 1];
+                items[0] = "Todos";
+                for (int i = 0; i < sellers.size(); i++) items[i + 1] = sellers.get(i);
+                Ui.builder(mainActivityActivity).setTitle("Filtrar por vendedor").setItems(items, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        SalesScreen.this.filterSeller = (which == 0) ? "" : sellers.get(which - 1);
+                        SalesScreen.this.refresh();
+                    }
+                }).setNegativeButton("Cerrar", (DialogInterface.OnClickListener) null).show();
+            }
+        });
+        TextView payBtn = Ui.button(mainActivityActivity, "Pago: " + (filterPayment.isEmpty() ? "Todos" : Db.paymentLabel(filterPayment)), false, 38.0f);
+        payBtn.setTextSize(2, 12.0f);
+        payBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                final String[] labels = {"Todos", "Efectivo", "Transferencia", "Cheque", "Pago en Línea", "Fiado"};
+                Ui.builder(mainActivityActivity).setTitle("Filtrar por forma de pago").setItems(labels, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        String[] keys = {"", "efectivo", "transferencia", "cheque", "pago en linea", "fiado"};
+                        SalesScreen.this.filterPayment = keys[which];
+                        SalesScreen.this.refresh();
+                    }
+                }).setNegativeButton("Cerrar", (DialogInterface.OnClickListener) null).show();
+            }
+        });
+        LinearLayout.LayoutParams lpF1 = new LinearLayout.LayoutParams(0, -2, 1.0f);
+        lpF1.rightMargin = Ui.dp(mainActivityActivity, 4.0f);
+        LinearLayout.LayoutParams lpF2 = new LinearLayout.LayoutParams(0, -2, 1.0f);
+        lpF2.leftMargin = Ui.dp(mainActivityActivity, 4.0f);
+        filterRow.addView(sellerBtn, lpF1);
+        filterRow.addView(payBtn, lpF2);
+        linearLayoutColumn.addView(filterRow, marginTop(mainActivityActivity, 8));
         // Selector de modo con botones de opción y marca de verificación
         LinearLayout modeRow = Ui.row(mainActivityActivity);
         final TextView modeDay = Ui.button(mainActivityActivity, "Hoy", this.viewMode == VIEW_DAY, 38.0f);
@@ -312,23 +360,19 @@ public class SalesScreen extends MainActivity.BaseScreen {
         MainActivity mainActivityActivity = activity();
         Db db = Db.get(mainActivityActivity);
         container.removeAllViews();
-        String key = this.viewMode + "|" + this.date + "|" + this.calYear + "|" + this.calMonth + "|" + this.searchQuery;
+        String key = this.viewMode + "|" + this.date + "|" + this.calYear + "|" + this.calMonth + "|" + this.searchQuery + "|" + this.filterSeller + "|" + this.filterPayment;
         if (!key.equals(this.historyKey)) {
             this.historyKey = key;
             this.historyPage = 0;
         }
-        double[] dArr;
         List<Db.SaleGroup> listSaleGroupsForDate;
         if (this.viewMode == VIEW_YEAR) {
             String yk = String.valueOf(this.calYear);
-            dArr = db.totalsForYear(yk);
             listSaleGroupsForDate = db.saleGroupsForYear(yk);
         } else if (this.viewMode == VIEW_MONTH) {
             String mk = String.format("%04d-%02d", this.calYear, this.calMonth + 1);
-            dArr = db.totalsForMonth(mk);
             listSaleGroupsForDate = db.saleGroupsForMonth(mk);
         } else {
-            dArr = db.totalsForDate(this.date);
             listSaleGroupsForDate = db.saleGroupsForDate(this.date);
         }
         // Filtro por busqueda
@@ -344,6 +388,26 @@ public class SalesScreen extends MainActivity.BaseScreen {
             }
             listSaleGroupsForDate = filtered;
         }
+        // Filtros por vendedor y forma de pago
+        if (!this.filterSeller.isEmpty() || !this.filterPayment.isEmpty()) {
+            List<Db.SaleGroup> filtered = new ArrayList();
+            for (Db.SaleGroup g : listSaleGroupsForDate) {
+                boolean okSeller = this.filterSeller.isEmpty() || this.filterSeller.equals(g.sellerName());
+                String payKey = g.payment == null || g.payment.trim().isEmpty() ? "efectivo" : g.payment.trim().toLowerCase(java.util.Locale.US);
+                boolean okPay = this.filterPayment.isEmpty() || this.filterPayment.equals(payKey);
+                if (okSeller && okPay) filtered.add(g);
+            }
+            listSaleGroupsForDate = filtered;
+        }
+        double ingresos = 0.0d, ganancia = 0.0d, costo = 0.0d;
+        for (Db.SaleGroup g : listSaleGroupsForDate) {
+            ingresos += g.total;
+            ganancia += g.profit;
+            for (Db.Sale s : g.lines) {
+                costo += s.unitCost * s.qty;
+            }
+        }
+        double[] dArr = new double[]{0.0d, ingresos, ganancia, 0.0d, costo};
         LinearLayout linearLayoutCard = Ui.card(mainActivityActivity);
         linearLayoutCard.setOrientation(0);
         linearLayoutCard.addView(stat("Ingresos", Ui.money(mainActivityActivity, dArr[MODE_CART]), -1), weight(mainActivityActivity, 1.0f));
@@ -1278,6 +1342,21 @@ public class SalesScreen extends MainActivity.BaseScreen {
     /* JADX INFO: Access modifiers changed from: private */
     public void checkoutDialog() {
         final MainActivity a = activity();
+        if (Db.get(a).openSessionForDate(Db.today()) == null) {
+            Db.CashSession otra = Db.get(a).openSession();
+            String msg = otra != null
+                    ? "Hay una caja abierta del " + otra.date + ". Ciérrala en la pestaña Caja y abre la caja de hoy para poder vender."
+                    : "La caja está cerrada. Abre la caja en la pestaña Caja para poder vender.";
+            Ui.builder(a).setTitle("Caja cerrada").setMessage(msg)
+                    .setPositiveButton("Ir a Caja", new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            SalesScreen.this.activity().show(1);
+                        }
+                    })
+                    .setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null).show();
+            return;
+        }
         if (this.cart.isEmpty()) {
             Ui.toast(a, "El carrito está vacío");
             return;

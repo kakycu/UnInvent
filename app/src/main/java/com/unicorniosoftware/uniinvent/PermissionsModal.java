@@ -432,6 +432,7 @@ public final class PermissionsModal extends Dialog {
         String[] icons = new String[]{
                 "\uf468", // Inventario - boxes-stacked
                 "\uf07a", // Ventas - cart-shopping
+                "\uf788", // Caja - cash-register
                 "\uf571", // Deudas - file-invoice-dollar
                 "\uf0c0", // Usuarios - users
                 "\uf1de", // Ajustes - sliders

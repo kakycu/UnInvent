@@ -30,9 +30,11 @@ public final class BackupJson {
 
     private static final String[] TABLES = {
             "categories", "products", "customers", "sales", "debts", "debt_payments",
+            "cash_sessions", "cash_expenses", "cash_moves", "report_closures",
             "user_types", "users_uninvent"
     };
     private static final String[] DELETE_ORDER = {
+            "cash_expenses", "cash_moves", "report_closures", "cash_sessions",
             "debt_payments", "debts", "sales", "customers", "products", "categories",
             "users_uninvent", "user_types"
     };
@@ -106,6 +108,7 @@ public final class BackupJson {
     }
 
     private static void ensureTables(Context context) {
+        Db.get(context).getWritableDatabase();
         ProductImages.ensureColumn(context);
         UserStore store = UserStore.get(context);
         store.userTypes();

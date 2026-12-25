@@ -26,11 +26,15 @@ public class Db extends SQLiteOpenHelper {
     private static final String CREATE_DEBTS = "CREATE TABLE IF NOT EXISTS debts (id INTEGER PRIMARY KEY AUTOINCREMENT,customer_id INTEGER NOT NULL DEFAULT 0,customer_name TEXT NOT NULL,group_id INTEGER NOT NULL DEFAULT 0,date TEXT NOT NULL,due_date TEXT,amount REAL NOT NULL DEFAULT 0,note TEXT,created_at TEXT NOT NULL DEFAULT '')";
     private static final String CREATE_DEBT_PAYMENTS = "CREATE TABLE IF NOT EXISTS debt_payments (id INTEGER PRIMARY KEY AUTOINCREMENT,debt_id INTEGER NOT NULL,amount REAL NOT NULL DEFAULT 0,date TEXT NOT NULL,note TEXT,created_at TEXT NOT NULL DEFAULT '')";
     private static final String CREATE_PRODUCTS = "CREATE TABLE IF NOT EXISTS products (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,category TEXT,cost REAL NOT NULL DEFAULT 0,price REAL NOT NULL DEFAULT 0,stock REAL NOT NULL DEFAULT 0,min_stock REAL NOT NULL DEFAULT 0,barcode TEXT,expiry_date TEXT,image_path TEXT,created_at TEXT NOT NULL DEFAULT '')";
-    private static final String CREATE_SALES = "CREATE TABLE IF NOT EXISTS sales (id INTEGER PRIMARY KEY AUTOINCREMENT,product_id INTEGER,product_name TEXT,qty REAL NOT NULL,unit_price REAL NOT NULL,unit_cost REAL NOT NULL,total REAL NOT NULL,profit REAL NOT NULL,date TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT '',group_id INTEGER NOT NULL DEFAULT 0,payment TEXT NOT NULL DEFAULT 'efectivo',discount REAL NOT NULL DEFAULT 0,tax_rate REAL NOT NULL DEFAULT 0,tax REAL NOT NULL DEFAULT 0,tip REAL NOT NULL DEFAULT 0,rounding REAL NOT NULL DEFAULT 0,user_name TEXT NOT NULL DEFAULT '')";
+    private static final String CREATE_SALES = "CREATE TABLE IF NOT EXISTS sales (id INTEGER PRIMARY KEY AUTOINCREMENT,product_id INTEGER,product_name TEXT,qty REAL NOT NULL,unit_price REAL NOT NULL,unit_cost REAL NOT NULL,total REAL NOT NULL,profit REAL NOT NULL,date TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT '',group_id INTEGER NOT NULL DEFAULT 0,payment TEXT NOT NULL DEFAULT 'efectivo',discount REAL NOT NULL DEFAULT 0,tax_rate REAL NOT NULL DEFAULT 0,tax REAL NOT NULL DEFAULT 0,tip REAL NOT NULL DEFAULT 0,rounding REAL NOT NULL DEFAULT 0,user_name TEXT NOT NULL DEFAULT '',cash_session_id INTEGER NOT NULL DEFAULT 0)";
+    private static final String CREATE_CASH_SESSIONS = "CREATE TABLE IF NOT EXISTS cash_sessions (id INTEGER PRIMARY KEY AUTOINCREMENT,date TEXT NOT NULL,opened_at TEXT NOT NULL,opened_by TEXT NOT NULL DEFAULT '',opening_amount REAL NOT NULL DEFAULT 0,status TEXT NOT NULL DEFAULT 'open',closed_at TEXT NOT NULL DEFAULT '',closed_by TEXT NOT NULL DEFAULT '',expected_amount REAL NOT NULL DEFAULT 0,counted_amount REAL NOT NULL DEFAULT 0,difference REAL NOT NULL DEFAULT 0,notes TEXT NOT NULL DEFAULT '',created_at TEXT NOT NULL DEFAULT '')";
+    private static final String CREATE_CASH_EXPENSES = "CREATE TABLE IF NOT EXISTS cash_expenses (id INTEGER PRIMARY KEY AUTOINCREMENT,session_id INTEGER NOT NULL DEFAULT 0,date TEXT NOT NULL,category TEXT NOT NULL DEFAULT 'General',concept TEXT NOT NULL DEFAULT '',amount REAL NOT NULL DEFAULT 0,payment TEXT NOT NULL DEFAULT 'efectivo',user_name TEXT NOT NULL DEFAULT '',created_at TEXT NOT NULL DEFAULT '')";
+    private static final String CREATE_CASH_MOVES = "CREATE TABLE IF NOT EXISTS cash_moves (id INTEGER PRIMARY KEY AUTOINCREMENT,session_id INTEGER NOT NULL DEFAULT 0,date TEXT NOT NULL,kind TEXT NOT NULL DEFAULT 'in',concept TEXT NOT NULL DEFAULT '',amount REAL NOT NULL DEFAULT 0,user_name TEXT NOT NULL DEFAULT '',created_at TEXT NOT NULL DEFAULT '')";
+    private static final String CREATE_REPORT_CLOSURES = "CREATE TABLE IF NOT EXISTS report_closures (id INTEGER PRIMARY KEY AUTOINCREMENT,tipo TEXT NOT NULL,clave TEXT NOT NULL,etiqueta TEXT NOT NULL DEFAULT '',desde TEXT NOT NULL DEFAULT '',hasta TEXT NOT NULL DEFAULT '',estado TEXT NOT NULL DEFAULT 'cerrado',fecha_cierre INTEGER NOT NULL DEFAULT 0,responsable TEXT NOT NULL DEFAULT '',observaciones TEXT NOT NULL DEFAULT '',totales TEXT NOT NULL DEFAULT '{}',historial TEXT NOT NULL DEFAULT '[]',created_at TEXT NOT NULL DEFAULT '',UNIQUE(tipo,clave))";
     private static final String DEBT_SELECT = "SELECT d.id, d.customer_id, d.customer_name, d.group_id, d.date, IFNULL(d.due_date,''), d.amount, IFNULL((SELECT SUM(p.amount) FROM debt_payments p WHERE p.debt_id=d.id),0) AS paid, IFNULL(d.note,'') FROM debts d ";
     private static final String NAME = "uniinvent.db";
     public static final String DEFAULT_WA_MESSAGE = "¡Hola!\n\nSomos {negocio}.\nDirección: {direccion}\nTeléfono: {telefono}\nCorreo: {correo}\nWhatsApp: {whatsapp}\n\n¡Gracias por tu preferencia!";
-    private static final int VERSION = 9;
+    private static final int VERSION = 10;
     private static Db instance;
     private final SharedPreferences prefs;
     private final Context appContext;
@@ -67,10 +71,84 @@ public class Db extends SQLiteOpenHelper {
         public String note = "";
     }
 
+    public static class CashSession {
+        public long id;
+        public String date = "";
+        public String openedAt = "";
+        public String openedBy = "";
+        public double openingAmount;
+        public String status = "open";
+        public String closedAt = "";
+        public String closedBy = "";
+        public double expectedAmount;
+        public double countedAmount;
+        public double difference;
+        public String notes = "";
+
+        public boolean isOpen() {
+            return "open".equalsIgnoreCase(this.status);
+        }
+    }
+
+    public static class CashExpense {
+        public long id;
+        public long sessionId;
+        public String date = "";
+        public String category = "General";
+        public String concept = "";
+        public double amount;
+        public String payment = "efectivo";
+        public String userName = "";
+        public String createdAt = "";
+    }
+
+    public static class CashMove {
+        public long id;
+        public long sessionId;
+        public String date = "";
+        public String kind = "in";
+        public String concept = "";
+        public double amount;
+        public String userName = "";
+        public String createdAt = "";
+
+        public boolean isIn() {
+            return "in".equalsIgnoreCase(this.kind);
+        }
+    }
+
+    public static class ReportClosure {
+        public long id;
+        public String tipo = "";
+        public String clave = "";
+        public String etiqueta = "";
+        public String desde = "";
+        public String hasta = "";
+        public String estado = "cerrado";
+        public long fechaCierre;
+        public String responsable = "";
+        public String observaciones = "";
+        public String totales = "{}";
+        public String historial = "[]";
+
+        public boolean isClosed() {
+            return "cerrado".equalsIgnoreCase(this.estado);
+        }
+    }
+
+    public static class ProductStat {
+        public String name = "";
+        public double qty;
+        public double total;
+        public double cost;
+        public double profit;
+    }
+
     public static class Sale {
         public long createdAt;
         public long groupId;
         public long id;
+        public long cashSessionId;
         public long productId;
         public double profit;
         public double qty;
@@ -122,6 +200,18 @@ public class Db extends SQLiteOpenHelper {
         sQLiteDatabase.execSQL(CREATE_DEBT_PAYMENTS);
         sQLiteDatabase.execSQL("CREATE INDEX IF NOT EXISTS idx_debts_customer ON debts(customer_id)");
         sQLiteDatabase.execSQL("CREATE INDEX IF NOT EXISTS idx_payments_debt ON debt_payments(debt_id)");
+        createCashTables(sQLiteDatabase);
+    }
+
+    private static void createCashTables(SQLiteDatabase db) {
+        db.execSQL(CREATE_CASH_SESSIONS);
+        db.execSQL(CREATE_CASH_EXPENSES);
+        db.execSQL(CREATE_CASH_MOVES);
+        db.execSQL(CREATE_REPORT_CLOSURES);
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_cash_sessions_date ON cash_sessions(date)");
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_cash_expenses_date ON cash_expenses(date)");
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_cash_moves_session ON cash_moves(session_id)");
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_report_closures_fecha ON report_closures(fecha_cierre)");
     }
 
     @Override // android.database.sqlite.SQLiteOpenHelper
@@ -165,6 +255,11 @@ public class Db extends SQLiteOpenHelper {
         }
         if (i < 9) {
             try { sQLiteDatabase.execSQL("ALTER TABLE sales ADD COLUMN user_name TEXT NOT NULL DEFAULT ''"); } catch (Exception ignored) {}
+        }
+        if (i < 10) {
+            try { sQLiteDatabase.execSQL("ALTER TABLE sales ADD COLUMN cash_session_id INTEGER NOT NULL DEFAULT 0"); } catch (Exception ignored) {}
+            createCashTables(sQLiteDatabase);
+            try { sQLiteDatabase.execSQL("CREATE INDEX IF NOT EXISTS idx_sales_cash_session ON sales(cash_session_id)"); } catch (Exception ignored) {}
         }
     }
 
@@ -773,6 +868,13 @@ public class Db extends SQLiteOpenHelper {
         }
         String strTrim2 = str3 != null ? str3.trim() : "";
         String strUser = userName == null ? "" : userName.trim();
+        String strToday = today();
+        maybeAutoCloseCash();
+        CashSession cajaAbierta = openSessionForDate(strToday);
+        if (cajaAbierta == null) {
+            saleResult.error = "La caja está cerrada. Abre la caja para poder vender.";
+            return saleResult;
+        }
         SQLiteDatabase writableDatabase = getWritableDatabase();
         writableDatabase.beginTransaction();
         try {
@@ -850,6 +952,7 @@ public class Db extends SQLiteOpenHelper {
                 contentValues.put("tip", Double.valueOf(tipAlloc[idx]));
                 contentValues.put("rounding", Double.valueOf(roundingAlloc[idx]));
                 contentValues.put("user_name", strUser);
+                contentValues.put("cash_session_id", Long.valueOf(cajaAbierta.id));
                 writableDatabase.insert("sales", null, contentValues);
             }
             for (Map.Entry<Long, Double> entry : map.entrySet()) {
@@ -974,6 +1077,8 @@ public class Db extends SQLiteOpenHelper {
         int userIndex = cursor.getColumnIndex("user_name");
         String userName = userIndex >= 0 ? cursor.getString(userIndex) : "";
         sale.userName = userName == null ? "" : userName.trim();
+        int cashIndex = cursor.getColumnIndex("cash_session_id");
+        sale.cashSessionId = cashIndex >= 0 ? cursor.getLong(cashIndex) : 0L;
         return sale;
     }
 
@@ -2023,6 +2128,10 @@ public class Db extends SQLiteOpenHelper {
         SQLiteDatabase writableDatabase = getWritableDatabase();
         writableDatabase.beginTransaction();
         try {
+            writableDatabase.delete("cash_expenses", null, null);
+            writableDatabase.delete("cash_moves", null, null);
+            writableDatabase.delete("cash_sessions", null, null);
+            writableDatabase.delete("report_closures", null, null);
             writableDatabase.delete("debt_payments", null, null);
             writableDatabase.delete("debts", null, null);
             writableDatabase.delete("customers", null, null);
@@ -2035,7 +2144,725 @@ public class Db extends SQLiteOpenHelper {
         }
     }
 
+    // ==================== CAJA ====================
+
+    public CashSession openSession() {
+        Cursor c = getReadableDatabase().rawQuery("SELECT * FROM cash_sessions WHERE status='open' ORDER BY id DESC LIMIT 1", null);
+        try {
+            return c.moveToFirst() ? readCashSession(c) : null;
+        } finally {
+            c.close();
+        }
+    }
+
+    public CashSession openSessionForDate(String date) {
+        Cursor c = getReadableDatabase().rawQuery("SELECT * FROM cash_sessions WHERE status='open' AND date=? ORDER BY id DESC LIMIT 1", new String[]{date});
+        try {
+            return c.moveToFirst() ? readCashSession(c) : null;
+        } finally {
+            c.close();
+        }
+    }
+
+    public CashSession cashSession(long id) {
+        Cursor c = getReadableDatabase().rawQuery("SELECT * FROM cash_sessions WHERE id=?", new String[]{String.valueOf(id)});
+        try {
+            return c.moveToFirst() ? readCashSession(c) : null;
+        } finally {
+            c.close();
+        }
+    }
+
+    private CashSession readCashSession(Cursor c) {
+        CashSession s = new CashSession();
+        s.id = c.getLong(c.getColumnIndexOrThrow("id"));
+        s.date = c.getString(c.getColumnIndexOrThrow("date"));
+        s.openedAt = c.getString(c.getColumnIndexOrThrow("opened_at"));
+        s.openedBy = c.getString(c.getColumnIndexOrThrow("opened_by"));
+        s.openingAmount = c.getDouble(c.getColumnIndexOrThrow("opening_amount"));
+        s.status = c.getString(c.getColumnIndexOrThrow("status"));
+        s.closedAt = c.getString(c.getColumnIndexOrThrow("closed_at"));
+        s.closedBy = c.getString(c.getColumnIndexOrThrow("closed_by"));
+        s.expectedAmount = c.getDouble(c.getColumnIndexOrThrow("expected_amount"));
+        s.countedAmount = c.getDouble(c.getColumnIndexOrThrow("counted_amount"));
+        s.difference = c.getDouble(c.getColumnIndexOrThrow("difference"));
+        s.notes = c.getString(c.getColumnIndexOrThrow("notes"));
+        return s;
+    }
+
+    /** Devuelve cualquier sesión de caja (abierta o cerrada) de la fecha indicada. */
+    public CashSession cashSessionForDateAny(String date) {
+        Cursor c = getReadableDatabase().rawQuery("SELECT * FROM cash_sessions WHERE date=? ORDER BY id DESC LIMIT 1", new String[]{date});
+        try {
+            if (c.moveToFirst()) {
+                return readCashSession(c);
+            }
+            return null;
+        } finally {
+            c.close();
+        }
+    }
+
+    /** Abre una sesión de caja para hoy. Devuelve -1 si ya hay una caja (abierta o cerrada) para hoy. */
+    public long openCashSession(double openingAmount, String userName) {
+        if (cashSessionForDateAny(today()) != null) {
+            return -1L;
+        }
+        SQLiteDatabase db = getWritableDatabase();
+        String now = nowText();
+        ContentValues v = new ContentValues();
+        v.put("date", today());
+        v.put("opened_at", now);
+        v.put("opened_by", userName == null ? "" : userName.trim());
+        v.put("opening_amount", Double.valueOf(round2(Math.max(0.0d, openingAmount))));
+        v.put("status", "open");
+        v.put("created_at", now);
+        return db.insert("cash_sessions", null, v);
+    }
+
+    /** Ventas en efectivo cobradas con una sesión de caja. */
+    public double sessionCashSales(long sessionId) {
+        Cursor c = getReadableDatabase().rawQuery("SELECT IFNULL(SUM(total),0) FROM sales WHERE cash_session_id=? AND LOWER(TRIM(IFNULL(payment,'efectivo')))='efectivo'", new String[]{String.valueOf(sessionId)});
+        try {
+            return c.moveToFirst() ? round2(c.getDouble(0)) : 0.0d;
+        } finally {
+            c.close();
+        }
+    }
+
+    public double sessionMoves(long sessionId, String kind) {
+        Cursor c = getReadableDatabase().rawQuery("SELECT IFNULL(SUM(amount),0) FROM cash_moves WHERE session_id=? AND kind=?", new String[]{String.valueOf(sessionId), kind});
+        try {
+            return c.moveToFirst() ? round2(c.getDouble(0)) : 0.0d;
+        } finally {
+            c.close();
+        }
+    }
+
+    /** Gastos en efectivo de la sesión (los vinculados y los registrados sin caja ese mismo día). */
+    public double sessionCashExpenses(long sessionId, String date) {
+        Cursor c = getReadableDatabase().rawQuery("SELECT IFNULL(SUM(amount),0) FROM cash_expenses WHERE LOWER(TRIM(IFNULL(payment,'efectivo')))='efectivo' AND (session_id=? OR (session_id=0 AND date=?))", new String[]{String.valueOf(sessionId), date});
+        try {
+            return c.moveToFirst() ? round2(c.getDouble(0)) : 0.0d;
+        } finally {
+            c.close();
+        }
+    }
+
+    /** Efectivo esperado en caja = fondo + ventas en efectivo + entradas - salidas - gastos. */
+    public double sessionExpected(long sessionId) {
+        CashSession s = cashSession(sessionId);
+        if (s == null) {
+            return 0.0d;
+        }
+        return round2(s.openingAmount + sessionCashSales(sessionId)
+                + sessionMoves(sessionId, "in") - sessionMoves(sessionId, "out")
+                - sessionCashExpenses(sessionId, s.date));
+    }
+
+    public boolean closeCashSession(long id, double counted, String userName, String notes) {
+        CashSession s = cashSession(id);
+        if (s == null || !s.isOpen()) {
+            return false;
+        }
+        double expected = sessionExpected(id);
+        ContentValues v = new ContentValues();
+        v.put("status", "closed");
+        v.put("closed_at", nowText());
+        v.put("closed_by", userName == null ? "" : userName.trim());
+        v.put("expected_amount", Double.valueOf(expected));
+        v.put("counted_amount", Double.valueOf(round2(counted)));
+        v.put("difference", Double.valueOf(round2(counted - expected)));
+        v.put("notes", notes == null ? "" : notes.trim());
+        return getWritableDatabase().update("cash_sessions", v, "id=? AND status='open'", new String[]{String.valueOf(id)}) > 0;
+    }
+
+    /** Hora de cierre programado (HH:MM) o cadena vacía si no está activo. */
+    public String autoCloseTime() {
+        String t = this.prefs.getString("cash_auto_close_time", "");
+        return t == null ? "" : t.trim();
+    }
+
+    /** Cierra la caja abierta de hoy si ya pasó la hora programada. Devuelve true si cerró. */
+    public boolean maybeAutoCloseCash() {
+        String t = autoCloseTime();
+        if (t.isEmpty()) {
+            return false;
+        }
+        CashSession s = openSessionForDate(today());
+        if (s == null) {
+            return false;
+        }
+        String now = new SimpleDateFormat("HH:mm", Locale.US).format(new Date());
+        String[] parts = t.split(":");
+        String hhmm;
+        try {
+            hhmm = String.format(Locale.US, "%02d:%02d", Integer.parseInt(parts[0]), Integer.parseInt(parts[1]));
+        } catch (Exception e) {
+            return false;
+        }
+        if (now.compareTo(hhmm) < 0) {
+            return false;
+        }
+        double expected = sessionExpected(s.id);
+        return closeCashSession(s.id, expected, "Cierre automático", "Cierre programado a las " + hhmm);
+    }
+
+    public List<CashMove> cashMoves(long sessionId) {
+        ArrayList<CashMove> list = new ArrayList<>();
+        Cursor c = getReadableDatabase().rawQuery("SELECT * FROM cash_moves WHERE session_id=? ORDER BY created_at DESC, id DESC", new String[]{String.valueOf(sessionId)});
+        try {
+            while (c.moveToNext()) {
+                CashMove m = new CashMove();
+                m.id = c.getLong(c.getColumnIndexOrThrow("id"));
+                m.sessionId = c.getLong(c.getColumnIndexOrThrow("session_id"));
+                m.date = c.getString(c.getColumnIndexOrThrow("date"));
+                m.kind = c.getString(c.getColumnIndexOrThrow("kind"));
+                m.concept = c.getString(c.getColumnIndexOrThrow("concept"));
+                m.amount = c.getDouble(c.getColumnIndexOrThrow("amount"));
+                m.userName = c.getString(c.getColumnIndexOrThrow("user_name"));
+                m.createdAt = c.getString(c.getColumnIndexOrThrow("created_at"));
+                list.add(m);
+            }
+        } finally {
+            c.close();
+        }
+        return list;
+    }
+
+    public long addCashMove(long sessionId, String kind, String concept, double amount, String userName) {
+        ContentValues v = new ContentValues();
+        v.put("session_id", Long.valueOf(sessionId));
+        v.put("date", today());
+        v.put("kind", "out".equals(kind) ? "out" : "in");
+        v.put("concept", concept == null ? "" : concept.trim());
+        v.put("amount", Double.valueOf(round2(Math.max(0.0d, amount))));
+        v.put("user_name", userName == null ? "" : userName.trim());
+        v.put("created_at", nowText());
+        return getWritableDatabase().insert("cash_moves", null, v);
+    }
+
+    public long addExpense(long sessionId, String concept, double amount, String userName) {
+        if (sessionId <= 0) {
+            CashSession cs = openSessionForDate(today());
+            if (cs == null) {
+                return -1L;
+            }
+            sessionId = cs.id;
+        }
+        ContentValues v = new ContentValues();
+        v.put("session_id", Long.valueOf(sessionId));
+        v.put("date", today());
+        v.put("category", "General");
+        v.put("concept", concept == null ? "" : concept.trim());
+        v.put("amount", Double.valueOf(round2(Math.max(0.0d, amount))));
+        v.put("payment", "efectivo");
+        v.put("user_name", userName == null ? "" : userName.trim());
+        v.put("created_at", nowText());
+        return getWritableDatabase().insert("cash_expenses", null, v);
+    }
+
+    public List<CashExpense> expensesForDate(String date) {
+        ArrayList<CashExpense> list = new ArrayList<>();
+        Cursor c = getReadableDatabase().rawQuery("SELECT * FROM cash_expenses WHERE date=? ORDER BY created_at DESC, id DESC", new String[]{date});
+        try {
+            while (c.moveToNext()) {
+                list.add(readCashExpense(c));
+            }
+        } finally {
+            c.close();
+        }
+        return list;
+    }
+
+    public List<CashExpense> expensesBetween(String from, String to) {
+        ArrayList<CashExpense> list = new ArrayList<>();
+        Cursor c = getReadableDatabase().rawQuery("SELECT * FROM cash_expenses WHERE date>=? AND date<=? ORDER BY created_at DESC, id DESC", new String[]{from, to});
+        try {
+            while (c.moveToNext()) {
+                list.add(readCashExpense(c));
+            }
+        } finally {
+            c.close();
+        }
+        return list;
+    }
+
+    private CashExpense readCashExpense(Cursor c) {
+        CashExpense e = new CashExpense();
+        e.id = c.getLong(c.getColumnIndexOrThrow("id"));
+        e.sessionId = c.getLong(c.getColumnIndexOrThrow("session_id"));
+        e.date = c.getString(c.getColumnIndexOrThrow("date"));
+        e.category = c.getString(c.getColumnIndexOrThrow("category"));
+        e.concept = c.getString(c.getColumnIndexOrThrow("concept"));
+        e.amount = c.getDouble(c.getColumnIndexOrThrow("amount"));
+        e.payment = c.getString(c.getColumnIndexOrThrow("payment"));
+        e.userName = c.getString(c.getColumnIndexOrThrow("user_name"));
+        e.createdAt = c.getString(c.getColumnIndexOrThrow("created_at"));
+        return e;
+    }
+
+    public double expensesTotalForDate(String date) {
+        Cursor c = getReadableDatabase().rawQuery("SELECT IFNULL(SUM(amount),0) FROM cash_expenses WHERE date=?", new String[]{date});
+        try {
+            return c.moveToFirst() ? round2(c.getDouble(0)) : 0.0d;
+        } finally {
+            c.close();
+        }
+    }
+
+    public List<CashSession> closedCashSessions(int limit) {
+        ArrayList<CashSession> list = new ArrayList<>();
+        String sql = "SELECT * FROM cash_sessions WHERE status='closed' ORDER BY closed_at DESC, id DESC";
+        if (limit > 0) {
+            sql += " LIMIT " + limit;
+        }
+        Cursor c = getReadableDatabase().rawQuery(sql, null);
+        try {
+            while (c.moveToNext()) {
+                list.add(readCashSession(c));
+            }
+        } finally {
+            c.close();
+        }
+        return list;
+    }
+
+    public List<CashSession> closedCashSessionsBetween(String from, String to) {
+        ArrayList<CashSession> list = new ArrayList<>();
+        Cursor c = getReadableDatabase().rawQuery("SELECT * FROM cash_sessions WHERE status='closed' AND substr(closed_at,1,10)>=? AND substr(closed_at,1,10)<=? ORDER BY closed_at DESC, id DESC", new String[]{from, to});
+        try {
+            while (c.moveToNext()) {
+                list.add(readCashSession(c));
+            }
+        } finally {
+            c.close();
+        }
+        return list;
+    }
+
+    public double[] sessionSalesTotals(long sessionId) {
+        Cursor c = getReadableDatabase().rawQuery("SELECT COUNT(DISTINCT CASE WHEN group_id>0 THEN group_id ELSE -id END), IFNULL(SUM(total),0), IFNULL(SUM(profit),0), IFNULL(SUM(qty),0), IFNULL(SUM(unit_cost*qty),0) FROM sales WHERE cash_session_id=?", new String[]{String.valueOf(sessionId)});
+        try {
+            return c.moveToFirst() ? new double[]{c.getDouble(0), c.getDouble(1), c.getDouble(2), c.getDouble(3), c.getDouble(4)} : new double[]{0, 0, 0, 0, 0};
+        } finally {
+            c.close();
+        }
+    }
+
+    // ==================== REPORTES ====================
+
+    /** Totales de ventas en un rango de fechas: cantidad de ventas, total, ganancia, unidades y costo. */
+    public double[] rangeTotals(String from, String to) {
+        Cursor c = getReadableDatabase().rawQuery("SELECT COUNT(DISTINCT CASE WHEN group_id>0 THEN group_id ELSE -id END), IFNULL(SUM(total),0), IFNULL(SUM(profit),0), IFNULL(SUM(qty),0), IFNULL(SUM(unit_cost*qty),0) FROM sales WHERE date>=? AND date<=?", new String[]{from, to});
+        try {
+            return c.moveToFirst() ? new double[]{c.getDouble(0), c.getDouble(1), c.getDouble(2), c.getDouble(3), c.getDouble(4)} : new double[]{0, 0, 0, 0, 0};
+        } finally {
+            c.close();
+        }
+    }
+
+    public List<ProductStat> productStats(String from, String to) {
+        ArrayList<ProductStat> list = new ArrayList<>();
+        Cursor c = getReadableDatabase().rawQuery("SELECT IFNULL(product_name,''), IFNULL(SUM(qty),0), IFNULL(SUM(total),0), IFNULL(SUM(unit_cost*qty),0), IFNULL(SUM(profit),0) FROM sales WHERE date>=? AND date<=? GROUP BY product_name", new String[]{from, to});
+        try {
+            while (c.moveToNext()) {
+                ProductStat p = new ProductStat();
+                p.name = c.getString(0);
+                p.qty = round2(c.getDouble(1));
+                p.total = round2(c.getDouble(2));
+                p.cost = round2(c.getDouble(3));
+                p.profit = round2(c.getDouble(4));
+                list.add(p);
+            }
+        } finally {
+            c.close();
+        }
+        return list;
+    }
+
+    /** Ventas por vendedor en un rango: nombre -> {cantidad de ventas, total}. */
+    public Map<String, double[]> sellerStats(String from, String to) {
+        LinkedHashMap<String, double[]> map = new LinkedHashMap<>();
+        Cursor c = getReadableDatabase().rawQuery("SELECT CASE WHEN TRIM(IFNULL(user_name,''))='' THEN 'No registrado' ELSE TRIM(user_name) END, COUNT(DISTINCT CASE WHEN group_id>0 THEN group_id ELSE -id END), IFNULL(SUM(total),0) FROM sales WHERE date>=? AND date<=? GROUP BY 1 ORDER BY 3 DESC", new String[]{from, to});
+        try {
+            while (c.moveToNext()) {
+                map.put(c.getString(0), new double[]{c.getDouble(1), round2(c.getDouble(2))});
+            }
+        } finally {
+            c.close();
+        }
+        return map;
+    }
+
+    /** Lista de vendedores distintos registrados en ventas. */
+    public List<String> sellers() {
+        ArrayList<String> list = new ArrayList<>();
+        Cursor c = getReadableDatabase().rawQuery("SELECT DISTINCT TRIM(user_name) FROM sales WHERE TRIM(IFNULL(user_name,''))<>'' ORDER BY 1 COLLATE NOCASE", null);
+        try {
+            while (c.moveToNext()) {
+                String n = c.getString(0);
+                if (n != null && !n.trim().isEmpty() && !list.contains(n.trim())) {
+                    list.add(n.trim());
+                }
+            }
+        } finally {
+            c.close();
+        }
+        Cursor c2 = getReadableDatabase().rawQuery("SELECT COUNT(*) FROM sales WHERE TRIM(IFNULL(user_name,''))=''", null);
+        try {
+            if (c2.moveToFirst() && c2.getInt(0) > 0 && !list.contains("No registrado")) {
+                list.add("No registrado");
+            }
+        } finally {
+            c2.close();
+        }
+        return list;
+    }
+
+    /** Ventas por forma de pago en un rango: clave -> total. */
+    public Map<String, Double> paymentStats(String from, String to) {
+        LinkedHashMap<String, Double> map = new LinkedHashMap<>();
+        Cursor c = getReadableDatabase().rawQuery("SELECT LOWER(TRIM(IFNULL(payment,'efectivo'))), IFNULL(SUM(total),0) FROM sales WHERE date>=? AND date<=? GROUP BY 1 ORDER BY 2 DESC", new String[]{from, to});
+        try {
+            while (c.moveToNext()) {
+                map.put(c.getString(0), round2(c.getDouble(1)));
+            }
+        } finally {
+            c.close();
+        }
+        return map;
+    }
+
+    public Map<String, Double> sessionPaymentStats(long sessionId) {
+        LinkedHashMap<String, Double> map = new LinkedHashMap<>();
+        Cursor c = getReadableDatabase().rawQuery("SELECT LOWER(TRIM(IFNULL(payment,'efectivo'))), IFNULL(SUM(total),0) FROM sales WHERE cash_session_id=? GROUP BY 1 ORDER BY 2 DESC", new String[]{String.valueOf(sessionId)});
+        try {
+            while (c.moveToNext()) {
+                map.put(c.getString(0), round2(c.getDouble(1)));
+            }
+        } finally {
+            c.close();
+        }
+        return map;
+    }
+
+    /** Ventas por hora (0..23) en un rango de fechas. */
+    public double[] hourlyTotals(String from, String to) {
+        double[] hours = new double[24];
+        Cursor c = getReadableDatabase().rawQuery("SELECT created_at, total FROM sales WHERE date>=? AND date<=?", new String[]{from, to});
+        try {
+            while (c.moveToNext()) {
+                String created = c.getString(0);
+                int h = 0;
+                if (created != null && created.length() >= 13) {
+                    try {
+                        h = Integer.parseInt(created.substring(11, 13));
+                    } catch (Exception ignored) {
+                    }
+                }
+                if (h >= 0 && h < 24) {
+                    hours[h] += c.getDouble(1);
+                }
+            }
+        } finally {
+            c.close();
+        }
+        for (int i = 0; i < 24; i++) {
+            hours[i] = round2(hours[i]);
+        }
+        return hours;
+    }
+
+    public double[] cashMovesTotals(String from, String to) {
+        Cursor c = getReadableDatabase().rawQuery("SELECT IFNULL(SUM(CASE WHEN kind='in' THEN amount ELSE 0 END),0), IFNULL(SUM(CASE WHEN kind='out' THEN amount ELSE 0 END),0) FROM cash_moves WHERE date>=? AND date<=?", new String[]{from, to});
+        try {
+            return c.moveToFirst() ? new double[]{round2(c.getDouble(0)), round2(c.getDouble(1))} : new double[]{0, 0};
+        } finally {
+            c.close();
+        }
+    }
+
+    // ==================== CIERRES CONTABLES ====================
+
+    public ReportClosure reportClosureByKey(String tipo, String clave) {
+        Cursor c = getReadableDatabase().rawQuery("SELECT * FROM report_closures WHERE tipo=? AND clave=?", new String[]{tipo, clave});
+        try {
+            return c.moveToFirst() ? readReportClosure(c) : null;
+        } finally {
+            c.close();
+        }
+    }
+
+    public ReportClosure reportClosure(long id) {
+        Cursor c = getReadableDatabase().rawQuery("SELECT * FROM report_closures WHERE id=?", new String[]{String.valueOf(id)});
+        try {
+            return c.moveToFirst() ? readReportClosure(c) : null;
+        } finally {
+            c.close();
+        }
+    }
+
+    public List<ReportClosure> reportClosures() {
+        ArrayList<ReportClosure> list = new ArrayList<>();
+        Cursor c = getReadableDatabase().rawQuery("SELECT * FROM report_closures ORDER BY fecha_cierre DESC, id DESC", null);
+        try {
+            while (c.moveToNext()) {
+                list.add(readReportClosure(c));
+            }
+        } finally {
+            c.close();
+        }
+        return list;
+    }
+
+    private ReportClosure readReportClosure(Cursor c) {
+        ReportClosure r = new ReportClosure();
+        r.id = c.getLong(c.getColumnIndexOrThrow("id"));
+        r.tipo = c.getString(c.getColumnIndexOrThrow("tipo"));
+        r.clave = c.getString(c.getColumnIndexOrThrow("clave"));
+        r.etiqueta = c.getString(c.getColumnIndexOrThrow("etiqueta"));
+        r.desde = c.getString(c.getColumnIndexOrThrow("desde"));
+        r.hasta = c.getString(c.getColumnIndexOrThrow("hasta"));
+        r.estado = c.getString(c.getColumnIndexOrThrow("estado"));
+        r.fechaCierre = c.getLong(c.getColumnIndexOrThrow("fecha_cierre"));
+        r.responsable = c.getString(c.getColumnIndexOrThrow("responsable"));
+        r.observaciones = c.getString(c.getColumnIndexOrThrow("observaciones"));
+        r.totales = c.getString(c.getColumnIndexOrThrow("totales"));
+        r.historial = c.getString(c.getColumnIndexOrThrow("historial"));
+        return r;
+    }
+
+    /** Crea o actualiza el cierre de un período con los totales congelados en JSON. */
+    public long saveReportClosure(String tipo, String clave, String etiqueta, String desde, String hasta, String totalesJson, String responsable, String observaciones) {
+        ReportClosure existing = reportClosureByKey(tipo, clave);
+        long now = System.currentTimeMillis();
+        String resp = responsable == null ? "" : responsable.trim();
+        String obs = observaciones == null ? "" : observaciones.trim();
+        org.json.JSONArray history = new org.json.JSONArray();
+        if (existing != null) {
+            try {
+                history = new org.json.JSONArray(existing.historial == null ? "[]" : existing.historial);
+            } catch (Exception ignored) {
+                history = new org.json.JSONArray();
+            }
+        }
+        try {
+            org.json.JSONObject action = new org.json.JSONObject();
+            action.put("accion", existing == null ? "cierre" : "recierre");
+            action.put("ts", now);
+            action.put("fecha", today());
+            action.put("responsable", resp);
+            action.put("observaciones", obs);
+            org.json.JSONObject totals = new org.json.JSONObject(totalesJson == null ? "{}" : totalesJson);
+            action.put("ventas", totals.optDouble("ventas", 0.0d));
+            action.put("neta", totals.optDouble("neta", 0.0d));
+            history.put(action);
+        } catch (Exception ignored) {
+        }
+        ContentValues v = new ContentValues();
+        v.put("tipo", tipo);
+        v.put("clave", clave);
+        v.put("etiqueta", etiqueta == null ? "" : etiqueta);
+        v.put("desde", desde);
+        v.put("hasta", hasta);
+        v.put("estado", "cerrado");
+        v.put("fecha_cierre", Long.valueOf(now));
+        v.put("responsable", resp);
+        v.put("observaciones", obs);
+        v.put("totales", totalesJson == null ? "{}" : totalesJson);
+        v.put("historial", history.toString());
+        SQLiteDatabase db = getWritableDatabase();
+        if (existing != null) {
+            db.update("report_closures", v, "id=?", new String[]{String.valueOf(existing.id)});
+            return existing.id;
+        }
+        v.put("created_at", nowText());
+        return db.insert("report_closures", null, v);
+    }
+
+    public boolean reopenReportClosure(long id, String motivo, String responsable) {
+        ReportClosure existing = reportClosure(id);
+        if (existing == null || !existing.isClosed()) {
+            return false;
+        }
+        org.json.JSONArray history = new org.json.JSONArray();
+        try {
+            history = new org.json.JSONArray(existing.historial == null ? "[]" : existing.historial);
+        } catch (Exception ignored) {
+            history = new org.json.JSONArray();
+        }
+        try {
+            org.json.JSONObject action = new org.json.JSONObject();
+            action.put("accion", "reapertura");
+            action.put("ts", System.currentTimeMillis());
+            action.put("fecha", today());
+            action.put("responsable", responsable == null ? "" : responsable.trim());
+            action.put("motivo", motivo == null ? "" : motivo.trim());
+            history.put(action);
+        } catch (Exception ignored) {
+        }
+        ContentValues v = new ContentValues();
+        v.put("estado", "reabierto");
+        v.put("historial", history.toString());
+        return getWritableDatabase().update("report_closures", v, "id=?", new String[]{String.valueOf(id)}) > 0;
+    }
+
     public static double round2(double d) {
         return Math.round(d * 100.0d) / 100.0d;
+    }
+
+    /** Siembra datos de ejemplo para caja y cierres contables a partir de las ventas importadas. */
+    public int[] seedDemoCashData() {
+        int sessions = 0, expenses = 0, moves = 0, closures = 0;
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            Cursor c = db.rawQuery("SELECT DISTINCT date FROM sales ORDER BY date", null);
+            List<String> dates = new ArrayList<String>();
+            while (c.moveToNext()) {
+                dates.add(c.getString(0));
+            }
+            c.close();
+            for (String date : dates) {
+                double opening = 50.0d;
+                ContentValues v = new ContentValues();
+                v.put("date", date);
+                v.put("opened_at", date + " 08:00:00");
+                v.put("opened_by", "Administrador");
+                v.put("opening_amount", opening);
+                v.put("status", "closed");
+                v.put("closed_at", date + " 20:00:00");
+                v.put("closed_by", "Administrador");
+                v.put("created_at", date + " 08:00:00");
+                long sid = db.insert("cash_sessions", null, v);
+                if (sid <= 0) {
+                    continue;
+                }
+                sessions++;
+                // gastos
+                insertDemoExpense(db, sid, date, "Hielo", 5.0d, "efectivo", "Administrador", date + " 10:00:00");
+                expenses++;
+                insertDemoExpense(db, sid, date, "Bolsas", 3.0d, "transferencia", "Administrador", date + " 11:00:00");
+                expenses++;
+                // movimientos
+                insertDemoMove(db, sid, date, "in", "Cambio inicial", 20.0d, "Administrador", date + " 09:00:00");
+                moves++;
+                insertDemoMove(db, sid, date, "out", "Pago proveedor", 10.0d, "Administrador", date + " 15:00:00");
+                moves++;
+                // vincular ventas del dia
+                ContentValues link = new ContentValues();
+                link.put("cash_session_id", sid);
+                db.update("sales", link, "date=?", new String[]{date});
+                // totales de efectivo
+                double cashSales = queryDouble(db, "SELECT IFNULL(SUM(total),0) FROM sales WHERE cash_session_id=? AND LOWER(TRIM(IFNULL(payment,'efectivo')))='efectivo'", new String[]{String.valueOf(sid)});
+                double cashExp = queryDouble(db, "SELECT IFNULL(SUM(amount),0) FROM cash_expenses WHERE LOWER(TRIM(IFNULL(payment,'efectivo')))='efectivo' AND session_id=?", new String[]{String.valueOf(sid)});
+                double in = queryDouble(db, "SELECT IFNULL(SUM(amount),0) FROM cash_moves WHERE session_id=? AND kind='in'", new String[]{String.valueOf(sid)});
+                double out = queryDouble(db, "SELECT IFNULL(SUM(amount),0) FROM cash_moves WHERE session_id=? AND kind='out'", new String[]{String.valueOf(sid)});
+                double expected = round2(opening + cashSales + in - out - cashExp);
+                ContentValues upd = new ContentValues();
+                upd.put("expected_amount", expected);
+                upd.put("counted_amount", expected);
+                upd.put("difference", 0.0d);
+                db.update("cash_sessions", upd, "id=?", new String[]{String.valueOf(sid)});
+            }
+            // cierres contables mensuales
+            Cursor m = db.rawQuery("SELECT DISTINCT substr(date,1,7) FROM sales ORDER BY 1", null);
+            List<String> months = new ArrayList<String>();
+            while (m.moveToNext()) {
+                months.add(m.getString(0));
+            }
+            m.close();
+            for (String month : months) {
+                String desde = month + "-01";
+                String hasta = lastDayOfMonth(month);
+                ReportsCalc.Range range = new ReportsCalc.Range();
+                range.tipo = "mensual";
+                range.desde = desde;
+                range.hasta = hasta;
+                range.clave = month;
+                range.etiqueta = "Mes " + month;
+                ReportsCalc.ClosureData d = ReportsCalc.closureData(this, range);
+                String totales = ReportsCalc.closureToJson(d).toString();
+                // historial
+                org.json.JSONArray hist = new org.json.JSONArray();
+                try {
+                    org.json.JSONObject action = new org.json.JSONObject();
+                    action.put("accion", "cierre");
+                    action.put("ts", System.currentTimeMillis());
+                    action.put("fecha", today());
+                    action.put("responsable", "Administrador");
+                    hist.put(action);
+                } catch (Exception ignored) {
+                }
+                ContentValues cv = new ContentValues();
+                cv.put("tipo", "mensual");
+                cv.put("clave", month);
+                cv.put("etiqueta", "Mes " + month);
+                cv.put("desde", desde);
+                cv.put("hasta", hasta);
+                cv.put("estado", "cerrado");
+                cv.put("fecha_cierre", System.currentTimeMillis());
+                cv.put("responsable", "Administrador");
+                cv.put("observaciones", "");
+                cv.put("totales", totales);
+                cv.put("historial", hist.toString());
+                cv.put("created_at", nowText());
+                if (db.insertWithOnConflict("report_closures", null, cv, SQLiteDatabase.CONFLICT_IGNORE) > 0) {
+                    closures++;
+                }
+            }
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+        return new int[]{sessions, expenses, moves, closures};
+    }
+
+    private void insertDemoExpense(SQLiteDatabase db, long sid, String date, String concept, double amount, String payment, String user, String createdAt) {
+        ContentValues v = new ContentValues();
+        v.put("session_id", sid);
+        v.put("date", date);
+        v.put("category", "General");
+        v.put("concept", concept);
+        v.put("amount", round2(amount));
+        v.put("payment", payment);
+        v.put("user_name", user);
+        v.put("created_at", createdAt);
+        db.insert("cash_expenses", null, v);
+    }
+
+    private void insertDemoMove(SQLiteDatabase db, long sid, String date, String kind, String concept, double amount, String user, String createdAt) {
+        ContentValues v = new ContentValues();
+        v.put("session_id", sid);
+        v.put("date", date);
+        v.put("kind", kind);
+        v.put("concept", concept);
+        v.put("amount", round2(amount));
+        v.put("user_name", user);
+        v.put("created_at", createdAt);
+        db.insert("cash_moves", null, v);
+    }
+
+    private double queryDouble(SQLiteDatabase db, String sql, String[] args) {
+        Cursor c = db.rawQuery(sql, args);
+        try {
+            return c.moveToFirst() ? c.getDouble(0) : 0.0d;
+        } finally {
+            c.close();
+        }
+    }
+
+    private String lastDayOfMonth(String yyyyMm) {
+        try {
+            java.util.Calendar cal = java.util.Calendar.getInstance();
+            int y = Integer.parseInt(yyyyMm.substring(0, 4));
+            int m = Integer.parseInt(yyyyMm.substring(5, 7)) - 1;
+            cal.set(y, m, 1);
+            int last = cal.getActualMaximum(java.util.Calendar.DAY_OF_MONTH);
+            return String.format(java.util.Locale.US, "%s-%02d", yyyyMm, last);
+        } catch (Exception e) {
+            return yyyyMm + "-28";
+        }
     }
 }

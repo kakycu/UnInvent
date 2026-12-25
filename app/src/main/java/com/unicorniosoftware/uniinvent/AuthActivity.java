@@ -10,6 +10,11 @@ import android.text.InputType;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.Window;
+import android.app.Dialog;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.webkit.JavascriptInterface;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
@@ -38,6 +43,7 @@ public class AuthActivity extends Activity {
     private static final int ROJO = 0xFFF87171;
     private UserStore store;
     private UserStore.User selected;
+    private boolean firstRunHandled = false;
     private final StringBuilder pinBuffer = new StringBuilder();
     private final List<View> pinDots = new ArrayList<>();
     private TextView pinError;
@@ -279,8 +285,8 @@ public class AuthActivity extends Activity {
                     Ui.toast(AuthActivity.this, "No se pudo crear el usuario");
                     return;
                 }
-                enterSystem(admin);
                 Ui.toast(AuthActivity.this, "Administrador creado");
+                showFirstRunSampleDialog(admin);
             }
         });
         card.addView(create, lp(-1, -2, 20, 0));
@@ -690,5 +696,66 @@ public class AuthActivity extends Activity {
         intent.putExtra("checkUpdates", true);
         startActivity(intent);
         finish();
+    }
+
+    private void showFirstRunSampleDialog(final UserStore.User admin) {
+        final Dialog dialog = new Dialog(this);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setCancelable(true);
+        dialog.setOnCancelListener(new android.content.DialogInterface.OnCancelListener() {
+            @Override
+            public void onCancel(android.content.DialogInterface d) {
+                if (firstRunHandled) return;
+                firstRunHandled = true;
+                enterSystem(admin);
+            }
+        });
+        WebView webView = new WebView(this);
+        webView.setLayoutParams(new android.view.ViewGroup.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
+        webView.getSettings().setJavaScriptEnabled(true);
+        webView.getSettings().setDomStorageEnabled(true);
+        webView.getSettings().setAllowFileAccess(true);
+        webView.setBackgroundColor(0xFF0C0C12);
+        webView.addJavascriptInterface(new Object() {
+            @JavascriptInterface
+            public void choose(String option) {
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (firstRunHandled) return;
+                        firstRunHandled = true;
+                        dialog.dismiss();
+                        try {
+                            if ("sample".equals(option)) {
+                                SettingsScreen.createDemoData(AuthActivity.this, false);
+                            }
+                        } finally {
+                            enterSystem(admin);
+                        }
+                    }
+                });
+            }
+        }, "Android");
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                view.evaluateJavascript(
+                        "(function(){" +
+                        "var s=document.getElementById('btnSample');" +
+                        "var e=document.getElementById('btnEmpty');" +
+                        "if(s) s.addEventListener('click',function(){Android.choose('sample');});" +
+                        "if(e) e.addEventListener('click',function(){Android.choose('empty');});" +
+                        "var xs=document.querySelectorAll('.close-icon-btn,.btn-close');" +
+                        "for(var i=0;i<xs.length;i++) xs[i].addEventListener('click',function(){Android.choose('close');});" +
+                        "})();", null);
+            }
+        });
+        webView.loadUrl("file:///android_asset/first_run.html");
+        dialog.setContentView(webView);
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setLayout(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+            dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0x00000000));
+        }
+        dialog.show();
     }
 }

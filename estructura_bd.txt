@@ -3,7 +3,7 @@ ESTRUCTURA DE LA BASE DE DATOS - UnInvent
 
 Motor: SQLite
 Archivo en el dispositivo: uniinvent.db
-Versión del esquema: 9
+Versión del esquema: 10
 Paquete Android: com.unicorniosoftware.uniinvent
 
 La base de datos es local y pertenece a la app (carpeta databases/ de la aplicación).
@@ -67,6 +67,7 @@ tax           REAL NOT NULL DEFAULT 0     Impuesto en dinero prorrateado en la l
 tip           REAL NOT NULL DEFAULT 0     Propina en dinero prorrateada en la línea
 rounding      REAL NOT NULL DEFAULT 0     Ajuste de redondeo al entero prorrateado en la línea (puede ser negativo)
 user_name     TEXT NOT NULL DEFAULT ''     Nombre del usuario que realizó la venta (vacío en ventas antiguas)
+cash_session_id INTEGER NOT NULL DEFAULT 0  ID de la sesión de caja (cash_sessions) en la que se cobró la venta
 
 
 TABLA: debts (deudas)
@@ -92,6 +93,62 @@ amount      REAL NOT NULL DEFAULT 0       Monto del abono
 date        TEXT NOT NULL                 Fecha del abono (YYYY-MM-DD)
 note        TEXT                          Nota
 created_at  TEXT NOT NULL DEFAULT ''       Fecha de creación (YYYY-MM-DD HH:MM:SS)
+
+
+TABLA: cash_sessions (sesiones de caja)
+----------------------------------------
+id             INTEGER PRIMARY KEY AUTOINCREMENT
+date           TEXT NOT NULL                 Fecha de la caja (YYYY-MM-DD)
+opened_at      TEXT NOT NULL                 Fecha y hora de apertura (YYYY-MM-DD HH:MM:SS)
+opened_by      TEXT NOT NULL DEFAULT ''       Usuario que abrió la caja
+opening_amount REAL NOT NULL DEFAULT 0       Fondo inicial
+status         TEXT NOT NULL DEFAULT 'open'  open = abierta, closed = cerrada
+closed_at      TEXT NOT NULL DEFAULT ''       Fecha y hora de cierre
+closed_by      TEXT NOT NULL DEFAULT ''       Usuario que cerró la caja
+expected_amount REAL NOT NULL DEFAULT 0      Efectivo esperado al cerrar (fondo + ventas en efectivo + entradas - salidas - gastos en efectivo)
+counted_amount REAL NOT NULL DEFAULT 0       Efectivo contado (arqueo)
+difference     REAL NOT NULL DEFAULT 0       Diferencia = contado - esperado
+notes          TEXT NOT NULL DEFAULT ''       Notas del cierre
+created_at     TEXT NOT NULL DEFAULT ''       Fecha de creación
+
+TABLA: cash_expenses (gastos de caja)
+--------------------------------------
+id         INTEGER PRIMARY KEY AUTOINCREMENT
+session_id INTEGER NOT NULL DEFAULT 0    ID de la sesión de caja (0 si se registró con la caja cerrada)
+date       TEXT NOT NULL                 Fecha del gasto (YYYY-MM-DD)
+category   TEXT NOT NULL DEFAULT 'General'
+concept    TEXT NOT NULL DEFAULT ''       Concepto del gasto
+amount     REAL NOT NULL DEFAULT 0       Monto
+payment    TEXT NOT NULL DEFAULT 'efectivo'
+user_name  TEXT NOT NULL DEFAULT ''       Usuario que registró el gasto
+created_at TEXT NOT NULL DEFAULT ''       Fecha y hora del registro
+
+TABLA: cash_moves (entradas y salidas de efectivo del turno)
+-----------------------------------------------------------
+id         INTEGER PRIMARY KEY AUTOINCREMENT
+session_id INTEGER NOT NULL DEFAULT 0    ID de la sesión de caja
+date       TEXT NOT NULL                 Fecha del movimiento (YYYY-MM-DD)
+kind       TEXT NOT NULL DEFAULT 'in'    in = entrada, out = salida
+concept    TEXT NOT NULL DEFAULT ''       Concepto
+amount     REAL NOT NULL DEFAULT 0       Monto
+user_name  TEXT NOT NULL DEFAULT ''       Usuario que registró el movimiento
+created_at TEXT NOT NULL DEFAULT ''       Fecha y hora del movimiento
+
+TABLA: report_closures (cierres contables)
+------------------------------------------
+id             INTEGER PRIMARY KEY AUTOINCREMENT
+tipo           TEXT NOT NULL                 diario, semanal, mensual, trimestral, anual o personalizado
+clave          TEXT NOT NULL                 Identificador del período (único junto con tipo)
+etiqueta       TEXT NOT NULL DEFAULT ''       Nombre visible del período
+desde          TEXT NOT NULL DEFAULT ''       Fecha inicial (YYYY-MM-DD)
+hasta          TEXT NOT NULL DEFAULT ''       Fecha final (YYYY-MM-DD)
+estado         TEXT NOT NULL DEFAULT 'cerrado'  cerrado = totales congelados, reabierto = editable
+fecha_cierre   INTEGER NOT NULL DEFAULT 0    Fecha de cierre en milisegundos
+responsable    TEXT NOT NULL DEFAULT ''       Usuario que cerró
+observaciones  TEXT NOT NULL DEFAULT ''       Observaciones del cierre
+totales        TEXT NOT NULL DEFAULT '{}'    Totales congelados en JSON (ventas, costo, gastos, neta, caja, inventario, serie, alertas)
+historial      TEXT NOT NULL DEFAULT '[]'    Historial de acciones (cierre, reapertura, recierre) en JSON
+created_at     TEXT NOT NULL DEFAULT ''       Fecha de creación
 
 
 TABLA: user_types (tipos de usuario)
@@ -127,12 +184,17 @@ last_login       TEXT NOT NULL DEFAULT ''       Fecha del último inicio de sesi
 idx_sales_date        ON sales(date)
 idx_debts_customer    ON debts(customer_id)
 idx_payments_debt     ON debt_payments(debt_id)
+idx_cash_sessions_date ON cash_sessions(date)
+idx_cash_expenses_date ON cash_expenses(date)
+idx_cash_moves_session ON cash_moves(session_id)
+idx_report_closures_fecha ON report_closures(fecha_cierre)
+idx_sales_cash_session ON sales(cash_session_id)
 
 
 DDL COMPLETO (para crear una base desde cero)
 ---------------------------------------------
 CREATE TABLE products (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,category TEXT,cost REAL NOT NULL DEFAULT 0,price REAL NOT NULL DEFAULT 0,stock REAL NOT NULL DEFAULT 0,min_stock REAL NOT NULL DEFAULT 0,barcode TEXT,expiry_date TEXT,image_path TEXT,created_at TEXT NOT NULL DEFAULT '');
-CREATE TABLE sales (id INTEGER PRIMARY KEY AUTOINCREMENT,product_id INTEGER,product_name TEXT,qty REAL NOT NULL,unit_price REAL NOT NULL,unit_cost REAL NOT NULL,total REAL NOT NULL,profit REAL NOT NULL,date TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT '',group_id INTEGER NOT NULL DEFAULT 0,payment TEXT NOT NULL DEFAULT 'efectivo',discount REAL NOT NULL DEFAULT 0,tax_rate REAL NOT NULL DEFAULT 0,tax REAL NOT NULL DEFAULT 0,tip REAL NOT NULL DEFAULT 0,rounding REAL NOT NULL DEFAULT 0,user_name TEXT NOT NULL DEFAULT '');
+CREATE TABLE sales (id INTEGER PRIMARY KEY AUTOINCREMENT,product_id INTEGER,product_name TEXT,qty REAL NOT NULL,unit_price REAL NOT NULL,unit_cost REAL NOT NULL,total REAL NOT NULL,profit REAL NOT NULL,date TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT '',group_id INTEGER NOT NULL DEFAULT 0,payment TEXT NOT NULL DEFAULT 'efectivo',discount REAL NOT NULL DEFAULT 0,tax_rate REAL NOT NULL DEFAULT 0,tax REAL NOT NULL DEFAULT 0,tip REAL NOT NULL DEFAULT 0,rounding REAL NOT NULL DEFAULT 0,user_name TEXT NOT NULL DEFAULT '',cash_session_id INTEGER NOT NULL DEFAULT 0);
 CREATE INDEX idx_sales_date ON sales(date);
 CREATE TABLE categories (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,cost REAL NOT NULL DEFAULT 0,price REAL NOT NULL DEFAULT 0,created_at TEXT NOT NULL DEFAULT '');
 CREATE TABLE customers (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,phone TEXT,address TEXT,whatsapp TEXT,note TEXT,created_at TEXT NOT NULL DEFAULT '');
@@ -140,6 +202,15 @@ CREATE TABLE debts (id INTEGER PRIMARY KEY AUTOINCREMENT,customer_id INTEGER NOT
 CREATE TABLE debt_payments (id INTEGER PRIMARY KEY AUTOINCREMENT,debt_id INTEGER NOT NULL,amount REAL NOT NULL DEFAULT 0,date TEXT NOT NULL,note TEXT,created_at TEXT NOT NULL DEFAULT '');
 CREATE INDEX idx_debts_customer ON debts(customer_id);
 CREATE INDEX idx_payments_debt ON debt_payments(debt_id);
+CREATE TABLE cash_sessions (id INTEGER PRIMARY KEY AUTOINCREMENT,date TEXT NOT NULL,opened_at TEXT NOT NULL,opened_by TEXT NOT NULL DEFAULT '',opening_amount REAL NOT NULL DEFAULT 0,status TEXT NOT NULL DEFAULT 'open',closed_at TEXT NOT NULL DEFAULT '',closed_by TEXT NOT NULL DEFAULT '',expected_amount REAL NOT NULL DEFAULT 0,counted_amount REAL NOT NULL DEFAULT 0,difference REAL NOT NULL DEFAULT 0,notes TEXT NOT NULL DEFAULT '',created_at TEXT NOT NULL DEFAULT '');
+CREATE TABLE cash_expenses (id INTEGER PRIMARY KEY AUTOINCREMENT,session_id INTEGER NOT NULL DEFAULT 0,date TEXT NOT NULL,category TEXT NOT NULL DEFAULT 'General',concept TEXT NOT NULL DEFAULT '',amount REAL NOT NULL DEFAULT 0,payment TEXT NOT NULL DEFAULT 'efectivo',user_name TEXT NOT NULL DEFAULT '',created_at TEXT NOT NULL DEFAULT '');
+CREATE TABLE cash_moves (id INTEGER PRIMARY KEY AUTOINCREMENT,session_id INTEGER NOT NULL DEFAULT 0,date TEXT NOT NULL,kind TEXT NOT NULL DEFAULT 'in',concept TEXT NOT NULL DEFAULT '',amount REAL NOT NULL DEFAULT 0,user_name TEXT NOT NULL DEFAULT '',created_at TEXT NOT NULL DEFAULT '');
+CREATE TABLE report_closures (id INTEGER PRIMARY KEY AUTOINCREMENT,tipo TEXT NOT NULL,clave TEXT NOT NULL,etiqueta TEXT NOT NULL DEFAULT '',desde TEXT NOT NULL DEFAULT '',hasta TEXT NOT NULL DEFAULT '',estado TEXT NOT NULL DEFAULT 'cerrado',fecha_cierre INTEGER NOT NULL DEFAULT 0,responsable TEXT NOT NULL DEFAULT '',observaciones TEXT NOT NULL DEFAULT '',totales TEXT NOT NULL DEFAULT '{}',historial TEXT NOT NULL DEFAULT '[]',created_at TEXT NOT NULL DEFAULT '',UNIQUE(tipo,clave));
+CREATE INDEX idx_cash_sessions_date ON cash_sessions(date);
+CREATE INDEX idx_cash_expenses_date ON cash_expenses(date);
+CREATE INDEX idx_cash_moves_session ON cash_moves(session_id);
+CREATE INDEX idx_report_closures_fecha ON report_closures(fecha_cierre);
+CREATE INDEX idx_sales_cash_session ON sales(cash_session_id);
 CREATE TABLE user_types (id INTEGER PRIMARY KEY AUTOINCREMENT,code TEXT NOT NULL UNIQUE,name TEXT NOT NULL,description TEXT NOT NULL DEFAULT '',permissions TEXT NOT NULL DEFAULT '{}',created_at TEXT NOT NULL DEFAULT '');
 CREATE TABLE users_uninvent (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,pin TEXT NOT NULL,pin_salt TEXT NOT NULL DEFAULT '',user_type_id INTEGER NOT NULL DEFAULT 1,active INTEGER NOT NULL DEFAULT 1,biometric_enabled INTEGER NOT NULL DEFAULT 1,permissions TEXT NOT NULL DEFAULT '{}',created_at TEXT NOT NULL DEFAULT '',updated_at TEXT NOT NULL DEFAULT '',last_login TEXT NOT NULL DEFAULT '');
 
@@ -150,6 +221,7 @@ La versión 6 agrega discount, tax_rate, tax, tip y rounding a sales (las ventas
 La versión 7 agrega address y whatsapp a customers.
 La versión 8 agrega la columna image_path (ruta de imagen) a products.
 La versión 9 agrega user_name (usuario que realizó la venta) a sales; las ventas antiguas quedan con cadena vacía.
+La versión 10 agrega la columna cash_session_id a sales y crea las tablas cash_sessions, cash_expenses, cash_moves y report_closures.
 
 
 PREFERENCIAS (SharedPreferences "config")
@@ -176,7 +248,7 @@ datos_ejemplo.csv    Respaldo CSV compatible con Ajustes > Importar CSV y con la
                      La sección de ventas incluye Usuario antes de Hora (HH:MM:SS):
                      Fecha,Producto,Cantidad,PrecioUnitario,CostoUnitario,Total,Ganancia,Usuario,Hora.
                      Los CSV antiguos sin columna Usuario se siguen importando sin problema.
-univent_demo.db      Base SQLite de demostración con el esquema actual (versión 9),
+univent_demo.db      Base SQLite de demostración                      con el esquema 9 (la versión 10 solo agrega tablas de caja y cierres),
                      que incluye barcode y expiry_date en products, los ajustes de venta
                      y user_name en sales, las columnas de permisos en user_types y
                      users_uninvent, y los mismos datos.

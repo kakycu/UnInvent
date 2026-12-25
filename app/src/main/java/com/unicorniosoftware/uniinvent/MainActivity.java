@@ -2,6 +2,8 @@ package com.unicorniosoftware.uniinvent;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import java.util.Calendar;
 import com.google.zxing.integration.android.IntentIntegrator;
 import com.google.zxing.integration.android.IntentResult;
 import android.graphics.Typeface;
@@ -42,13 +44,15 @@ public class MainActivity extends Activity {
     private SalesScreen sales;
     private UsersScreen users;
     private SettingsScreen settings;
-    private static final String[] TAB_LABELS = {"Inicio", "Inventario", "Ventas", "Deudas", "Usuarios", "Ajustes"};
-    private static final String[] TAB_PERMISSIONS = {null, "inventario", "ventas", "deudas", "usuarios", "ajustes"};
+    private CashScreen cash;
+    private ReportsScreen reports;
+    private static final String[] TAB_LABELS = {"Inicio", "Caja", "Inventario", "Ventas", "Deudas", "Usuarios", "Ajustes"};
+    private static final String[] TAB_PERMISSIONS = {null, "caja", "inventario", "ventas", "deudas", "usuarios", "ajustes"};
     private static boolean alertsChecked = false;
-    private static final String[] TAB_ICONS = {"\uf015", "\uf466", "\uf07a", "\uf4c0", "\uf0c0", "\uf013"};
-    private final TextView[] tabs = new TextView[6];
-    private final TextView[] icons = new TextView[6];
-    private final LinearLayout[] tabBoxes = new LinearLayout[6];
+    private static final String[] TAB_ICONS = {"\uf015", "\uf788", "\uf466", "\uf07a", "\uf4c0", "\uf0c0", "\uf013"};
+    private final TextView[] tabs = new TextView[7];
+    private final TextView[] icons = new TextView[7];
+    private final LinearLayout[] tabBoxes = new LinearLayout[7];
     private int current = 0;
 
     @Override
@@ -69,6 +73,8 @@ public class MainActivity extends Activity {
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
                 | WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
         this.dashboard = new DashboardScreen(this);
+        this.cash = new CashScreen(this);
+        this.reports = new ReportsScreen(this);
         this.inventory = new InventoryScreen(this);
         this.sales = new SalesScreen(this);
         this.debts = new UpdateDebtsScreen(this);
@@ -92,22 +98,23 @@ public class MainActivity extends Activity {
         LinearLayout linearLayout2 = new LinearLayout(this);
         linearLayout2.setOrientation(0);
         linearLayout2.setBackgroundColor(Ui.CARD2);
-        linearLayout2.setPadding(Ui.dp(this, 4.0f), Ui.dp(this, 6.0f), Ui.dp(this, 4.0f), Ui.dp(this, 8.0f));
+        linearLayout2.setPadding(Ui.dp(this, 2.0f), Ui.dp(this, 5.0f), Ui.dp(this, 2.0f), Ui.dp(this, 7.0f));
         this.footerBar = linearLayout2;
         linearLayout.addView(linearLayout2, new LinearLayout.LayoutParams(-1, -2));
         // Ajustes no tiene pestaña en el footer: se abre desde el icono del header.
         for (int i = 0; i < TAB_LABELS.length - 1; i++) {
             LinearLayout tab = Ui.column(this);
             tab.setGravity(17);
-            tab.setPadding(0, Ui.dp(this, 7.0f), 0, Ui.dp(this, 5.0f));
+            tab.setPadding(0, Ui.dp(this, 6.0f), 0, Ui.dp(this, 4.0f));
             tab.setClickable(true);
             tab.setFocusable(true);
-            TextView icon = Ui.faIcon(this, TAB_ICONS[i], Ui.DIM, 20.0f);
+            TextView icon = Ui.faIcon(this, TAB_ICONS[i], Ui.DIM, 18.0f);
             tab.addView(icon);
             TextView label = new TextView(this);
             label.setText(TAB_LABELS[i]);
             label.setGravity(17);
-            label.setTextSize(2, 9.0f);
+            label.setSingleLine(true);
+            label.setTextSize(2, 7.5f);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
             lp.topMargin = Ui.dp(this, 3.0f);
             tab.addView(label, lp);
@@ -125,15 +132,16 @@ public class MainActivity extends Activity {
         }
         LinearLayout closeBox = Ui.column(this);
         closeBox.setGravity(17);
-        closeBox.setPadding(0, Ui.dp(this, 7.0f), 0, Ui.dp(this, 5.0f));
+        closeBox.setPadding(0, Ui.dp(this, 6.0f), 0, Ui.dp(this, 4.0f));
         closeBox.setClickable(true);
         closeBox.setFocusable(true);
-        TextView closeIcon = Ui.faIcon(this, "\uf2f5", Ui.DIM, 20.0f);
+        TextView closeIcon = Ui.faIcon(this, "\uf2f5", Ui.DIM, 18.0f);
         closeBox.addView(closeIcon);
         TextView closeLabel = new TextView(this);
         closeLabel.setText("Cerrar");
         closeLabel.setGravity(17);
-        closeLabel.setTextSize(2, 9.0f);
+        closeLabel.setSingleLine(true);
+        closeLabel.setTextSize(2, 7.5f);
         closeLabel.setTextColor(Ui.DIM);
         LinearLayout.LayoutParams closeLp = new LinearLayout.LayoutParams(-2, -2);
         closeLp.topMargin = Ui.dp(this, 3.0f);
@@ -226,9 +234,9 @@ public class MainActivity extends Activity {
         IntentResult result = IntentIntegrator.parseActivityResult(i, i2, intent);
         if (result != null && result.getContents() != null) {
             BaseScreen screen = null;
-            if (this.current == 1) {
+            if (this.current == 2) {
                 screen = this.inventory;
-            } else if (this.current == 2) {
+            } else if (this.current == 3) {
                 screen = this.sales;
             }
             if (screen != null) {
@@ -265,11 +273,12 @@ public class MainActivity extends Activity {
             this.header.refreshHeader();
         }
         screenAt(this.current).refresh();
+        checkScheduledCashClose();
     }
 
     @Override
     public void onBackPressed() {
-        if (this.current == 2 && this.sales.handleBack()) {
+        if (this.current == 3 && this.sales.handleBack()) {
             return;
         }
         if (this.current != 0) {
@@ -286,6 +295,9 @@ public class MainActivity extends Activity {
     // ---------- Permisos por rol ----------
 
     private boolean allowedTab(int tab) {
+        if (tab == 7) {
+            return UserStore.allowed(this, "reportes");
+        }
         if (tab < 0 || tab >= TAB_PERMISSIONS.length) return false;
         String perm = TAB_PERMISSIONS[tab];
         return perm == null || UserStore.allowed(this, perm);
@@ -308,10 +320,12 @@ public class MainActivity extends Activity {
     }
 
     public void show(int i) {
-        if (i < 0 || i >= TAB_PERMISSIONS.length) i = 0;
-        String perm = TAB_PERMISSIONS[i];
+        if (i < 0) i = 0;
+        if (i != 7 && i >= TAB_PERMISSIONS.length) i = 0;
+        if (i == 7 && !UserStore.allowed(this, "reportes")) i = 0;
+        String perm = (i == 7) ? "reportes" : ((i >= 0 && i < TAB_PERMISSIONS.length) ? TAB_PERMISSIONS[i] : null);
         if (perm != null && !UserStore.allowed(this, perm)) {
-            denied("abrir " + TAB_LABELS[i], perm);
+            denied("abrir " + (i == 7 ? "Reportes" : TAB_LABELS[i]), perm);
             return;
         }
         this.current = i;
@@ -480,18 +494,73 @@ public class MainActivity extends Activity {
         return null;
     }
 
+    private void checkScheduledCashClose() {
+        try {
+            SharedPreferences prefs = getSharedPreferences("config", 0);
+            String time = prefs.getString("cash_auto_close_time", "");
+            if (time == null || time.trim().isEmpty()) {
+                return;
+            }
+            Db db = Db.get(this);
+            Db.CashSession open = db.openSessionForDate(Db.today());
+            if (open == null) {
+                return;
+            }
+            String last = prefs.getString("cash_auto_close_last", "");
+            if (Db.today().equals(last)) {
+                return;
+            }
+            String[] parts = time.trim().split(":");
+            if (parts.length != 2) {
+                return;
+            }
+            int schedMin = Integer.parseInt(parts[0].trim()) * 60 + Integer.parseInt(parts[1].trim());
+            Calendar now = Calendar.getInstance();
+            int nowMin = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE);
+            if (nowMin < schedMin) {
+                return;
+            }
+            double expected = db.sessionExpected(open.id);
+            String msg = "Hora de cierre programada (" + time + ").\nEsperado: " + ReportsCalc.money(db, expected) + "\n¿Cerrar la caja ahora?";
+            Ui.builder(this).setTitle("Cierre programado").setMessage(msg)
+                    .setPositiveButton("Cerrar", new android.content.DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(android.content.DialogInterface dialog, int which) {
+                            UserStore.User user = UserStore.currentUser(MainActivity.this);
+                            String userName = user != null && user.name != null ? user.name : "";
+                            boolean ok = db.closeCashSession(open.id, expected, userName, "Cierre programado");
+                            if (ok) {
+                                prefs.edit().putString("cash_auto_close_last", Db.today()).apply();
+                                Ui.toast(MainActivity.this, "Caja cerrada");
+                                if (cash != null) {
+                                    cash.refresh();
+                                }
+                            } else {
+                                Ui.toast(MainActivity.this, "No se pudo cerrar la caja");
+                            }
+                        }
+                    })
+                    .setNegativeButton("Cancelar", (android.content.DialogInterface.OnClickListener) null).show();
+        } catch (Exception ignored) {
+        }
+    }
+
     private BaseScreen screenAt(int i) {
         switch (i) {
             case 1:
-                return this.inventory;
+                return this.cash;
             case 2:
-                return this.sales;
+                return this.inventory;
             case 3:
-                return this.debts;
+                return this.sales;
             case 4:
-                return this.users;
+                return this.debts;
             case 5:
+                return this.users;
+            case 6:
                 return this.settings;
+            case 7:
+                return this.reports;
             default:
                 return this.dashboard;
         }
@@ -622,6 +691,8 @@ public class MainActivity extends Activity {
             this.header.refreshHeader();
         }
         this.dashboard.refresh();
+        this.cash.refresh();
+        this.reports.refresh();
         this.inventory.refresh();
         this.sales.refresh();
         this.debts.refresh();
@@ -631,31 +702,36 @@ public class MainActivity extends Activity {
 
     public void goToDebts() {
         if (!requirePermission("deudas", "ver Deudas")) return;
-        show(3);
+        show(4);
     }
 
     public void goToSales() {
         if (!requirePermission("ventas", "usar Ventas")) return;
         this.sales.openCart();
-        show(2);
+        show(3);
     }
 
     public void goToSalesList() {
         if (!requirePermission("ventas", "usar Ventas")) return;
         this.sales.openList();
-        show(2);
+        show(3);
     }
 
     public void sellProduct(long j) {
         if (!requirePermission("inventario", "vender productos")) return;
         this.sales.openCartWith(j);
-        show(2);
+        show(3);
     }
 
     public void goToInventory(boolean z) {
         if (!requirePermission("inventario", "ver Inventario")) return;
         this.inventory.setLowOnly(z);
-        show(1);
+        show(2);
+    }
+
+    public void openReports() {
+        if (!requirePermission("reportes", "ver Reportes")) return;
+        show(7);
     }
 
     public void manageCustomers() {
@@ -665,13 +741,13 @@ public class MainActivity extends Activity {
 
     public void newProduct() {
         if (!requirePermission("inventario", "crear productos")) return;
-        show(1);
+        show(2);
         this.inventory.openNewProduct();
     }
 
     public void restock(long j) {
         if (!requirePermission("inventario", "reponer productos")) return;
-        show(1);
+        show(2);
         this.inventory.replenishProduct(j);
     }
 
