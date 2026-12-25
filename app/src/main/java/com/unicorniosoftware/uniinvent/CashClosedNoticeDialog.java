@@ -175,7 +175,7 @@ public class CashClosedNoticeDialog {
         goBtn.setBackground(goBg);
         goBtn.setClickable(true);
         goBtn.setFocusable(true);
-        TextView goIcon = Ui.faIcon(activity, "\uf4b2", 0xFFFFFFFF, 13f);
+        TextView goIcon = Ui.faIcon(activity, "\uf788", 0xFFFFFFFF, 13f);
         goIcon.setPadding(0, 0, Ui.dp(activity, 7f), 0);
         goBtn.addView(goIcon);
         TextView goLabel = Ui.tv(activity, "IR A CAJA", 13.6f, 0xFFFFFFFF, true);
