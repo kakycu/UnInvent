@@ -1344,17 +1344,15 @@ public class SalesScreen extends MainActivity.BaseScreen {
         final MainActivity a = activity();
         if (Db.get(a).openSessionForDate(Db.today()) == null) {
             Db.CashSession otra = Db.get(a).openSession();
-            String msg = otra != null
+            String extra = otra != null
                     ? "Hay una caja abierta del " + otra.date + ". Ciérrala en la pestaña Caja y abre la caja de hoy para poder vender."
-                    : "La caja está cerrada. Abre la caja en la pestaña Caja para poder vender.";
-            Ui.builder(a).setTitle("Caja cerrada").setMessage(msg)
-                    .setPositiveButton("Ir a Caja", new DialogInterface.OnClickListener() {
-                        @Override
-                        public void onClick(DialogInterface dialog, int which) {
-                            SalesScreen.this.activity().show(1);
-                        }
-                    })
-                    .setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null).show();
+                    : "";
+            CashClosedNoticeDialog.show(a, extra, new Runnable() {
+                @Override
+                public void run() {
+                    SalesScreen.this.activity().show(1);
+                }
+            });
             return;
         }
         if (this.cart.isEmpty()) {
