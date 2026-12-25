@@ -123,7 +123,7 @@ public class DemoDataProgressDialog {
         header.addView(headerInfo, hiLp);
 
         TextView headerIcon = new TextView(activity);
-        headerIcon.setText("\uf0d0");
+        headerIcon.setText("\uf72b");
         headerIcon.setTypeface(Ui.fa(activity));
         headerIcon.setTextColor(0xFFFFFFFF);
         headerIcon.setGravity(Gravity.CENTER);
