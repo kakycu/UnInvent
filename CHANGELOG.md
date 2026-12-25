@@ -2,6 +2,13 @@
 
 ## Próxima compilación
 
+- Modal de primer inicio: diálogo nativo con diseño «Touch Moderno» que aparece tras crear el primer administrador; permite crear datos de ejemplo o empezar vacío, con progreso real por pasos.
+- Caja: indicador de estado en el header y en Ventas; resumen al cerrar; gastos bloqueados sin caja abierta; cierre programado por hora; posibilidad de reabrir la caja cerrada del día para vender.
+- Ventas: botón «+ Nueva venta» en el encabezado; modal de caja cerrada con estilo «Touch Moderno» y backdrop semitransparente; filtros por vendedor y forma de pago; total «Recuperado» calculado desde los grupos filtrados.
+- Reportes: botón de reapertura con icono; PDFs exportados con icono de la app, header, footer y número de página.
+- Footer: se eliminó la pestaña «Caja» (ya está en el header).
+- Respaldos JSON: incluyen todas las tablas (cierres de caja, gastos, movimientos y cierres contables).
+
 - Footer: nuevas pestañas «Caja» (al lado de Inicio) y «Reportes», con iconos; las pestañas se ajustan para caber en el ancho disponible.
 - Caja: pantalla «Caja y contabilidad» con sub-pestañas Caja y Gastos. Permite abrir la caja con fondo inicial, ver la hora de apertura, quién la abrió y el fondo; muestra ventas en efectivo del turno, entradas y salidas de efectivo, gastos del turno y efectivo esperado. Incluye «Arqueo y cierre» con efectivo contado y diferencia, reporte de caja, historial de los últimos cierres y gastos del día con su total. Sin caja abierta del día no se pueden registrar ventas; al cerrar la caja tampoco, hasta abrirla de nuevo. Las ventas guardan su sesión de caja (`sales.cash_session_id`).
 - Reportes: pestaña nueva con «Reporte del día» (fecha, ventas, número de ventas, costo vendido, ganancia bruta, gastos, ganancia neta, efectivo, transferencias y productos vendidos), «Informe semanal» (navegación por semana, lo más vendido, ventas por día y por horario, sugerencias y envío por texto), «Informe diario» (resumen, envío en PDF, Excel/CSV y texto), «Cierres contables» (diario, semanal, mensual, trimestral, anual o personalizado; vista previa con comparación, serie por subperíodo y alertas; cierre con totales congelados, historial, exportación PDF/Excel y reapertura con motivo) y «Listado de precios» imprimible.
