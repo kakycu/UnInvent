@@ -93,6 +93,10 @@
 - Versión en el título del modal Acerca de.
 - Símbolo ® después de UnInvent.
 
+## build-35
+
+- Ajustar texto del modal cerrar sesion/aplicacion
+
 ## build-34
 
 - Ajustar texto del modal cerrar sesion/aplicacion
