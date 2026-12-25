@@ -93,6 +93,10 @@
 - Versión en el título del modal Acerca de.
 - Símbolo ® después de UnInvent.
 
+## build-43
+
+- Aplicar ideas 2, 4 y 8: XLSX, notificacion stock bajo y compresion
+
 ## build-42
 
 - Aplicar ideas 2, 4 y 8: XLSX, notificacion stock bajo y compresion
