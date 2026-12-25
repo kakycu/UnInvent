@@ -93,6 +93,10 @@
 - Versión en el título del modal Acerca de.
 - Símbolo ® después de UnInvent.
 
+## build-36
+
+- Adaptar modal caja cerrada al tema y reducir ancho
+
 ## build-35
 
 - Ajustar texto del modal cerrar sesion/aplicacion
