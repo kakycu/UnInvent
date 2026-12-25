@@ -93,6 +93,10 @@
 - Versión en el título del modal Acerca de.
 - Símbolo ® después de UnInvent.
 
+## build-28
+
+- Corregir icono Ir a Caja en modal caja cerrada
+
 ## build-27
 
 - Corregir modal caja cerrada: fecha debajo e iconos en botones
