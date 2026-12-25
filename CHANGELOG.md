@@ -93,6 +93,10 @@
 - Versión en el título del modal Acerca de.
 - Símbolo ® después de UnInvent.
 
+## build-41
+
+- Limpiar mapeo de iconos redundante
+
 ## build-40
 
 - Limpiar mapeo de iconos redundante
