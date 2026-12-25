@@ -117,7 +117,7 @@ public class MainActivity extends Activity {
             label.setText(TAB_LABELS[i]);
             label.setGravity(17);
             label.setSingleLine(true);
-            label.setTextSize(2, 7.5f);
+            label.setTextSize(2, 9.5f);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
             lp.topMargin = Ui.dp(this, 3.0f);
             tab.addView(label, lp);
@@ -144,7 +144,7 @@ public class MainActivity extends Activity {
         closeLabel.setText("Cerrar");
         closeLabel.setGravity(17);
         closeLabel.setSingleLine(true);
-        closeLabel.setTextSize(2, 7.5f);
+        closeLabel.setTextSize(2, 9.5f);
         closeLabel.setTextColor(Ui.DIM);
         LinearLayout.LayoutParams closeLp = new LinearLayout.LayoutParams(-2, -2);
         closeLp.topMargin = Ui.dp(this, 3.0f);

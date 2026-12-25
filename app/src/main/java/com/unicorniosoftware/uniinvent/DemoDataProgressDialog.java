@@ -334,14 +334,25 @@ public class DemoDataProgressDialog {
         footer.setBackground(topBorder(MODAL_BG));
         modal.addView(footer);
 
-        TextView cancelBtn = new TextView(activity);
-        cancelBtn.setText("\uf00d  Cancelar");
-        cancelBtn.setTypeface(Ui.fa(activity));
-        cancelBtn.setTextColor(TEXT_MAIN);
-        cancelBtn.setTextSize(12);
+        LinearLayout cancelBtn = new LinearLayout(activity);
+        cancelBtn.setOrientation(LinearLayout.HORIZONTAL);
         cancelBtn.setGravity(Gravity.CENTER);
         cancelBtn.setPadding(dp(14), dp(8), dp(14), dp(8));
         cancelBtn.setBackground(rounded(0x12FFFFFF, 9));
+        cancelBtn.setClickable(true);
+        cancelBtn.setFocusable(true);
+        TextView cancelIcon = new TextView(activity);
+        cancelIcon.setText("\uf00d");
+        cancelIcon.setTypeface(Ui.fa(activity));
+        cancelIcon.setTextColor(TEXT_MAIN);
+        cancelIcon.setTextSize(12);
+        cancelIcon.setPadding(0, 0, dp(6), 0);
+        cancelBtn.addView(cancelIcon);
+        TextView cancelLabel = new TextView(activity);
+        cancelLabel.setText("Cancelar");
+        cancelLabel.setTextColor(TEXT_MAIN);
+        cancelLabel.setTextSize(12);
+        cancelBtn.addView(cancelLabel);
         cancelBtn.setOnClickListener(v -> dialog.dismiss());
         footer.addView(cancelBtn);
 
