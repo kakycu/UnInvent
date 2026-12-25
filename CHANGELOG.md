@@ -93,6 +93,10 @@
 - Versión en el título del modal Acerca de.
 - Símbolo ® después de UnInvent.
 
+## build-25
+
+- Ajustar icono del modal de datos de ejemplo
+
 ## build-24
 
 - Ajustar icono del modal de datos de ejemplo
