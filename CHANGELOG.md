@@ -93,6 +93,10 @@
 - Versión en el título del modal Acerca de.
 - Símbolo ® después de UnInvent.
 
+## build-33
+
+- Mejorar PDFs con icono, header, footer y numero de pagina
+
 ## build-32
 
 - Agrandar boton Nueva Venta
