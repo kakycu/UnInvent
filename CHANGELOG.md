@@ -93,6 +93,10 @@
 - Versión en el título del modal Acerca de.
 - Símbolo ® después de UnInvent.
 
+## build-17
+
+- Corregir modal de primer inicio: offline, progreso y navegacion
+
 ## build-16
 
 - feat: modal de restaurar datos con el diseno Touch Moderno
