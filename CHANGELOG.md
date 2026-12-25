@@ -93,6 +93,10 @@
 - Versión en el título del modal Acerca de.
 - Símbolo ® después de UnInvent.
 
+## build-32
+
+- Agrandar boton Nueva Venta
+
 ## build-31
 
 - Agrandar boton Nueva Venta
