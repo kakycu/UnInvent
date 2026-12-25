@@ -242,6 +242,8 @@ public class MainActivity extends Activity {
                 screen = this.inventory;
             } else if (this.current == 3) {
                 screen = this.sales;
+            } else if (this.current == 7) {
+                screen = this.reports;
             }
             if (screen != null) {
                 screen.onBarcodeScanned(result.getContents());

@@ -3,6 +3,8 @@ package com.unicorniosoftware.uniinvent;
 import android.app.Activity;
 import android.content.ClipData;
 import android.content.Context;
+import android.graphics.PorterDuff;
+import android.graphics.drawable.Drawable;
 import com.google.zxing.BarcodeFormat;
 import com.google.zxing.MultiFormatWriter;
 import com.google.zxing.common.BitMatrix;
@@ -43,6 +45,7 @@ public class ReportsScreen extends MainActivity.BaseScreen {
     private String closureObs = "";
     private int reportTab = 0;
     private String priceSearchQuery = "";
+    private boolean pendingScan = false;
 
     private java.util.List<String[]> priceListRows(Db db) {
         java.util.List<String[]> rows = new java.util.ArrayList<>();
@@ -54,6 +57,14 @@ public class ReportsScreen extends MainActivity.BaseScreen {
 
     public void showPriceList() {
         reportTab = 2;
+        refresh();
+    }
+
+    @Override
+    public void onBarcodeScanned(String code) {
+        if (code == null) return;
+        this.priceSearchQuery = code;
+        this.pendingScan = false;
         refresh();
     }
     private android.webkit.WebView pdfWebView;
@@ -712,43 +723,57 @@ public class ReportsScreen extends MainActivity.BaseScreen {
     private View buildPriceCard(final MainActivity a, final Db db) {
         LinearLayout card = Ui.card(a);
         card.addView(sectionTitle(a, "\uf02c", "Listado de precios"));
+        // Fila de busqueda con icono, X y escanear
+        LinearLayout searchRow = Ui.row(a);
         final EditText searchBox = Ui.input(a, "Buscar por nombre o código", "");
         searchBox.setText(this.priceSearchQuery);
+        Drawable searchIcon = a.getResources().getDrawable(R.drawable.ic_search);
+        searchIcon.setColorFilter(Ui.DIM, PorterDuff.Mode.SRC_IN);
+        searchBox.setCompoundDrawablesWithIntrinsicBounds(searchIcon, (Drawable) null, (Drawable) null, (Drawable) null);
+        searchBox.setCompoundDrawablePadding(Ui.dp(a, 10.0f));
+        searchRow.addView(searchBox, new LinearLayout.LayoutParams(0, -2, 1.0f));
+        final TextView clearBtn = Ui.faIcon(a, "\uf00d", Ui.DIM, 14.0f);
+        clearBtn.setPadding(Ui.dp(a, 10.0f), Ui.dp(a, 8.0f), Ui.dp(a, 10.0f), Ui.dp(a, 8.0f));
+        clearBtn.setClickable(true);
+        clearBtn.setFocusable(true);
+        clearBtn.setVisibility(this.priceSearchQuery.length() > 0 ? View.VISIBLE : View.GONE);
+        clearBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                searchBox.setText("");
+            }
+        });
+        searchRow.addView(clearBtn, new LinearLayout.LayoutParams(Ui.dp(a, 38.0f), Ui.dp(a, 38.0f)));
+        TextView scanBtn = Ui.faIcon(a, "\uf030", Ui.DIM, 16.0f);
+        scanBtn.setPadding(Ui.dp(a, 10.0f), Ui.dp(a, 8.0f), Ui.dp(a, 10.0f), Ui.dp(a, 8.0f));
+        scanBtn.setClickable(true);
+        scanBtn.setFocusable(true);
+        scanBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                ReportsScreen.this.pendingScan = true;
+                a.requestCamera(new Runnable() {
+                    @Override
+                    public void run() {
+                        new com.google.zxing.integration.android.IntentIntegrator(a).initiateScan();
+                    }
+                });
+            }
+        });
+        searchRow.addView(scanBtn, new LinearLayout.LayoutParams(Ui.dp(a, 38.0f), Ui.dp(a, 38.0f)));
+        card.addView(searchRow, top(a, 6));
+        final LinearLayout listContainer = Ui.column(a);
+        card.addView(listContainer, top(a, 4));
+        renderPriceListRows(a, db, listContainer, this.priceSearchQuery);
         searchBox.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int st, int c, int a2) {}
             @Override public void onTextChanged(CharSequence s, int st, int b, int c) {}
             @Override public void afterTextChanged(Editable e) {
                 ReportsScreen.this.priceSearchQuery = e.toString();
-                ReportsScreen.this.refresh();
+                clearBtn.setVisibility(e.length() > 0 ? View.VISIBLE : View.GONE);
+                renderPriceListRows(a, db, listContainer, e.toString());
             }
         });
-        card.addView(searchBox, top(a, 6));
-        List<Db.Product> products = db.products("", false);
-        String q = this.priceSearchQuery.trim().toLowerCase();
-        if (!q.isEmpty()) {
-            List<Db.Product> filtered = new ArrayList<>();
-            for (Db.Product p : products) {
-                String name = p.name == null ? "" : p.name.toLowerCase();
-                String code = p.barcode == null ? "" : p.barcode.toLowerCase();
-                if (name.contains(q) || code.contains(q)) filtered.add(p);
-            }
-            products = filtered;
-        }
-        if (products.isEmpty()) {
-            card.addView(Ui.tv(a, "No hay productos.", 12.0f, Ui.DIM, false), top(a, 6));
-        } else {
-            for (Db.Product p : products) {
-                LinearLayout row = Ui.row(a);
-                row.setPadding(0, Ui.dp(a, 4.0f), 0, Ui.dp(a, 4.0f));
-                String label = p.name;
-                if (p.barcode != null && !p.barcode.trim().isEmpty()) {
-                    label = label + "  (" + p.barcode.trim() + ")";
-                }
-                row.addView(Ui.tv(a, label, 12.0f, Ui.TEXT, false), new LinearLayout.LayoutParams(0, -2, 1.0f));
-                row.addView(Ui.tv(a, money(db, p.price), 12.0f, Ui.TEXT, true));
-                card.addView(row);
-            }
-        }
         LinearLayout btnRow = Ui.row(a);
         TextView printBtn = Ui.button(a, "Imprimir", false, 44.0f);
         Ui.iconText(printBtn, "\uf02f", "Imprimir");
@@ -795,6 +820,36 @@ public class ReportsScreen extends MainActivity.BaseScreen {
         btnRow.addView(waBtn, bp2);
         card.addView(btnRow, top(a, 10));
         return card;
+    }
+
+    private void renderPriceListRows(MainActivity a, Db db, LinearLayout container, String query) {
+        container.removeAllViews();
+        List<Db.Product> products = db.products("", false);
+        String q = query == null ? "" : query.trim().toLowerCase();
+        if (!q.isEmpty()) {
+            List<Db.Product> filtered = new ArrayList<>();
+            for (Db.Product p : products) {
+                String name = p.name == null ? "" : p.name.toLowerCase();
+                String code = p.barcode == null ? "" : p.barcode.toLowerCase();
+                if (name.contains(q) || code.contains(q)) filtered.add(p);
+            }
+            products = filtered;
+        }
+        if (products.isEmpty()) {
+            container.addView(Ui.tv(a, "No hay productos.", 12.0f, Ui.DIM, false), top(a, 6));
+            return;
+        }
+        for (Db.Product p : products) {
+            LinearLayout row = Ui.row(a);
+            row.setPadding(0, Ui.dp(a, 4.0f), 0, Ui.dp(a, 4.0f));
+            String label = p.name;
+            if (p.barcode != null && !p.barcode.trim().isEmpty()) {
+                label = label + "  (" + p.barcode.trim() + ")";
+            }
+            row.addView(Ui.tv(a, label, 12.0f, Ui.TEXT, false), new LinearLayout.LayoutParams(0, -2, 1.0f));
+            row.addView(Ui.tv(a, money(db, p.price), 12.0f, Ui.TEXT, true));
+            container.addView(row);
+        }
     }
 
     // ==================== COMPONENTES ====================
