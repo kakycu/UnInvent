@@ -93,6 +93,10 @@
 - Versión en el título del modal Acerca de.
 - Símbolo ® después de UnInvent.
 
+## build-13
+
+- feat: modal nativo de permisos con diseno Touch Moderno y tema claro/oscuro
+
 ## build-12
 
 - feat: mejora modal de usuarios, imagenes de productos y datos demo
