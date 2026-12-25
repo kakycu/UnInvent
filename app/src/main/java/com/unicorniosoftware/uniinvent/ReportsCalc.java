@@ -1034,8 +1034,15 @@ public final class ReportsCalc {
     }
 
     private static String htmlShell(String title, String body) {
+        String icon = "data:image/png;base64," + AppIconBase64.VALUE;
         return "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>" + esc(title) + "</title>"
-                + "<style>body{font-family:Roboto,Arial,sans-serif;color:#111;padding:18px;font-size:12px}"
+                + "<style>"
+                + "@page{margin:16mm 14mm 18mm 14mm;@bottom-center{content:\"Página \" counter(page) \" de \" counter(pages);font-size:9px;color:#555}}"
+                + "body{font-family:Roboto,Arial,sans-serif;color:#111;padding:0;font-size:12px;margin:0}"
+                + ".doc-header{display:flex;align-items:center;gap:10px;border-bottom:2px solid #a855f7;padding:8px 0;margin-bottom:12px}"
+                + ".doc-header img{width:32px;height:32px;border-radius:6px}"
+                + ".doc-header .app{font-size:11px;color:#a855f7;font-weight:600}"
+                + ".doc-header .title{font-size:16px;font-weight:700;color:#111}"
                 + "h1{font-size:18px;margin:0 0 2px}h2{font-size:14px;margin:16px 0 6px;border-bottom:1px solid #ccc;padding-bottom:3px}"
                 + ".muted{color:#555;font-size:11px;margin-bottom:10px}"
                 + "table{width:100%;border-collapse:collapse;margin-top:4px}"
@@ -1044,13 +1051,18 @@ public final class ReportsCalc {
                 + ".kpi{display:inline-block;border:1px solid #ccc;border-radius:6px;padding:6px 10px;margin:3px 4px 3px 0;min-width:110px}"
                 + ".kpi small{display:block;color:#555;font-size:10px}.kpi b{font-size:14px}"
                 + ".neg{color:#b91c1c}.row{display:flex;justify-content:space-between;border-bottom:1px dotted #ddd;padding:3px 0}"
-                + "</style></head><body>" + body + "</body></html>";
+                + ".doc-footer{position:fixed;bottom:0;left:0;right:0;text-align:center;font-size:9px;color:#555;border-top:1px solid #ddd;padding-top:4px}"
+                + "</style></head><body>"
+                + "<div class=\"doc-header\"><img src=\"" + icon + "\" alt=\"UnInvent\"><div><div class=\"app\">UnInvent</div><div class=\"title\">" + esc(title) + "</div></div></div>"
+                + body
+                + "<div class=\"doc-footer\">UnInvent · Documento generado automáticamente</div>"
+                + "</body></html>";
     }
 
     public static String dailyReportHtml(Db db, String date) {
         DayData d = dayData(db, date);
         StringBuilder b = new StringBuilder();
-        b.append("<h1>").append(esc(businessName(db))).append("</h1>");
+        b.append("<div class=\"muted\" style=\"font-size:12px;font-weight:600;color:#333;margin-bottom:6px\">").append(esc(businessName(db))).append("</div>");
         b.append("<div class=\"muted\">Informe diario — ").append(esc(date)).append("</div>");
         b.append("<div>");
         b.append(kpiHtml("Ventas", money(db, d.sales), false));
@@ -1230,7 +1242,7 @@ public final class ReportsCalc {
     public static String closureHtml(Db db, String etiqueta, String tipo, String estado, String responsable,
                                      String fechaCierreTxt, String obs, ClosureData d) {
         StringBuilder b = new StringBuilder();
-        b.append("<h1>").append(esc(businessName(db))).append("</h1>");
+        b.append("<div class=\"muted\" style=\"font-size:12px;font-weight:600;color:#333;margin-bottom:6px\">").append(esc(businessName(db))).append("</div>");
         b.append("<div class=\"muted\">Cierre contable — ").append(esc(etiqueta)).append("<br>")
                 .append(esc(tipoLabel(tipo))).append(" · ").append(esc(estado));
         if (fechaCierreTxt != null && !fechaCierreTxt.isEmpty()) {
@@ -1387,7 +1399,7 @@ public final class ReportsCalc {
 
     public static String priceListHtml(Db db) {
         StringBuilder b = new StringBuilder();
-        b.append("<h1>").append(esc(businessName(db))).append("</h1>");
+        b.append("<div class=\"muted\" style=\"font-size:12px;font-weight:600;color:#333;margin-bottom:6px\">").append(esc(businessName(db))).append("</div>");
         b.append("<div class=\"muted\">Listado de precios</div>");
         List<Db.Product> products = db.products("", false);
         if (products.isEmpty()) {
