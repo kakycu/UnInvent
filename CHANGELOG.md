@@ -93,6 +93,10 @@
 - Versión en el título del modal Acerca de.
 - Símbolo ® después de UnInvent.
 
+## build-22
+
+- Limpiar assets y codigo WebView no usado; corregir boton reabrir
+
 ## build-21
 
 - Corregir modal primer inicio y agregar icono a boton reabrir
