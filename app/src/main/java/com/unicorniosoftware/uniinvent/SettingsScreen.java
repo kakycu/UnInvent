@@ -53,6 +53,10 @@ public class SettingsScreen extends MainActivity.BaseScreen {
 
     @Override // com.unicorniosoftware.uniinvent.MainActivity.BaseScreen
     public void refresh() {
+        int restoreScroll = -1;
+        if (isShown() && getChildCount() > 0 && getChildAt(0) instanceof ScrollView) {
+            restoreScroll = ((ScrollView) getChildAt(0)).getScrollY();
+        }
         removeAllViews();
         final MainActivity mainActivityActivity = activity();
         Db db = Db.get(mainActivityActivity);
@@ -361,6 +365,15 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         linearLayoutColumn.addView(linearLayoutCard4, top(mainActivityActivity, 8));
         scrollView.addView(linearLayoutColumn);
         addView(scrollView, new LinearLayout.LayoutParams(-1, 0, 1.0f));
+        final int scrollTarget = restoreScroll;
+        if (scrollTarget > 0) {
+            scrollView.post(new Runnable() {
+                @Override
+                public void run() {
+                    scrollView.scrollTo(0, scrollTarget);
+                }
+            });
+        }
         addView(Ui.divider(mainActivityActivity), new LinearLayout.LayoutParams(-1, Ui.dp(mainActivityActivity, 1.0f)));
         LinearLayout linearLayoutRow4 = Ui.row(mainActivityActivity);
         linearLayoutRow4.setPadding(0, Ui.dp(mainActivityActivity, 9.0f), 0, Ui.dp(mainActivityActivity, 10.0f));

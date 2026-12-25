@@ -1,7 +1,6 @@
 package com.unicorniosoftware.uniinvent;
 
 import android.app.Activity;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.net.Uri;
 import android.view.View;
@@ -13,6 +12,8 @@ import java.util.Locale;
 
 /** Pestana Ajustes con papel de impresion, actualizaciones y respaldo JSON. */
 public class UpdateSettingsScreen extends SettingsScreen {
+    private BackupProgressModal backupModal;
+
     public UpdateSettingsScreen(Activity activity) {
         super(activity);
     }
@@ -40,7 +41,7 @@ public class UpdateSettingsScreen extends SettingsScreen {
             export.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    exportJson();
+                    openBackupModal(false);
                 }
             });
         }
@@ -52,10 +53,38 @@ public class UpdateSettingsScreen extends SettingsScreen {
             importBtn.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    pickJson();
+                    openBackupModal(true);
                 }
             });
         }
+    }
+
+    private void openBackupModal(final boolean restore) {
+        if (backupModal != null) {
+            try {
+                backupModal.dismiss();
+            } catch (Exception ignored) {
+            }
+            backupModal = null;
+        }
+        final MainActivity a = activity();
+        BackupProgressModal modal = new BackupProgressModal(a, restore, new BackupProgressModal.Listener() {
+            @Override
+            public void onPrimary() {
+                if (restore) {
+                    pickJson();
+                } else {
+                    exportJson();
+                }
+            }
+
+            @Override
+            public void onDismiss() {
+                backupModal = null;
+            }
+        });
+        backupModal = modal;
+        modal.show();
     }
 
     private void exportJson() {
@@ -69,7 +98,7 @@ public class UpdateSettingsScreen extends SettingsScreen {
             intent.putExtra(Intent.EXTRA_TITLE, fileName);
             a.startActivityForResult(intent, MainActivity.REQ_EXPORT_CSV);
         } catch (Exception e) {
-            Ui.toast(a, "No hay un explorador de archivos disponible");
+            filePickerError("No hay un explorador de archivos disponible");
         }
     }
 
@@ -84,49 +113,68 @@ public class UpdateSettingsScreen extends SettingsScreen {
             a.startActivityForResult(Intent.createChooser(intent, "Elegir respaldo JSON"),
                     MainActivity.REQ_IMPORT_CSV);
         } catch (Exception e) {
-            Ui.toast(a, "No hay un explorador de archivos disponible");
+            filePickerError("No hay un explorador de archivos disponible");
+        }
+    }
+
+    private void filePickerError(String message) {
+        if (backupModal != null) {
+            backupModal.setError(message);
+        } else {
+            Ui.toast(activity(), message);
         }
     }
 
     @Override
     public void onCsvPicked(final Uri uri) {
         final MainActivity a = activity();
-        Ui.builder(a).setTitle("Restaurar respaldo JSON")
-                .setMessage("El archivo reemplaza todos los datos actuales: productos e imágenes, ventas, deudas, clientes, usuarios y ajustes.\n\n¿Deseas continuar?")
-                .setPositiveButton("Restaurar", new DialogInterface.OnClickListener() {
+        final BackupProgressModal modal = backupModal;
+        if (modal == null) {
+            return;
+        }
+        modal.showConfirm(
+                "¿Restaurar datos?",
+                "Se reemplazarán todos los datos actuales: productos, ventas, deudas, clientes, usuarios y ajustes.",
+                "Restaurar ahora",
+                new Runnable() {
                     @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        doImportJson(a, uri);
+                    public void run() {
+                        doImportJson(a, uri, modal);
                     }
-                })
-                .setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null).show();
+                });
     }
 
-    private void doImportJson(final MainActivity a, final Uri uri) {
-        Ui.toast(a, "Importando respaldo...");
+    private void doImportJson(final MainActivity a, final Uri uri, final BackupProgressModal modal) {
+        modal.setWorking();
         new Thread(new Runnable() {
             @Override
             public void run() {
                 try {
-                    final BackupJson.Result r = BackupJson.importFrom(a, uri);
+                    BackupJson.importFrom(a, uri, new BackupJson.ProgressListener() {
+                        @Override
+                        public void onProgress(final int percent) {
+                            a.runOnUiThread(new Runnable() {
+                                @Override
+                                public void run() {
+                                    modal.setProgress(percent);
+                                }
+                            });
+                        }
+                    });
                     a.runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
                             a.refreshAll();
-                            Ui.builder(a).setTitle("Respaldo importado")
-                                    .setMessage(describe(r, true))
-                                    .setPositiveButton("Aceptar", (DialogInterface.OnClickListener) null).show();
+                            modal.setDone();
                         }
                     });
                 } catch (final Exception e) {
                     a.runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
-                            Ui.builder(a).setTitle("No se pudo importar")
-                                    .setMessage(e.getMessage() == null
-                                            ? "El archivo no es un respaldo válido de UnInvent."
-                                            : e.getMessage())
-                                    .setPositiveButton("Cerrar", (DialogInterface.OnClickListener) null).show();
+                            modal.setError(e.getMessage() == null
+                                    ? "El archivo no es un respaldo válido de UnInvent."
+                                    : e.getMessage());
                         }
                     });
                 }
@@ -137,51 +185,44 @@ public class UpdateSettingsScreen extends SettingsScreen {
     @Override
     public void onCsvExportPicked(final Uri uri) {
         final MainActivity a = activity();
-        Ui.toast(a, "Exportando respaldo...");
+        final BackupProgressModal modal = backupModal;
+        if (modal == null) {
+            return;
+        }
+        modal.setWorking();
         new Thread(new Runnable() {
             @Override
             public void run() {
                 try {
-                    final BackupJson.Result r = BackupJson.exportToUri(a, uri);
+                    BackupJson.exportToUri(a, uri, new BackupJson.ProgressListener() {
+                        @Override
+                        public void onProgress(final int percent) {
+                            a.runOnUiThread(new Runnable() {
+                                @Override
+                                public void run() {
+                                    modal.setProgress(percent);
+                                }
+                            });
+                        }
+                    });
                     a.runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
-                            Ui.builder(a).setTitle("Respaldo exportado")
-                                    .setMessage(describe(r, false))
-                                    .setPositiveButton("Aceptar", (DialogInterface.OnClickListener) null).show();
+                            modal.setDone();
                         }
                     });
                 } catch (final Exception e) {
                     a.runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
-                            Ui.builder(a).setTitle("No se pudo exportar")
-                                    .setMessage(e.getMessage() == null
-                                            ? "No se pudo escribir el archivo."
-                                            : e.getMessage())
-                                    .setPositiveButton("Cerrar", (DialogInterface.OnClickListener) null).show();
+                            modal.setError(e.getMessage() == null
+                                    ? "No se pudo escribir el archivo."
+                                    : e.getMessage());
                         }
                     });
                 }
             }
         }).start();
-    }
-
-    private static String describe(BackupJson.Result r, boolean imported) {
-        StringBuilder sb = new StringBuilder();
-        sb.append(imported ? "Los datos se restauraron correctamente.\n\n"
-                : "El respaldo JSON se guardó correctamente.\n\n");
-        sb.append("Productos: ").append(r.products).append("\n");
-        sb.append("Imágenes: ").append(r.images).append("\n");
-        sb.append("Ventas: ").append(r.sales).append("\n");
-        sb.append("Categorías: ").append(r.categories).append("\n");
-        sb.append("Clientes: ").append(r.customers).append("\n");
-        sb.append("Deudas: ").append(r.debts).append("\n");
-        sb.append("Abonos: ").append(r.payments).append("\n");
-        sb.append("Tipos de usuario: ").append(r.userTypes).append("\n");
-        sb.append("Usuarios: ").append(r.users).append("\n");
-        sb.append("Ajustes: ").append(r.settings);
-        return sb.toString();
     }
 
     private static TextView findByContentDescription(View view, String description) {

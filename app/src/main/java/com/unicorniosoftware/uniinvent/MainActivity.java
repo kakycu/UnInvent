@@ -95,7 +95,8 @@ public class MainActivity extends Activity {
         linearLayout2.setPadding(Ui.dp(this, 4.0f), Ui.dp(this, 6.0f), Ui.dp(this, 4.0f), Ui.dp(this, 8.0f));
         this.footerBar = linearLayout2;
         linearLayout.addView(linearLayout2, new LinearLayout.LayoutParams(-1, -2));
-        for (int i = 0; i < TAB_LABELS.length; i++) {
+        // Ajustes no tiene pestaña en el footer: se abre desde el icono del header.
+        for (int i = 0; i < TAB_LABELS.length - 1; i++) {
             LinearLayout tab = Ui.column(this);
             tab.setGravity(17);
             tab.setPadding(0, Ui.dp(this, 7.0f), 0, Ui.dp(this, 5.0f));
@@ -503,10 +504,13 @@ public class MainActivity extends Activity {
 
     private void updateTabs() {
         for (int i = 0; i < this.tabs.length; i++) {
+            TextView label = this.tabs[i];
+            if (label == null || this.icons[i] == null || this.tabBoxes[i] == null) {
+                continue;
+            }
             boolean selected = i == this.current;
             boolean allowed = allowedTab(i);
             int color = selected ? Ui.ACCENT : (allowed ? Ui.DIM : Ui.RED);
-            TextView label = this.tabs[i];
             label.setTextColor(color);
             label.setTypeface(Typeface.create(selected ? "sans-serif-medium" : "sans-serif", 0));
             this.icons[i].setTextColor(color);

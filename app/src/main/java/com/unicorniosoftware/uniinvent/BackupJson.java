@@ -38,6 +38,10 @@ public final class BackupJson {
     };
     private static final String[] INSERT_ORDER = TABLES;
 
+    public interface ProgressListener {
+        void onProgress(int percent);
+    }
+
     public static class Result {
         public int products;
         public int categories;
@@ -49,6 +53,53 @@ public final class BackupJson {
         public int userTypes;
         public int images;
         public int settings;
+    }
+
+    /** Reparte un tramo de progreso entre unidades reales de trabajo. */
+    private static final class Phase {
+        private final ProgressListener listener;
+        private final int from;
+        private final int to;
+        private final long total;
+        private long done;
+
+        Phase(ProgressListener listener, int from, int to, long total) {
+            this.listener = listener;
+            this.from = from;
+            this.to = to;
+            this.total = Math.max(0L, total);
+        }
+
+        void step(long amount) {
+            this.done += Math.max(0L, amount);
+            emit();
+        }
+
+        void complete() {
+            this.done = this.total;
+            emit();
+        }
+
+        private void emit() {
+            if (this.listener == null) {
+                return;
+            }
+            int percent;
+            if (this.total <= 0L) {
+                percent = this.to;
+            } else {
+                long clamped = Math.min(this.done, this.total);
+                percent = this.from + (int) (((long) (this.to - this.from)) * clamped / this.total);
+            }
+            report(this.listener, percent);
+        }
+    }
+
+    private static void report(ProgressListener listener, int percent) {
+        if (listener == null) {
+            return;
+        }
+        listener.onProgress(Math.max(0, Math.min(100, percent)));
     }
 
     private BackupJson() {
@@ -64,25 +115,39 @@ public final class BackupJson {
     // ==================== EXPORTAR ====================
 
     public static Result exportToUri(Context context, Uri uri) throws Exception {
+        return exportToUri(context, uri, null);
+    }
+
+    public static Result exportToUri(Context context, Uri uri, ProgressListener listener) throws Exception {
         if (uri == null) {
             throw new Exception("No se seleccionó ningún archivo.");
         }
         Result result = new Result();
-        String json = buildJson(context, result);
+        report(listener, 0);
+        String json = buildJson(context, result, listener);
+        byte[] bytes = json.getBytes(StandardCharsets.UTF_8);
         OutputStream out = context.getContentResolver().openOutputStream(uri);
         if (out == null) {
             throw new Exception("No se pudo abrir el archivo de destino.");
         }
+        Phase writePhase = new Phase(listener, 90, 100, bytes.length);
         try {
-            out.write(json.getBytes(StandardCharsets.UTF_8));
+            int offset = 0;
+            while (offset < bytes.length) {
+                int count = Math.min(8192, bytes.length - offset);
+                out.write(bytes, offset, count);
+                offset += count;
+                writePhase.step(count);
+            }
             out.flush();
         } finally {
             out.close();
         }
+        report(listener, 100);
         return result;
     }
 
-    private static String buildJson(Context context, Result result) throws Exception {
+    private static String buildJson(Context context, Result result, ProgressListener listener) throws Exception {
         ensureTables(context);
         SQLiteDatabase db = Db.get(context).getWritableDatabase();
 
@@ -93,9 +158,14 @@ public final class BackupJson {
         root.put("exported_at", new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(new Date()));
         root.put("db_version", db.getVersion());
 
+        long totalRows = 0L;
+        for (String table : TABLES) {
+            totalRows += countRows(db, table);
+        }
+        Phase rowsPhase = new Phase(listener, 0, 45, totalRows);
         JSONObject tables = new JSONObject();
         for (String table : TABLES) {
-            JSONArray rows = dumpTable(db, table);
+            JSONArray rows = dumpTable(db, table, rowsPhase);
             tables.put(table, rows);
             if ("products".equals(table)) result.products = rows.length();
             else if ("categories".equals(table)) result.categories = rows.length();
@@ -106,13 +176,47 @@ public final class BackupJson {
             else if ("users_uninvent".equals(table)) result.users = rows.length();
             else if ("user_types".equals(table)) result.userTypes = rows.length();
         }
+        rowsPhase.complete();
         root.put("tables", tables);
-        root.put("images", dumpImages(context, result));
-        root.put("settings", dumpSettings(context, result));
+
+        File[] imageFiles = ProductImages.folder(context).listFiles();
+        long totalImageBytes = 0L;
+        if (imageFiles != null) {
+            for (File file : imageFiles) {
+                if (file != null && file.isFile()) {
+                    totalImageBytes += Math.max(0L, file.length());
+                }
+            }
+        }
+        Phase imagePhase = new Phase(listener, 45, 80, Math.max(totalImageBytes, 1L));
+        root.put("images", dumpImages(context, result, imageFiles, imagePhase));
+        imagePhase.complete();
+
+        int settingsCount = context.getSharedPreferences(PREFS_CONFIG, Context.MODE_PRIVATE).getAll().size();
+        if (context.getSharedPreferences(PREFS_APP, Context.MODE_PRIVATE).getString("theme_mode", null) != null) {
+            settingsCount++;
+        }
+        Phase settingsPhase = new Phase(listener, 80, 90, settingsCount);
+        root.put("settings", dumpSettings(context, result, settingsPhase));
+        settingsPhase.complete();
         return root.toString();
     }
 
-    private static JSONArray dumpTable(SQLiteDatabase db, String table) throws Exception {
+    private static long countRows(SQLiteDatabase db, String table) {
+        Cursor c = null;
+        try {
+            c = db.rawQuery("SELECT COUNT(*) FROM " + table, null);
+            return c.moveToFirst() ? c.getLong(0) : 0L;
+        } catch (Exception e) {
+            return 0L;
+        } finally {
+            if (c != null) {
+                c.close();
+            }
+        }
+    }
+
+    private static JSONArray dumpTable(SQLiteDatabase db, String table, Phase phase) throws Exception {
         JSONArray rows = new JSONArray();
         Cursor c = db.rawQuery("SELECT * FROM " + table, null);
         try {
@@ -134,6 +238,7 @@ public final class BackupJson {
                     }
                 }
                 rows.put(row);
+                phase.step(1L);
             }
         } finally {
             c.close();
@@ -141,9 +246,8 @@ public final class BackupJson {
         return rows;
     }
 
-    private static JSONObject dumpImages(Context context, Result result) throws Exception {
+    private static JSONObject dumpImages(Context context, Result result, File[] files, Phase phase) throws Exception {
         JSONObject images = new JSONObject();
-        File[] files = ProductImages.folder(context).listFiles();
         if (files == null) {
             return images;
         }
@@ -152,16 +256,16 @@ public final class BackupJson {
                 continue;
             }
             byte[] data = readFile(file);
-            if (data.length == 0) {
-                continue;
+            if (data.length > 0) {
+                images.put(file.getName(), Base64.encodeToString(data, Base64.NO_WRAP));
+                result.images++;
             }
-            images.put(file.getName(), Base64.encodeToString(data, Base64.NO_WRAP));
-            result.images++;
+            phase.step(Math.max(1L, file.length()));
         }
         return images;
     }
 
-    private static JSONObject dumpSettings(Context context, Result result) throws Exception {
+    private static JSONObject dumpSettings(Context context, Result result, Phase phase) throws Exception {
         JSONObject settings = new JSONObject();
         SharedPreferences prefs = context.getSharedPreferences(PREFS_CONFIG, Context.MODE_PRIVATE);
         Map<String, ?> all = prefs.getAll();
@@ -191,6 +295,7 @@ public final class BackupJson {
             }
             settings.put(entry.getKey(), item);
             result.settings++;
+            phase.step(1L);
         }
         SharedPreferences app = context.getSharedPreferences(PREFS_APP, Context.MODE_PRIVATE);
         String theme = app.getString("theme_mode", null);
@@ -200,6 +305,7 @@ public final class BackupJson {
             item.put("v", theme);
             settings.put("theme_mode", item);
             result.settings++;
+            phase.step(1L);
         }
         return settings;
     }
@@ -207,25 +313,34 @@ public final class BackupJson {
     // ==================== IMPORTAR ====================
 
     public static Result importFrom(Context context, Uri uri) throws Exception {
+        return importFrom(context, uri, null);
+    }
+
+    public static Result importFrom(Context context, Uri uri, ProgressListener listener) throws Exception {
         if (uri == null) {
             throw new Exception("No se seleccionó ningún archivo.");
         }
+        report(listener, 0);
         InputStream in = context.getContentResolver().openInputStream(uri);
         if (in == null) {
             throw new Exception("No se pudo abrir el archivo.");
         }
+        long totalSize = sizeOfUri(context, uri);
         byte[] data;
+        Phase readPhase = new Phase(listener, 0, 10, totalSize);
         try {
             ByteArrayOutputStream bos = new ByteArrayOutputStream();
             byte[] buffer = new byte[8192];
             int read;
             while ((read = in.read(buffer)) != -1) {
                 bos.write(buffer, 0, read);
+                readPhase.step(read);
             }
             data = bos.toByteArray();
         } finally {
             in.close();
         }
+        readPhase.complete();
 
         JSONObject root;
         try {
@@ -240,17 +355,35 @@ public final class BackupJson {
         if (tables == null) {
             throw new Exception("El respaldo no contiene datos de UnInvent.");
         }
+        report(listener, 15);
 
         Result result = new Result();
         ensureTables(context);
+        long totalRows = 0L;
+        int deleteCount = 0;
+        for (String table : INSERT_ORDER) {
+            JSONArray rows = tables.optJSONArray(table);
+            if (rows != null) {
+                totalRows += rows.length();
+            }
+        }
+        for (String table : DELETE_ORDER) {
+            if (tables.has(table)) {
+                deleteCount++;
+            }
+        }
+        Phase deletePhase = new Phase(listener, 15, 20, deleteCount);
+        Phase insertPhase = new Phase(listener, 20, 65, totalRows);
         SQLiteDatabase db = Db.get(context).getWritableDatabase();
         db.beginTransaction();
         try {
             for (String table : DELETE_ORDER) {
                 if (tables.has(table)) {
                     db.delete(table, null, null);
+                    deletePhase.step(1L);
                 }
             }
+            deletePhase.complete();
             for (String table : INSERT_ORDER) {
                 JSONArray rows = tables.optJSONArray(table);
                 if (rows == null) {
@@ -258,13 +391,13 @@ public final class BackupJson {
                 }
                 for (int i = 0; i < rows.length(); i++) {
                     JSONObject row = rows.optJSONObject(i);
-                    if (row == null) {
-                        continue;
+                    if (row != null) {
+                        ContentValues values = valuesFrom(row);
+                        if (values.size() > 0) {
+                            db.insertWithOnConflict(table, null, values, SQLiteDatabase.CONFLICT_REPLACE);
+                        }
                     }
-                    ContentValues values = valuesFrom(row);
-                    if (values.size() > 0) {
-                        db.insertWithOnConflict(table, null, values, SQLiteDatabase.CONFLICT_REPLACE);
-                    }
+                    insertPhase.step(1L);
                 }
                 if ("products".equals(table)) result.products = rows.length();
                 else if ("categories".equals(table)) result.categories = rows.length();
@@ -275,14 +408,41 @@ public final class BackupJson {
                 else if ("users_uninvent".equals(table)) result.users = rows.length();
                 else if ("user_types".equals(table)) result.userTypes = rows.length();
             }
+            insertPhase.complete();
             db.setTransactionSuccessful();
         } finally {
             db.endTransaction();
         }
 
-        result.images = restoreImages(context, root.optJSONObject("images"));
-        result.settings = restoreSettings(context, root.optJSONObject("settings"));
+        JSONObject images = root.optJSONObject("images");
+        Phase imagePhase = new Phase(listener, 65, 88, images == null ? 0 : images.length());
+        result.images = restoreImages(context, images, imagePhase);
+        imagePhase.complete();
+
+        JSONObject settings = root.optJSONObject("settings");
+        Phase settingsPhase = new Phase(listener, 88, 96, settings == null ? 0 : settings.length());
+        result.settings = restoreSettings(context, settings, settingsPhase);
+        settingsPhase.complete();
+
+        report(listener, 100);
         return result;
+    }
+
+    private static long sizeOfUri(Context context, Uri uri) {
+        Cursor c = null;
+        try {
+            c = context.getContentResolver().query(uri,
+                    new String[]{android.provider.OpenableColumns.SIZE}, null, null, null);
+            if (c != null && c.moveToFirst() && !c.isNull(0)) {
+                return Math.max(0L, c.getLong(0));
+            }
+        } catch (Exception ignored) {
+        } finally {
+            if (c != null) {
+                c.close();
+            }
+        }
+        return 0L;
     }
 
     private static ContentValues valuesFrom(JSONObject row) throws Exception {
@@ -308,7 +468,7 @@ public final class BackupJson {
         return values;
     }
 
-    private static int restoreImages(Context context, JSONObject images) {
+    private static int restoreImages(Context context, JSONObject images, Phase phase) {
         if (images == null) {
             return 0;
         }
@@ -329,10 +489,10 @@ public final class BackupJson {
         while (keys.hasNext()) {
             String name = keys.next();
             String safe = new File(name == null ? "" : name).getName();
-            if (safe.isEmpty() || ".".equals(safe) || "..".equals(safe)) {
-                continue;
-            }
             try {
+                if (safe.isEmpty() || ".".equals(safe) || "..".equals(safe)) {
+                    continue;
+                }
                 String encoded = images.optString(name, "");
                 if (encoded.trim().isEmpty()) {
                     continue;
@@ -351,12 +511,14 @@ public final class BackupJson {
                 }
                 count++;
             } catch (Exception ignored) {
+            } finally {
+                phase.step(1L);
             }
         }
         return count;
     }
 
-    private static int restoreSettings(Context context, JSONObject settings) {
+    private static int restoreSettings(Context context, JSONObject settings, Phase phase) {
         if (settings == null) {
             return 0;
         }
@@ -369,6 +531,7 @@ public final class BackupJson {
         Iterator<String> keys = settings.keys();
         while (keys.hasNext()) {
             String key = keys.next();
+            phase.step(1L);
             JSONObject item = settings.optJSONObject(key);
             if (item == null) {
                 continue;

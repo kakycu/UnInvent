@@ -2,6 +2,9 @@
 
 ## Próxima compilación
 
+- Footer: se eliminó la pestaña «Ajustes» porque ya existe el icono de ajustes en el header; las demás pestañas se reparten el ancho disponible.
+- Ajustes: guardar los ajustes, cambiar el tema, gestionar categorías, crear datos de ejemplo o usar el respaldo ya no devuelve la pantalla al inicio; se conserva la posición de desplazamiento.
+- Respaldo y restauración de datos: nuevo modal con el diseño de tarjeta de progreso (cabecera compacta, tarjeta de estado, barra degradada rojo-ámbar-verde con brillo animado, banner de éxito y botón principal). La barra muestra el progreso real de la exportación y de la importación (filas, imágenes y ajustes procesados), con estados de listo, en proceso, completado y error.
 - Paginación: Inventario y la cuadrícula de productos de «Nueva venta» muestran 20 productos por página; el historial de ventas, las deudas pendientes y las deudas pagadas muestran 10 por página, con barra de páginas reutilizable.
 - Feedback táctil (ripple) adaptado al tema: en tema claro se ve oscuro y en tema oscuro se ve claro; los botones de los modales «Todo Actualizado», «Descarga completa», «Acerca de» y «Contactar al autor» ahora muestran efecto al tocar.
 - Ventas: cada venta registra el usuario que la realizó (columna `user_name` en `sales`, esquema versión 9). El modal «Detalle de la venta» muestra «Venta Realizada Por: [Nombre]» en el pie, a la izquierda de «Cerrar», con el nombre en negritas; los comprobantes imprimibles, PDF, WhatsApp, correo y texto lo muestran debajo del total (con el nombre en negritas en los comprobantes impresos y PDF). Las ventas antiguas sin usuario se muestran como «No registrado».
