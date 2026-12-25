@@ -167,6 +167,15 @@ public class SalesScreen extends MainActivity.BaseScreen {
         linearLayoutColumn2.addView(titleSales);
         linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, "Historial y registro de ventas", 12.0f, Ui.DIM, false));
         linearLayoutRow.addView(linearLayoutColumn2, new LinearLayout.LayoutParams(0, -2, 1.0f));
+        TextView newSaleBtn = Ui.button(mainActivityActivity, "+ Nueva venta", true, 40.0f);
+        newSaleBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                SalesScreen.this.mode = SalesScreen.MODE_CART;
+                SalesScreen.this.refresh();
+            }
+        });
+        linearLayoutRow.addView(newSaleBtn);
         linearLayoutColumn.addView(linearLayoutRow);
         Db.CashSession openToday = db.openSessionForDate(Db.today());
         TextView cajaStatus = Ui.tv(mainActivityActivity, openToday != null ? "Caja abierta" : "Caja cerrada: no se puede vender", 11.5f, openToday != null ? Ui.GREEN : Ui.RED, true);
@@ -415,15 +424,6 @@ public class SalesScreen extends MainActivity.BaseScreen {
         linearLayoutCard.addView(stat("Recuperado", Ui.money(mainActivityActivity, dArr[4]), Ui.AMBER), weight(mainActivityActivity, 1.0f));
         linearLayoutCard.addView(stat("Ventas", String.valueOf(listSaleGroupsForDate.size()), Ui.ACCENT), weight(mainActivityActivity, 1.0f));
         container.addView(linearLayoutCard, marginTop(mainActivityActivity, 8));
-        TextView textViewButton2 = Ui.button(mainActivityActivity, "+  Nueva venta", true, 50.0f);
-        textViewButton2.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.2
-            @Override // android.view.View.OnClickListener
-            public void onClick(View view) {
-                SalesScreen.this.mode = SalesScreen.MODE_CART;
-                SalesScreen.this.refresh();
-            }
-        });
-        container.addView(textViewButton2, marginTop(mainActivityActivity, 10));
         container.addView(Ui.section(mainActivityActivity, "Reporte de ventas"), marginTop(mainActivityActivity, 18));
         container.addView(Ui.tv(mainActivityActivity, reportScopeText(), 13.0f, Ui.TEXT, true), marginTop(mainActivityActivity, 4));
         if (!listSaleGroupsForDate.isEmpty()) {
