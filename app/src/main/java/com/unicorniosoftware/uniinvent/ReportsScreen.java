@@ -3,6 +3,9 @@ package com.unicorniosoftware.uniinvent;
 import android.app.Activity;
 import android.content.ClipData;
 import android.content.Context;
+import com.google.zxing.BarcodeFormat;
+import com.google.zxing.MultiFormatWriter;
+import com.google.zxing.common.BitMatrix;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.net.Uri;
@@ -39,6 +42,7 @@ public class ReportsScreen extends MainActivity.BaseScreen {
     private String closureTo = Db.today();
     private String closureObs = "";
     private int reportTab = 0;
+    private String priceSearchQuery = "";
 
     private java.util.List<String[]> priceListRows(Db db) {
         java.util.List<String[]> rows = new java.util.ArrayList<>();
@@ -708,7 +712,28 @@ public class ReportsScreen extends MainActivity.BaseScreen {
     private View buildPriceCard(final MainActivity a, final Db db) {
         LinearLayout card = Ui.card(a);
         card.addView(sectionTitle(a, "\uf02c", "Listado de precios"));
+        final EditText searchBox = Ui.input(a, "Buscar por nombre o código", "");
+        searchBox.setText(this.priceSearchQuery);
+        searchBox.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int st, int c, int a2) {}
+            @Override public void onTextChanged(CharSequence s, int st, int b, int c) {}
+            @Override public void afterTextChanged(Editable e) {
+                ReportsScreen.this.priceSearchQuery = e.toString();
+                ReportsScreen.this.refresh();
+            }
+        });
+        card.addView(searchBox, top(a, 6));
         List<Db.Product> products = db.products("", false);
+        String q = this.priceSearchQuery.trim().toLowerCase();
+        if (!q.isEmpty()) {
+            List<Db.Product> filtered = new ArrayList<>();
+            for (Db.Product p : products) {
+                String name = p.name == null ? "" : p.name.toLowerCase();
+                String code = p.barcode == null ? "" : p.barcode.toLowerCase();
+                if (name.contains(q) || code.contains(q)) filtered.add(p);
+            }
+            products = filtered;
+        }
         if (products.isEmpty()) {
             card.addView(Ui.tv(a, "No hay productos.", 12.0f, Ui.DIM, false), top(a, 6));
         } else {
@@ -1137,6 +1162,51 @@ public class ReportsScreen extends MainActivity.BaseScreen {
         } catch (Exception e) {
             Ui.toast(a, "No se pudo imprimir: " + e.getMessage());
         }
+    }
+
+    public void printBarcodeLabels() {
+        final Activity a = activity();
+        Db db = Db.get(a);
+        StringBuilder sb = new StringBuilder();
+        sb.append("<html><head><meta charset='UTF-8'><style>")
+            .append("body{font-family:Arial,sans-serif;margin:10mm;} .grid{display:flex;flex-wrap:wrap;gap:8mm;} .card{width:45mm;text-align:center;border:1px solid #ccc;padding:4mm;border-radius:4mm;} .name{font-size:10pt;font-weight:bold;margin-bottom:2mm;} .code{font-size:9pt;color:#555;margin-top:2mm;} img{width:40mm;height:12mm;} .title{font-size:14pt;font-weight:bold;margin-bottom:8mm;}")
+            .append("</style></head><body><div class='title'>Códigos de barras de productos</div><div class='grid'>");
+        for (Db.Product p : db.products("", false)) {
+            String bc = p.barcode == null ? "" : p.barcode.trim();
+            if (bc.isEmpty()) continue;
+            String data = matrixDataUri(bc, BarcodeFormat.CODE_128, 600, 180);
+            sb.append("<div class='card'><div class='name'>").append(escapeHtml(p.name)).append("</div>");
+            if (!data.isEmpty()) sb.append("<img src='").append(data).append("' alt='barcode'>");
+            sb.append("<div class='code'>").append(escapeHtml(bc)).append("</div></div>");
+        }
+        sb.append("</div></body></html>");
+        printHtml(a, sb.toString(), "Codigos de barras");
+    }
+
+    private String matrixDataUri(String value, BarcodeFormat format, int width, int height) {
+        try {
+            BitMatrix matrix = new MultiFormatWriter().encode(value, format, width, height);
+            int[] pixels = new int[width * height];
+            for (int y = 0; y < height; y++) {
+                int offset = y * width;
+                for (int x = 0; x < width; x++) {
+                    pixels[offset + x] = matrix.get(x, y) ? 0xFF000000 : 0xFFFFFFFF;
+                }
+            }
+            android.graphics.Bitmap bitmap = android.graphics.Bitmap.createBitmap(width, height, android.graphics.Bitmap.Config.ARGB_8888);
+            bitmap.setPixels(pixels, 0, width, 0, 0, width, height);
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out);
+            bitmap.recycle();
+            return "data:image/png;base64," + android.util.Base64.encodeToString(out.toByteArray(), android.util.Base64.NO_WRAP);
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    private String escapeHtml(String s) {
+        if (s == null) return "";
+        return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;");
     }
 
     private void cleanupPrintWebView(ViewGroup root, android.webkit.WebView view) {

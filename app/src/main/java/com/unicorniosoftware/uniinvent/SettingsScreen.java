@@ -304,7 +304,6 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         });
         linearLayoutCard3.addView(textViewButton4, top(mainActivityActivity, 8));
         linearLayoutColumn.addView(linearLayoutCard3, top(mainActivityActivity, 8));
-        linearLayoutColumn.addView(Ui.section(mainActivityActivity, "Acerca de"), top(mainActivityActivity, 26));
         LinearLayout linearLayoutCard4 = Ui.card(mainActivityActivity);
         LinearLayout linearLayoutRow3 = Ui.row(mainActivityActivity);
         linearLayoutRow3.addView(Ui.faIcon(mainActivityActivity, "\uf466", Ui.ACCENT, 26.0f));
@@ -374,7 +373,17 @@ public class SettingsScreen extends MainActivity.BaseScreen {
             }
         });
         listCard.addView(priceBtn, top(mainActivityActivity, 8));
+        TextView barcodePdfBtn = Ui.button(mainActivityActivity, "Generar PDF códigos de barras", false, 46.0f);
+        Ui.iconText(barcodePdfBtn, "\uf02a", "Generar PDF códigos de barras");
+        barcodePdfBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                ((MainActivity) mainActivityActivity).getReportsScreen().printBarcodeLabels();
+            }
+        });
+        listCard.addView(barcodePdfBtn, top(mainActivityActivity, 8));
         linearLayoutColumn.addView(listCard, top(mainActivityActivity, 8));
+        linearLayoutColumn.addView(Ui.section(mainActivityActivity, "Acerca de"), top(mainActivityActivity, 26));
         linearLayoutColumn.addView(linearLayoutCard4, top(mainActivityActivity, 8));
         scrollView.addView(linearLayoutColumn);
         addView(scrollView, new LinearLayout.LayoutParams(-1, 0, 1.0f));
