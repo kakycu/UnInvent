@@ -347,6 +347,7 @@ public final class ExitModal extends Dialog {
         TextView question = new TextView(context);
         SpannableStringBuilder text = new SpannableStringBuilder();
         text.append("¿Desea Cerrar la sesión de:");
+        text.append("\n");
         int pillStart = text.length();
         text.append(this.userName);
         text.setSpan(new PillSpan(context, this.palette), pillStart, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -354,9 +355,9 @@ public final class ExitModal extends Dialog {
         int orStart = text.length();
         text.append("o");
         text.setSpan(new ForegroundColorSpan(this.palette.orText), orStart, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        text.append("  ");
+        text.append("\n");
         int terminateStart = text.length();
-        text.append("¿Terminar Aplicación?");
+        text.append("¿Termina Aplicación?");
         text.setSpan(new ForegroundColorSpan(this.palette.terminateText), terminateStart, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         question.setText(text);
         question.setTextColor(this.palette.questionText);
