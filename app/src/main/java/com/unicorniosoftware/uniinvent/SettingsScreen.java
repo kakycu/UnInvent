@@ -362,6 +362,19 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         TextView legalView = Ui.tv(mainActivityActivity, "", 10.0f, Ui.DIM, false);
         legalView.setText(brandedLegalText("Producto registrado a nombre de UnicornioSoftware. El uso de esta aplicación implica la aceptación del acuerdo de licencia."));
         linearLayoutCard4.addView(legalView, top(mainActivityActivity, 10));
+        LinearLayout listCard = Ui.card(mainActivityActivity);
+        listCard.addView(Ui.section(mainActivityActivity, "Herramientas"), top(mainActivityActivity, 2));
+        TextView priceBtn = Ui.button(mainActivityActivity, "Listado de precios", false, 46.0f);
+        Ui.iconText(priceBtn, "\uf02c", "Listado de precios");
+        priceBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                ((MainActivity) mainActivityActivity).show(7);
+                ((MainActivity) mainActivityActivity).getReportsScreen().showPriceList();
+            }
+        });
+        listCard.addView(priceBtn, top(mainActivityActivity, 8));
+        linearLayoutColumn.addView(listCard, top(mainActivityActivity, 8));
         linearLayoutColumn.addView(linearLayoutCard4, top(mainActivityActivity, 8));
         scrollView.addView(linearLayoutColumn);
         addView(scrollView, new LinearLayout.LayoutParams(-1, 0, 1.0f));

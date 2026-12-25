@@ -38,6 +38,12 @@ public class ReportsScreen extends MainActivity.BaseScreen {
     private String closureFrom = Db.today().substring(0, 8) + "01";
     private String closureTo = Db.today();
     private String closureObs = "";
+    private int reportTab = 0;
+
+    public void showPriceList() {
+        reportTab = 2;
+        refresh();
+    }
     private android.webkit.WebView pdfWebView;
 
     public ReportsScreen(Activity activity) {
@@ -64,11 +70,35 @@ public class ReportsScreen extends MainActivity.BaseScreen {
         col.addView(title);
         col.addView(Ui.tv(a, "Reporte del día, informes, cierres contables y listado de precios.", 12.0f, Ui.DIM, false), top(a, 2));
 
-        col.addView(buildDayCard(a, db), top(a, 14));
-        col.addView(buildWeekCard(a, db), top(a, 12));
-        col.addView(buildDailyCard(a, db), top(a, 12));
-        col.addView(buildClosureCard(a, db), top(a, 12));
-        col.addView(buildPriceCard(a, db), top(a, 12));
+        // Pestañas Informes / Cierres contables
+        LinearLayout tabs = Ui.row(a);
+        tabs.setPadding(0, Ui.dp(a, 4.0f), 0, Ui.dp(a, 4.0f));
+        TextView tInf = Ui.button(a, "Informes", reportTab == 0, 40.0f);
+        Ui.iconText(tInf, "\uf201", "Informes");
+        tInf.setTextSize(2, 12.0f);
+        tInf.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { reportTab = 0; refresh(); } });
+        tabs.addView(tInf, new LinearLayout.LayoutParams(0, -2, 1.0f));
+        TextView tCie = Ui.button(a, "Cierres", reportTab == 1, 40.0f);
+        Ui.iconText(tCie, "\uf023", "Cierres");
+        tCie.setTextSize(2, 12.0f);
+        tCie.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { reportTab = 1; refresh(); } });
+        tabs.addView(tCie, new LinearLayout.LayoutParams(0, -2, 1.0f));
+        TextView tLis = Ui.button(a, "Listado", reportTab == 2, 40.0f);
+        Ui.iconText(tLis, "\uf02c", "Listado");
+        tLis.setTextSize(2, 12.0f);
+        tLis.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { reportTab = 2; refresh(); } });
+        tabs.addView(tLis, new LinearLayout.LayoutParams(0, -2, 1.0f));
+        col.addView(tabs, top(a, 8));
+
+        if (reportTab == 0) {
+            col.addView(buildDayCard(a, db), top(a, 12));
+            col.addView(buildWeekCard(a, db), top(a, 12));
+            col.addView(buildDailyCard(a, db), top(a, 12));
+        } else if (reportTab == 1) {
+            col.addView(buildClosureCard(a, db), top(a, 12));
+        } else {
+            col.addView(buildPriceCard(a, db), top(a, 12));
+        }
 
         scrollView.addView(col);
         addView(scrollView, new LinearLayout.LayoutParams(-1, 0, 1.0f));
