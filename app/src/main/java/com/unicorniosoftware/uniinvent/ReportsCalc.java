@@ -1405,10 +1405,10 @@ public final class ReportsCalc {
         if (products.isEmpty()) {
             b.append("<p>No hay productos.</p>");
         } else {
-            b.append("<table><tr><th>Producto</th><th class=\"num\">Precio</th></tr>");
+            b.append("<table><tr><th>Producto</th><th>Código</th><th class=\"num\">Precio</th></tr>");
             for (Db.Product p : products) {
-                b.append("<tr><td>").append(esc(p.name)).append("</td><td class=\"num\"><b>")
-                        .append(esc(money(db, p.price))).append("</b></td></tr>");
+                b.append("<tr><td>").append(esc(p.name)).append("</td><td>").append(esc(p.barcode == null ? "" : p.barcode))
+                        .append("</td><td class=\"num\"><b>").append(esc(money(db, p.price))).append("</b></td></tr>");
             }
             b.append("</table>");
         }
@@ -1417,9 +1417,9 @@ public final class ReportsCalc {
 
     public static String priceListCsv(Db db) {
         StringBuilder b = new StringBuilder();
-        b.append("Producto,Precio\n");
+        b.append("Producto,Código,Precio\n");
         for (Db.Product p : db.products("", false)) {
-            b.append(csv(p.name)).append(",").append(Ui.csvNum(p.price)).append("\n");
+            b.append(csv(p.name)).append(",").append(csv(p.barcode == null ? "" : p.barcode)).append(",").append(Ui.csvNum(p.price)).append("\n");
         }
         return b.toString();
     }
@@ -1428,7 +1428,11 @@ public final class ReportsCalc {
         StringBuilder b = new StringBuilder();
         b.append(businessName(db)).append(" - Listado de precios\n\n");
         for (Db.Product p : db.products("", false)) {
-            b.append(p.name).append(" - ").append(money(db, p.price)).append("\n");
+            b.append(p.name);
+            if (p.barcode != null && !p.barcode.trim().isEmpty()) {
+                b.append(" (" + p.barcode.trim() + ")");
+            }
+            b.append(" - ").append(money(db, p.price)).append("\n");
         }
         return b.toString();
     }

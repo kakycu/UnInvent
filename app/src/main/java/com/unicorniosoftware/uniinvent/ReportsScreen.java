@@ -707,7 +707,11 @@ public class ReportsScreen extends MainActivity.BaseScreen {
             for (Db.Product p : products) {
                 LinearLayout row = Ui.row(a);
                 row.setPadding(0, Ui.dp(a, 4.0f), 0, Ui.dp(a, 4.0f));
-                row.addView(Ui.tv(a, p.name, 12.0f, Ui.TEXT, false), new LinearLayout.LayoutParams(0, -2, 1.0f));
+                String label = p.name;
+                if (p.barcode != null && !p.barcode.trim().isEmpty()) {
+                    label = label + "  (" + p.barcode.trim() + ")";
+                }
+                row.addView(Ui.tv(a, label, 12.0f, Ui.TEXT, false), new LinearLayout.LayoutParams(0, -2, 1.0f));
                 row.addView(Ui.tv(a, money(db, p.price), 12.0f, Ui.TEXT, true));
                 card.addView(row);
             }
