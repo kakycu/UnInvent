@@ -93,6 +93,10 @@
 - Versión en el título del modal Acerca de.
 - Símbolo ® después de UnInvent.
 
+## build-14
+
+- feat: paginacion en productos, ventas y deudas, y feedback tactil adaptativo en modales
+
 ## build-13
 
 - feat: modal nativo de permisos con diseno Touch Moderno y tema claro/oscuro
