@@ -593,9 +593,6 @@ public class ReportsScreen extends MainActivity.BaseScreen {
         dialog.setOnShowListener(new DialogInterface.OnShowListener() {
             @Override
             public void onShow(DialogInterface d) {
-                android.widget.Button pos = dialog.getButton(DialogInterface.BUTTON_POSITIVE);
-                pos.setText("\uf09c  Confirmo reabrir");
-                pos.setTypeface(Ui.fa(a));
                 dialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {

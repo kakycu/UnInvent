@@ -10,11 +10,6 @@ import android.text.InputType;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
-import android.view.Window;
-import android.app.Dialog;
-import android.webkit.WebView;
-import android.webkit.WebViewClient;
-import android.webkit.JavascriptInterface;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
@@ -702,87 +697,4 @@ public class AuthActivity extends Activity {
         finish();
     }
 
-    private void showFirstRunSampleDialog(final UserStore.User admin) {
-        final Dialog dialog = new Dialog(this);
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        dialog.setCancelable(true);
-        dialog.setOnCancelListener(new android.content.DialogInterface.OnCancelListener() {
-            @Override
-            public void onCancel(android.content.DialogInterface d) {
-                if (firstRunHandled) return;
-                firstRunHandled = true;
-                enterSystem(admin);
-            }
-        });
-        WebView webView = new WebView(this);
-        webView.setLayoutParams(new android.view.ViewGroup.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT));
-        webView.getSettings().setJavaScriptEnabled(true);
-        webView.getSettings().setDomStorageEnabled(true);
-        webView.getSettings().setAllowFileAccess(true);
-        webView.setBackgroundColor(0xFF0C0C12);
-        webView.addJavascriptInterface(new Object() {
-            @JavascriptInterface
-            public void choose(String option) {
-                runOnUiThread(new Runnable() {
-                    @Override
-                    public void run() {
-                        if (firstRunHandled) return;
-                        firstRunHandled = true;
-                        dialog.dismiss();
-                        if ("sample".equals(option)) {
-                            final android.app.ProgressDialog progress = new android.app.ProgressDialog(AuthActivity.this);
-                            progress.setMessage("Creando datos de ejemplo...");
-                            progress.setCancelable(false);
-                            progress.show();
-                            new Thread(new Runnable() {
-                                @Override
-                                public void run() {
-                                    Exception error = null;
-                                    try {
-                                        SettingsScreen.createDemoData(AuthActivity.this, false);
-                                    } catch (Exception e) {
-                                        error = e;
-                                    }
-                                    final Exception err = error;
-                                    runOnUiThread(new Runnable() {
-                                        @Override
-                                        public void run() {
-                                            try { progress.dismiss(); } catch (Exception ignored) {}
-                                            if (err != null) {
-                                                Ui.toast(AuthActivity.this, "No se pudieron crear los datos: " + err.getMessage());
-                                            }
-                                            enterSystem(admin);
-                                        }
-                                    });
-                                }
-                            }).start();
-                        } else {
-                            enterSystem(admin);
-                        }
-                    }
-                });
-            }
-        }, "Android");
-        webView.setWebViewClient(new WebViewClient() {
-            @Override
-            public void onPageFinished(WebView view, String url) {
-                view.evaluateJavascript(
-                        "(function(){" +
-                        "var s=document.getElementById('btnSample');" +
-                        "var e=document.getElementById('btnEmpty');" +
-                        "if(s) s.addEventListener('click',function(){Android.choose('sample');});" +
-                        "if(e) e.addEventListener('click',function(){Android.choose('empty');});" +
-                        "var xs=document.querySelectorAll('.close-icon-btn,.btn-close');" +
-                        "for(var i=0;i<xs.length;i++) xs[i].addEventListener('click',function(){Android.choose('close');});" +
-                        "})();", null);
-            }
-        });
-        webView.loadUrl("file:///android_asset/first_run.html");
-        dialog.setContentView(webView);
-        if (dialog.getWindow() != null) {
-            dialog.getWindow().setLayout(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT);
-            dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0x00000000));
-        }
-        dialog.show();
-    }
 }
