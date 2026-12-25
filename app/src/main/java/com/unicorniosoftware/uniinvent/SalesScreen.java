@@ -168,6 +168,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         linearLayoutColumn2.addView(Ui.tv(mainActivityActivity, "Historial y registro de ventas", 12.0f, Ui.DIM, false));
         linearLayoutRow.addView(linearLayoutColumn2, new LinearLayout.LayoutParams(0, -2, 1.0f));
         TextView newSaleBtn = Ui.button(mainActivityActivity, "+ Nueva venta", true, 40.0f);
+        newSaleBtn.setMinWidth(Ui.dp(mainActivityActivity, 110f));
         newSaleBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
