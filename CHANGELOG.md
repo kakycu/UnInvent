@@ -2,6 +2,8 @@
 
 ## Próxima compilación
 
+- Inventario: el modal de acciones del producto (Editar producto, Agregar stock, Vender, Compartir por WhatsApp, Ver imagen del producto y Eliminar) usa el diseño compacto nativo con iconos, animaciones de pulsación y adaptación a los temas claro y oscuro.
+- Ajustes: «Crear Datos de Ejemplo» ahora crea 1200 ventas distribuidas de enero a diciembre de 2026, mantiene 150 productos, 30 categorías, 30 clientes y 75 deudas de todos los tipos, e incluye 150 imágenes reales y actuales de los productos (integradas en la app, sin necesitar internet) que se asignan automáticamente al inventario.
 - Permisos por usuario: botón con icono de llave al lado de editar usuario abre un modal "Permisos" para seleccionar permisos individuales; al guardar se actualizan en la base de datos y, si es el usuario en sesión, el footer bar (pestañas).
 - Eliminada la sección de permisos del modal de editar usuario para evitar duplicidad; los permisos se gestionan desde el nuevo botón.
 

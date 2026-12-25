@@ -287,6 +287,52 @@ public final class ProductImages {
         }
     }
 
+    /**
+     * Guarda una imagen ya optimizada incluida en los assets (datos de ejemplo).
+     * Se copia tal cual para no volver a decodificarla ni recomprimirla.
+     */
+    public static String saveBundled(Context context, long productId, String assetPath) {
+        if (assetPath == null || assetPath.trim().isEmpty()) {
+            return "";
+        }
+        InputStream input = null;
+        FileOutputStream output = null;
+        try {
+            input = context.getAssets().open(assetPath);
+            File target = new File(folder(context), "producto_" + productId + ".jpg");
+            output = new FileOutputStream(target);
+            byte[] buffer = new byte[8192];
+            int read;
+            while ((read = input.read(buffer)) != -1) {
+                output.write(buffer, 0, read);
+            }
+            output.close();
+            output = null;
+            if (target.length() <= 0) {
+                return "";
+            }
+            String path = FOLDER + "/" + target.getName();
+            backupFile(context, path, target);
+            setPath(context, productId, path);
+            return path;
+        } catch (Exception e) {
+            return "";
+        } finally {
+            if (input != null) {
+                try {
+                    input.close();
+                } catch (Exception ignored) {
+                }
+            }
+            if (output != null) {
+                try {
+                    output.close();
+                } catch (Exception ignored) {
+                }
+            }
+        }
+    }
+
     private static String save(Context context, long productId, InputStream input) throws Exception {
         byte[] data = readAll(input);
         if (data.length == 0) {

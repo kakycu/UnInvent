@@ -366,119 +366,60 @@ public class UsersScreen extends MainActivity.BaseScreen {
                 break;
             }
         }
-        final int[] typeIndex = {start};
-        final boolean[] activeState = {target.active};
-
-        LinearLayout form = Ui.column(a);
-        form.setPadding(Ui.dp(a, 4), 0, Ui.dp(a, 4), 0);
-
-        form.addView(Ui.tv(a, "Nombre y Apellidos", 12f, Ui.AMBER, true), top(2));
-        final EditText name = Ui.input(a, "Nombre y apellidos del usuario", target.name);
-        form.addView(name, top(6));
-
-        form.addView(Ui.tv(a, "Nuevo PIN (dejalo vacio para no cambiar)", 12f, Ui.AMBER, true), top(12));
-        final EditText pin = Ui.input(a, "PIN", "");
-        pin.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
-        pin.setFilters(new InputFilter[]{new InputFilter.LengthFilter(6)});
-        form.addView(pin, top(6));
-
-        form.addView(Ui.tv(a, "Repite el nuevo PIN", 12f, Ui.AMBER, true), top(12));
-        final EditText pin2 = Ui.input(a, "Repite el PIN", "");
-        pin2.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
-        pin2.setFilters(new InputFilter[]{new InputFilter.LengthFilter(6)});
-        form.addView(pin2, top(6));
-
-        form.addView(Ui.tv(a, "Tipo de usuario", 12f, Ui.AMBER, true), top(12));
-        final TextView role = Ui.button(a, "Rol: " + types.get(start).name, false, 44f);
-        role.setGravity(Gravity.CENTER);
-        role.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                String[] names = new String[types.size()];
-                for (int i = 0; i < types.size(); i++) {
-                    names[i] = types.get(i).name;
-                }
-                Ui.builder(a).setTitle("Tipo de usuario").setItems(names, new DialogInterface.OnClickListener() {
+        String[] roleNames = new String[types.size()];
+        for (int i = 0; i < types.size(); i++) {
+            roleNames[i] = types.get(i).name;
+        }
+        EditUserModal.show(a, target.name, roleNames, start, target.active,
+                new EditUserModal.OnSaveListener() {
                     @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        typeIndex[0] = which;
-                        Ui.iconText(role, "\uf2bd", "Rol: " + types.get(which).name);
+                    public void onSave(final EditUserModal modal, String rawName, String p1, String p2,
+                                       int roleIdx, boolean active) {
+                        final String n = UserStore.titleCase(rawName);
+                        if (n.isEmpty()) {
+                            Ui.toast(a, "Escribe el nombre del usuario");
+                            return;
+                        }
+                        boolean changePin = !p1.isEmpty() || !p2.isEmpty();
+                        if (changePin) {
+                            if (!p1.matches("\\d{6}")) {
+                                Ui.toast(a, "El PIN debe tener 6 digitos");
+                                return;
+                            }
+                            if (!p1.equals(p2)) {
+                                Ui.toast(a, "Los PIN no coinciden");
+                                return;
+                            }
+                        }
+                        if (target.id == UserStore.currentUserId(a) && !active) {
+                            Ui.toast(a, "No puedes desactivar tu propio usuario");
+                            return;
+                        }
+                        final String finalPin = changePin ? p1 : "";
+                        final UserStore.UserType newType = types.get(roleIdx);
+                        final boolean newActive = active;
+                        if ("administrador".equals(target.typeCode) && !"administrador".equals(newType.code)) {
+                            String msg = "Vas a cambiar a \"" + target.name + "\" de Administrador a " + newType.name
+                                    + ".\n\nSi el usuario cambia de rol podría quedarse sin un administrador activo "
+                                    + "y nadie podría gestionar usuarios, permisos ni ajustes.";
+                            if (isLastAdmin(store, target)) {
+                                msg += "\n\n\"" + target.name + "\" es el único administrador activo.";
+                            }
+                            msg += "\n\n¿Deseas guardar los cambios?";
+                            Ui.builder(a).setTitle("Confirmar cambio de rol")
+                                    .setMessage(msg)
+                                    .setPositiveButton("Guardar cambios", new DialogInterface.OnClickListener() {
+                                        @Override
+                                        public void onClick(DialogInterface d, int w) {
+                                            applyEditedUser(a, store, target, modal, n, finalPin, newType.id, newActive);
+                                        }
+                                    })
+                                    .setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null).show();
+                            return;
+                        }
+                        applyEditedUser(a, store, target, modal, n, finalPin, newType.id, newActive);
                     }
-                }).show();
-            }
-        });
-        Ui.iconText(role, "\uf2bd", "Rol: " + types.get(start).name);
-        form.addView(role, top(6));
-
-        final TextView activeBtn = Ui.button(a, "Estado: " + (target.active ? "Activo" : "Inactivo"), false, 44f);
-        activeBtn.setGravity(Gravity.CENTER);
-        activeBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                activeState[0] = !activeState[0];
-                Ui.iconText(activeBtn, activeState[0] ? "\uf205" : "\uf204", "Estado: " + (activeState[0] ? "Activo" : "Inactivo"));
-            }
-        });
-        Ui.iconText(activeBtn, target.active ? "\uf205" : "\uf204", "Estado: " + (target.active ? "Activo" : "Inactivo"));
-        form.addView(activeBtn, top(6));
-
-        final Modal[] holder = new Modal[1];
-        TextView save = Ui.button(a, "Guardar cambios", true, 46f);
-        save.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                String n = UserStore.titleCase(name.getText().toString());
-                String p1 = pin.getText().toString();
-                String p2 = pin2.getText().toString();
-                if (n.isEmpty()) {
-                    Ui.toast(a, "Escribe el nombre del usuario");
-                    return;
-                }
-                boolean changePin = !p1.isEmpty() || !p2.isEmpty();
-                if (changePin) {
-                    if (!p1.matches("\\d{6}")) {
-                        Ui.toast(a, "El PIN debe tener 6 digitos");
-                        return;
-                    }
-                    if (!p1.equals(p2)) {
-                        Ui.toast(a, "Los PIN no coinciden");
-                        return;
-                    }
-                }
-                if (target.id == UserStore.currentUserId(a) && !activeState[0]) {
-                    Ui.toast(a, "No puedes desactivar tu propio usuario");
-                    return;
-                }
-                final String finalPin = changePin ? p1 : "";
-                final UserStore.UserType newType = types.get(typeIndex[0]);
-                final boolean newActive = activeState[0];
-                if ("administrador".equals(target.typeCode) && !"administrador".equals(newType.code)) {
-                    String msg = "Vas a cambiar a \"" + target.name + "\" de Administrador a " + newType.name
-                            + ".\n\nSi el usuario cambia de rol podría quedarse sin un administrador activo "
-                            + "y nadie podría gestionar usuarios, permisos ni ajustes.";
-                    if (isLastAdmin(store, target)) {
-                        msg += "\n\n\"" + target.name + "\" es el único administrador activo.";
-                    }
-                    msg += "\n\n¿Deseas guardar los cambios?";
-                    Ui.builder(a).setTitle("Confirmar cambio de rol")
-                            .setMessage(msg)
-                            .setPositiveButton("Guardar cambios", new DialogInterface.OnClickListener() {
-                                @Override
-                                public void onClick(DialogInterface d, int w) {
-                                    applyEditedUser(a, store, target, holder, n, finalPin, newType.id, newActive);
-                                }
-                            })
-                            .setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null).show();
-                    return;
-                }
-                applyEditedUser(a, store, target, holder, n, finalPin, newType.id, newActive);
-            }
-        });
-        form.addView(save, top(16));
-
-        holder[0] = Ui.builder(a).setTitle("Editar usuario").setView(form)
-                .setNegativeButton("Cancelar", null).create();
-        holder[0].show();
+                });
     }
 
     private void openPermissionsDialog(final Activity a, final UserStore store, final UserStore.User target) {
@@ -544,15 +485,15 @@ public class UsersScreen extends MainActivity.BaseScreen {
         holder[0].show();
     }
 
-    private void applyEditedUser(Activity a, UserStore store, UserStore.User target, Modal[] holder,
+    private void applyEditedUser(Activity a, UserStore store, UserStore.User target, final EditUserModal modal,
                                  String n, String pin, long typeId, boolean active) {
         boolean ok = store.updateUser(target.id, n, pin, typeId, active);
         if (!ok) {
             Ui.toast(a, "No se pudo guardar. Revisa el nombre o el PIN.");
             return;
         }
-        if (holder[0] != null) {
-            holder[0].dismiss();
+        if (modal != null) {
+            modal.dismiss();
         }
         Ui.toast(a, "Usuario actualizado");
         refresh();

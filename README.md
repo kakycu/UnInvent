@@ -33,6 +33,7 @@ Desarrollada por **Kaky-Franklyn Ramos Lamadrid**. Copyright © 2026 UnicornioSo
 
 ## Novedades de la versión 1.0.6
 
+- Inventario: el modal de acciones del producto (Editar producto, Agregar stock, Vender, Compartir por WhatsApp, Ver imagen del producto y Eliminar) usa el nuevo diseño compacto nativo con iconos, animaciones de pulsación y adaptación a los temas claro y oscuro.
 - PIN de usuarios: siempre 6 dígitos en la creación, edición e inicio de sesión; el teclado PIN es más compacto y muestra 6 puntos.
 - Botones con icono acorde a su acción en todo el proyecto; el modal de cierre pregunta «¿Terminar Aplicación?».
 - Ventas: el selector de día o mes ahora usa dos botones de opción («Día» y «Mes») con marca de verificación en el modo activo.
@@ -43,7 +44,7 @@ Desarrollada por **Kaky-Franklyn Ramos Lamadrid**. Copyright © 2026 UnicornioSo
 - Modal «Acerca de»: usa el icono oficial de la aplicación en la cabecera y destaca la tarjeta del autor con un brillo animado y una flecha «>» más visible.
 - Botones de actualización con iconos del mismo tamaño y formato.
 - Modal de cierre con 3 botones («Sesión», «Cerrar APP», «Cancelar») y texto explicativo con el nombre del usuario en negrita.
-- Creación de datos de ejemplo borra todos los datos actuales y los reemplaza; aviso de que no incluyen imágenes.
+- Creación de datos de ejemplo borra todos los datos actuales y los reemplaza; incluye 150 productos con imágenes, 30 categorías, 30 clientes, 1200 ventas de enero a diciembre de 2026 y 75 deudas de todos los tipos.
 - Pantalla de iniciar sesión: botón «Regresar al Inicio» debajo del pie de página, con icono de retroceso y color verde.
 - Tab Inicio: dropdown con chevron animado para elegir período (Última Semana, Mes, Año) con vista de ventas por año.
 - Tab Inicio y Ventas: reporte de ventas con alcance visible («Reporte de Ventas del Día», «Reportes de Ventas del Mes» y «Reportes de Ventas del año») y selector de fecha específica.
@@ -92,7 +93,7 @@ Desarrollada por **Kaky-Franklyn Ramos Lamadrid**. Copyright © 2026 UnicornioSo
 - Filtros con color: Pendientes azul, Vencidas rojo y Todas verde en Deudas; Todos azul y Stock bajo rojo en Inventario; Efectivo verde y Fiado ámbar en Ventas.
 - En Ajustes: datos del negocio ampliados (dirección, teléfono, correo y WhatsApp) y sección WhatsApp con mensaje personalizable y botones «Copiar mensaje» y «Enviar a WhatsApp».
 - Importar CSV y Exportar CSV aparecen uno al lado del otro en Ajustes.
-- Botón «Crear Datos de Ejemplo» en Ajustes, encima de «Borrar todos los datos»: agrega 150 productos, 30 categorías, 30 clientes, 250 ventas con horas distintas y 75 deudas de todos los tipos.
+- Botón «Crear Datos de Ejemplo» en Ajustes, encima de «Borrar todos los datos»: agrega 150 productos con imágenes, 30 categorías, 30 clientes, 1200 ventas distribuidas de enero a diciembre de 2026 y 75 deudas de todos los tipos.
 - Botón «Cerrar aplicación» en Ajustes, con confirmación antes de cerrar UnInvent.
 - Todas las fechas muestran el año, por ejemplo «Sábado 19 de diciembre de 2026» o «19 dic. 2026».
 - Datos de ejemplo y esquema de base de datos incluidos en el repositorio (`datos_ejemplo.csv`, `univent_demo.db` y `estructura_bd.txt`).
@@ -132,7 +133,8 @@ Desarrollada por **Kaky-Franklyn Ramos Lamadrid**. Copyright © 2026 UnicornioSo
 - `app/src/main/res/`: iconos, tema, colores y rutas del `FileProvider` para compartir recibos PDF.
 - `.github/workflows/android-build.yml`: compilación automática del APK en GitHub Actions.
 - `estructura_bd.txt`: estructura de la base de datos SQLite (tablas, columnas, índices y DDL, esquema versión 8).
-- `datos_ejemplo.csv`: datos de ejemplo compatibles con Ajustes > Importar CSV y con la exportación CSV (150 productos de impresión, ropa, calzado y aseo con código de barras; 30 categorías; 30 clientes; 250 ventas con horas distintas y 75 deudas de todos los tipos). También se incluye en los assets de la app para el botón «Crear Datos de Ejemplo».
+- `datos_ejemplo.csv`: datos de ejemplo compatibles con Ajustes > Importar CSV y con la exportación CSV (150 productos de impresión, ropa, calzado y aseo con código de barras; 30 categorías; 30 clientes; 1200 ventas distribuidas de enero a diciembre de 2026 con horas distintas y 75 deudas de todos los tipos). También se incluye en los assets de la app para el botón «Crear Datos de Ejemplo».
+- `app/src/main/assets/demo_images/`: 150 imágenes reales y actuales de los productos de ejemplo, descargadas de internet y optimizadas (una por código de barras), con sus orígenes en `credits.txt`; se asignan automáticamente a los productos al crear los datos de ejemplo, sin necesitar conexión.
 - `univent_demo.db`: base SQLite de demostración con esos mismos datos y el esquema actual (versión 8, con `barcode`, `expiry_date` e `image_path` en `products` y los ajustes de venta en `sales`).
 
 ## Control de versiones y compilación automática

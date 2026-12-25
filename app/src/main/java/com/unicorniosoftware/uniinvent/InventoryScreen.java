@@ -793,24 +793,20 @@ public class InventoryScreen extends MainActivity.BaseScreen {
 
     /* JADX INFO: Access modifiers changed from: private */
     public void productMenu(final Db.Product product) {
-        Ui.builder(activity()).setTitle(product.name).setItems(new String[]{"Editar producto", "Agregar stock", "Vender", "Compartir por WhatsApp", "Ver imagen del producto", "Eliminar"}, new DialogInterface.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.InventoryScreen.7
-            @Override // android.content.DialogInterface.OnClickListener
-            public void onClick(DialogInterface dialogInterface, int i) {
-                if (i == 4) {
-                    InventoryScreen.this.viewImage(product);
-                    return;
-                }
-                switch (i) {
-                    case 0:
+        ProductMenuModal.show(activity(), product.name, new ProductMenuModal.OnActionListener() {
+            @Override
+            public void onAction(int action) {
+                switch (action) {
+                    case ProductMenuModal.ACTION_EDIT:
                         InventoryScreen.this.productDialog(product.id);
                         break;
-                    case 1:
+                    case ProductMenuModal.ACTION_ADD_STOCK:
                         InventoryScreen.this.replenish(product);
                         break;
-                    case 2:
+                    case ProductMenuModal.ACTION_SELL:
                         InventoryScreen.this.activity().sellProduct(product.id);
                         break;
-                    case 3:
+                    case ProductMenuModal.ACTION_SHARE:
                         Intent shareIntent = new Intent(Intent.ACTION_SEND);
                         shareIntent.setType("text/plain");
                         shareIntent.putExtra(Intent.EXTRA_TEXT, product.name + " - " + Ui.money(InventoryScreen.this.activity(), product.price) + "\nStock: " + Ui.qty(product.stock));
@@ -822,12 +818,15 @@ public class InventoryScreen extends MainActivity.BaseScreen {
                             InventoryScreen.this.activity().startActivity(Intent.createChooser(shareIntent, "Compartir"));
                         }
                         break;
-                    default:
+                    case ProductMenuModal.ACTION_VIEW_IMAGE:
+                        InventoryScreen.this.viewImage(product);
+                        break;
+                    case ProductMenuModal.ACTION_DELETE:
                         InventoryScreen.this.confirmDelete(product, null);
                         break;
                 }
             }
-        }).setNegativeButton("Cerrar", (DialogInterface.OnClickListener) null).show();
+        });
     }
 
     /* JADX INFO: Access modifiers changed from: private */

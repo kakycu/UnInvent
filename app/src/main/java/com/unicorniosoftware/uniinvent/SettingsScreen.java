@@ -1251,7 +1251,7 @@ public class SettingsScreen extends MainActivity.BaseScreen {
     }
 
     private void confirmDemoData(final Activity activity) {
-        Ui.builder(activity).setTitle("Crear Datos de Ejemplo").setMessage("Se agregarán 150 productos de impresión, ropa, calzado y aseo, 30 categorías, 30 clientes, 250 ventas con horas distintas y 75 deudas de todos los tipos.\n\nSe eliminarán todos los datos actuales en la base de datos y se reemplazarán.\n\nLos datos de ejemplo no incluyen imágenes.\n\n¿Deseas continuar?").setPositiveButton("Crear", new DialogInterface.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.18
+        Ui.builder(activity).setTitle("Crear Datos de Ejemplo").setMessage("Se crearán 150 productos con imágenes reales, 30 categorías, 30 clientes, 1200 ventas distribuidas de enero a diciembre de 2026 y 75 deudas de todos los tipos.\n\nSe eliminarán todos los datos actuales en la base de datos y se reemplazarán.\n\nLas imágenes de los 150 productos se cargan automáticamente sin necesidad de internet.\n\n¿Deseas continuar?").setPositiveButton("Crear", new DialogInterface.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.18
             @Override // android.content.DialogInterface.OnClickListener
             public void onClick(DialogInterface dialogInterface, int i) {
                 SettingsScreen.this.createDemoData(activity);
@@ -1260,7 +1260,8 @@ public class SettingsScreen extends MainActivity.BaseScreen {
     }
 
     private void createDemoData(Activity activity) {
-        Db.get(activity).clearAll();
+        Db db = Db.get(activity);
+        db.clearAll();
         ProductImages.clearAll(activity);
         File temp = new File(activity.getCacheDir(), "datos_ejemplo.csv");
         try {
@@ -1275,13 +1276,37 @@ public class SettingsScreen extends MainActivity.BaseScreen {
             fileOutputStream.close();
             CsvImport.Result result = CsvImport.importFrom(activity, Uri.fromFile(temp), false);
             temp.delete();
+            int images = applyDemoImages(activity, db);
             activity().refreshAll();
-            String message = "Productos: " + result.products + "\nVentas: " + result.sales + "\nCategorías: " + result.categories + "\nClientes: " + result.customers + "\nDeudas: " + result.debts;
+            String message = "Productos: " + result.products + "\nImágenes: " + images
+                    + "\nVentas: " + result.sales + "\nCategorías: " + result.categories
+                    + "\nClientes: " + result.customers + "\nDeudas: " + result.debts;
             Ui.builder(activity).setTitle("Datos de ejemplo creados").setMessage(message).setPositiveButton("Aceptar", (DialogInterface.OnClickListener) null).show();
         } catch (Exception e) {
             temp.delete();
             Ui.toast(activity, "No se pudieron crear los datos: " + e.getMessage());
         }
+    }
+
+    /** Asigna a cada producto de ejemplo su imagen incluida en assets/demo_images. */
+    private int applyDemoImages(Activity activity, Db db) {
+        int count = 0;
+        for (Db.Product product : db.products(null, false)) {
+            String barcode = product.barcode == null ? "" : product.barcode.trim();
+            if (barcode.isEmpty()) {
+                continue;
+            }
+            String asset = "demo_images/" + barcode + ".jpg";
+            try {
+                activity.getAssets().open(asset).close();
+            } catch (Exception ignored) {
+                continue;
+            }
+            if (!ProductImages.saveBundled(activity, product.id, asset).isEmpty()) {
+                count++;
+            }
+        }
+        return count;
     }
 
     /* JADX INFO: Access modifiers changed from: private */
