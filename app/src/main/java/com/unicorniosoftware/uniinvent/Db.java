@@ -686,6 +686,15 @@ public class Db extends SQLiteOpenHelper {
         }
     }
 
+    public int noBarcodeCount() {
+        Cursor cursorRawQuery = getReadableDatabase().rawQuery("SELECT COUNT(*) FROM products WHERE COALESCE(barcode, '') = ''", null);
+        try {
+            return cursorRawQuery.moveToFirst() ? cursorRawQuery.getInt(0) : 0;
+        } finally {
+            cursorRawQuery.close();
+        }
+    }
+
     public List<Category> categories() {
         ArrayList arrayList = new ArrayList();
         Cursor cursorRawQuery = getReadableDatabase().rawQuery("SELECT * FROM categories ORDER BY name COLLATE NOCASE ASC", null);

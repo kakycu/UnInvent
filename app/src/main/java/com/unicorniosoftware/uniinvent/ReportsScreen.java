@@ -734,6 +734,7 @@ public class ReportsScreen extends MainActivity.BaseScreen {
         searchRow.addView(searchBox, new LinearLayout.LayoutParams(0, -2, 1.0f));
         final TextView clearBtn = Ui.faIcon(a, "\uf00d", Ui.DIM, 14.0f);
         clearBtn.setPadding(Ui.dp(a, 10.0f), Ui.dp(a, 8.0f), Ui.dp(a, 10.0f), Ui.dp(a, 8.0f));
+        clearBtn.setBackground(Ui.ripple(a, Ui.CARD2, 10.0f, 587202559));
         clearBtn.setClickable(true);
         clearBtn.setFocusable(true);
         clearBtn.setVisibility(this.priceSearchQuery.length() > 0 ? View.VISIBLE : View.GONE);
@@ -744,8 +745,9 @@ public class ReportsScreen extends MainActivity.BaseScreen {
             }
         });
         searchRow.addView(clearBtn, new LinearLayout.LayoutParams(Ui.dp(a, 38.0f), Ui.dp(a, 38.0f)));
-        TextView scanBtn = Ui.faIcon(a, "\uf030", Ui.DIM, 16.0f);
+        TextView scanBtn = Ui.faIcon(a, "\uf02a", Ui.DIM, 14.0f);
         scanBtn.setPadding(Ui.dp(a, 10.0f), Ui.dp(a, 8.0f), Ui.dp(a, 10.0f), Ui.dp(a, 8.0f));
+        scanBtn.setBackground(Ui.ripple(a, Ui.CARD2, 10.0f, 587202559));
         scanBtn.setClickable(true);
         scanBtn.setFocusable(true);
         scanBtn.setOnClickListener(new View.OnClickListener() {

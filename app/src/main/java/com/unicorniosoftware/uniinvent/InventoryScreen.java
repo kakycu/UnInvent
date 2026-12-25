@@ -36,6 +36,7 @@ public class InventoryScreen extends MainActivity.BaseScreen {
     private TextView chipAll;
     private TextView chipLow;
     private TextView chipZero;
+    private TextView chipNoBarcode;
     private TextView empty;
     private LinearLayout emptyBox;
     private ListView list;
@@ -43,6 +44,7 @@ public class InventoryScreen extends MainActivity.BaseScreen {
     private int page = 0;
     private boolean lowOnly;
     private boolean zeroOnly = false;
+    private boolean noBarcodeOnly = false;
     private boolean showFilters = false;
     private String filterCategory = "";
     private String filterMinPrice = "";
@@ -79,6 +81,7 @@ public class InventoryScreen extends MainActivity.BaseScreen {
     public void setLowOnly(boolean z) {
         this.lowOnly = z;
         this.zeroOnly = false;
+        this.noBarcodeOnly = false;
     }
 
     @Override // com.unicorniosoftware.uniinvent.MainActivity.BaseScreen
@@ -253,6 +256,17 @@ public class InventoryScreen extends MainActivity.BaseScreen {
             LinearLayout.LayoutParams sn = new LinearLayout.LayoutParams(0, -2, 1.0f); sn.leftMargin = Ui.dp(mainActivityActivity, 4);
             stockRow.addView(sNorm, sn);
             panel.addView(stockRow, marginTop(mainActivityActivity, 4));
+            // Codigo de barras
+            LinearLayout barcodeRow = Ui.row(mainActivityActivity);
+            TextView bAll = Ui.button(mainActivityActivity, "Con o sin código", !noBarcodeOnly, 34.0f);
+            TextView bNone = Ui.button(mainActivityActivity, "Sin código de barras", noBarcodeOnly, 34.0f);
+            Ui.iconText(bNone, "\uf02a", "Sin código de barras");
+            bAll.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { noBarcodeOnly = false; page = 0; refresh(); } });
+            bNone.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { noBarcodeOnly = true; lowOnly = false; zeroOnly = false; page = 0; refresh(); } });
+            barcodeRow.addView(bAll, new LinearLayout.LayoutParams(0, -2, 1.0f));
+            LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(0, -2, 1.0f); bl.leftMargin = Ui.dp(mainActivityActivity, 4);
+            barcodeRow.addView(bNone, bl);
+            panel.addView(barcodeRow, marginTop(mainActivityActivity, 4));
             addView(panel, marginTop(mainActivityActivity, 6));
         }
         HorizontalScrollView horizontalScrollView = new HorizontalScrollView(mainActivityActivity);
@@ -261,9 +275,11 @@ public class InventoryScreen extends MainActivity.BaseScreen {
         this.chipAll = chip("Todos", 0, "\uf03a");
         this.chipLow = chip("Stock bajo", 1, "\uf071");
         this.chipZero = chip("Stock en cero", 2, "\uf057");
+        this.chipNoBarcode = chip("Sin código", 3, "\uf02a");
         linearLayoutRow2.addView(this.chipAll);
         linearLayoutRow2.addView(this.chipLow, marginLeft(mainActivityActivity, 8));
         linearLayoutRow2.addView(this.chipZero, marginLeft(mainActivityActivity, 8));
+        linearLayoutRow2.addView(this.chipNoBarcode, marginLeft(mainActivityActivity, 8));
         horizontalScrollView.addView(linearLayoutRow2);
         addView(horizontalScrollView, marginTop(mainActivityActivity, 10));
         FrameLayout frameLayout = new FrameLayout(mainActivityActivity);
@@ -338,6 +354,7 @@ public class InventoryScreen extends MainActivity.BaseScreen {
             if (filterStock == 1 && !p.isLow(db.defaultMinStock())) continue;
             if (filterStock == 2 && p.isLow(db.defaultMinStock())) continue;
             if (filterStock == 3 && p.stock != 0.0d) continue;
+            if (this.noBarcodeOnly && p.barcode != null && !p.barcode.trim().isEmpty()) continue;
             filtered.add(p);
         }
         listProducts = filtered;
@@ -365,6 +382,8 @@ public class InventoryScreen extends MainActivity.BaseScreen {
                 textView.setText("Sin productos con stock bajo");
             } else if (this.zeroOnly || filterStock == 3) {
                 textView.setText("Sin productos con stock en cero");
+            } else if (this.noBarcodeOnly) {
+                textView.setText("Sin productos sin código de barras");
             } else {
                 textView.setText("No hay productos");
             }
@@ -386,6 +405,10 @@ public class InventoryScreen extends MainActivity.BaseScreen {
         TextView textView3 = this.chipZero;
         if (textView3 != null) {
             Ui.iconText(textView3, "\uf057", "Stock en cero (" + db.zeroStockCount() + ")");
+        }
+        TextView textViewNb = this.chipNoBarcode;
+        if (textViewNb != null) {
+            Ui.iconText(textViewNb, "\uf02a", "Sin código (" + db.noBarcodeCount() + ")");
         }
         TextView textViewAll = this.chipAll;
         if (textViewAll != null) {
@@ -410,7 +433,7 @@ public class InventoryScreen extends MainActivity.BaseScreen {
     public void updateChips() {
         MainActivity mainActivityActivity = activity();
         boolean dark = Ui.isDark(mainActivityActivity);
-        boolean all = !this.lowOnly && !this.zeroOnly;
+        boolean all = !this.lowOnly && !this.zeroOnly && !this.noBarcodeOnly;
         // Chip Todos: acento del tema (azul en claro, verde Bootstrap en oscuro).
         if (all) {
             this.chipAll.setTextColor(-1);
@@ -435,6 +458,14 @@ public class InventoryScreen extends MainActivity.BaseScreen {
             this.chipZero.setTextColor(dark ? 0xFFFB923C : Ui.ORANGE_DARK);
             this.chipZero.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 20.0f, 587202559));
         }
+        // Chip Sin código: violeta.
+        if (this.noBarcodeOnly) {
+            this.chipNoBarcode.setTextColor(-1);
+            this.chipNoBarcode.setBackground(Ui.ripple(mainActivityActivity, 0xFF7C3AED, 20.0f, 0x33FFFFFF));
+        } else {
+            this.chipNoBarcode.setTextColor(dark ? 0xFFC4B5FD : 0xFF7C3AED);
+            this.chipNoBarcode.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 20.0f, 587202559));
+        }
     }
 
     private TextView chip(String str, final int mode, String glyph) {
@@ -449,6 +480,7 @@ public class InventoryScreen extends MainActivity.BaseScreen {
             public void onClick(View view) {
                 InventoryScreen.this.lowOnly = mode == 1;
                 InventoryScreen.this.zeroOnly = mode == 2;
+                InventoryScreen.this.noBarcodeOnly = mode == 3;
                 InventoryScreen.this.page = 0;
                 if (filterStock != 0) {
                     filterStock = 0;
