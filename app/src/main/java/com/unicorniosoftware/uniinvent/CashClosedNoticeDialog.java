@@ -22,19 +22,25 @@ public class CashClosedNoticeDialog {
         int dp14 = Ui.dp(activity, 14f);
         int dp12 = Ui.dp(activity, 12f);
         int dp10 = Ui.dp(activity, 10f);
+        boolean dark = Ui.isDark(activity);
 
-        final int MODAL_BG = 0xFF16161F;
-        final int TEXT_MAIN = 0xFFF1F2F6;
-        final int TEXT_MUTED = 0xFF8B8D98;
+        final int MODAL_BG = dark ? 0xFF16161F : 0xFFFFFFFF;
+        final int TEXT_MAIN = dark ? 0xFFF1F2F6 : 0xFF1F2937;
+        final int TEXT_MUTED = dark ? 0xFF8B8D98 : 0xFF6B7280;
         final int LABEL = 0xFFF59E0B;
         final int WARNING = 0xFFF59E0B;
-        final int WARNING_SOFT = 0x1FF59E0B;
-        final int WARNING_BORDER = 0x47F59E0B;
+        final int WARNING_SOFT = dark ? 0x1FF59E0B : 0x1FF59E0B;
+        final int WARNING_BORDER = dark ? 0x47F59E0B : 0x47F59E0B;
         final int DATE_COLOR = 0xFF38BDF8;
-        final int DATE_SOFT = 0x2438BDF8;
+        final int DATE_SOFT = dark ? 0x2438BDF8 : 0x2438BDF8;
         final int DANGER = 0xFFEF4444;
         final int SUCCESS = 0xFF16A34A;
         final int SUCCESS2 = 0xFF15803D;
+        final int MODAL_STROKE = dark ? 0x14FFFFFF : 0x1A000000;
+        final int HEADER_BG = dark ? 0x05FFFFFF : 0x05000000;
+        final int BTN_CANCEL_BG = dark ? 0x0FFFFFFF : 0x0F000000;
+        final int BTN_CANCEL_STROKE = dark ? 0x1AFFFFFF : 0x1A000000;
+        final int BTN_CANCEL_PRESSED = dark ? 0x1AFFFFFF : 0x1A000000;
 
         // fecha completa capitalizada
         SimpleDateFormat sdf = new SimpleDateFormat("EEEE, d 'de' MMMM 'de' yyyy", new Locale("es", "ES"));
@@ -48,7 +54,7 @@ public class CashClosedNoticeDialog {
         android.graphics.drawable.GradientDrawable modalBg = new android.graphics.drawable.GradientDrawable();
         modalBg.setColor(MODAL_BG);
         modalBg.setCornerRadius(Ui.dp(activity, 16f));
-        modalBg.setStroke(Ui.dp(activity, 1f), 0x14FFFFFF);
+        modalBg.setStroke(Ui.dp(activity, 1f), MODAL_STROKE);
         modal.setBackground(modalBg);
 
         // Header
@@ -57,7 +63,7 @@ public class CashClosedNoticeDialog {
         header.setGravity(Gravity.CENTER_VERTICAL);
         header.setPadding(dp12, dp10, dp12, dp10);
         android.graphics.drawable.GradientDrawable headerBg = new android.graphics.drawable.GradientDrawable();
-        headerBg.setColor(0x05FFFFFF);
+        headerBg.setColor(HEADER_BG);
         header.setBackground(headerBg);
 
         TextView headerIcon = Ui.faIcon(activity, "\uf4b2", 0xFFFFFFFF, 14f);
@@ -160,14 +166,14 @@ public class CashClosedNoticeDialog {
         cancelBtn.setGravity(Gravity.CENTER);
         cancelBtn.setPadding(0, Ui.dp(activity, 12f), 0, Ui.dp(activity, 12f));
         android.graphics.drawable.GradientDrawable cancelBg = new android.graphics.drawable.GradientDrawable();
-        cancelBg.setColor(0x0FFFFFFF);
+        cancelBg.setColor(BTN_CANCEL_BG);
         cancelBg.setCornerRadius(Ui.dp(activity, 11f));
-        cancelBg.setStroke(Ui.dp(activity, 1f), 0x1AFFFFFF);
+        cancelBg.setStroke(Ui.dp(activity, 1f), BTN_CANCEL_STROKE);
         android.graphics.drawable.StateListDrawable cancelStates = new android.graphics.drawable.StateListDrawable();
         android.graphics.drawable.GradientDrawable cancelPressed = new android.graphics.drawable.GradientDrawable();
-        cancelPressed.setColor(0x1AFFFFFF);
+        cancelPressed.setColor(BTN_CANCEL_PRESSED);
         cancelPressed.setCornerRadius(Ui.dp(activity, 11f));
-        cancelPressed.setStroke(Ui.dp(activity, 1f), 0x1AFFFFFF);
+        cancelPressed.setStroke(Ui.dp(activity, 1f), BTN_CANCEL_STROKE);
         cancelStates.addState(new int[]{android.R.attr.state_pressed}, cancelPressed);
         cancelStates.addState(new int[]{}, cancelBg);
         cancelBtn.setBackground(cancelStates);
@@ -214,7 +220,7 @@ public class CashClosedNoticeDialog {
         FrameLayout wrapper = new FrameLayout(activity);
         wrapper.setBackgroundColor(0x66000000);
         wrapper.setPadding(dp14, dp14, dp14, dp14);
-        FrameLayout.LayoutParams modalLp = new FrameLayout.LayoutParams(Ui.dp(activity, 360f), FrameLayout.LayoutParams.WRAP_CONTENT);
+        FrameLayout.LayoutParams modalLp = new FrameLayout.LayoutParams(Ui.dp(activity, 320f), FrameLayout.LayoutParams.WRAP_CONTENT);
         modalLp.gravity = Gravity.CENTER;
         wrapper.addView(modal, modalLp);
 
