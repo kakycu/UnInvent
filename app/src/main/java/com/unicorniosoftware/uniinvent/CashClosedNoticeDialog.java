@@ -190,7 +190,7 @@ public class CashClosedNoticeDialog {
         modal.addView(body);
 
         FrameLayout wrapper = new FrameLayout(activity);
-        wrapper.setBackgroundColor(0xFF0C0C12);
+        wrapper.setBackgroundColor(0x66000000);
         wrapper.setPadding(dp14, dp14, dp14, dp14);
         FrameLayout.LayoutParams modalLp = new FrameLayout.LayoutParams(Ui.dp(activity, 360f), FrameLayout.LayoutParams.WRAP_CONTENT);
         modalLp.gravity = Gravity.CENTER;
@@ -199,7 +199,7 @@ public class CashClosedNoticeDialog {
         dialog.setContentView(wrapper);
         if (dialog.getWindow() != null) {
             dialog.getWindow().setLayout(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT);
-            dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0xFF0C0C12));
+            dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0x00000000));
         }
         dialog.show();
     }
