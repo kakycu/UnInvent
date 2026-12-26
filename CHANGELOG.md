@@ -19,6 +19,10 @@
 - Modal de cierre con 3 botones (Sesión, Cerrar APP, Cancelar) y texto explicativo.
 - Creación de datos de ejemplo borra todos los datos actuales y los reemplaza; aviso de que no incluyen imágenes.
 
+## build-60
+
+- Descomprimir salvas en VB6 puro sin DLL ni PowerShell
+
 ## build-59
 
 - Corregir tamano del boton y hacer funcionar barra de progreso (animacion)
