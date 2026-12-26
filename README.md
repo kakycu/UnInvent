@@ -16,7 +16,8 @@ Desarrollada por **Kaky-Franklyn Ramos Lamadrid**. Copyright © 2026 UnicornioSo
 - Recibir avisos cuando las existencias estén bajas para no quedarte sin mercancía.
 - Exportar e importar tus datos en CSV para respaldarlos o transferirlos entre dispositivos (botones lado a lado en Ajustes). La exportación usa el selector de archivos de Android, conserva la hora de las ventas, incluye el usuario que realizó cada venta y el código de barras de los productos; se puede compartir el archivo al terminar. Los CSV y respaldos antiguos sin usuario se siguen importando sin problema.
 - Respaldar y restaurar todos tus datos (productos, ventas, clientes, deudas, imágenes y ajustes) desde Ajustes. El modal «Respaldar datos» permite elegir con una casilla si el respaldo se guarda comprimido en gzip (`.json.gz`) o como JSON sin comprimir (`.json`); la restauración reconoce ambos formatos.
-- Personalizar la aplicación: nombre del negocio, moneda, nivel mínimo de existencias y un tema oscuro cómodo para usar de noche.
+- Usar el menú «Herramientas» del header (botón con el símbolo de caja de herramientas, antes de «Caja») para abrir el «Listado de Precios», «Generar Códigos de Barra Imprimibles» o el «Contador de Dinero», un contador nativo con denominaciones de pesos cubanos, divisas con su valor del día y totales siempre visibles.
+- Personalizar la aplicación: nombre del negocio, moneda, nivel mínimo de existencias, tasas de cambio del dólar (USD) y del euro (EUR) en pesos cubanos (CUP) desde Ajustes → Divisas, y un tema claro u oscuro cómodo para usar de día o de noche.
 - Compartir tus datos por WhatsApp: enlace directo a la conversación con un mensaje personalizable que incluye nombre del negocio, dirección, teléfono, correo y número de WhatsApp, con botones para copiar el mensaje o enviarlo.
 - Generar el recibo de venta en PDF con diseño de ticket térmico: datos de contacto del negocio (dirección, teléfono, correo y WhatsApp), desglose de compra con Cant, Producto, P. Unit y Total, subtotal y ajustes del cobro, código de barras real del folio y QR de WhatsApp.
 - Reimprimir cualquier venta desde el historial y compartir el recibo en PDF directo por WhatsApp o correo, sin pasar por el selector de carpetas.
@@ -136,7 +137,9 @@ Desarrollada por **Kaky-Franklyn Ramos Lamadrid**. Copyright © 2026 UnicornioSo
   - `Ui`, `Modal`, `AppToast`, `License`: interfaz, iconos, ventanas modales, avisos y acuerdo de licencia.
   - `AppUpdater`: comprobación de actualizaciones y descarga del APK.
   - `AboutDialog`, `ContactDialog`, `ExitModal`: información de la app, datos de contacto y modal de cierre de sesión/aplicación.
-  - `AppHeader`: header fijo temático con negocio, versión, fecha, accesos rápidos y usuario.
+  - `AppHeader`: header fijo temático con negocio, versión, fecha, accesos rápidos, botón de Herramientas y usuario.
+  - `ToolsModal`: modal nativo de Herramientas (Listado de Precios, Códigos de Barra Imprimibles y Contador de Dinero).
+  - `MoneyCounterModal`, `MoneyCounterData`: Contador de Dinero nativo con denominaciones de CUP, divisas y tasas del día configurables.
   - `SplashActivity`: pantalla de inicio.
 - `app/src/main/assets/fonts/fa-solid-900.ttf`: fuente Font Awesome Free (licencia en `FontAwesome-LICENSE.txt`).
 - `app/src/main/res/`: iconos, tema, colores y rutas del `FileProvider` para compartir recibos PDF.

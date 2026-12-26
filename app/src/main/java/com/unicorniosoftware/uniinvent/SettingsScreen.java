@@ -44,6 +44,8 @@ public class SettingsScreen extends MainActivity.BaseScreen {
     private EditText fWhatsapp;
     private EditText fWaMessage;
     private EditText fMin;
+    private EditText fUsdRate;
+    private EditText fEurRate;
     private Switch fNegative;
     private Runnable categoryListRefresh;
 
@@ -208,6 +210,32 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         linearLayoutTheme.addView(linearLayoutThemeRow);
         linearLayoutTheme.addView(Ui.tv(mainActivityActivity, "Elige si la app sigue el sistema, o fuerza tema claro u oscuro.", 11.0f, Ui.DIM, false), top(mainActivityActivity, 8));
         linearLayoutColumn.addView(linearLayoutTheme, top(mainActivityActivity, 8));
+        linearLayoutColumn.addView(Ui.section(mainActivityActivity, "Divisas"), top(mainActivityActivity, 22));
+        LinearLayout linearLayoutRates = Ui.card(mainActivityActivity);
+        linearLayoutRates.addView(Ui.tv(mainActivityActivity,
+                "Precio del día en pesos cubanos (MN CUP) por unidad de divisa. El administrador puede variarlo; se usa al cobrar en divisa y en el Contador de Dinero.",
+                11.0f, Ui.DIM, false));
+        final boolean canEditRates = MoneyCounterData.isAdmin(mainActivityActivity);
+        this.fUsdRate = Ui.number(mainActivityActivity, "Ej: 780",
+                MoneyCounterData.plainNum(MoneyCounterData.rate(mainActivityActivity, MoneyCounterData.USD)));
+        this.fUsdRate.setContentDescription("campo_tasa_usd");
+        this.fUsdRate.setEnabled(canEditRates);
+        this.fEurRate = Ui.number(mainActivityActivity, "Ej: 850",
+                MoneyCounterData.plainNum(MoneyCounterData.rate(mainActivityActivity, MoneyCounterData.EUR)));
+        this.fEurRate.setContentDescription("campo_tasa_eur");
+        this.fEurRate.setEnabled(canEditRates);
+        if (!canEditRates) {
+            this.fUsdRate.setAlpha(0.55f);
+            this.fEurRate.setAlpha(0.55f);
+        }
+        field(linearLayoutRates, "USD a MN CUP (pesos cubanos por 1 USD)", this.fUsdRate);
+        field(linearLayoutRates, "EUR a MN CUP (pesos cubanos por 1 EUR)", this.fEurRate);
+        if (!canEditRates) {
+            linearLayoutRates.addView(Ui.tv(mainActivityActivity,
+                    "Solo el administrador puede modificar las tasas de cambio.",
+                    11.0f, Ui.DIM, false), top(mainActivityActivity, 8));
+        }
+        linearLayoutColumn.addView(linearLayoutRates, top(mainActivityActivity, 8));
         linearLayoutColumn.addView(Ui.section(mainActivityActivity, "Datos"), top(mainActivityActivity, 26));
         LinearLayout linearLayoutCard3 = Ui.card(mainActivityActivity);
         LinearLayout linearLayoutRow2 = Ui.row(mainActivityActivity);
@@ -324,28 +352,6 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         TextView legalView = Ui.tv(mainActivityActivity, "", 10.0f, Ui.DIM, false);
         legalView.setText(brandedLegalText("Producto registrado a nombre de UnicornioSoftware. El uso de esta aplicación implica la aceptación del acuerdo de licencia."));
         linearLayoutCard4.addView(legalView, top(mainActivityActivity, 10));
-        LinearLayout listCard = Ui.card(mainActivityActivity);
-        listCard.addView(Ui.section(mainActivityActivity, "Herramientas"), top(mainActivityActivity, 2));
-        TextView priceBtn = Ui.button(mainActivityActivity, "Listado de precios", false, 46.0f);
-        Ui.iconText(priceBtn, "\uf02c", "Listado de precios");
-        priceBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                ((MainActivity) mainActivityActivity).show(7);
-                ((MainActivity) mainActivityActivity).getReportsScreen().showPriceList();
-            }
-        });
-        listCard.addView(priceBtn, top(mainActivityActivity, 8));
-        TextView barcodePdfBtn = Ui.button(mainActivityActivity, "Generar PDF códigos de barras", false, 46.0f);
-        Ui.iconText(barcodePdfBtn, "\uf02a", "Generar PDF códigos de barras");
-        barcodePdfBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                ((MainActivity) mainActivityActivity).getReportsScreen().printBarcodeLabels();
-            }
-        });
-        listCard.addView(barcodePdfBtn, top(mainActivityActivity, 8));
-        linearLayoutColumn.addView(listCard, top(mainActivityActivity, 8));
         linearLayoutColumn.addView(Ui.section(mainActivityActivity, "Acerca de"), top(mainActivityActivity, 26));
         linearLayoutColumn.addView(linearLayoutCard4, top(mainActivityActivity, 8));
         scrollView.addView(linearLayoutColumn);
@@ -1094,6 +1100,16 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         db.setWaMessage(this.fWaMessage.getText().toString());
         db.setDefaultMinStock(Math.max(0.0d, d));
         db.setAllowNegative(this.fNegative.isChecked());
+        if (MoneyCounterData.isAdmin(activity) && this.fUsdRate != null && this.fEurRate != null) {
+            double usdRate = MoneyCounterData.parseQty(this.fUsdRate.getText().toString());
+            double eurRate = MoneyCounterData.parseQty(this.fEurRate.getText().toString());
+            if (usdRate >= 0) {
+                MoneyCounterData.setRate(activity, MoneyCounterData.USD, usdRate);
+            }
+            if (eurRate >= 0) {
+                MoneyCounterData.setRate(activity, MoneyCounterData.EUR, eurRate);
+            }
+        }
         Ui.toast(activity, "Ajustes guardados");
         activity().refreshAll();
     }

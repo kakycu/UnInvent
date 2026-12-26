@@ -59,6 +59,7 @@ public final class AppHeader extends LinearLayout {
     private final TextView themeButton;
     private final TextView settingsButton;
     private final TextView reportsButton;
+    private final TextView toolsButton;
     private final TextView cashButton;
     private final TextView logoutButton;
     private final LinearLayout userBox;
@@ -158,6 +159,21 @@ public final class AppHeader extends LinearLayout {
         userInfo.addView(userRoleView, roleLp);
         userBox.addView(userInfo, new LinearLayout.LayoutParams(0, -2, 1.0f));
 
+        toolsButton = Ui.faIcon(activity, "\uf552", 0, 16.0f);
+        toolsButton.setGravity(Gravity.CENTER);
+        toolsButton.setContentDescription("abrir_herramientas");
+        toolsButton.setClickable(true);
+        toolsButton.setFocusable(true);
+        toolsButton.setOnClickListener(new OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                ToolsModal.show(activity);
+            }
+        });
+        LinearLayout.LayoutParams toolsLp = new LinearLayout.LayoutParams(Ui.dp(activity, 38.0f), Ui.dp(activity, 38.0f));
+        toolsLp.leftMargin = Ui.dp(activity, 8.0f);
+        userBox.addView(toolsButton, toolsLp);
+
         cashButton = Ui.faIcon(activity, "\uf788", 0, 16.0f);
         cashButton.setGravity(Gravity.CENTER);
         cashButton.setContentDescription("estado_caja");
@@ -241,6 +257,10 @@ public final class AppHeader extends LinearLayout {
         cashButton.setTextColor(cajaOpen ? Ui.GREEN : Ui.RED);
         cashButton.setContentDescription(cajaOpen ? "caja_abierta" : "caja_cerrada");
         cashButton.setBackground(Ui.ripple(activity, actionBg, 12.0f, ripple));
+        toolsButton.setTextColor(dark ? DARK_TITLE : LIGHT_PILL_ICON);
+        toolsButton.setBackground(Ui.ripple(activity,
+                dark ? actionBg : LIGHT_PILL_ACTION_BG, 12.0f,
+                dark ? ripple : LIGHT_PILL_RIPPLE));
         logoutButton.setTextColor(dark ? DARK_ROLE : LIGHT_PILL_ICON);
         themeButton.setBackground(Ui.ripple(activity, actionBg, 11.0f, ripple));
         settingsButton.setBackground(Ui.ripple(activity, actionBg, 11.0f, ripple));
