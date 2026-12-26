@@ -18,15 +18,26 @@ Begin VB.Form Form1
    EndProperty
    ForeColor       =   &H00E0E0E0&
    StartUpPosition =   2
-   Begin VB.CommandButton cmdDecompress
+   Begin VB.PictureBox cmdDecompress
       BackColor       =   &H000D6EFD&
-      Caption         =   "⬇  Descomprimir"
+      BorderStyle     =   0  'None
       Height          =   495
       Left            =   2760
-      Style           =   1  'Graphical
+      ScaleHeight     =   495
+      ScaleWidth      =   1695
       TabIndex        =   7
       Top             =   2400
       Width           =   1695
+      Begin VB.Label lblDecompress
+         Alignment       =   2  'Center
+         BackStyle       =   0  'Transparent
+         Caption         =   "⬇  Descomprimir"
+         ForeColor       =   &H00FFFFFF&
+         Height          =   255
+         Left            =   0
+         Top             =   120
+         Width           =   1695
+      End
    End
    Begin VB.TextBox txtStatus
       Appearance      =   0  'Flat
@@ -51,15 +62,26 @@ Begin VB.Form Form1
       Top             =   1080
       Width           =   5655
    End
-   Begin VB.CommandButton cmdBrowseOut
+   Begin VB.PictureBox cmdBrowseOut
       BackColor       =   &H002D2D2D&
-      Caption         =   "..."
+      BorderStyle     =   0  'None
       Height          =   375
       Left            =   6000
-      Style           =   1  'Graphical
+      ScaleHeight     =   375
+      ScaleWidth      =   495
       TabIndex        =   3
       Top             =   1080
       Width           =   495
+      Begin VB.Label lblBrowseOut
+         Alignment       =   2  'Center
+         BackStyle       =   0  'Transparent
+         Caption         =   "..."
+         ForeColor       =   &H00E0E0E0&
+         Height          =   255
+         Left            =   0
+         Top             =   60
+         Width           =   495
+      End
    End
    Begin VB.TextBox txtInput
       Appearance      =   0  'Flat
@@ -72,15 +94,26 @@ Begin VB.Form Form1
       Top             =   480
       Width           =   5655
    End
-   Begin VB.CommandButton cmdBrowse
+   Begin VB.PictureBox cmdBrowse
       BackColor       =   &H002D2D2D&
-      Caption         =   "..."
+      BorderStyle     =   0  'None
       Height          =   375
       Left            =   6000
-      Style           =   1  'Graphical
+      ScaleHeight     =   375
+      ScaleWidth      =   495
       TabIndex        =   0
       Top             =   480
       Width           =   495
+      Begin VB.Label lblBrowse
+         Alignment       =   2  'Center
+         BackStyle       =   0  'Transparent
+         Caption         =   "..."
+         ForeColor       =   &H00E0E0E0&
+         Height          =   255
+         Left            =   0
+         Top             =   60
+         Width           =   495
+      End
    End
    Begin VB.Label lblOut
       BackColor       =   &H001E1E1E&
@@ -206,6 +239,30 @@ Private Sub cmdBrowse_MouseMove(Button As Integer, Shift As Integer, X As Single
 End Sub
 
 Private Sub cmdBrowseOut_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+    cmdBrowseOut.BackColor = &H3B82F6&
+End Sub
+
+Private Sub lblDecompress_Click()
+    cmdDecompress_Click
+End Sub
+
+Private Sub lblBrowse_Click()
+    cmdBrowse_Click
+End Sub
+
+Private Sub lblBrowseOut_Click()
+    cmdBrowseOut_Click
+End Sub
+
+Private Sub lblDecompress_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+    cmdDecompress.BackColor = &H3B82F6&
+End Sub
+
+Private Sub lblBrowse_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+    cmdBrowse.BackColor = &H3B82F6&
+End Sub
+
+Private Sub lblBrowseOut_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     cmdBrowseOut.BackColor = &H3B82F6&
 End Sub
 
