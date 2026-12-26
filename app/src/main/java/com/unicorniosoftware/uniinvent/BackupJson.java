@@ -120,10 +120,18 @@ public final class BackupJson {
     // ==================== EXPORTAR ====================
 
     public static Result exportToUri(Context context, Uri uri) throws Exception {
-        return exportToUri(context, uri, null);
+        return exportToUri(context, uri, true, null);
     }
 
     public static Result exportToUri(Context context, Uri uri, ProgressListener listener) throws Exception {
+        return exportToUri(context, uri, true, listener);
+    }
+
+    /**
+     * Exporta el respaldo completo. Si {@code compress} es true se guarda en gzip
+     * (.json.gz); si es false se guarda como JSON plano (.json).
+     */
+    public static Result exportToUri(Context context, Uri uri, boolean compress, ProgressListener listener) throws Exception {
         if (uri == null) {
             throw new Exception("No se seleccionó ningún archivo.");
         }
@@ -135,7 +143,7 @@ public final class BackupJson {
         if (raw == null) {
             throw new Exception("No se pudo abrir el archivo de destino.");
         }
-        GZIPOutputStream out = new GZIPOutputStream(raw);
+        OutputStream out = compress ? new GZIPOutputStream(raw) : raw;
         Phase writePhase = new Phase(listener, 90, 100, bytes.length);
         try {
             int offset = 0;
@@ -145,7 +153,9 @@ public final class BackupJson {
                 offset += count;
                 writePhase.step(count);
             }
-            out.finish();
+            if (out instanceof GZIPOutputStream) {
+                ((GZIPOutputStream) out).finish();
+            }
             out.flush();
         } finally {
             out.close();

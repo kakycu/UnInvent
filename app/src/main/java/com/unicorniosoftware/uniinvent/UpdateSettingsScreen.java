@@ -13,6 +13,7 @@ import java.util.Locale;
 /** Pestana Ajustes con papel de impresion, actualizaciones y respaldo JSON. */
 public class UpdateSettingsScreen extends SettingsScreen {
     private BackupProgressModal backupModal;
+    private boolean pendingBackupCompressed = true;
 
     public UpdateSettingsScreen(Activity activity) {
         super(activity);
@@ -94,11 +95,14 @@ public class UpdateSettingsScreen extends SettingsScreen {
     private void exportJson() {
         final MainActivity a = activity();
         try {
+            boolean compressed = backupModal == null || backupModal.isCompressed();
+            pendingBackupCompressed = compressed;
             String fileName = "uninvent_respaldo_"
-                    + new SimpleDateFormat("yyyyMMdd_HHmm", Locale.US).format(new Date()) + ".json";
+                    + new SimpleDateFormat("yyyyMMdd_HHmm", Locale.US).format(new Date())
+                    + (compressed ? ".json.gz" : ".json");
             Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
             intent.addCategory(Intent.CATEGORY_OPENABLE);
-            intent.setType("application/json");
+            intent.setType(compressed ? "application/gzip" : "application/json");
             intent.putExtra(Intent.EXTRA_TITLE, fileName);
             a.startActivityForResult(intent, MainActivity.REQ_EXPORT_CSV);
         } catch (Exception e) {
@@ -113,8 +117,9 @@ public class UpdateSettingsScreen extends SettingsScreen {
             intent.addCategory(Intent.CATEGORY_OPENABLE);
             intent.setType("*/*");
             intent.putExtra(Intent.EXTRA_MIME_TYPES,
-                    new String[]{"application/json", "text/json", "text/plain", "*/*"});
-            a.startActivityForResult(Intent.createChooser(intent, "Elegir respaldo JSON"),
+                    new String[]{"application/json", "text/json", "text/plain",
+                            "application/gzip", "application/x-gzip", "*/*"});
+            a.startActivityForResult(Intent.createChooser(intent, "Elegir respaldo de UnInvent"),
                     MainActivity.REQ_IMPORT_CSV);
         } catch (Exception e) {
             filePickerError("No hay un explorador de archivos disponible");
@@ -207,11 +212,12 @@ public class UpdateSettingsScreen extends SettingsScreen {
             return;
         }
         modal.setWorking();
+        final boolean compressed = pendingBackupCompressed;
         new Thread(new Runnable() {
             @Override
             public void run() {
                 try {
-                    BackupJson.exportToUri(a, uri, new BackupJson.ProgressListener() {
+                    BackupJson.exportToUri(a, uri, compressed, new BackupJson.ProgressListener() {
                         @Override
                         public void onProgress(final int percent) {
                             a.runOnUiThread(new Runnable() {

@@ -8,6 +8,7 @@
 - Reportes: botón de reapertura con icono; PDFs exportados con icono de la app, header, footer y número de página.
 - Footer: se eliminó la pestaña «Caja» (ya está en el header).
 - Respaldos JSON: incluyen todas las tablas (cierres de caja, gastos, movimientos y cierres contables).
+- Respaldo de datos: el modal «Respaldar datos» incluye la casilla seleccionable «Respaldo comprimido» (activada por defecto) para elegir entre guardar el respaldo en gzip (`.json.gz`) o como JSON sin comprimir (`.json`); la restauración reconoce ambos formatos y la preferencia se recuerda.
 
 - Footer: nuevas pestañas «Caja» (al lado de Inicio) y «Reportes», con iconos; las pestañas se ajustan para caber en el ancho disponible.
 - Caja: pantalla «Caja y contabilidad» con sub-pestañas Caja y Gastos. Permite abrir la caja con fondo inicial, ver la hora de apertura, quién la abrió y el fondo; muestra ventas en efectivo del turno, entradas y salidas de efectivo, gastos del turno y efectivo esperado. Incluye «Arqueo y cierre» con efectivo contado y diferencia, reporte de caja, historial de los últimos cierres y gastos del día con su total. Sin caja abierta del día no se pueden registrar ventas; al cerrar la caja tampoco, hasta abrirla de nuevo. Las ventas guardan su sesión de caja (`sales.cash_session_id`).

@@ -39,6 +39,7 @@ public class BackupProgressModal extends Dialog {
     private final Context context;
     private final boolean restore;
     private final Listener listener;
+    private boolean compressed = true;
 
     private final int modalBg;
     private final int modalBorder;
@@ -72,6 +73,9 @@ public class BackupProgressModal extends Dialog {
     private LinearLayout footerBtn;
     private TextView footerIcon;
     private TextView footerLabel;
+    private LinearLayout compressRow;
+    private TextView compressCheck;
+    private TextView compressHint;
 
     private ObjectAnimator cardSpin;
     private ObjectAnimator buttonSpin;
@@ -85,6 +89,8 @@ public class BackupProgressModal extends Dialog {
         this.context = activity;
         this.restore = restore;
         this.listener = listener;
+        this.compressed = activity.getSharedPreferences("config", Context.MODE_PRIVATE)
+                .getBoolean("backup_compressed", true);
         boolean dark = Ui.isDark(activity);
         this.modalBg = dark ? 0xFF16161F : 0xFFFFFFFF;
         this.modalBorder = dark ? 0x14FFFFFF : 0x14000000;
@@ -384,6 +390,79 @@ public class BackupProgressModal extends Dialog {
         bannerParams.topMargin = dp(10.0f);
         card.addView(this.doneBanner, bannerParams);
 
+        if (!this.restore) {
+            this.compressRow = new LinearLayout(this.context);
+            this.compressRow.setOrientation(LinearLayout.HORIZONTAL);
+            this.compressRow.setGravity(Gravity.CENTER_VERTICAL);
+            this.compressRow.setPadding(dp(11.0f), dp(9.0f), dp(11.0f), dp(9.0f));
+            this.compressRow.setClickable(true);
+            this.compressRow.setFocusable(true);
+            this.compressRow.setContentDescription("respaldo_comprimido");
+            final GradientDrawable compressNormal = Ui.stroke(this.context, this.rowBg, this.rowBorder, 10.0f, 1.0f);
+            final GradientDrawable compressPressed = Ui.stroke(this.context, Ui.accentTint(0x22), this.accent, 10.0f, 1.0f);
+            this.compressRow.setBackground(compressNormal);
+            this.compressRow.setOnTouchListener(new View.OnTouchListener() {
+                @Override
+                public boolean onTouch(View v, MotionEvent event) {
+                    if (!v.isEnabled()) {
+                        return false;
+                    }
+                    int action = event.getActionMasked();
+                    if (action == MotionEvent.ACTION_DOWN) {
+                        v.setBackground(compressPressed);
+                    } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                        v.setBackground(compressNormal);
+                    }
+                    return false;
+                }
+            });
+            this.compressRow.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    if (BackupProgressModal.this.running || !v.isEnabled()) {
+                        return;
+                    }
+                    BackupProgressModal.this.compressed = !BackupProgressModal.this.compressed;
+                    BackupProgressModal.this.context.getSharedPreferences("config", Context.MODE_PRIVATE)
+                            .edit().putBoolean("backup_compressed", BackupProgressModal.this.compressed).apply();
+                    BackupProgressModal.this.updateCompressUi();
+                    BackupProgressModal.this.compressCheck.animate().scaleX(0.86f).scaleY(0.86f).setDuration(70)
+                            .withEndAction(new Runnable() {
+                                @Override
+                                public void run() {
+                                    BackupProgressModal.this.compressCheck.animate()
+                                            .scaleX(1f).scaleY(1f).setDuration(110).start();
+                                }
+                            }).start();
+                }
+            });
+
+            this.compressCheck = new TextView(this.context);
+            this.compressCheck.setGravity(Gravity.CENTER);
+            this.compressCheck.setTypeface(Ui.fa(this.context));
+            this.compressCheck.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.0f);
+            this.compressCheck.setIncludeFontPadding(false);
+            this.compressRow.addView(this.compressCheck, new LinearLayout.LayoutParams(dp(24.0f), dp(24.0f)));
+
+            LinearLayout compressText = new LinearLayout(this.context);
+            compressText.setOrientation(LinearLayout.VERTICAL);
+            LinearLayout.LayoutParams compressTextParams = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.0f);
+            compressTextParams.leftMargin = dp(10.0f);
+            this.compressRow.addView(compressText, compressTextParams);
+
+            TextView compressLabel = text("Respaldo comprimido", 13.0f, this.textMain, true);
+            compressText.addView(compressLabel);
+            this.compressHint = text("", 11.2f, this.textMuted, false);
+            LinearLayout.LayoutParams compressHintParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            compressHintParams.topMargin = dp(1.0f);
+            compressText.addView(this.compressHint, compressHintParams);
+
+            LinearLayout.LayoutParams compressParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            compressParams.topMargin = dp(10.0f);
+            body.addView(this.compressRow, compressParams);
+            updateCompressUi();
+        }
+
         // Botón principal
         this.primaryBtn = new LinearLayout(this.context);
         this.primaryBtn.setOrientation(LinearLayout.HORIZONTAL);
@@ -505,6 +584,42 @@ public class BackupProgressModal extends Dialog {
         this.percentText.setTextColor(done ? this.successBright : this.accent);
     }
 
+    /** Indica si el respaldo se guardará comprimido en gzip (.json.gz). */
+    public boolean isCompressed() {
+        return this.compressed;
+    }
+
+    private void updateCompressUi() {
+        if (this.compressRow == null || this.compressCheck == null) {
+            return;
+        }
+        if (this.compressed) {
+            this.compressCheck.setText("\uf00c");
+            this.compressCheck.setTextColor(Color.WHITE);
+            this.compressCheck.setBackground(Ui.bg(this.context, this.accent, 6.0f));
+        } else {
+            this.compressCheck.setText("");
+            this.compressCheck.setTextColor(this.textMuted);
+            this.compressCheck.setBackground(Ui.stroke(this.context, Color.TRANSPARENT, this.textMuted, 6.0f, 1.5f));
+        }
+        if (this.compressHint != null) {
+            this.compressHint.setText(this.compressed
+                    ? "Archivo .json.gz más pequeño"
+                    : "Archivo .json sin comprimir");
+        }
+        this.compressRow.setSelected(this.compressed);
+    }
+
+    private void setCompressEnabled(boolean enabled) {
+        if (this.compressRow == null) {
+            return;
+        }
+        this.compressRow.setEnabled(enabled);
+        this.compressRow.setClickable(enabled);
+        this.compressRow.setFocusable(enabled);
+        this.compressRow.setAlpha(enabled ? 1f : 0.55f);
+    }
+
     private void setButton(String glyph, String label, boolean enabled, boolean spinning) {
         this.primaryIcon.setText(glyph);
         this.primaryLabel.setText(label);
@@ -570,6 +685,7 @@ public class BackupProgressModal extends Dialog {
         this.doneBanner.setVisibility(View.GONE);
         setButton(this.restore ? "\uf0ed" : "\uf0ee",
                 this.restore ? "Restaurar datos" : "Iniciar respaldo", true, false);
+        setCompressEnabled(true);
         this.closeIcon.setEnabled(true);
         this.closeIcon.setAlpha(1f);
     }
@@ -589,6 +705,7 @@ public class BackupProgressModal extends Dialog {
         this.statusSubtitle.setText(subtitle);
         this.doneBanner.setVisibility(View.GONE);
         setButton("\uf0ed", buttonLabel, true, false);
+        setCompressEnabled(false);
         this.closeIcon.setEnabled(true);
         this.closeIcon.setAlpha(1f);
     }
@@ -612,6 +729,7 @@ public class BackupProgressModal extends Dialog {
         this.statusSubtitle.setText("No cierres esta ventana");
         this.doneBanner.setVisibility(View.GONE);
         setButton("\uf110", this.restore ? "Restaurando..." : "Respaldando...", false, true);
+        setCompressEnabled(false);
         this.closeIcon.setAlpha(0.5f);
     }
 
@@ -642,12 +760,13 @@ public class BackupProgressModal extends Dialog {
         this.statusTitle.setText(this.restore ? "Datos restaurados" : "Respaldo completado");
         this.statusSubtitle.setText(this.restore
                 ? "Base de datos actualizada"
-                : "Archivo guardado en el dispositivo");
+                : (this.compressed ? "Archivo .json.gz guardado" : "Archivo .json guardado"));
         this.bannerText.setText(this.restore
                 ? "Restauración terminada correctamente"
                 : "Proceso terminado correctamente");
         this.doneBanner.setVisibility(View.VISIBLE);
         setButton("\uf2f9", this.restore ? "Restaurar de nuevo" : "Respaldar de nuevo", true, false);
+        setCompressEnabled(true);
         this.closeIcon.setAlpha(1f);
     }
 
@@ -669,6 +788,7 @@ public class BackupProgressModal extends Dialog {
                 : message);
         this.doneBanner.setVisibility(View.GONE);
         setButton("\uf2f9", "Reintentar", true, false);
+        setCompressEnabled(true);
         this.closeIcon.setAlpha(1f);
     }
 

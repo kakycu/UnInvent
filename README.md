@@ -15,6 +15,7 @@ Desarrollada por **Kaky-Franklyn Ramos Lamadrid**. Copyright © 2026 UnicornioSo
 - Gestionar usuarios con nombre y apellidos, roles, permisos y confirmación cuando un administrador cambia a un rol sin privilegios de administración.
 - Recibir avisos cuando las existencias estén bajas para no quedarte sin mercancía.
 - Exportar e importar tus datos en CSV para respaldarlos o transferirlos entre dispositivos (botones lado a lado en Ajustes). La exportación usa el selector de archivos de Android, conserva la hora de las ventas, incluye el usuario que realizó cada venta y el código de barras de los productos; se puede compartir el archivo al terminar. Los CSV y respaldos antiguos sin usuario se siguen importando sin problema.
+- Respaldar y restaurar todos tus datos (productos, ventas, clientes, deudas, imágenes y ajustes) desde Ajustes. El modal «Respaldar datos» permite elegir con una casilla si el respaldo se guarda comprimido en gzip (`.json.gz`) o como JSON sin comprimir (`.json`); la restauración reconoce ambos formatos.
 - Personalizar la aplicación: nombre del negocio, moneda, nivel mínimo de existencias y un tema oscuro cómodo para usar de noche.
 - Compartir tus datos por WhatsApp: enlace directo a la conversación con un mensaje personalizable que incluye nombre del negocio, dirección, teléfono, correo y número de WhatsApp, con botones para copiar el mensaje o enviarlo.
 - Generar el recibo de venta en PDF con diseño de ticket térmico: datos de contacto del negocio (dirección, teléfono, correo y WhatsApp), desglose de compra con Cant, Producto, P. Unit y Total, subtotal y ajustes del cobro, código de barras real del folio y QR de WhatsApp.
@@ -33,6 +34,7 @@ Desarrollada por **Kaky-Franklyn Ramos Lamadrid**. Copyright © 2026 UnicornioSo
 
 ## Novedades de la versión 1.0.6
 
+- Respaldo de datos: el modal «Respaldar datos» incluye la casilla seleccionable «Respaldo comprimido» (activada por defecto) para guardar el respaldo en gzip (`.json.gz`) o como JSON sin comprimir (`.json`); la restauración acepta ambos formatos.
 - Inventario: el modal de acciones del producto (Editar producto, Agregar stock, Vender, Compartir por WhatsApp, Ver imagen del producto y Eliminar) usa el nuevo diseño compacto nativo con iconos, animaciones de pulsación y adaptación a los temas claro y oscuro.
 - PIN de usuarios: siempre 6 dígitos en la creación, edición e inicio de sesión; el teclado PIN es más compacto y muestra 6 puntos.
 - Botones con icono acorde a su acción en todo el proyecto; el modal de cierre pregunta «¿Terminar Aplicación?».
