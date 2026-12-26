@@ -37,6 +37,7 @@ public class MainActivity extends Activity {
     private View currentScreenView;
     private TextView floatingUp;
     private TextView floatingDown;
+    private TextView floatingExit;
     private DashboardScreen dashboard;
     private DebtsScreen debts;
     private Runnable pendingCameraAction;
@@ -46,7 +47,9 @@ public class MainActivity extends Activity {
     private SettingsScreen settings;
     private CashScreen cash;
     private ReportsScreen reports;
+    private MoneyCounterScreen counter;
     private boolean lowStockNotified = false;
+    private int counterReturnTab = 0;
     private static final String[] TAB_LABELS = {"Inicio", "Caja", "Inventario", "Ventas", "Deudas", "Usuarios", "Ajustes"};
     private static final String[] TAB_PERMISSIONS = {null, "caja", "inventario", "ventas", "deudas", "usuarios", "ajustes"};
     private static boolean alertsChecked = false;
@@ -76,6 +79,7 @@ public class MainActivity extends Activity {
         this.dashboard = new DashboardScreen(this);
         this.cash = new CashScreen(this);
         this.reports = new ReportsScreen(this);
+        this.counter = MoneyCounterScreen.create(this);
         this.inventory = new InventoryScreen(this);
         this.sales = new SalesScreen(this);
         this.debts = new UpdateDebtsScreen(this);
@@ -291,6 +295,10 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        if (this.current == 8) {
+            closeMoneyCounter();
+            return;
+        }
         if (this.current == 3 && this.sales.handleBack()) {
             return;
         }
@@ -307,7 +315,22 @@ public class MainActivity extends Activity {
 
     // ---------- Permisos por rol ----------
 
+    public void showMoneyCounter() {
+        show(8);
+    }
+
+    public void closeMoneyCounter() {
+        int target = this.counterReturnTab;
+        if (target < 0 || target > 7 || !allowedTab(target)) {
+            target = 0;
+        }
+        show(target);
+    }
+
     private boolean allowedTab(int tab) {
+        if (tab == 8) {
+            return true;
+        }
         if (tab == 7) {
             return UserStore.allowed(this, "reportes");
         }
@@ -334,7 +357,13 @@ public class MainActivity extends Activity {
 
     public void show(int i) {
         if (i < 0) i = 0;
-        if (i != 7 && i >= TAB_PERMISSIONS.length) i = 0;
+        if (i == 8) {
+            if (this.current != 8) {
+                this.counterReturnTab = this.current;
+            }
+        } else if (i != 7 && i >= TAB_PERMISSIONS.length) {
+            i = 0;
+        }
         if (i == 7 && !UserStore.allowed(this, "reportes")) i = 0;
         String perm = (i == 7) ? "reportes" : ((i >= 0 && i < TAB_PERMISSIONS.length) ? TAB_PERMISSIONS[i] : null);
         if (perm != null && !UserStore.allowed(this, perm)) {
@@ -358,6 +387,10 @@ public class MainActivity extends Activity {
         if (this.floatingDown != null) {
             this.floatingDown.bringToFront();
         }
+        if (this.floatingExit != null) {
+            this.floatingExit.bringToFront();
+        }
+        updateFloatingForScreen();
         updateTabs();
     }
 
@@ -400,6 +433,81 @@ public class MainActivity extends Activity {
         lpUp.rightMargin = margin;
         lpUp.bottomMargin = Ui.dp(a, 124.0f);
         host.addView(this.floatingUp, lpUp);
+
+        this.floatingExit = Ui.faIcon(a, "\uf2f5", Ui.isDark(a) ? -1 : Ui.TEXT, 16.0f);
+        this.floatingExit.setContentDescription("contador_salir");
+        this.floatingExit.setGravity(17);
+        styleFloatingButton(this.floatingExit);
+        this.floatingExit.setClickable(true);
+        this.floatingExit.setFocusable(true);
+        this.floatingExit.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                closeMoneyCounter();
+            }
+        });
+        FrameLayout.LayoutParams lpExit = new FrameLayout.LayoutParams(size, size);
+        lpExit.gravity = android.view.Gravity.BOTTOM | android.view.Gravity.END;
+        lpExit.rightMargin = margin;
+        lpExit.bottomMargin = Ui.dp(a, 99.0f);
+        host.addView(this.floatingExit, lpExit);
+        this.floatingExit.setVisibility(View.GONE);
+    }
+
+    /** Ajusta los botones flotantes: en el contador se muestran inicio, salir y final. */
+    private void updateFloatingForScreen() {
+        boolean counter = this.current == 8;
+        if (this.floatingExit != null) {
+            this.floatingExit.setVisibility(counter ? View.VISIBLE : View.GONE);
+        }
+        if (this.floatingDown != null) {
+            FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) this.floatingDown.getLayoutParams();
+            lp.bottomMargin = Ui.dp(this, counter ? 214.0f : 74.0f);
+            this.floatingDown.setLayoutParams(lp);
+        }
+        if (this.floatingExit != null) {
+            FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) this.floatingExit.getLayoutParams();
+            lp.bottomMargin = Ui.dp(this, counter ? 264.0f : 99.0f);
+            this.floatingExit.setLayoutParams(lp);
+        }
+        if (this.floatingUp != null) {
+            FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) this.floatingUp.getLayoutParams();
+            lp.bottomMargin = Ui.dp(this, counter ? 314.0f : 124.0f);
+            this.floatingUp.setLayoutParams(lp);
+        }
+        TextView[] floats = {this.floatingUp, this.floatingExit, this.floatingDown};
+        for (TextView b : floats) {
+            if (b == null) {
+                continue;
+            }
+            if (counter) {
+                styleCounterFloatingButton(b);
+            } else {
+                styleFloatingButton(b);
+            }
+        }
+    }
+
+    /** En el Contador los flotantes son azules en tema claro y verdes en tema oscuro. */
+    private void styleCounterFloatingButton(TextView button) {
+        if (button == null) {
+            return;
+        }
+        boolean dark = Ui.isDark(this);
+        int normalColor = dark ? 0xFF2FB96A : 0xFF2563EB;
+        int pressedColor = dark ? 0xFF1E8E4D : 0xFF1D4ED8;
+        int size = Ui.dp(this, 42.0f);
+        button.setTextColor(0xFFFFFFFF);
+        GradientDrawable normal = new GradientDrawable();
+        normal.setColor(normalColor);
+        normal.setCornerRadius(size / 2.0f);
+        GradientDrawable pressed = new GradientDrawable();
+        pressed.setColor(pressedColor);
+        pressed.setCornerRadius(size / 2.0f);
+        android.graphics.drawable.StateListDrawable content = new android.graphics.drawable.StateListDrawable();
+        content.addState(new int[]{android.R.attr.state_pressed}, pressed);
+        content.addState(new int[]{}, normal);
+        button.setBackground(new RippleDrawable(android.content.res.ColorStateList.valueOf(0x33FFFFFF), content, null));
     }
 
     private void styleFloatingButton(TextView button) {
@@ -574,6 +682,8 @@ public class MainActivity extends Activity {
                 return this.settings;
             case 7:
                 return this.reports;
+            case 8:
+                return this.counter;
             default:
                 return this.dashboard;
                 }
@@ -653,14 +763,13 @@ public class MainActivity extends Activity {
         if (this.header != null) {
             this.header.refreshHeader();
         }
-        for (int i = 0; i < TAB_PERMISSIONS.length; i++) {
+        for (int i = 0; i <= 8; i++) {
             BaseScreen s = screenAt(i);
             if (s != null) {
                 s.setBackgroundColor(Ui.BG);
             }
         }
-        styleFloatingButton(this.floatingUp);
-        styleFloatingButton(this.floatingDown);
+        updateFloatingForScreen();
         this.content.setBackgroundColor(Ui.BG);
         BaseScreen screen = screenAt(this.current);
         int savedScroll = -1;
@@ -719,6 +828,9 @@ public class MainActivity extends Activity {
         this.debts.refresh();
         this.users.refresh();
         this.settings.refresh();
+        if (this.counter != null) {
+            this.counter.refresh();
+        }
     }
 
     public void goToDebts() {

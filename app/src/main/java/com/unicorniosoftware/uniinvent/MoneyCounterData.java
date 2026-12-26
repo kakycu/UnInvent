@@ -22,7 +22,7 @@ public final class MoneyCounterData {
     public static final String EUR = "EUR";
 
     private static final double[] BASE_DENOMINATIONS = {
-            20000, 10000, 5000, 2000, 1000, 500, 200, 100, 50, 20, 10, 5
+            20000, 10000, 5000, 2000, 1000, 500, 200, 100, 50, 20, 10, 5, 3
     };
     private static final String PREF_EXTRA_DENOMS = "money_counter_extra_denoms";
     private static final String PREF_CURRENCIES = "money_counter_currencies";
@@ -149,6 +149,39 @@ public final class MoneyCounterData {
             }
         }
         prefs(context).edit().putString(PREF_CURRENCIES, array.toString()).apply();
+    }
+
+    /** Indica si la divisa es una de las predeterminadas (USD o EUR). */
+    public static boolean isBaseCurrency(String code) {
+        return code != null && (USD.equalsIgnoreCase(code.trim()) || EUR.equalsIgnoreCase(code.trim()));
+    }
+
+    /** Elimina una divisa personalizada agregada por el administrador. */
+    public static void removeCurrency(Context context, String code) {
+        if (code == null || isBaseCurrency(code)) {
+            return;
+        }
+        String normalized = code.trim();
+        List<Currency> list = currencies(context);
+        List<Currency> remaining = new ArrayList<>();
+        for (Currency currency : list) {
+            if (currency == null || currency.code == null) {
+                continue;
+            }
+            if (normalized.equalsIgnoreCase(currency.code)) {
+                continue;
+            }
+            remaining.add(currency);
+        }
+        saveCurrencies(context, remaining);
+    }
+
+    /** Restaura la configuracion por defecto del contador (tasas y monedas). */
+    public static void resetDefaults(Context context) {
+        prefs(context).edit()
+                .remove(PREF_EXTRA_DENOMS)
+                .remove(PREF_CURRENCIES)
+                .apply();
     }
 
     public static double rate(Context context, String code) {

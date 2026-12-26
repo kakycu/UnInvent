@@ -1334,6 +1334,7 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         if (progress != null) progress.step(0);
         db.clearAll();
         ProductImages.clearAll(activity);
+        MoneyCounterData.resetDefaults(activity);
         File temp = new File(activity.getCacheDir(), "datos_ejemplo.csv");
         try {
             InputStream inputStream = activity.getAssets().open("datos_ejemplo.csv");

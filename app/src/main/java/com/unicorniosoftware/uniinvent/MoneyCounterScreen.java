@@ -2,16 +2,12 @@ package com.unicorniosoftware.uniinvent;
 
 import android.animation.ValueAnimator;
 import android.app.Activity;
-import android.app.Dialog;
 import android.content.Context;
-import android.graphics.Color;
 import android.graphics.Typeface;
-import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.text.Editable;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
-import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.text.style.AbsoluteSizeSpan;
 import android.text.style.ForegroundColorSpan;
@@ -21,12 +17,9 @@ import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.Window;
-import android.view.WindowManager;
 import android.view.animation.DecelerateInterpolator;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
-import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -37,17 +30,17 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Contador de Dinero nativo que replica la pantalla «Contar dinero» de la app
+ * Pantalla nativa del Contador de Dinero que replica «Contar dinero» de la app
  * de referencia: denominaciones de CUP en una columna, denominaciones extra,
  * divisas con valor del dia editable por el administrador, totales fijos
  * (Total CUP, Total divisas y TOTAL GENERAL) y boton para limpiar el conteo.
- * Adapta sus colores a los temas oscuro y claro de UnInvent.
+ * Se muestra dentro de MainActivity como una pantalla mas: el header y el
+ * footer de opciones de la app permanecen fijos. Adapta sus colores a los
+ * temas oscuro y claro de UnInvent.
  */
-public final class MoneyCounterModal extends Dialog {
+public final class MoneyCounterScreen extends MainActivity.BaseScreen {
     private Palette palette;
     private boolean admin;
-    private boolean entranceAnimated = false;
-    private View windowBox;
 
     private final Map<String, String> denomValues = new HashMap<>();
     private final Map<String, String> currencyValues = new HashMap<>();
@@ -85,25 +78,23 @@ public final class MoneyCounterModal extends Dialog {
         int closeText;
         int closePressedBg;
         int chipText;
+        int button;
+        int buttonPressed;
     }
 
-    private MoneyCounterModal(Activity activity) {
+    private MoneyCounterScreen(Activity activity) {
         super(activity);
-        requestWindowFeature(Window.FEATURE_NO_TITLE);
-        setCancelable(true);
-        setCanceledOnTouchOutside(false);
-        Window window = getWindow();
-        if (window != null) {
-            window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-        }
-        build(activity);
+        setPadding(0, 0, 0, 0);
+        setBackgroundColor(Ui.BG);
     }
 
-    public static void show(Activity activity) {
-        if (activity == null || activity.isFinishing()) {
-            return;
-        }
-        new MoneyCounterModal(activity).show();
+    public static MoneyCounterScreen create(Activity activity) {
+        return new MoneyCounterScreen(activity);
+    }
+
+    @Override
+    public void refresh() {
+        build();
     }
 
     private static Palette buildPalette(Context context) {
@@ -125,6 +116,8 @@ public final class MoneyCounterModal extends Dialog {
             p.secBg = 0xFF1D2F52;
             p.closeBg = 0x14FFFFFF;
             p.closeText = 0xFFEDF2FA;
+            p.button = 0xFF2FB96A;
+            p.buttonPressed = 0xFF1E8E4D;
         } else {
             // Paleta clara de la app de referencia.
             p.bgStart = 0xFFFBFDFB;
@@ -142,6 +135,8 @@ public final class MoneyCounterModal extends Dialog {
             p.secBg = 0xFFE2E9E2;
             p.closeBg = 0x0D0F172A;
             p.closeText = 0xFF334155;
+            p.button = 0xFF2563EB;
+            p.buttonPressed = 0xFF1D4ED8;
         }
         p.iconStart = 0xFF1D7A44;
         p.iconEnd = 0xFF0D3A20;
@@ -155,73 +150,60 @@ public final class MoneyCounterModal extends Dialog {
         return p;
     }
 
-    @Override
-    protected void onStart() {
-        super.onStart();
-        Window window = getWindow();
-        if (window != null) {
-            window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
-            WindowManager.LayoutParams lp = window.getAttributes();
-            lp.width = ViewGroup.LayoutParams.MATCH_PARENT;
-            lp.height = ViewGroup.LayoutParams.MATCH_PARENT;
-            lp.dimAmount = 0.0f;
-            window.setAttributes(lp);
-            window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
-            window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-        }
-        if (this.windowBox != null && !this.entranceAnimated) {
-            this.entranceAnimated = true;
-            this.windowBox.post(new Runnable() {
-                @Override
-                public void run() {
-                    if (MoneyCounterModal.this.windowBox == null) {
-                        return;
-                    }
-                    MoneyCounterModal.this.windowBox.animate()
-                            .alpha(1.0f)
-                            .translationY(0.0f)
-                            .setDuration(180L)
-                            .setInterpolator(new DecelerateInterpolator())
-                            .start();
-                }
-            });
-        }
-    }
-
     private int dp(float value) {
         return Ui.dp(getContext(), value);
     }
 
-    private void build(final Activity activity) {
+    /** Colores del chip de cada tipo de moneda, con variante para tema claro y oscuro. */
+    private int[] chipColors(Context context, String code) {
+        boolean dark = Ui.isDark(context);
+        int[][] darkPalette = {
+                {0xFF0284C7, 0xFF0369A1}, // azul
+                {0xFF7C3AED, 0xFF5B21B6}, // violeta
+                {0xFFD97706, 0xFF92400E}, // ambar
+                {0xFFDB2777, 0xFF9D174D}, // rosa
+                {0xFF0D9488, 0xFF115E59}, // verde azulado
+                {0xFF4F46E5, 0xFF3730A3}  // indigo
+        };
+        int[][] lightPalette = {
+                {0xFF0EA5E9, 0xFF0369A1},
+                {0xFF8B5CF6, 0xFF6D28D9},
+                {0xFFF59E0B, 0xFFB45309},
+                {0xFFEC4899, 0xFFBE185D},
+                {0xFF14B8A6, 0xFF0F766E},
+                {0xFF6366F1, 0xFF4338CA}
+        };
+        int[][] palette = dark ? darkPalette : lightPalette;
+        String normalized = code == null ? "" : code.trim().toUpperCase(Locale.US);
+        if (MoneyCounterData.USD.equals(normalized)) {
+            return palette[0];
+        }
+        if (MoneyCounterData.EUR.equals(normalized)) {
+            return palette[1];
+        }
+        int index = 2 + (Math.abs(normalized.hashCode()) % (palette.length - 2));
+        return palette[index];
+    }
+
+    private void build() {
+        removeAllViews();
         final Context context = getContext();
         this.palette = buildPalette(context);
         this.admin = MoneyCounterData.isAdmin(context);
+        this.denomQtyInputs.clear();
+        this.currencyQtyInputs.clear();
+        setPadding(dp(12.0f), dp(10.0f), dp(12.0f), 0);
+        setBackgroundColor(Ui.BG);
 
-        FrameLayout root = new FrameLayout(context);
-        GradientDrawable rootBg = new GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                new int[]{this.palette.bgStart, this.palette.bgMid, this.palette.bgEnd});
-        root.setBackground(rootBg);
-        root.setClickable(true);
-
-        int screenWidth = context.getResources().getDisplayMetrics().widthPixels;
-        int panelWidth = Math.min(Math.max(1, screenWidth), dp(484.0f));
-        LinearLayout panel = new LinearLayout(context);
+        LinearLayout panel = this;
         panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setAlpha(0.0f);
-        panel.setTranslationY(dp(14.0f));
-        this.windowBox = panel;
-        FrameLayout.LayoutParams panelLp = new FrameLayout.LayoutParams(
-                panelWidth, ViewGroup.LayoutParams.MATCH_PARENT,
-                Gravity.CENTER_HORIZONTAL | Gravity.TOP);
-        root.addView(panel, panelLp);
 
         ScrollView scroll = new ScrollView(context);
         scroll.setFillViewport(false);
         scroll.setClipToPadding(false);
         scroll.setVerticalScrollBarEnabled(false);
         scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
-        scroll.setPadding(dp(12.0f), dp(12.0f), dp(12.0f), dp(4.0f));
+        scroll.setPadding(0, 0, 0, dp(4.0f));
         panel.addView(scroll, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1.0f));
 
@@ -234,7 +216,7 @@ public final class MoneyCounterModal extends Dialog {
         card.setBackground(cardBg);
         card.setClipToOutline(true);
         card.setElevation(dp(6.0f));
-        scroll.addView(card, new FrameLayout.LayoutParams(
+        scroll.addView(card, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         // Franja superior verde -> oro (.cnt-card:before).
@@ -316,7 +298,9 @@ public final class MoneyCounterModal extends Dialog {
         close.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                dismiss();
+                if (getContext() instanceof MainActivity) {
+                    ((MainActivity) getContext()).closeMoneyCounter();
+                }
             }
         });
         LinearLayout.LayoutParams closeLp = new LinearLayout.LayoutParams(dp(36.0f), dp(36.0f));
@@ -431,7 +415,7 @@ public final class MoneyCounterModal extends Dialog {
         final TextView clearBtn = new TextView(context);
         clearBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.0f);
         clearBtn.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        clearBtn.setTextColor(this.palette.text);
+        clearBtn.setTextColor(0xFFFFFFFF);
         clearBtn.setGravity(Gravity.CENTER);
         clearBtn.setIncludeFontPadding(false);
         clearBtn.setMinHeight(dp(42.0f));
@@ -441,17 +425,16 @@ public final class MoneyCounterModal extends Dialog {
         clearBtn.setContentDescription("limpiar_conteo");
         Ui.iconText(clearBtn, "\uf51a", "Limpiar conteo");
         GradientDrawable clearBg = new GradientDrawable();
-        clearBg.setColor(this.palette.secBg);
+        clearBg.setColor(this.palette.button);
         clearBg.setCornerRadius(dp(10.0f));
-        clearBg.setStroke(dp(1.0f), this.palette.border);
         clearBtn.setBackground(clearBg);
-        new SimplePress(clearBtn, clearBg, this.palette.secBg, this.palette.greenDark,
-                clearBtn, this.palette.text, 0xFFFFFFFF, 0.98f);
+        new SimplePress(clearBtn, clearBg, this.palette.button, this.palette.buttonPressed,
+                clearBtn, 0xFFFFFFFF, 0xFFFFFFFF, 0.98f);
         clearBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                clearQtyInputs(MoneyCounterModal.this.denomQtyInputs);
-                clearQtyInputs(MoneyCounterModal.this.currencyQtyInputs);
+                clearQtyInputs(MoneyCounterScreen.this.denomQtyInputs);
+                clearQtyInputs(MoneyCounterScreen.this.currencyQtyInputs);
                 updateTotals();
             }
         });
@@ -459,8 +442,6 @@ public final class MoneyCounterModal extends Dialog {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         clearLp.topMargin = dp(10.0f);
         footer.addView(clearBtn, clearLp);
-
-        setContentView(root);
 
         renderDenoms();
         renderCurrencies();
@@ -561,8 +542,8 @@ public final class MoneyCounterModal extends Dialog {
         row.addView(input, new LinearLayout.LayoutParams(0, dp(36.0f), 1.0f));
 
         final TextView add = new TextView(context);
-        add.setText("+ Añadir");
-        add.setTextColor(this.palette.text);
+        Ui.iconText(add, "\uf067", "Añadir");
+        add.setTextColor(0xFFFFFFFF);
         add.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.0f);
         add.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
         add.setGravity(Gravity.CENTER);
@@ -571,10 +552,10 @@ public final class MoneyCounterModal extends Dialog {
         add.setClickable(true);
         add.setFocusable(true);
         add.setContentDescription("agregar_denominacion");
-        GradientDrawable addBg = roundBg(this.palette.secBg, 8.0f, this.palette.border, 1.0f);
+        GradientDrawable addBg = roundBg(this.palette.button, 8.0f, this.palette.button, 0);
         add.setBackground(addBg);
-        new SimplePress(add, addBg, this.palette.secBg, this.palette.greenDark,
-                add, this.palette.text, 0xFFFFFFFF, 0.97f);
+        new SimplePress(add, addBg, this.palette.button, this.palette.buttonPressed,
+                add, 0xFFFFFFFF, 0xFFFFFFFF, 0.97f);
         add.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -632,8 +613,8 @@ public final class MoneyCounterModal extends Dialog {
         row.addView(valueInput, valueLp);
 
         final TextView add = new TextView(context);
-        add.setText("+ Añadir");
-        add.setTextColor(this.palette.text);
+        Ui.iconText(add, "\uf067", "Añadir");
+        add.setTextColor(0xFFFFFFFF);
         add.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.0f);
         add.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
         add.setGravity(Gravity.CENTER);
@@ -642,14 +623,14 @@ public final class MoneyCounterModal extends Dialog {
         add.setClickable(true);
         add.setFocusable(true);
         add.setContentDescription("agregar_divisa");
-        GradientDrawable addBg = roundBg(this.palette.secBg, 8.0f, this.palette.border, 1.0f);
+        GradientDrawable addBg = roundBg(this.palette.button, 8.0f, this.palette.button, 0);
         add.setBackground(addBg);
-        new SimplePress(add, addBg, this.palette.secBg, this.palette.greenDark,
-                add, this.palette.text, 0xFFFFFFFF, 0.97f);
+        new SimplePress(add, addBg, this.palette.button, this.palette.buttonPressed,
+                add, 0xFFFFFFFF, 0xFFFFFFFF, 0.97f);
         add.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                if (!MoneyCounterModal.this.admin) {
+                if (!MoneyCounterScreen.this.admin) {
                     Ui.toast(context, "Solo el administrador agrega divisas");
                     return;
                 }
@@ -759,9 +740,9 @@ public final class MoneyCounterModal extends Dialog {
                 @Override
                 public void afterTextChanged(Editable s) {
                     String current = s == null ? "" : s.toString();
-                    MoneyCounterModal.this.denomValues.put(key, current);
+                    MoneyCounterScreen.this.denomValues.put(key, current);
                     subtotal.setText(MoneyCounterData.fmt(value * MoneyCounterData.parseQty(current)));
-                    MoneyCounterModal.this.updateTotals();
+                    MoneyCounterScreen.this.updateTotals();
                 }
             });
 
@@ -799,15 +780,16 @@ public final class MoneyCounterModal extends Dialog {
 
             TextView chip = new TextView(context);
             chip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.0f);
-            chip.setTextColor(this.palette.chipText);
+            chip.setTextColor(0xFFFFFFFF);
             chip.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
             chip.setGravity(Gravity.CENTER);
             chip.setIncludeFontPadding(false);
             Ui.iconText(chip, "\uf362", currency.code);
             chip.setPadding(dp(9.0f), dp(5.0f), dp(9.0f), dp(5.0f));
+            int[] chipPalette = chipColors(context, currency.code);
             GradientDrawable chipBg = new GradientDrawable(
                     GradientDrawable.Orientation.TL_BR,
-                    new int[]{this.palette.chipStart, this.palette.chipEnd});
+                    new int[]{chipPalette[0], chipPalette[1]});
             chipBg.setCornerRadius(dp(9.0f));
             chip.setBackground(chipBg);
             r1.addView(chip, new LinearLayout.LayoutParams(
@@ -837,6 +819,38 @@ public final class MoneyCounterModal extends Dialog {
             subLp.leftMargin = dp(8.0f);
             r1.addView(subtotal, subLp);
 
+            if (this.admin && !MoneyCounterData.isBaseCurrency(currency.code)) {
+                final TextView remove = new TextView(context);
+                remove.setText("\uf2ed");
+                remove.setTypeface(Ui.fa(context));
+                remove.setTextColor(0xFFDC2626);
+                remove.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.0f);
+                remove.setGravity(Gravity.CENTER);
+                remove.setIncludeFontPadding(false);
+                remove.setClickable(true);
+                remove.setFocusable(true);
+                remove.setContentDescription("eliminar_divisa_" + currency.code);
+                GradientDrawable removeBg = new GradientDrawable();
+                removeBg.setColor(0x22DC2626);
+                removeBg.setCornerRadius(dp(8.0f));
+                remove.setBackground(removeBg);
+                new SimplePress(remove, removeBg, 0x22DC2626, 0xFFDC2626,
+                        remove, 0xFFDC2626, 0xFFFFFFFF, 0.92f);
+                remove.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View view) {
+                        MoneyCounterData.removeCurrency(context, currency.code);
+                        MoneyCounterScreen.this.currencyValues.remove(currency.code);
+                        MoneyCounterScreen.this.renderCurrencies();
+                        MoneyCounterScreen.this.updateTotals();
+                        Ui.toast(context, "Divisa " + currency.code + " eliminada");
+                    }
+                });
+                LinearLayout.LayoutParams removeLp = new LinearLayout.LayoutParams(dp(30.0f), dp(30.0f));
+                removeLp.leftMargin = dp(6.0f);
+                r1.addView(remove, removeLp);
+            }
+
             qty.addTextChangedListener(new TextWatcher() {
                 @Override
                 public void beforeTextChanged(CharSequence s, int start, int count, int after) {
@@ -849,10 +863,10 @@ public final class MoneyCounterModal extends Dialog {
                 @Override
                 public void afterTextChanged(Editable s) {
                     String current = s == null ? "" : s.toString();
-                    MoneyCounterModal.this.currencyValues.put(currency.code, current);
+                    MoneyCounterScreen.this.currencyValues.put(currency.code, current);
                     subtotal.setText(MoneyCounterData.fmt(
                             MoneyCounterData.convert(MoneyCounterData.parseQty(current), currency.value)));
-                    MoneyCounterModal.this.updateTotals();
+                    MoneyCounterScreen.this.updateTotals();
                 }
             });
 
@@ -894,7 +908,7 @@ public final class MoneyCounterModal extends Dialog {
                 r2.addView(cup, cupLp);
 
                 TextView save = new TextView(context);
-                save.setText("Guardar");
+                Ui.iconText(save, "\uf0c7", "Guardar");
                 save.setTextColor(0xFFFFFFFF);
                 save.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.0f);
                 save.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
@@ -905,15 +919,15 @@ public final class MoneyCounterModal extends Dialog {
                 save.setFocusable(true);
                 save.setContentDescription("guardar_valor_" + currency.code);
                 GradientDrawable saveBg = new GradientDrawable();
-                saveBg.setColor(this.palette.green);
+                saveBg.setColor(this.palette.button);
                 saveBg.setCornerRadius(dp(8.0f));
                 save.setBackground(saveBg);
-                new SimplePress(save, saveBg, this.palette.green, this.palette.greenDark,
+                new SimplePress(save, saveBg, this.palette.button, this.palette.buttonPressed,
                         save, 0xFFFFFFFF, 0xFFFFFFFF, 0.97f);
                 save.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View view) {
-                        if (!MoneyCounterModal.this.admin) {
+                        if (!MoneyCounterScreen.this.admin) {
                             Ui.toast(context, "Solo el administrador pone el valor de la divisa");
                             return;
                         }

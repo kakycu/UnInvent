@@ -114,15 +114,15 @@ public class ReportsScreen extends MainActivity.BaseScreen {
         col.addView(tabs, top(a, 8));
 
         if (reportTab == 0) {
-            LinearLayout c1 = (LinearLayout) buildDayCard(a, db); makeCollapsible(c1); col.addView(c1, top(a, 12));
-            LinearLayout c2 = (LinearLayout) buildWeekCard(a, db); makeCollapsible(c2); col.addView(c2, top(a, 12));
-            LinearLayout c3 = (LinearLayout) buildDailyCard(a, db); makeCollapsible(c3); col.addView(c3, top(a, 12));
-            LinearLayout c4 = (LinearLayout) buildSalesReportCard(a, db); makeCollapsible(c4); col.addView(c4, top(a, 12));
-            LinearLayout c5 = (LinearLayout) buildMarginCard(a, db); makeCollapsible(c5); col.addView(c5, top(a, 12));
+            LinearLayout c1 = (LinearLayout) buildDayCard(a, db); makeCollapsible("day", c1); col.addView(c1, top(a, 12));
+            LinearLayout c2 = (LinearLayout) buildWeekCard(a, db); makeCollapsible("week", c2); col.addView(c2, top(a, 12));
+            LinearLayout c3 = (LinearLayout) buildDailyCard(a, db); makeCollapsible("daily", c3); col.addView(c3, top(a, 12));
+            LinearLayout c4 = (LinearLayout) buildSalesReportCard(a, db); makeCollapsible("sales_report", c4); col.addView(c4, top(a, 12));
+            LinearLayout c5 = (LinearLayout) buildMarginCard(a, db); makeCollapsible("margin", c5); col.addView(c5, top(a, 12));
         } else if (reportTab == 1) {
-            LinearLayout c6 = (LinearLayout) buildClosureCard(a, db); makeCollapsible(c6); col.addView(c6, top(a, 12));
+            LinearLayout c6 = (LinearLayout) buildClosureCard(a, db); makeCollapsible("closure", c6); col.addView(c6, top(a, 12));
         } else {
-            LinearLayout c7 = (LinearLayout) buildPriceCard(a, db); makeCollapsible(c7); col.addView(c7, top(a, 12));
+            LinearLayout c7 = (LinearLayout) buildPriceCard(a, db); makeCollapsible("price", c7); col.addView(c7, top(a, 12));
         }
 
         scrollView.addView(col);
@@ -138,7 +138,10 @@ public class ReportsScreen extends MainActivity.BaseScreen {
         }
     }
 
-    private void makeCollapsible(final LinearLayout card) {
+    /** Tarjetas expandidas por el usuario; solo la primera apertura quedan todas colapsadas. */
+    private final java.util.Set<String> expandedCards = new java.util.HashSet<>();
+
+    private void makeCollapsible(final String cardKey, final LinearLayout card) {
         if (card == null || card.getChildCount() == 0) return;
         final MainActivity a = (MainActivity) card.getContext();
         final View titleView = card.getChildAt(0);
@@ -158,13 +161,18 @@ public class ReportsScreen extends MainActivity.BaseScreen {
         final TextView chevron = Ui.faIcon(a, "\uf078", Ui.DIM, 14.0f);
         chevron.setPadding(Ui.dp(a, 8.0f), 0, 0, 0);
         header.addView(chevron);
-        final boolean[] expanded = {false};
-        body.setVisibility(View.GONE);
-        chevron.setRotation(0f);
+        final boolean[] expanded = {expandedCards.contains(cardKey)};
+        body.setVisibility(expanded[0] ? View.VISIBLE : View.GONE);
+        chevron.setRotation(expanded[0] ? 180f : 0f);
         header.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 expanded[0] = !expanded[0];
+                if (expanded[0]) {
+                    expandedCards.add(cardKey);
+                } else {
+                    expandedCards.remove(cardKey);
+                }
                 body.setVisibility(expanded[0] ? View.VISIBLE : View.GONE);
                 chevron.animate().rotation(expanded[0] ? 180f : 0f).setDuration(180).start();
             }

@@ -35,6 +35,7 @@ public final class ToolsModal extends Dialog {
     private static final int TOOL_COUNTER = 2;
 
     private final Palette palette;
+    private final Activity activity;
     private View windowBox;
     private boolean entranceAnimated = false;
     private boolean actionDispatched = false;
@@ -67,6 +68,7 @@ public final class ToolsModal extends Dialog {
 
     private ToolsModal(Activity activity) {
         super(activity);
+        this.activity = activity;
         this.palette = buildPalette(activity);
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         setCancelable(true);
@@ -196,7 +198,7 @@ public final class ToolsModal extends Dialog {
         int screenHeight = context.getResources().getDisplayMetrics().heightPixels;
         int widthDp = Math.round(screenWidth / density);
         int heightDp = Math.round(screenHeight / density);
-        boolean bottomSheet = !(heightDp >= 600 && widthDp >= 480);
+        boolean bottomSheet = widthDp < 360 || heightDp < 560;
         int rootPadding = bottomSheet ? 0 : dp(16.0f);
         root.setPadding(rootPadding, rootPadding, rootPadding, rootPadding);
 
@@ -413,7 +415,7 @@ public final class ToolsModal extends Dialog {
                     @Override
                     public void run() {
                         dismiss();
-                        dispatch((Activity) getContext(), tool);
+                        dispatch(ToolsModal.this.activity, tool);
                     }
                 }, 140L);
             }
@@ -435,7 +437,7 @@ public final class ToolsModal extends Dialog {
             } else if (tool == TOOL_BARCODES) {
                 ((MainActivity) activity).getReportsScreen().printBarcodeLabels();
             } else if (tool == TOOL_COUNTER) {
-                MoneyCounterModal.show(activity);
+                ((MainActivity) activity).showMoneyCounter();
             }
         } catch (Exception e) {
             Ui.toast(activity, "No se pudo abrir la herramienta.");
