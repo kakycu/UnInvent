@@ -230,10 +230,10 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         }
         LinearLayout linearLayoutRatesRow = Ui.row(mainActivityActivity);
         LinearLayout colUsd = Ui.column(mainActivityActivity);
-        colUsd.addView(Ui.tv(mainActivityActivity, "USD a MN CUP", 11.0f, Ui.DIM, false), top(mainActivityActivity, 0));
+        colUsd.addView(Ui.tv(mainActivityActivity, "USD a CUP", 11.0f, Ui.DIM, false), top(mainActivityActivity, 0));
         colUsd.addView(this.fUsdRate, top(mainActivityActivity, 5));
         LinearLayout colEur = Ui.column(mainActivityActivity);
-        colEur.addView(Ui.tv(mainActivityActivity, "EUR a MN CUP", 11.0f, Ui.DIM, false), top(mainActivityActivity, 0));
+        colEur.addView(Ui.tv(mainActivityActivity, "EUR a CUP", 11.0f, Ui.DIM, false), top(mainActivityActivity, 0));
         colEur.addView(this.fEurRate, top(mainActivityActivity, 5));
         linearLayoutRatesRow.addView(colUsd, weight(mainActivityActivity, 1.0f, 0, 6));
         linearLayoutRatesRow.addView(colEur, weight(mainActivityActivity, 1.0f, 6, 0));
