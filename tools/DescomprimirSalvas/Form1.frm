@@ -31,7 +31,7 @@ Begin VB.Form Form1
       Begin VB.Label lblDecompress
          Alignment       =   2  'Center
          BackStyle       =   0  'Transparent
-         Caption         =   "⬇  Descomprimir"
+         Caption         =   "v  Descomprimir"
          ForeColor       =   &H00FFFFFF&
          Height          =   255
          Left            =   0
@@ -266,6 +266,11 @@ Private Sub lblBrowseOut_MouseMove(Button As Integer, Shift As Integer, X As Sin
     cmdBrowseOut.BackColor = &H3B82F6&
 End Sub
 
+Private Sub Form_Load()
+    On Error Resume Next
+    Me.Icon = LoadPicture(App.Path & "\app.ico")
+End Sub
+
 Private Sub cmdDecompress_Click()
     Dim inp As String
     Dim outp As String
@@ -277,7 +282,7 @@ Private Sub cmdDecompress_Click()
     outp = Trim$(txtOutput.Text)
 
     If inp = "" Or outp = "" Then
-        txtStatus.Text = "Indique la entrada y la salida."
+        ShowMsg "Indique la entrada y la salida."
         Exit Sub
     End If
 
@@ -296,8 +301,8 @@ Private Sub cmdDecompress_Click()
 
     ret = wsh.Run(cmd, 0, True)
     If ret = 0 Then
-        txtStatus.Text = "Descomprimido correctamente:" & vbCrLf & outp
+        ShowMsg "Descomprimido correctamente:" & vbCrLf & outp
     Else
-        txtStatus.Text = "Error al descomprimir (codigo " & ret & "). Revise la ruta y el archivo."
+        ShowMsg "Error al descomprimir (codigo " & ret & "). Revise la ruta y el archivo."
     End If
 End Sub
