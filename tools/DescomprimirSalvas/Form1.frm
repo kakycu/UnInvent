@@ -1,11 +1,71 @@
 VERSION 5.00
 Begin VB.Form Form1
-   Caption         =   "Test"
-   ClientHeight    =   1000
+   Caption         =   "Descomprimir salvas UnInvent"
+   ClientHeight    =   3120
    ClientLeft      =   120
    ClientTop       =   450
-   ClientWidth     =   3000
+   ClientWidth     =   7200
    StartUpPosition =   2
+   Begin VB.CommandButton cmdDecompress
+      Caption         =   "Descomprimir"
+      Height          =   495
+      Left            =   2760
+      TabIndex        =   7
+      Top             =   2400
+      Width           =   1695
+   End
+   Begin VB.TextBox txtStatus
+      Height          =   735
+      Left            =   240
+      MultiLine       =   -1  'True
+      TabIndex        =   6
+      Top             =   1560
+      Width           =   6735
+   End
+   Begin VB.TextBox txtOutput
+      Height          =   375
+      Left            =   240
+      TabIndex        =   4
+      Top             =   1080
+      Width           =   5655
+   End
+   Begin VB.CommandButton cmdBrowseOut
+      Caption         =   "..."
+      Height          =   375
+      Left            =   6000
+      TabIndex        =   3
+      Top             =   1080
+      Width           =   495
+   End
+   Begin VB.TextBox txtInput
+      Height          =   375
+      Left            =   240
+      TabIndex        =   1
+      Top             =   480
+      Width           =   5655
+   End
+   Begin VB.CommandButton cmdBrowse
+      Caption         =   "..."
+      Height          =   375
+      Left            =   6000
+      TabIndex        =   0
+      Top             =   480
+      Width           =   495
+   End
+   Begin VB.Label lblOut
+      Caption         =   "Salida (.json):"
+      Height          =   255
+      Left            =   240
+      Top             =   840
+      Width           =   2000
+   End
+   Begin VB.Label lblIn
+      Caption         =   "Archivo comprimido:"
+      Height          =   255
+      Left            =   240
+      Top             =   240
+      Width           =   2000
+   End
 End
 Attribute VB_Name = "Form1"
 Attribute VB_GlobalNameSpace = False
@@ -13,3 +73,122 @@ Attribute VB_Creatable = False
 Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
 Option Explicit
+
+Private Type OPENFILENAME
+    lStructSize As Long
+    hwndOwner As Long
+    hInstance As Long
+    lpstrFilter As String
+    lpstrCustomFilter As String
+    nMaxCustFilter As Long
+    nFilterIndex As Long
+    lpstrFile As String
+    nMaxFile As Long
+    lpstrFileTitle As String
+    nMaxFileTitle As Long
+    lpstrInitialDir As String
+    lpstrTitle As String
+    flags As Long
+    nFileOffset As Integer
+    nFileExtension As Integer
+    lpstrDefExt As String
+    lCustData As Long
+    lpfnHook As Long
+    lpTemplateName As String
+End Type
+
+Private Const OFN_FILEMUSTEXIST As Long = &H1000
+Private Const OFN_OVERWRITEPROMPT As Long = &H2
+
+Private Declare Function GetOpenFileName Lib "comdlg32.dll" Alias "GetOpenFileNameA" (pOpenfilename As OPENFILENAME) As Long
+Private Declare Function GetSaveFileName Lib "comdlg32.dll" Alias "GetSaveFileNameA" (pOpenfilename As OPENFILENAME) As Long
+
+Private Function BrowseOpen(ByVal title As String, ByVal filter As String) As String
+    Dim ofn As OPENFILENAME
+    Dim buf As String
+    buf = String$(260, vbNullChar)
+    ofn.lStructSize = Len(ofn)
+    ofn.hwndOwner = Me.hwnd
+    ofn.lpstrFilter = filter
+    ofn.lpstrFile = buf
+    ofn.nMaxFile = 260
+    ofn.lpstrTitle = title
+    ofn.flags = OFN_FILEMUSTEXIST
+    If GetOpenFileName(ofn) <> 0 Then
+        BrowseOpen = Left$(ofn.lpstrFile, InStr(ofn.lpstrFile, vbNullChar) - 1)
+    End If
+End Function
+
+Private Function BrowseSave(ByVal title As String, ByVal filter As String, ByVal defExt As String) As String
+    Dim ofn As OPENFILENAME
+    Dim buf As String
+    buf = String$(260, vbNullChar)
+    ofn.lStructSize = Len(ofn)
+    ofn.hwndOwner = Me.hwnd
+    ofn.lpstrFilter = filter
+    ofn.lpstrFile = buf
+    ofn.nMaxFile = 260
+    ofn.lpstrTitle = title
+    ofn.lpstrDefExt = defExt
+    ofn.flags = OFN_OVERWRITEPROMPT
+    If GetSaveFileName(ofn) <> 0 Then
+        BrowseSave = Left$(ofn.lpstrFile, InStr(ofn.lpstrFile, vbNullChar) - 1)
+    End If
+End Function
+
+Private Sub cmdBrowse_Click()
+    Dim f As String
+    f = BrowseOpen("Seleccionar archivo comprimido", "Todos los archivos (*.*)" & vbNullChar & "*.*" & vbNullChar)
+    If f <> "" Then
+        txtInput.Text = f
+        If txtOutput.Text = "" Then
+            txtOutput.Text = f & ".json"
+        End If
+    End If
+End Sub
+
+Private Sub cmdBrowseOut_Click()
+    Dim f As String
+    f = BrowseSave("Guardar descomprimido como", "JSON (*.json)" & vbNullChar & "*.json" & vbNullChar & "Todos (*.*)" & vbNullChar & "*.*" & vbNullChar, "json")
+    If f <> "" Then txtOutput.Text = f
+End Sub
+
+Private Function PsQuote(ByVal s As String) As String
+    PsQuote = Replace(s, "'", "''")
+End Function
+
+Private Sub cmdDecompress_Click()
+    Dim inp As String
+    Dim outp As String
+    Dim wsh As Object
+    Dim cmd As String
+    Dim ret As Long
+
+    inp = Trim$(txtInput.Text)
+    outp = Trim$(txtOutput.Text)
+
+    If inp = "" Or outp = "" Then
+        txtStatus.Text = "Indique la entrada y la salida."
+        Exit Sub
+    End If
+
+    Set wsh = CreateObject("WScript.Shell")
+    cmd = "powershell.exe -NoProfile -ExecutionPolicy Bypass -Command ""& { " & _
+          "$in='" & PsQuote(inp) & "'; " & _
+          "$out='" & PsQuote(outp) & "'; " & _
+          "try { " & _
+          "$fs=[System.IO.File]::OpenRead($in); " & _
+          "$gz=New-Object System.IO.Compression.GzipStream($fs,[System.IO.Compression.CompressionMode]::Decompress); " & _
+          "$os=[System.IO.File]::Create($out); " & _
+          "$gz.CopyTo($os); " & _
+          "$gz.Close(); $os.Close(); $fs.Close(); " & _
+          "Write-Output 'OK' } " & _
+          "catch { Write-Error $_.Exception.Message; exit 1 } }"""
+
+    ret = wsh.Run(cmd, 0, True)
+    If ret = 0 Then
+        txtStatus.Text = "Descomprimido correctamente:" & vbCrLf & outp
+    Else
+        txtStatus.Text = "Error al descomprimir (codigo " & ret & "). Revise la ruta y el archivo."
+    End If
+End Sub
