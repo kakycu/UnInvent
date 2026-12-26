@@ -33,7 +33,7 @@ public final class UserStore {
         {"administrador", "Administrador", "Control total de la aplicacion", "{\"inventario\":true,\"ventas\":true,\"caja\":true,\"deudas\":true,\"usuarios\":true,\"ajustes\":true,\"reportes\":true}"},
         {"dependiente", "Dependiente", "Atencion al cliente y ventas", "{\"inventario\":false,\"ventas\":true,\"caja\":true,\"deudas\":true,\"usuarios\":false,\"ajustes\":false,\"reportes\":true}"},
         {"almacenero", "Almacenero", "Control de inventario y almacen", "{\"inventario\":true,\"ventas\":false,\"caja\":false,\"deudas\":false,\"usuarios\":false,\"ajustes\":false,\"reportes\":false}"},
-        {"comercial", "Comercial", "Ventas y relacion con clientes", "{\"inventario\":false,\"ventas\":true,\"caja\":true,\"deudas\":true,\"usuarios\":false,\"ajustes\":false,\"reportes\":true}"},
+        {"comercial", "Comercial", "Ventas y relacion con clientes", "{\"inventario\":true,\"ventas\":false,\"caja\":false,\"deudas\":false,\"usuarios\":false,\"ajustes\":false,\"reportes\":true}"},
         {"comprador", "Comprador", "Compras y reposicion de stock", "{\"inventario\":true,\"ventas\":false,\"caja\":false,\"deudas\":false,\"usuarios\":false,\"ajustes\":false,\"reportes\":false}"},
         {"economico", "Economico", "Control economico y reportes", "{\"inventario\":false,\"ventas\":false,\"caja\":false,\"deudas\":true,\"usuarios\":false,\"ajustes\":false,\"reportes\":true}"}
     };
@@ -128,6 +128,12 @@ public final class UserStore {
             v.put("created_at", now);
             try {
                 db.insertWithOnConflict("user_types", null, v, SQLiteDatabase.CONFLICT_IGNORE);
+            } catch (Exception ignored) {
+            }
+            try {
+                ContentValues up = new ContentValues();
+                up.put("permissions", t[3]);
+                db.update("user_types", up, "code = ?", new String[]{t[0]});
             } catch (Exception ignored) {
             }
         }
