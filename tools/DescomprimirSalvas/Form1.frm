@@ -169,7 +169,9 @@ Attribute VB_Creatable = False
 Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
 Option Explicit
+
 Private barDir As Integer
+Private mBusy As Boolean
 
 Private Type OPENFILENAME
     lStructSize As Long
@@ -250,10 +252,6 @@ Private Sub cmdBrowseOut_Click()
     If f <> "" Then txtOutput.Text = f
 End Sub
 
-Private Function PsQuote(ByVal s As String) As String
-    PsQuote = Replace(s, "'", "''")
-End Function
-
 Private Sub cmdDecompress_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     cmdDecompress.BackColor = &H3B82F6&
 End Sub
@@ -319,62 +317,45 @@ End Sub
 Private Sub cmdDecompress_Click()
     Dim inp As String
     Dim outp As String
-    Dim wsh As Object
-    Dim exec As Object
-    Dim cmd As String
-    Dim line As String
-    Dim total As Double
-    Dim pos As Double
     Dim maxW As Single
+    Dim ok As Boolean
+
+    If mBusy Then Exit Sub
 
     inp = Trim$(txtInput.Text)
     outp = Trim$(txtOutput.Text)
-
     If inp = "" Or outp = "" Then
         ShowMsg "Indique la entrada y la salida."
         Exit Sub
     End If
 
-    On Error Resume Next
-    total = FileLen(inp)
-    On Error GoTo 0
-    If total <= 0 Then total = 1
+    If Dir$(inp) = "" Then
+        ShowMsg "El archivo comprimido no existe."
+        Exit Sub
+    End If
 
+    mBusy = True
     picProgress.Visible = True
     picProgress.Width = txtInput.Width
     maxW = picProgress.ScaleWidth
-    picBar.Width = 0
+    picBar.Width = 1200
     picBar.Left = 0
     barDir = 1
     Timer1.Enabled = True
     Me.Refresh
 
-    Set wsh = CreateObject("WScript.Shell")
-    cmd = "powershell.exe -NoProfile -ExecutionPolicy Bypass -Command ""& { " & _
-          "$in='" & PsQuote(inp) & "'; " & _
-          "$out='" & PsQuote(outp) & "'; " & _
-          "try { " & _
-          "$fs=[System.IO.File]::OpenRead($in); " & _
-          "$gz=New-Object System.IO.Compression.GzipStream($fs,[System.IO.Compression.CompressionMode]::Decompress); " & _
-          "$os=[System.IO.File]::Create($out); " & _
-          "$gz.CopyTo($os); " & _
-          "$gz.Close(); $os.Close(); $fs.Close(); " & _
-          "Write-Output 'OK' } " & _
-          "catch { Write-Error $_.Exception.Message; exit 1 } }"""
-
-    Set exec = wsh.Exec(cmd)
-    Do While exec.Status = 0
-        DoEvents
-    Loop
+    ok = DecompressGzip(inp, outp)
 
     Timer1.Enabled = False
+    picBar.Left = 0
     picBar.Width = maxW
     Me.Refresh
     picProgress.Visible = False
+    mBusy = False
 
-    If exec.ExitCode = 0 Then
-        ShowMsg "Descomprimido correctamente:" & vbCrLf & outp
+    If ok Then
+        ShowMsg "Archivo descomprimido correctamente:" & vbCrLf & outp
     Else
-        ShowMsg "Error al descomprimir. Revise la ruta y el archivo."
+        ShowMsg "No se pudo descomprimir el archivo. Verifique que sea una salva .json.gz valida."
     End If
 End Sub
