@@ -2,6 +2,7 @@ VERSION 5.00
 Begin VB.Form Form1
    BackColor       =   &H001E1E1E&
    Caption         =   "Descomprimir salvas UnInvent"
+   MaxButton       =   0   'False
    ClientHeight    =   3120
    ClientLeft      =   120
    ClientTop       =   450
@@ -19,7 +20,7 @@ Begin VB.Form Form1
    StartUpPosition =   2
    Begin VB.CommandButton cmdDecompress
       BackColor       =   &H000D6EFD&
-      Caption         =   "Descomprimir"
+      Caption         =   "⬇  Descomprimir"
       Height          =   495
       Left            =   2760
       Style           =   1  'Graphical
@@ -189,6 +190,24 @@ End Sub
 Private Function PsQuote(ByVal s As String) As String
     PsQuote = Replace(s, "'", "''")
 End Function
+
+Private Sub cmdDecompress_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+    cmdDecompress.BackColor = &H3B82F6&
+End Sub
+
+Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+    cmdDecompress.BackColor = &H000D6EFD&
+    cmdBrowse.BackColor = &H002D2D2D&
+    cmdBrowseOut.BackColor = &H002D2D2D&
+End Sub
+
+Private Sub cmdBrowse_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+    cmdBrowse.BackColor = &H3B82F6&
+End Sub
+
+Private Sub cmdBrowseOut_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+    cmdBrowseOut.BackColor = &H3B82F6&
+End Sub
 
 Private Sub cmdDecompress_Click()
     Dim inp As String
