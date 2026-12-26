@@ -55,12 +55,14 @@ static Gdiplus::Font* g_fAlert = nullptr;
 static Gdiplus::Font* g_fAlertSub = nullptr;
 
 static bool g_busy = false;
+static volatile bool g_cancelRequested = false;
 static int g_status = ST_IDLE;
 static volatile LONG g_pct = 0;
 static int g_hover = 0;
 static int g_pressed = 0;
 static bool g_trackingMouse = false;
 static bool g_alertVisible = false;
+static bool g_aboutVisible = false;
 static int g_alertType = ALERT_NONE;
 static std::wstring g_alertTitle;
 static std::wstring g_alertDetail;
@@ -68,10 +70,12 @@ static std::wstring g_autoOut;
 static std::wstring g_jobIn;
 static std::wstring g_jobOut;
 static std::wstring g_jobErr;
+static std::wstring g_previewText;
+static ULONGLONG g_compressedSize = 0;
 static bool g_jobOk = false;
 static HANDLE g_thread = nullptr;
 
-static RECT g_rClose, g_rHero, g_rTileHero, g_rForm;
+static RECT g_rClose, g_rInfo, g_rHero, g_rTileHero, g_rForm;
 static RECT g_rLblIn, g_rEditIn, g_rBtnIn;
 static RECT g_rLblOut, g_rEditOut, g_rBtnOut;
 static RECT g_rProgLabel, g_rProgPct, g_rProgTrack;
@@ -232,6 +236,10 @@ static void Layout(bool center) {
     g_rClose.top = (int)(8 * S);
     g_rClose.right = W - margin;
     g_rClose.bottom = g_rClose.top + (int)(38 * S);
+    g_rInfo.left = g_rClose.left - (int)(38 * S);
+    g_rInfo.top = (int)(8 * S);
+    g_rInfo.right = g_rClose.left;
+    g_rInfo.bottom = g_rInfo.top + (int)(38 * S);
 
     int y = titleH + (int)(16 * S);
     g_rHero.left = margin; g_rHero.top = y; g_rHero.right = margin + cw; g_rHero.bottom = y + (int)(92 * S);
@@ -281,6 +289,7 @@ static void Layout(bool center) {
     y = g_rBtnMain.bottom + (int)(10 * S);
     g_rHint.left = margin; g_rHint.top = y; g_rHint.right = margin + cw; g_rHint.bottom = y + (int)(18 * S);
     int H = g_rHint.bottom + (int)(18 * S);
+    if (g_status == ST_DONE && !g_previewText.empty()) H += (int)(130 * S);
 
     int ex = (int)(12 * S);
     int eh = (int)(22 * S);
@@ -367,8 +376,10 @@ static void ShowAlert(int type, const std::wstring& title, const std::wstring& d
 
 static int HitTestClient(int x, int y) {
     if (g_busy) return 0;
+    if (g_aboutVisible) return 0;
     POINT pt = { x, y };
     if (PtInRect(&g_rClose, pt)) return 1;
+    if (PtInRect(&g_rInfo, pt)) return 5;
     if (PtInRect(&g_rBtnIn, pt)) return 2;
     if (PtInRect(&g_rBtnOut, pt)) return 3;
     if (PtInRect(&g_rBtnMain, pt)) return 4;
@@ -441,7 +452,7 @@ static void ProgressCb(int pct, void*) {
 
 static DWORD WINAPI WorkerProc(LPVOID) {
     std::wstring err;
-    bool ok = GzipDecompress(g_jobIn, g_jobOut, err, ProgressCb, nullptr);
+    bool ok = GzipDecompress(g_jobIn, g_jobOut, err, ProgressCb, nullptr, &g_cancelRequested);
     g_jobErr = err;
     g_jobOk = ok;
     if (ok) InterlockedExchange(&g_pct, 100);
@@ -454,15 +465,15 @@ static void StartDecompress() {
     std::wstring in = TrimWs(GetEditText(g_editIn));
     std::wstring out = TrimWs(GetEditText(g_editOut));
     if (in.empty()) {
-        ShowAlert(ALERT_WARNING, L"Selecciona el archivo comprimido.", L"Elige un archivo .json.gz o arrastralo a la ventana.");
+        ShowAlert(ALERT_WARNING, L"Selecciona el archivo comprimido.", L"Elige un archivo .json.gz o arrástralo a la ventana.");
         return;
     }
     if (GetFileAttributesW(in.c_str()) == INVALID_FILE_ATTRIBUTES) {
-        ShowAlert(ALERT_DANGER, L"El archivo comprimido no existe.", L"Revisa la ruta e intentalo de nuevo.");
+        ShowAlert(ALERT_DANGER, L"El archivo comprimido no existe.", L"Revisa la ruta e inténtalo de nuevo.");
         return;
     }
     if (out.empty()) {
-        ShowAlert(ALERT_WARNING, L"Indica donde guardar el JSON.", L"Usa el boton Examinar para elegir la salida.");
+        ShowAlert(ALERT_WARNING, L"Indica donde guardar el JSON.", L"Usa el botón Examinar para elegir la salida.");
         return;
     }
     if (_wcsicmp(in.c_str(), out.c_str()) == 0) {
@@ -470,7 +481,9 @@ static void StartDecompress() {
         return;
     }
     g_busy = true;
+    g_cancelRequested = false;
     g_status = ST_WORK;
+    g_previewText.clear();
     g_pct = 0;
     g_alertVisible = false;
     g_alertType = ALERT_NONE;
@@ -480,6 +493,10 @@ static void StartDecompress() {
     g_hover = 0;
     g_jobIn = in;
     g_jobOut = out;
+    WIN32_FILE_ATTRIBUTE_DATA fadIn;
+    if (GetFileAttributesExW(in.c_str(), GetFileExInfoStandard, &fadIn)) {
+        g_compressedSize = ((ULONGLONG)fadIn.nFileSizeHigh << 32) | fadIn.nFileSizeLow;
+    }
     EnableWindow(g_editIn, FALSE);
     EnableWindow(g_editOut, FALSE);
     Layout(false);
@@ -497,9 +514,10 @@ static void StartDecompress() {
 
 static void DoClick(int id) {
     if (id == 1) PostMessageW(g_hwnd, WM_CLOSE, 0, 0);
+    else if (id == 5) { g_aboutVisible = true; if (g_editIn) ShowWindow(g_editIn, SW_HIDE); if (g_editOut) ShowWindow(g_editOut, SW_HIDE); InvalidateRect(g_hwnd, nullptr, FALSE); }
     else if (id == 2) BrowseInput();
     else if (id == 3) BrowseOutput();
-    else if (id == 4) StartDecompress();
+    else if (id == 4) { if (g_busy) { g_cancelRequested = true; } else { StartDecompress(); } }
 }
 
 static void PaintAll(HWND hwnd) {
@@ -520,6 +538,10 @@ static void PaintAll(HWND hwnd) {
 
         SolidBrush bg(Col(16, 20, 26));
         g.FillRectangle(&bg, 0, 0, w, h);
+
+        // Title bar background (differentiated)
+        SolidBrush tbBg(Col(22, 27, 34));
+        g.FillRectangle(&tbBg, 0, 0, w, (int)(54 * S));
 
         const Color cText = Col(230, 237, 243);
         const Color cMuted = Col(139, 148, 158);
@@ -546,6 +568,19 @@ static void PaintAll(HWND hwnd) {
             float cx = (g_rClose.left + g_rClose.right) / 2.0f - cs / 2.0f;
             float cy = (g_rClose.top + g_rClose.bottom) / 2.0f - cs / 2.0f;
             DrawGlyph(g, GL_CLOSE, RectF(cx, cy, cs, cs), cc, 2.2f * S);
+        }
+
+        // Info button
+        {
+            bool hv = (g_hover == 5) && !g_busy;
+            bool pr = hv && (g_pressed == 5);
+            if (hv || pr) {
+                Color fill = pr ? Col(48, 54, 61) : Col(58, 64, 72);
+                FillRound(g, RF(g_rInfo), 9 * S, SolidBrush(fill));
+            }
+            Color ic = (hv || pr) ? Col(230, 237, 243) : Col(160, 170, 182);
+            RECT ir = { g_rInfo.left, g_rInfo.top, g_rInfo.right, g_rInfo.bottom };
+            TextIn(g, L"i", *g_fTitle, ic, ir, 1, true);
         }
 
         FillRound(g, RF(g_rHero), 14 * S, SolidBrush(cSurface));
@@ -675,7 +710,7 @@ static void PaintAll(HWND hwnd) {
             else { c1 = Col(13, 110, 253); c2 = Col(11, 94, 215); }
             LinearGradientBrush lb(PointF((REAL)g_rBtnMain.left, (REAL)g_rBtnMain.top), PointF((REAL)g_rBtnMain.right, (REAL)g_rBtnMain.bottom), c1, c2);
             FillRound(g, RF(g_rBtnMain), 10 * S, lb);
-            std::wstring bt = g_busy ? L"Descomprimiendo…" : L"Descomprimir";
+            std::wstring bt = g_cancelRequested ? L"Cancelando…" : (g_busy ? L"Cancelar" : L"Descomprimir");
             Color tc = g_busy ? Col(170, 190, 220) : Col(255, 255, 255);
             float gs = 18 * S;
             float tw = TextW(g, bt, *g_fMain);
@@ -687,7 +722,76 @@ static void PaintAll(HWND hwnd) {
             TextIn(g, bt, *g_fMain, tc, tr, 0, true);
         }
         TextIn(g, L"Consejo: también puedes arrastrar y soltar el archivo .gz en esta ventana.", *g_fHint, Col(110, 118, 129), g_rHint, 1, true);
+
+        // JSON preview
+        if (g_status == ST_DONE && !g_previewText.empty()) {
+            int mg = (int)(22 * S);
+            int cw2 = w - 2 * mg;
+            int py = g_rHint.bottom + (int)(10 * S);
+            int ph = (int)(120 * S);
+            RECT pr = { mg, py, mg + cw2, py + ph };
+            FillRound(g, RF(pr), 8 * S, SolidBrush(Col(22, 27, 34)));
+            StrokeRound(g, RF(pr), 8 * S, Col(45, 51, 59), 1.0f * S);
+            RECT tr = { mg + (int)(10 * S), py + (int)(6 * S), mg + cw2 - (int)(10 * S), py + ph - (int)(6 * S) };
+            std::wstring preview = g_previewText;
+            if (preview.size() > 300) preview = preview.substr(0, 300) + L"…";
+            TextIn(g, preview, *g_fHint, Col(139, 148, 158), tr, 0, false);
+        }
+
+    // About modal (exact replica of main window)
+    if (g_aboutVisible) {
+        // Full window background (same as main)
+        SolidBrush bg(Col(16, 20, 26));
+        g.FillRectangle(&bg, 0, 0, w, h);
+        // Title bar background (differentiated)
+        SolidBrush tb(Col(22, 27, 34));
+        g.FillRectangle(&tb, 0, 0, w, (int)(54 * S));
+        // Title bar tile (same as main)
+        int ts = (int)(30 * S);
+        LinearGradientBrush lb(PointF(22 * S, 12 * S), PointF(22 * S + ts, 12 * S + ts), Col(59, 130, 246), Col(11, 94, 215));
+        FillRound(g, RectF(22 * S, 12 * S, (REAL)ts, (REAL)ts), 8 * S, lb);
+        int gs = (int)(16 * S);
+        DrawGlyph(g, GL_DOWNLOAD, RectF(22 * S + (ts - gs) / 2.0f, 12 * S + (ts - gs) / 2.0f, (REAL)gs, (REAL)gs), Col(255, 255, 255), 2.0f * S);
+        // Title text
+        RECT ttr = { (int)(22 * S + ts + 12 * S), 0, (int)(22 * S + ts + 12 * S + 470 * S), (int)(54 * S) };
+        TextIn(g, L"Acerca de", *g_fTitle, Col(230, 237, 243), ttr, 0, true);
+        // Close button (same style as main)
+        int cx = (int)(580 * S), cy = (int)(8 * S);
+        int cw = (int)(38 * S), ch = (int)(38 * S);
+        FillRound(g, RectF((REAL)cx, (REAL)cy, (REAL)cw, (REAL)ch), 9 * S, SolidBrush(Col(33, 38, 45)));
+        float cs = 14 * S;
+        float ccx = cx + cw / 2.0f - cs / 2.0f;
+        float ccy = cy + ch / 2.0f - cs / 2.0f;
+        DrawGlyph(g, GL_CLOSE, RectF(ccx, ccy, cs, cs), Col(160, 170, 182), 2.2f * S);
+        // Info button (same style as main)
+        int ix = (int)(542 * S), iyb = (int)(8 * S);
+        RECT ir = { ix, iyb, ix + (int)(38 * S), iyb + (int)(38 * S) };
+        TextIn(g, L"i", *g_fTitle, Col(160, 170, 182), ir, 1, true);
+        // Content area: About info
+        int contentX = (int)(22 * S);
+        int contentY = (int)(70 * S);
+        int contentW = (int)(596 * S);
+        int contentH = h - (int)(90 * S);
+        FillRound(g, RectF((REAL)contentX, (REAL)contentY, (REAL)contentW, (REAL)contentH), 14 * S, SolidBrush(Col(22, 27, 34)));
+        StrokeRound(g, RectF((REAL)contentX, (REAL)contentY, (REAL)contentW, (REAL)contentH), 14 * S, Col(45, 51, 59), 1.0f * S);
+        int iy = (int)(100 * S);
+        int lineH = (int)(34 * S);
+        RECT r1 = { (int)(40 * S), iy, (int)(40 * S) + (int)(560 * S), iy + (int)(24 * S) };
+        TextIn(g, L"Autor: Franklin Ramos Lamadrid - Kaky", *g_fStatus, Col(230, 237, 243), r1, 0, true);
+        iy += lineH;
+        RECT r2 = { (int)(40 * S), iy, (int)(40 * S) + (int)(560 * S), iy + (int)(24 * S) };
+        TextIn(g, L"Versión 1.0.1", *g_fStatus, Col(230, 237, 243), r2, 0, true);
+        iy += lineH;
+        RECT r3 = { (int)(40 * S), iy, (int)(40 * S) + (int)(560 * S), iy + (int)(24 * S) };
+        TextIn(g, L"Copyright © 2026 Unicornio Software®", *g_fStatus, Col(230, 237, 243), r3, 0, true);
+        iy += lineH;
+        RECT r4 = { (int)(40 * S), iy, (int)(40 * S) + (int)(560 * S), iy + (int)(24 * S) };
+        TextIn(g, L"All Rights Reserved", *g_fStatus, Col(139, 148, 158), r4, 0, true);
+        iy += (int)(44 * S);
+        RECT r5 = { (int)(40 * S), iy, (int)(40 * S) + (int)(560 * S), iy + (int)(40 * S) };
+        TextIn(g, L"Descomprime archivos .json.gz de UnInvent y los convierte en JSON legible.", *g_fHint, Col(139, 148, 158), r5, 0, true);
     }
+    }  // close Gdiplus namespace block
     BitBlt(hdc, 0, 0, w, h, mem, 0, 0, SRCCOPY);
     SelectObject(mem, oldBmp);
     DeleteObject(bmp);
@@ -745,7 +849,8 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPara
     case WM_NCHITTEST: {
         POINT pt = { GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam) };
         ScreenToClient(hwnd, &pt);
-        if (pt.y >= 0 && pt.y < (int)(54 * S) && !PtInRect(&g_rClose, pt)) return HTCAPTION;
+        if (g_aboutVisible) return HTCLIENT;
+        if (pt.y >= 0 && pt.y < (int)(54 * S) && !PtInRect(&g_rClose, pt) && !PtInRect(&g_rInfo, pt)) return HTCAPTION;
         return HTCLIENT;
     }
     case WM_MOUSEMOVE: {
@@ -772,6 +877,7 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPara
         }
         break;
     case WM_LBUTTONDOWN: {
+        if (g_aboutVisible) { g_aboutVisible = false; if (g_editIn) ShowWindow(g_editIn, SW_SHOW); if (g_editOut) ShowWindow(g_editOut, SW_SHOW); InvalidateRect(hwnd, nullptr, FALSE); return 0; }
         int x = GET_X_LPARAM(lParam), y = GET_Y_LPARAM(lParam);
         POINT pt = { x, y };
         int h = HitTestClient(x, y);
@@ -802,6 +908,7 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPara
         return 0;
     }
     case WM_KEYDOWN:
+        if (g_aboutVisible) { if (wParam == VK_ESCAPE) { g_aboutVisible = false; if (g_editIn) ShowWindow(g_editIn, SW_SHOW); if (g_editOut) ShowWindow(g_editOut, SW_SHOW); InvalidateRect(hwnd, nullptr, FALSE); } return 0; }
         if (wParam == VK_RETURN) { PostMessageW(hwnd, WM_APP_ENTER, 0, 0); return 0; }
         if (wParam == VK_ESCAPE) { PostMessageW(hwnd, WM_CLOSE, 0, 0); return 0; }
         break;
@@ -816,7 +923,11 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPara
         g_busy = false;
         EnableWindow(g_editIn, TRUE);
         EnableWindow(g_editOut, TRUE);
-        if (g_jobOk) {
+        if (g_cancelRequested) {
+            g_status = ST_IDLE;
+            g_cancelRequested = false;
+            ShowAlert(ALERT_WARNING, L"Descompresion cancelada.", L"El proceso fue interrumpido por el usuario.");
+        } else if (g_jobOk) {
             g_status = ST_DONE;
             InterlockedExchange(&g_pct, 100);
             std::wstring detail = FileNameOf(g_jobOut);
@@ -825,12 +936,33 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPara
                 ULONGLONG sz = ((ULONGLONG)fad.nFileSizeHigh << 32) | fad.nFileSizeLow;
                 detail += L" · ";
                 detail += FormatSize(sz);
+                if (g_compressedSize > 0) {
+                    detail += L" (de ";
+                    detail += FormatSize(g_compressedSize);
+                    detail += L")";
+                }
+            }
+            // Read JSON preview (first 500 chars)
+            g_previewText.clear();
+            FILE* pf = nullptr;
+            if (_wfopen_s(&pf, g_jobOut.c_str(), L"rb") == 0 && pf) {
+                char buf[501];
+                size_t n = fread(buf, 1, 500, pf);
+                buf[n] = 0;
+                fclose(pf);
+                // Convert to wide
+                int wlen = MultiByteToWideChar(CP_UTF8, 0, buf, (int)n, nullptr, 0);
+                if (wlen > 0) {
+                    g_previewText.resize(wlen);
+                    MultiByteToWideChar(CP_UTF8, 0, buf, (int)n, &g_previewText[0], wlen);
+                }
             }
             ShowAlert(ALERT_SUCCESS, L"Archivo descomprimido correctamente.", detail);
         } else {
             g_status = ST_ERROR;
             ShowAlert(ALERT_DANGER, L"No se pudo descomprimir el archivo.", g_jobErr);
         }
+        Layout(false);
         InvalidateRect(hwnd, nullptr, FALSE);
         return 0;
     }
@@ -860,7 +992,7 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, PWSTR, int nCmdShow) {
     LPWSTR* argv = CommandLineToArgvW(GetCommandLineW(), &argc);
     if (argc >= 3) {
         std::wstring err;
-        bool ok = GzipDecompress(argv[1], argv[2], err, nullptr, nullptr);
+        bool ok = GzipDecompress(argv[1], argv[2], err, nullptr, nullptr, nullptr);
         LocalFree(argv);
         return ok ? 0 : 1;
     }

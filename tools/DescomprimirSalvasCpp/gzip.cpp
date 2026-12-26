@@ -114,7 +114,7 @@ const int kDExtra[30] = {0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8
 
 } // namespace
 
-bool GzipDecompress(const std::wstring& inPath, const std::wstring& outPath, std::wstring& errMsg, GzipProgressFn progress, void* ctx) {
+bool GzipDecompress(const std::wstring& inPath, const std::wstring& outPath, std::wstring& errMsg, GzipProgressFn progress, void* ctx, volatile bool* cancelFlag) {
     FILE* f = nullptr;
     if (_wfopen_s(&f, inPath.c_str(), L"rb") != 0 || !f) {
         errMsg = L"No se pudo leer el archivo comprimido.";
@@ -269,6 +269,7 @@ bool GzipDecompress(const std::wstring& inPath, const std::wstring& outPath, std
                         out.push_back(out[out.size() - (size_t)distance]);
                     }
                 }
+                if (cancelFlag && *cancelFlag) { errMsg = L"Descompresion cancelada."; return false; }
                 if (progress && outTotal > 0 && (out.size() & 0x3FFF) == 0) {
                     int pct = (int)((uint64_t)out.size() * 100 / outTotal);
                     if (pct > 99) pct = 99;

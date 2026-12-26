@@ -1,5 +1,5 @@
 VERSION 5.00
-Begin VB.Form Form1
+Begin VB.Form Form1 
    BackColor       =   &H001A1410&
    BorderStyle     =   0  'None
    Caption         =   "Descomprimir salvas UnInvent"
@@ -7,7 +7,7 @@ Begin VB.Form Form1
    ClientLeft      =   0
    ClientTop       =   0
    ClientWidth     =   9600
-   BeginProperty Font
+   BeginProperty Font 
       Name            =   "Segoe UI"
       Size            =   9
       Charset         =   0
@@ -17,17 +17,17 @@ Begin VB.Form Form1
       Strikethrough   =   0   'False
    EndProperty
    ForeColor       =   &H00F3EDE6&
+   Icon            =   "Form1.frx":0000
    KeyPreview      =   -1  'True
    MaxButton       =   0   'False
    MinButton       =   0   'False
    ScaleHeight     =   7860
    ScaleWidth      =   9600
-   ShowInTaskbar   =   -1  'True
    StartUpPosition =   2  'CenterScreen
-   Begin VB.TextBox txtInput
+   Begin VB.TextBox txtInput 
       BackColor       =   &H00150F0B&
       BorderStyle     =   0  'None
-      BeginProperty Font
+      BeginProperty Font 
          Name            =   "Segoe UI"
          Size            =   10.5
          Charset         =   0
@@ -43,10 +43,10 @@ Begin VB.Form Form1
       Top             =   3450
       Width           =   6150
    End
-   Begin VB.TextBox txtOutput
+   Begin VB.TextBox txtOutput 
       BackColor       =   &H00150F0B&
       BorderStyle     =   0  'None
-      BeginProperty Font
+      BeginProperty Font 
          Name            =   "Segoe UI"
          Size            =   10.5
          Charset         =   0
@@ -127,15 +127,15 @@ Private Const DWMWA_DARK As Long = 20
 Private Declare Function GetDC Lib "user32" (ByVal hwnd As Long) As Long
 Private Declare Function ReleaseDC Lib "user32" (ByVal hwnd As Long, ByVal hdc As Long) As Long
 Private Declare Function InvalidateRect Lib "user32" (ByVal hwnd As Long, ByVal lpRect As Long, ByVal bErase As Long) As Long
-Private Declare Function SendMessageW Lib "user32" Alias "SendMessageW" (ByVal hwnd As Long, ByVal wMsg As Long, ByVal wParam As Long, ByVal lParam As Long) As Long
+Private Declare Function SendMessageW Lib "user32" (ByVal hwnd As Long, ByVal wMsg As Long, ByVal wParam As Long, ByVal lParam As Long) As Long
 Private Declare Function GetWindowLongA Lib "user32" (ByVal hwnd As Long, ByVal nIndex As Long) As Long
 Private Declare Function SetWindowLongA Lib "user32" (ByVal hwnd As Long, ByVal nIndex As Long, ByVal dwNewLong As Long) As Long
 Private Declare Function SetWindowPos Lib "user32" (ByVal hwnd As Long, ByVal hWndInsertAfter As Long, ByVal x As Long, ByVal y As Long, ByVal cx As Long, ByVal cy As Long, ByVal flags As Long) As Long
 Private Declare Function ReleaseCapture Lib "user32" () As Long
 Private Declare Function GetFocus Lib "user32" () As Long
 Private Declare Function DwmSetWindowAttribute Lib "dwmapi" (ByVal hwnd As Long, ByVal attr As Long, ByRef val As Long, ByVal size As Long) As Long
-Private Declare Function GetOpenFileNameA Lib "comdlg32" Alias "GetOpenFileNameA" (pOpenfilename As OPENFILENAME) As Long
-Private Declare Function GetSaveFileNameA Lib "comdlg32" Alias "GetSaveFileNameA" (pOpenfilename As OPENFILENAME) As Long
+Private Declare Function GetOpenFileNameA Lib "comdlg32" (pOpenfilename As OPENFILENAME) As Long
+Private Declare Function GetSaveFileNameA Lib "comdlg32" (pOpenfilename As OPENFILENAME) As Long
 Private Declare Sub DragAcceptFiles Lib "shell32" (ByVal hwnd As Long, ByVal fAccept As Long)
 Private Declare Function DragQueryFileA Lib "shell32" (ByVal hDrop As Long, ByVal iFile As Long, ByVal lpszFile As String, ByVal cch As Long) As Long
 Private Declare Sub DragFinish Lib "shell32" (ByVal hDrop As Long)
@@ -149,12 +149,16 @@ Private Const SRCCOPY As Long = &HCC0020
 
 Private gToken As Long
 Private gBusy As Boolean
+Public gCancelRequested As Boolean
+Private gPreviewText As String
+Private gCompressedSize As Double
 Private gStatus As Long
 Private gPct As Long
 Private gHover As Long
 Private gPressed As Long
 Private gTrack As Boolean
 Private gAlertVisible As Boolean
+Private gAboutVisible As Boolean
 Private gAlertType As Long
 Private gAlertTitle As String
 Private gAlertDetail As String
@@ -175,6 +179,7 @@ Private gFAlertSub As Long
 Private gFPlace As Long
 
 Private gRClose As RECTI
+Private gRInfo As RECTI
 Private gRHero As RECTI
 Private gRTileHero As RECTI
 Private gRForm As RECTI
@@ -242,6 +247,7 @@ Private Sub ApplyLayout()
     Dim lblH As Long, gapLbl As Long, hIn As Long, gapRow As Long, btnW As Long
     Dim row1 As Long, row2 As Long, sy As Long, ty As Long
     SetRectI gRClose, 580, 8, 38, 38
+    SetRectI gRInfo, 542, 8, 38, 38
     y = 54 + 16
     SetRectI gRHero, 22, y, 596, 92
     SetRectI gRTileHero, 40, y + 20, 52, 52
@@ -274,22 +280,25 @@ Private Sub ApplyLayout()
     y = gRBtnMain.Bottom + 10
     SetRectI gRHint, 22, y, 596, 18
     y = gRHint.Bottom + 18
+    If gStatus = ST_DONE And Len(gPreviewText) > 0 Then y = y + 130
     gWinH = y
     Dim hTw As Long
     hTw = gWinH * Screen.TwipsPerPixelY
-    If Me.Height <> hTw Then Me.Height = hTw
+    If Me.height <> hTw Then Me.height = hTw
 End Sub
 
 Private Function HitTest(ByVal x As Single, ByVal y As Single) As Long
     If gBusy Then Exit Function
+    If gAboutVisible Then Exit Function
     If InRect(gRClose, x, y) Then HitTest = 1: Exit Function
+    If InRect(gRInfo, x, y) Then HitTest = 5: Exit Function
     If InRect(gRBtnIn, x, y) Then HitTest = 2: Exit Function
     If InRect(gRBtnOut, x, y) Then HitTest = 3: Exit Function
     If InRect(gRBtnMain, x, y) Then HitTest = 4: Exit Function
 End Function
 
 Private Sub CenterForm()
-    Me.Move (Screen.Width - Me.Width) \ 2, (Screen.Height - Me.Height) \ 2
+    Me.Move (Screen.width - Me.width) \ 2, (Screen.height - Me.height) \ 2
 End Sub
 
 Private Function TrimWs(ByVal s As String) As String
@@ -347,6 +356,21 @@ Private Sub HideAlert()
     Repaint
 End Sub
 
+Private Sub ShowAbout()
+    gAboutVisible = True
+    txtInput.Visible = False
+    txtOutput.Visible = False
+    Repaint
+End Sub
+
+Private Sub HideAbout()
+    If Not gAboutVisible Then Exit Sub
+    gAboutVisible = False
+    txtInput.Visible = True
+    txtOutput.Visible = True
+    Repaint
+End Sub
+
 Private Sub ShowAlert(ByVal aType As Long, ByVal title As String, ByVal detail As String)
     gAlertType = aType
     gAlertVisible = True
@@ -359,11 +383,11 @@ End Sub
 Private Sub SetInputFile(ByVal path As String)
     Dim sug As String, cur As String
     If gBusy Then Exit Sub
-    txtInput.Text = path
+    txtInput.text = path
     sug = SuggestOutput(path)
-    cur = txtOutput.Text
+    cur = txtOutput.text
     If Len(cur) = 0 Or cur = gAutoOut Then
-        txtOutput.Text = sug
+        txtOutput.text = sug
         gAutoOut = sug
     End If
     gStatus = ST_IDLE
@@ -417,7 +441,7 @@ Private Sub BrowseOutput()
     If gBusy Then Exit Sub
     f = BrowseSave("Guardar descomprimido como", "JSON (*.json)" & vbNullChar & "*.json" & vbNullChar & "Todos los archivos (*.*)" & vbNullChar & "*.*" & vbNullChar, "json")
     If Len(f) > 0 Then
-        txtOutput.Text = f
+        txtOutput.text = f
         gAutoOut = ""
         gStatus = ST_IDLE
         gPct = 0
@@ -429,10 +453,10 @@ End Sub
 Private Sub Form_Load()
     Dim pref As Long, dark As Long, st As Long, s As String
     gToken = GdiInit()
-    Me.Width = 640 * Screen.TwipsPerPixelX
+    Me.width = 640 * Screen.TwipsPerPixelX
     LoadFonts
     On Error Resume Next
-    Me.Icon = LoadPicture(App.Path & "\app.ico")
+    Me.Icon = LoadPicture(App.path & "\app.ico")
     On Error GoTo 0
     st = GetWindowLongA(Me.hwnd, GWL_STYLE)
     SetWindowLongA Me.hwnd, GWL_STYLE, st Or WS_CLIPCHILDREN
@@ -461,17 +485,15 @@ Private Sub Form_Unload(Cancel As Integer)
     gToken = 0
 End Sub
 
-Private Sub Form_Paint()
-    Dim hdc As Long, g As Long, hMem As Long, hBmp As Long, hOld As Long
-    Dim W As Long, H As Long
-    W = 640
-    H = gWinH
-    If H <= 0 Then H = 524
-    hdc = GetDC(Me.hwnd)
-    If hdc = 0 Then Exit Sub
+Public Sub PaintToDC(ByVal hdc As Long)
+    Dim g As Long, hMem As Long, hBmp As Long, hOld As Long
+    Dim w As Long, h As Long
+    w = 640
+    h = gWinH
+    If h <= 0 Then h = 524
     hMem = CreateCompatibleDC(hdc)
     If hMem <> 0 Then
-        hBmp = CreateCompatibleBitmap(hdc, W, H)
+        hBmp = CreateCompatibleBitmap(hdc, w, h)
         If hBmp <> 0 Then
             hOld = SelectObject(hMem, hBmp)
             g = GdiFromDC(hMem)
@@ -479,12 +501,19 @@ Private Sub Form_Paint()
                 PaintAll g
                 GdiFreeGraphics g
             End If
-            BitBlt hdc, 0, 0, W, H, hMem, 0, 0, SRCCOPY
+            BitBlt hdc, 0, 0, w, h, hMem, 0, 0, SRCCOPY
             SelectObject hMem, hOld
             DeleteObject hBmp
         End If
         DeleteDC hMem
     End If
+End Sub
+
+Private Sub Form_Paint()
+    Dim hdc As Long
+    hdc = GetDC(Me.hwnd)
+    If hdc = 0 Then Exit Sub
+    PaintToDC hdc
     ReleaseDC Me.hwnd, hdc
 End Sub
 
@@ -522,7 +551,7 @@ End Sub
 
 Private Sub PaintAll(ByVal g As Long)
     Dim cText As Long, cMuted As Long, cBorder As Long, cSurface As Long, cInputBg As Long
-    Dim W As Long, H As Long
+    Dim w As Long, h As Long
     Dim ts As Long
     Dim gs As Single, cx As Single, cy As Single
     Dim hv As Boolean, pr As Boolean
@@ -538,9 +567,12 @@ Private Sub PaintAll(ByVal g As Long)
     cBorder = Col(45, 51, 59)
     cSurface = Col(22, 27, 34)
     cInputBg = Col(11, 15, 21)
-    W = 640
-    H = gWinH
-    FillRectColor g, 0, 0, W, H, Col(16, 20, 26)
+    w = 640
+    h = gWinH
+    FillRectColor g, 0, 0, w, h, Col(16, 20, 26)
+
+    ' Title bar background (differentiated)
+    FillRectColor g, 0, 0, w, 54, Col(22, 27, 34)
 
     ' Title bar
     ts = 30
@@ -560,6 +592,22 @@ Private Sub PaintAll(ByVal g As Long)
         DrawGlyph g, GL_CLOSE, gRClose.Left + 12, gRClose.Top + 12, 14, 14, Col(255, 255, 255), 2.2
     Else
         DrawGlyph g, GL_CLOSE, gRClose.Left + 12, gRClose.Top + 12, 14, 14, Col(160, 170, 182), 2.2
+    End If
+
+    ' Info button
+    hv = (gHover = 5) And (Not gBusy)
+    pr = hv And (gPressed = 5)
+    If hv Or pr Then
+        If pr Then
+            FillRoundRect g, gRInfo.Left, gRInfo.Top, 38, 38, 9, Col(48, 54, 61)
+        Else
+            FillRoundRect g, gRInfo.Left, gRInfo.Top, 38, 38, 9, Col(58, 64, 72)
+        End If
+    End If
+    If hv Or pr Then
+    DrawTextL g, "i", gFTitle, Col(230, 237, 243), gRInfo.Left, gRInfo.Top, 38, 38, 1, True
+    Else
+    DrawTextL g, "i", gFTitle, Col(160, 170, 182), gRInfo.Left, gRInfo.Top, 38, 38, 1, True
     End If
 
     ' Hero
@@ -684,9 +732,12 @@ Private Sub PaintAll(ByVal g As Long)
         c1 = Col(13, 110, 253): c2 = Col(11, 94, 215)
     End If
     FillRoundRectGrad g, 22, gRBtnMain.Top, 596, 48, 10, c1, c2
-    If gBusy Then
-        bt = "Descomprimiendo…"
+    If gCancelRequested Then
+        bt = "Cancelando…"
         tc = Col(170, 190, 220)
+    ElseIf gBusy Then
+        bt = "Cancelar"
+        tc = Col(255, 255, 255)
     Else
         bt = "Descomprimir"
         tc = Col(255, 255, 255)
@@ -700,6 +751,61 @@ Private Sub PaintAll(ByVal g As Long)
     DrawTextL g, bt, gFMain, tc, x0 + gs + 10, gRBtnMain.Top, 596, gRBtnMain.Top + 48 - gRBtnMain.Top, 0, True
 
     DrawTextL g, "Consejo: también puedes arrastrar y soltar el archivo .gz en esta ventana.", gFHint, Col(110, 118, 129), 22, gRHint.Top, 596, 18, 1, True
+    If gStatus = ST_DONE And Len(gPreviewText) > 0 Then
+        Dim py As Long, ph As Long
+        py = gRHint.Bottom + 10
+        ph = 120
+        FillRoundRect g, 22, py, 596, ph, 8, Col(22, 27, 34)
+        StrokeRoundRect g, 22, py, 596, ph, 8, Col(45, 51, 59), 1
+        Dim preview As String
+        preview = gPreviewText
+        If Len(preview) > 300 Then preview = Left & "…"
+        DrawTextL g, preview, gFHint, Col(139, 148, 158), 32, py + 6, 576, ph - 12, 0, False
+    End If
+
+    ' About modal (exact replica of main window)
+    If gAboutVisible Then
+        ' Full window background (same as main)
+        FillRectColor g, 0, 0, w, h, Col(16, 20, 26)
+        ' Title bar background (same as main)
+        FillRectColor g, 0, 0, w, 54, Col(22, 27, 34)
+        ' Title bar tile (same as main)
+        ts = 30
+        FillRoundRectGrad g, 22, 12, ts, ts, 8, Col(59, 130, 246), Col(11, 94, 215)
+        gs = 16
+        DrawGlyph g, GL_DOWNLOAD, 22 + (ts - gs) / 2, 12 + (ts - gs) / 2, gs, gs, Col(255, 255, 255), 2
+        ' Title text
+        DrawTextL g, "Acerca de", gFTitle, Col(230, 237, 243), 22 + ts + 12, 0, 470, 54, 0, True
+        ' Close button (same style as main)
+        hv = (gHover = 1)
+        pr = hv And (gPressed = 1)
+        If hv Or pr Then
+            If pr Then
+                FillRoundRect g, gRClose.Left, gRClose.Top, 38, 38, 9, Col(165, 38, 50)
+            Else
+                FillRoundRect g, gRClose.Left, gRClose.Top, 38, 38, 9, Col(220, 53, 69)
+            End If
+            DrawGlyph g, GL_CLOSE, gRClose.Left + 12, gRClose.Top + 12, 14, 14, Col(255, 255, 255), 2.2
+        Else
+            DrawGlyph g, GL_CLOSE, gRClose.Left + 12, gRClose.Top + 12, 14, 14, Col(160, 170, 182), 2.2
+        End If
+        ' Info button (same style as main)
+        DrawTextL g, "i", gFTitle, Col(160, 170, 182), gRInfo.Left, gRInfo.Top, 38, 38, 1, True
+        ' Content area: About info
+        Dim iy As Long
+        iy = 100
+        FillRoundRect g, 22, 70, 596, h - 90, 14, Col(22, 27, 34)
+        StrokeRoundRect g, 22, 70, 596, h - 90, 14, Col(45, 51, 59), 1
+        DrawTextL g, "Autor: Franklin Ramos Lamadrid - Kaky", gFStatus, Col(230, 237, 243), 40, iy, 560, 24, 0, True
+        iy = iy + 34
+        DrawTextL g, "Versión 1.0.1", gFStatus, Col(230, 237, 243), 40, iy, 560, 24, 0, True
+        iy = iy + 34
+        DrawTextL g, "Copyright © 2026 Unicornio Software®", gFStatus, Col(230, 237, 243), 40, iy, 560, 24, 0, True
+        iy = iy + 34
+        DrawTextL g, "All Rights Reserved", gFStatus, Col(139, 148, 158), 40, iy, 560, 24, 0, True
+        iy = iy + 44
+        DrawTextL g, "Descomprime archivos .json.gz de UnInvent y los convierte en JSON legible.", gFHint, Col(139, 148, 158), 40, iy, 560, 40, 0, True
+    End If
 End Sub
 
 Private Sub DoClick(ByVal id As Long)
@@ -711,7 +817,13 @@ Private Sub DoClick(ByVal id As Long)
     Case 3
         BrowseOutput
     Case 4
-        StartDecompress
+        If gBusy Then
+            gCancelRequested = True
+        Else
+            StartDecompress
+        End If
+    Case 5
+        ShowAbout
     End Select
 End Sub
 
@@ -732,10 +844,10 @@ End Sub
 Public Sub EditPainted(ByVal hwnd As Long)
     Dim hdc As Long, g As Long, tx As String
     If hwnd = txtInput.hwnd Then
-        If Len(txtInput.Text) > 0 Then Exit Sub
+        If Len(txtInput.text) > 0 Then Exit Sub
         tx = "Selecciona o arrastra un archivo .gz"
     ElseIf hwnd = txtOutput.hwnd Then
-        If Len(txtOutput.Text) > 0 Then Exit Sub
+        If Len(txtOutput.text) > 0 Then Exit Sub
         tx = "Se sugiere automáticamente"
     Else
         Exit Sub
@@ -771,8 +883,8 @@ Private Sub StartDecompress()
     Dim ok As Boolean
     Dim detail As String
     If gBusy Then Exit Sub
-    inp = TrimWs(txtInput.Text)
-    outp = TrimWs(txtOutput.Text)
+    inp = TrimWs(txtInput.text)
+    outp = TrimWs(txtOutput.text)
     If Len(inp) = 0 Then
         ShowAlert ALERT_WARNING, "Selecciona el archivo comprimido.", "Elige un archivo .json.gz o arrástralo a la ventana."
         Exit Sub
@@ -790,7 +902,9 @@ Private Sub StartDecompress()
         Exit Sub
     End If
     gBusy = True
+    gCancelRequested = False
     gStatus = ST_WORK
+    gPreviewText = ""
     gPct = 0
     gAlertVisible = False
     gAlertType = 0
@@ -800,6 +914,9 @@ Private Sub StartDecompress()
     gHover = 0
     txtInput.Enabled = False
     txtOutput.Enabled = False
+    On Error Resume Next
+    gCompressedSize = CDbl(FileLen(inp))
+    On Error GoTo 0
     ApplyLayout
     Repaint
     DoEvents
@@ -807,22 +924,46 @@ Private Sub StartDecompress()
     gBusy = False
     txtInput.Enabled = True
     txtOutput.Enabled = True
-    If ok Then
+    If gCancelRequested Then
+        gStatus = ST_IDLE
+        gCancelRequested = False
+        ShowAlert ALERT_WARNING, "Descompresion cancelada.", "El proceso fue interrumpido por el usuario."
+    ElseIf ok Then
         gStatus = ST_DONE
         gPct = 100
         detail = FileNameOf(outp)
         On Error Resume Next
         detail = detail & " · " & FormatSize(CDbl(FileLen(outp)))
+        If gCompressedSize > 0 Then detail = detail & " (de " & FormatSize(gCompressedSize) & ")"
         On Error GoTo 0
         ShowAlert ALERT_SUCCESS, "Archivo descomprimido correctamente.", detail
+        gPreviewText = ReadPreview(outp)
     Else
         gStatus = ST_ERROR
         ShowAlert ALERT_DANGER, "No se pudo descomprimir el archivo.", GzipErrMsg
     End If
+    ApplyLayout
+    Repaint
 End Sub
 
-Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
-    Dim t As TRACKMOUSEEVENT
+Private Function ReadPreview(ByVal path As String) As String
+    On Error Resume Next
+    Dim fn As Integer
+    fn = FreeFile
+    Open path For Binary As #fn
+    Dim sz As Long
+    sz = LOF(fn)
+    If sz > 500 Then sz = 500
+    Dim buf() As Byte
+    ReDim buf(sz - 1)
+    If sz > 0 Then Get #fn, , buf
+    Close #fn
+    ReadPreview = StrConv(buf, vbUnicode)
+    On Error GoTo 0
+End Function
+
+Private Sub Form_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+    Dim t As TrackMouseEvent
     Dim h As Long, px As Single, py As Single
     If Not gTrack Then
         t.cbSize = Len(t)
@@ -836,8 +977,8 @@ Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y A
         gPressed = 0
         Repaint
     End If
-    px = X / Screen.TwipsPerPixelX
-    py = Y / Screen.TwipsPerPixelY
+    px = x / Screen.TwipsPerPixelX
+    py = y / Screen.TwipsPerPixelY
     h = HitTest(px, py)
     If h <> gHover Then
         gHover = h
@@ -845,11 +986,15 @@ Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y A
     End If
 End Sub
 
-Private Sub Form_MouseDown(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub Form_MouseDown(Button As Integer, Shift As Integer, x As Single, y As Single)
     Dim h As Long, px As Single, py As Single
     If Button <> 1 Then Exit Sub
-    px = X / Screen.TwipsPerPixelX
-    py = Y / Screen.TwipsPerPixelY
+    If gAboutVisible Then
+        HideAbout
+        Exit Sub
+    End If
+    px = x / Screen.TwipsPerPixelX
+    py = y / Screen.TwipsPerPixelY
     h = HitTest(px, py)
     If h <> 0 Then
         gPressed = h
@@ -865,19 +1010,26 @@ Private Sub Form_MouseDown(Button As Integer, Shift As Integer, X As Single, Y A
     If InRect(gREditOut, px, py) Then txtOutput.SetFocus
 End Sub
 
-Private Sub Form_MouseUp(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub Form_MouseUp(Button As Integer, Shift As Integer, x As Single, y As Single)
     Dim was As Long, h As Long, px As Single, py As Single
     If Button <> 1 Then Exit Sub
     was = gPressed
     gPressed = 0
     If was <> 0 Then Repaint
-    px = X / Screen.TwipsPerPixelX
-    py = Y / Screen.TwipsPerPixelY
+    px = x / Screen.TwipsPerPixelX
+    py = y / Screen.TwipsPerPixelY
     h = HitTest(px, py)
     If was <> 0 And h = was Then DoClick was
 End Sub
 
 Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
+    If gAboutVisible Then
+        If KeyCode = vbKeyEscape Then
+            KeyCode = 0
+            HideAbout
+        End If
+        Exit Sub
+    End If
     If KeyCode = vbKeyReturn Then
         KeyCode = 0
         StartDecompress
@@ -890,11 +1042,11 @@ Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
     ElseIf KeyCode = vbKeyA And (Shift And vbCtrlMask) <> 0 Then
         If GetFocus() = txtInput.hwnd Then
             txtInput.SelStart = 0
-            txtInput.SelLength = Len(txtInput.Text)
+            txtInput.SelLength = Len(txtInput.text)
             KeyCode = 0
         ElseIf GetFocus() = txtOutput.hwnd Then
             txtOutput.SelStart = 0
-            txtOutput.SelLength = Len(txtOutput.Text)
+            txtOutput.SelLength = Len(txtOutput.text)
             KeyCode = 0
         End If
     End If

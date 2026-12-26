@@ -38,6 +38,10 @@ Private Sub OutByte(ByVal b As Long)
         End If
         DoEvents
     End If
+    If Form1.gCancelRequested Then
+        GzipErrMsg = "Descompresion cancelada."
+        Err.Raise 1, "modGzip", "cancelled"
+    End If
 End Sub
 
 Private Function GetBit(br As BitReader) As Long

@@ -11,12 +11,26 @@ End Type
 Public Declare Function SetWindowLongA Lib "user32" (ByVal hwnd As Long, ByVal nIndex As Long, ByVal dwNewLong As Long) As Long
 Public Declare Function CallWindowProcA Lib "user32" (ByVal lpPrevWndFunc As Long, ByVal hwnd As Long, ByVal msg As Long, ByVal wParam As Long, ByVal lParam As Long) As Long
 Public Declare Function TrackMouseEvent Lib "user32" (ByRef t As TRACKMOUSEEVENT) As Long
+Public Declare Function BeginPaint Lib "user32" (ByVal hwnd As Long, lpPaint As Any) As Long
+Public Declare Function EndPaint Lib "user32" (ByVal hwnd As Long, lpPaint As Any) As Long
 
 Private Const GWL_WNDPROC As Long = -4
 Private Const WM_DROPFILES As Long = &H233
 Private Const WM_MOUSELEAVE As Long = &H2A3
 Private Const WM_PAINT As Long = &HF
 Private Const WM_ERASEBKGND As Long = &H14
+
+Public Type PAINTSTRUCT
+    hdc As Long
+    fErase As Long
+    rcPaintLeft As Long
+    rcPaintTop As Long
+    rcPaintRight As Long
+    rcPaintBottom As Long
+    fRestore As Long
+    fIncUpdate As Long
+    rgbReserved(31) As Byte
+End Type
 
 Public gOldProc As Long
 Public gHookOn As Boolean
@@ -51,6 +65,16 @@ Public Function HookProc(ByVal hwnd As Long, ByVal msg As Long, ByVal wParam As 
         Exit Function
     Case WM_ERASEBKGND
         HookProc = 1
+        Exit Function
+    Case WM_PAINT
+        Dim ps As PAINTSTRUCT
+        Dim hdc As Long
+        hdc = BeginPaint(hwnd, ps)
+        If hdc <> 0 Then
+            Form1.PaintToDC hdc
+            EndPaint hwnd, ps
+        End If
+        HookProc = 0
         Exit Function
     End Select
     HookProc = CallWindowProcA(gOldProc, hwnd, msg, wParam, lParam)
