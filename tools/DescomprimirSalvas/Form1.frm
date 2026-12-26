@@ -35,22 +35,28 @@ Begin VB.Form Form1
          Height          =   255
          Left            =   0
          ScaleHeight     =   255
-         ScaleWidth      =   100
+         ScaleWidth      =   1200
          TabIndex        =   9
          Top             =   0
-         Width           =   100
+         Width           =   1200
       End
+   End
+   Begin VB.Timer Timer1
+      Enabled         =   0   'False
+      Interval        =   50
+      Left            =   6480
+      Top             =   120
    End
    Begin VB.PictureBox cmdDecompress
       BackColor       =   &H000D6EFD&
       BorderStyle     =   0  'None
-      Height          =   495
+      Height          =   720
       Left            =   2760
-      ScaleHeight     =   495
-      ScaleWidth      =   1695
+      ScaleHeight     =   720
+      ScaleWidth      =   2400
       TabIndex        =   7
       Top             =   2400
-      Width           =   1695
+      Width           =   2400
       Begin VB.Label lblDecompress
          Alignment       =   2  'Center
          BackStyle       =   0  'Transparent
@@ -163,6 +169,7 @@ Attribute VB_Creatable = False
 Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
 Option Explicit
+Private barDir As Integer
 
 Private Type OPENFILENAME
     lStructSize As Long
@@ -289,6 +296,19 @@ Private Sub lblBrowseOut_MouseMove(Button As Integer, Shift As Integer, X As Sin
     cmdBrowseOut.BackColor = &H3B82F6&
 End Sub
 
+Private Sub Timer1_Timer()
+    Dim maxW As Single
+    maxW = picProgress.ScaleWidth
+    picBar.Left = picBar.Left + (barDir * 120)
+    If picBar.Left + picBar.Width >= maxW Then
+        picBar.Left = maxW - picBar.Width
+        barDir = -1
+    ElseIf picBar.Left <= 0 Then
+        picBar.Left = 0
+        barDir = 1
+    End If
+End Sub
+
 Private Sub Form_Load()
     On Error Resume Next
     Me.Icon = LoadPicture(App.Path & "\app.ico")
@@ -324,6 +344,9 @@ Private Sub cmdDecompress_Click()
     picProgress.Width = txtInput.Width
     maxW = picProgress.ScaleWidth
     picBar.Width = 0
+    picBar.Left = 0
+    barDir = 1
+    Timer1.Enabled = True
     Me.Refresh
 
     Set wsh = CreateObject("WScript.Shell")
@@ -334,38 +357,17 @@ Private Sub cmdDecompress_Click()
           "$fs=[System.IO.File]::OpenRead($in); " & _
           "$gz=New-Object System.IO.Compression.GzipStream($fs,[System.IO.Compression.CompressionMode]::Decompress); " & _
           "$os=[System.IO.File]::Create($out); " & _
-          "$buf=New-Object byte[] 65536; " & _
-          "while (($r=$gz.Read($buf,0,$buf.Length)) -gt 0) { $os.Write($buf,0,$r); Write-Output ('PROGRESS:' + $fs.Position) }; " & _
+          "$gz.CopyTo($os); " & _
           "$gz.Close(); $os.Close(); $fs.Close(); " & _
-          "Write-Output 'DONE' } " & _
+          "Write-Output 'OK' } " & _
           "catch { Write-Error $_.Exception.Message; exit 1 } }"""
 
     Set exec = wsh.Exec(cmd)
     Do While exec.Status = 0
-        Do While Not exec.StdOut.AtEndOfStream
-            line = exec.StdOut.ReadLine()
-            If Left$(line, 9) = "PROGRESS:" Then
-                pos = Val(Mid$(line, 10))
-                If pos > 0 And total > 0 Then
-                    picBar.Width = (pos / total) * maxW
-                    If picBar.Width > maxW Then picBar.Width = maxW
-                    Me.Refresh
-                End If
-            End If
-        Loop
         DoEvents
     Loop
-    Do While Not exec.StdOut.AtEndOfStream
-        line = exec.StdOut.ReadLine()
-        If Left$(line, 9) = "PROGRESS:" Then
-            pos = Val(Mid$(line, 10))
-            If pos > 0 And total > 0 Then
-                picBar.Width = (pos / total) * maxW
-                If picBar.Width > maxW Then picBar.Width = maxW
-            End If
-        End If
-    Loop
 
+    Timer1.Enabled = False
     picBar.Width = maxW
     Me.Refresh
     picProgress.Visible = False
