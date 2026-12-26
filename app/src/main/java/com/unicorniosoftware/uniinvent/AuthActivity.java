@@ -2,6 +2,7 @@ package com.unicorniosoftware.uniinvent;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.net.Uri;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
@@ -43,6 +44,7 @@ public class AuthActivity extends Activity {
     private final List<View> pinDots = new ArrayList<>();
     private TextView pinError;
     private ScrollView userScrollRef;
+    private BackupProgressModal backupModal;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -290,6 +292,16 @@ public class AuthActivity extends Activity {
         });
         card.addView(create, lp(-1, -2, 20, 0));
 
+        TextView importBtn = secondaryButton("Importar respaldo");
+        Ui.iconText(importBtn, "\uf0e2", "Importar respaldo");
+        importBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                openBackupModal(true);
+            }
+        });
+        card.addView(importBtn, lp(-1, -2, 12, 0));
+
         col.addView(card, lp(-1, -2, 22, 0));
 
         TextView foot = text("Copyright © " + java.util.Calendar.getInstance().get(java.util.Calendar.YEAR) + " UnInvent®", 11.5f, SUAVE, false);
@@ -298,6 +310,143 @@ public class AuthActivity extends Activity {
 
         scroll.addView(col);
         setLoginContentView(scroll);
+    }
+
+    // ---------- Importar respaldo en primer arranque ----------
+
+    private void openBackupModal(final boolean restore) {
+        if (backupModal != null) {
+            try {
+                backupModal.dismiss();
+            } catch (Exception ignored) {
+            }
+            backupModal = null;
+        }
+        BackupProgressModal modal = new BackupProgressModal(AuthActivity.this, restore, new BackupProgressModal.Listener() {
+            @Override
+            public void onPrimary() {
+                if (restore) {
+                    pickJson();
+                }
+            }
+
+            @Override
+            public void onDismiss() {
+                backupModal = null;
+            }
+        });
+        backupModal = modal;
+        modal.show();
+    }
+
+    private void pickJson() {
+        try {
+            Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+            intent.addCategory(Intent.CATEGORY_OPENABLE);
+            intent.setType("*/*");
+            intent.putExtra(Intent.EXTRA_MIME_TYPES,
+                    new String[]{"application/json", "text/json", "text/plain",
+                            "application/gzip", "application/x-gzip", "*/*"});
+            startActivityForResult(Intent.createChooser(intent, "Elegir respaldo de UnInvent"),
+                    MainActivity.REQ_IMPORT_CSV);
+        } catch (Exception e) {
+            filePickerError("No hay un explorador de archivos disponible");
+        }
+    }
+
+    private void filePickerError(String message) {
+        if (backupModal != null) {
+            backupModal.setError(message);
+        } else {
+            Ui.toast(AuthActivity.this, message);
+        }
+    }
+
+    public void onCsvPicked(final Uri uri) {
+        final BackupProgressModal modal = backupModal;
+        if (modal == null) {
+            return;
+        }
+        String fileName = uri.getLastPathSegment();
+        if (fileName == null || fileName.trim().isEmpty()) {
+            fileName = "Copia de seguridad seleccionada";
+        } else {
+            int slash = fileName.lastIndexOf('/');
+            if (slash >= 0) {
+                fileName = fileName.substring(slash + 1);
+            }
+            int colon = fileName.lastIndexOf(':');
+            if (colon >= 0) {
+                fileName = fileName.substring(colon + 1);
+            }
+        }
+        modal.showConfirm(
+                "Listo para restaurar",
+                fileName,
+                "Restaurar datos",
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        doImportJson(uri, modal);
+                    }
+                });
+    }
+
+    private void doImportJson(final Uri uri, final BackupProgressModal modal) {
+        modal.setWorking();
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    BackupJson.importFrom(AuthActivity.this, uri, new BackupJson.ProgressListener() {
+                        @Override
+                        public void onProgress(final int percent) {
+                            runOnUiThread(new Runnable() {
+                                @Override
+                                public void run() {
+                                    modal.setProgress(percent);
+                                }
+                            });
+                        }
+                    });
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            modal.setDone();
+                            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() {
+                                @Override
+                                public void run() {
+                                    try {
+                                        modal.dismiss();
+                                    } catch (Exception ignored) {
+                                    }
+                                    goToSplash();
+                                }
+                            }, 1500);
+                        }
+                    });
+                } catch (final Exception e) {
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            modal.setError(e.getMessage() == null
+                                    ? "El archivo no es un respaldo válido de UnInvent."
+                                    : e.getMessage());
+                        }
+                    });
+                }
+            }
+        }).start();
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (resultCode == RESULT_OK && data != null && data.getData() != null) {
+            if (requestCode == MainActivity.REQ_IMPORT_CSV) {
+                onCsvPicked(data.getData());
+            }
+        }
     }
 
     // ---------- Arranque normal: credenciales ----------
