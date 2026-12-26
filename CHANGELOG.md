@@ -19,6 +19,10 @@
 - Modal de cierre con 3 botones (Sesión, Cerrar APP, Cancelar) y texto explicativo.
 - Creación de datos de ejemplo borra todos los datos actuales y los reemplaza; aviso de que no incluyen imágenes.
 
+## build-63
+
+- feat: Herramientas en el header con modal nativo, Contador de Dinero y tasas USD/EUR en Ajustes
+
 ## build-62
 
 - feat: elegir respaldo comprimido (.json.gz) o JSON sin comprimir (.json) con casilla en el modal
