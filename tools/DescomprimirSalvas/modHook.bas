@@ -16,6 +16,7 @@ Private Const GWL_WNDPROC As Long = -4
 Private Const WM_DROPFILES As Long = &H233
 Private Const WM_MOUSELEAVE As Long = &H2A3
 Private Const WM_PAINT As Long = &HF
+Private Const WM_ERASEBKGND As Long = &H14
 
 Public gOldProc As Long
 Public gHookOn As Boolean
@@ -47,6 +48,9 @@ Public Function HookProc(ByVal hwnd As Long, ByVal msg As Long, ByVal wParam As 
     Case WM_MOUSELEAVE
         Form1.MouseLeft
         HookProc = 0
+        Exit Function
+    Case WM_ERASEBKGND
+        HookProc = 1
         Exit Function
     End Select
     HookProc = CallWindowProcA(gOldProc, hwnd, msg, wParam, lParam)

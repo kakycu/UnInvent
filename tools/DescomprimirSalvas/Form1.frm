@@ -139,6 +139,13 @@ Private Declare Function GetSaveFileNameA Lib "comdlg32" Alias "GetSaveFileNameA
 Private Declare Sub DragAcceptFiles Lib "shell32" (ByVal hwnd As Long, ByVal fAccept As Long)
 Private Declare Function DragQueryFileA Lib "shell32" (ByVal hDrop As Long, ByVal iFile As Long, ByVal lpszFile As String, ByVal cch As Long) As Long
 Private Declare Sub DragFinish Lib "shell32" (ByVal hDrop As Long)
+Private Declare Function CreateCompatibleDC Lib "gdi32" (ByVal hdc As Long) As Long
+Private Declare Function CreateCompatibleBitmap Lib "gdi32" (ByVal hdc As Long, ByVal w As Long, ByVal h As Long) As Long
+Private Declare Function SelectObject Lib "gdi32" (ByVal hdc As Long, ByVal hObj As Long) As Long
+Private Declare Function DeleteObject Lib "gdi32" (ByVal hObj As Long) As Long
+Private Declare Function DeleteDC Lib "gdi32" (ByVal hdc As Long) As Long
+Private Declare Function BitBlt Lib "gdi32" (ByVal hDest As Long, ByVal x As Long, ByVal y As Long, ByVal w As Long, ByVal h As Long, ByVal hSrc As Long, ByVal sx As Long, ByVal sy As Long, ByVal rop As Long) As Long
+Private Const SRCCOPY As Long = &HCC0020
 
 Private gToken As Long
 Private gBusy As Boolean
@@ -455,16 +462,30 @@ Private Sub Form_Unload(Cancel As Integer)
 End Sub
 
 Private Sub Form_Paint()
-    Dim hdc As Long, g As Long
+    Dim hdc As Long, g As Long, hMem As Long, hBmp As Long, hOld As Long
+    Dim W As Long, H As Long
+    W = 640
+    H = gWinH
+    If H <= 0 Then H = 524
     hdc = GetDC(Me.hwnd)
-    If hdc <> 0 Then
-        g = GdiFromDC(hdc)
-        If g <> 0 Then
-            PaintAll g
-            GdiFreeGraphics g
+    If hdc = 0 Then Exit Sub
+    hMem = CreateCompatibleDC(hdc)
+    If hMem <> 0 Then
+        hBmp = CreateCompatibleBitmap(hdc, W, H)
+        If hBmp <> 0 Then
+            hOld = SelectObject(hMem, hBmp)
+            g = GdiFromDC(hMem)
+            If g <> 0 Then
+                PaintAll g
+                GdiFreeGraphics g
+            End If
+            BitBlt hdc, 0, 0, W, H, hMem, 0, 0, SRCCOPY
+            SelectObject hMem, hOld
+            DeleteObject hBmp
         End If
-        ReleaseDC Me.hwnd, hdc
+        DeleteDC hMem
     End If
+    ReleaseDC Me.hwnd, hdc
 End Sub
 
 Private Sub DrawOutlineBtn(ByVal g As Long, ByVal x As Single, ByVal y As Single, ByVal w As Single, ByVal h As Single, ByVal id As Long, ByVal text As String)
