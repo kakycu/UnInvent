@@ -54,6 +54,23 @@ public class UsersScreen extends MainActivity.BaseScreen {
             texts.addView(Ui.tv(a, current.name, 16f, Ui.TEXT, true));
             texts.addView(Ui.tv(a, "Rol: " + current.role(), 12f, Ui.AMBER, true), top(2));
             row.addView(texts, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            TextView addUser = Ui.faIcon(a, "\uf067", Ui.GREEN, 18f);
+            addUser.setContentDescription("agregar_usuario");
+            addUser.setGravity(Gravity.CENTER);
+            addUser.setClickable(true);
+            addUser.setFocusable(true);
+            addUser.setPadding(Ui.dp(a, 9), Ui.dp(a, 9), Ui.dp(a, 9), Ui.dp(a, 9));
+            addUser.setBackground(Ui.ripple(a, Ui.CARD2, 10f, 587202559));
+            addUser.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    openNewUserDialog(a, store);
+                }
+            });
+            LinearLayout.LayoutParams addUserLp = new LinearLayout.LayoutParams(Ui.dp(a, 40), Ui.dp(a, 40));
+            addUserLp.leftMargin = Ui.dp(a, 8);
+            row.addView(addUser, addUserLp);
+
             TextView logout = Ui.faIcon(a, "\uf2f5", Ui.RED, 18f);
             logout.setContentDescription("cerrar_sesion");
             logout.setGravity(Gravity.CENTER);
@@ -181,8 +198,162 @@ public class UsersScreen extends MainActivity.BaseScreen {
         }
         col.addView(usersCard, top(14));
 
+        // Card de cargos personalizados
+        LinearLayout rolesCard = Ui.card(a);
+        rolesCard.setPadding(Ui.dp(a, 18), Ui.dp(a, 18), Ui.dp(a, 18), Ui.dp(a, 18));
+        LinearLayout rolesHead = Ui.row(a);
+        rolesHead.setGravity(Gravity.CENTER_VERTICAL);
+        rolesHead.addView(Ui.faIcon(a, "\uf02b", Ui.DIM, 22f));
+        TextView rolesTitle = Ui.tv(a, "Cargos personalizados", 23f, Ui.TEXT, true);
+        LinearLayout.LayoutParams rtlp = new LinearLayout.LayoutParams(-2, -2);
+        rtlp.leftMargin = Ui.dp(a, 10);
+        rolesHead.addView(rolesTitle, rtlp);
+        rolesCard.addView(rolesHead);
+
+        TextView rolesSub = Ui.tv(a, "Crea los cargos que necesite tu negocio. Sirven de plantilla al crear usuarios.", 13.5f, Ui.DIM, false);
+        rolesSub.setLineSpacing(Ui.dp(a, 2), 1.1f);
+        LinearLayout.LayoutParams rslp = new LinearLayout.LayoutParams(-1, -2);
+        rslp.topMargin = Ui.dp(a, 10);
+        rolesCard.addView(rolesSub, rslp);
+
+        List<UserStore.UserType> customRoles = new java.util.ArrayList<UserStore.UserType>();
+        for (UserStore.UserType t : store.userTypes()) {
+            if (t.code != null && t.code.startsWith("custom_")) {
+                customRoles.add(t);
+            }
+        }
+
+        if (customRoles.isEmpty()) {
+            LinearLayout.LayoutParams elp = new LinearLayout.LayoutParams(-1, -2);
+            elp.topMargin = Ui.dp(a, 16);
+            rolesCard.addView(Ui.tv(a, "No hay cargos personalizados. Usa \"+ Nuevo cargo\".", 13f, Ui.DIM, false), elp);
+        } else {
+            for (int i = 0; i < customRoles.size(); i++) {
+                final UserStore.UserType rt = customRoles.get(i);
+                LinearLayout row = Ui.row(a);
+                row.setGravity(Gravity.CENTER_VERTICAL);
+                LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(-1, -2);
+                rlp.topMargin = Ui.dp(a, 14);
+                LinearLayout texts = Ui.column(a);
+                texts.addView(Ui.tv(a, rt.name, 16f, Ui.TEXT, true));
+                if (rt.description != null && !rt.description.trim().isEmpty()) {
+                    texts.addView(Ui.tv(a, rt.description, 12f, Ui.DIM, false), top(2));
+                }
+                row.addView(texts, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                if (canManage) {
+                    TextView del = actionIcon(a, "\uf2ed", Ui.TEXT, "eliminar_cargo_" + rt.id);
+                    del.setOnClickListener(new View.OnClickListener() {
+                        @Override
+                        public void onClick(View v) {
+                            confirmDeleteRole(a, store, rt);
+                        }
+                    });
+                    LinearLayout.LayoutParams delLp = new LinearLayout.LayoutParams(Ui.dp(a, 44), Ui.dp(a, 44));
+                    delLp.leftMargin = Ui.dp(a, 8);
+                    row.addView(del, delLp);
+                }
+                rolesCard.addView(row, rlp);
+            }
+        }
+
+        if (canManage) {
+            TextView addRole = Ui.button(a, "+ Nuevo cargo", true, 50f);
+            addRole.setBackground(Ui.ripple(a, Ui.GREEN, 14f, 1157627903));
+            addRole.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    openNewRoleDialog(a, store);
+                }
+            });
+            LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(-1, -2);
+            alp.topMargin = Ui.dp(a, 20);
+            rolesCard.addView(addRole, alp);
+        }
+        col.addView(rolesCard, top(14));
+
         scroll.addView(col);
         addView(scroll, new LinearLayout.LayoutParams(-1, -1));
+    }
+
+    private void openNewRoleDialog(final Activity a, final UserStore store) {
+        if (!UserStore.allowed(a, "usuarios")) {
+            UserStore.User current = UserStore.currentUser(a);
+            String role = current == null ? "tu rol" : current.role();
+            Ui.builder(a).setTitle("Acceso restringido")
+                    .setMessage("Tu rol (" + role + ") no tiene permiso para crear cargos. Pide al administrador que active el permiso \"usuarios\".")
+                    .setPositiveButton("Entendido", null).show();
+            return;
+        }
+        LinearLayout form = Ui.column(a);
+        form.setPadding(Ui.dp(a, 4), 0, Ui.dp(a, 4), 0);
+
+        form.addView(Ui.tv(a, "Nombre del cargo", 12f, Ui.AMBER, true), top(2));
+        final EditText name = Ui.input(a, "Nombre del cargo", "");
+        form.addView(name, top(6));
+
+        form.addView(Ui.tv(a, "Descripcion (opcional)", 12f, Ui.AMBER, true), top(12));
+        final EditText desc = Ui.input(a, "Descripcion", "");
+        form.addView(desc, top(6));
+
+        form.addView(Ui.tv(a, "Permisos", 12f, Ui.AMBER, true), top(12));
+        final java.util.List<android.widget.CheckBox> checks = new java.util.ArrayList<android.widget.CheckBox>();
+        for (int i = 0; i < UserStore.PERM_KEYS.length; i++) {
+            android.widget.CheckBox cb = new android.widget.CheckBox(a);
+            cb.setText(UserStore.PERM_LABELS[i]);
+            cb.setTextColor(Ui.TEXT);
+            cb.setChecked(false);
+            checks.add(cb);
+            form.addView(cb, top(4));
+        }
+
+        final Modal[] holder = new Modal[1];
+        TextView save = Ui.button(a, "Guardar cargo", true, 46f);
+        save.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                String n = name.getText().toString().trim();
+                if (n.isEmpty()) {
+                    Ui.toast(a, "Escribe el nombre del cargo");
+                    return;
+                }
+                org.json.JSONObject o = new org.json.JSONObject();
+                try {
+                    for (int i = 0; i < UserStore.PERM_KEYS.length; i++) {
+                        o.put(UserStore.PERM_KEYS[i], checks.get(i).isChecked());
+                    }
+                } catch (Exception ignored) {
+                }
+                long id = store.createUserType(n, desc.getText().toString(), o.toString());
+                if (id <= 0) {
+                    Ui.toast(a, "No se pudo crear el cargo");
+                    return;
+                }
+                if (holder[0] != null) {
+                    holder[0].dismiss();
+                }
+                Ui.toast(a, "Cargo creado");
+                refresh();
+            }
+        });
+        form.addView(save, top(16));
+
+        holder[0] = Ui.builder(a).setTitle("Nuevo cargo").setView(form)
+                .setNegativeButton("Cancelar", null).create();
+        holder[0].show();
+    }
+
+    private void confirmDeleteRole(final Activity a, final UserStore store, final UserStore.UserType t) {
+        Ui.builder(a).setTitle("Eliminar cargo")
+                .setMessage("¿Seguro que deseas eliminar el cargo \"" + t.name + "\"?")
+                .setPositiveButton("Eliminar", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        store.deleteUserType(t.id);
+                        Ui.toast(a, "Cargo eliminado");
+                        refresh();
+                    }
+                })
+                .setNegativeButton("Cancelar", null).show();
     }
 
     private TextView actionIcon(Activity a, String glyph, int color, String desc) {

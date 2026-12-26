@@ -185,6 +185,33 @@ public final class UserStore {
         }
     }
 
+    public long createUserType(String name, String description, String permissionsJson) {
+        if (name == null || name.trim().isEmpty()) return -1;
+        SQLiteDatabase db = open();
+        try {
+            ContentValues v = new ContentValues();
+            v.put("code", "custom_" + System.currentTimeMillis());
+            v.put("name", name.trim());
+            v.put("description", description == null ? "" : description.trim());
+            v.put("permissions", permissionsJson == null ? "{}" : permissionsJson);
+            v.put("created_at", now());
+            long id = db.insert("user_types", null, v);
+            return id;
+        } finally {
+            db.close();
+        }
+    }
+
+    public boolean deleteUserType(long id) {
+        SQLiteDatabase db = open();
+        try {
+            int rows = db.delete("user_types", "id=?", new String[]{String.valueOf(id)});
+            return rows > 0;
+        } finally {
+            db.close();
+        }
+    }
+
     public List<UserType> userTypes() {
         List<UserType> list = new ArrayList<>();
         SQLiteDatabase db = open();
