@@ -282,12 +282,7 @@ public class MainActivity extends Activity {
         checkScheduledCashClose();
         if (!this.lowStockNotified) {
             this.lowStockNotified = true;
-            int low = 0;
-            for (Db.Product p : Db.get(this).products("", false)) {
-                if (p.stock < p.minStock) {
-                    low++;
-                }
-            }
+            int low = Db.get(this).lowStockCount();
             if (low > 0) {
                 Ui.toast(this, "Hay " + low + " producto(s) con stock bajo");
             }
@@ -586,6 +581,10 @@ public class MainActivity extends Activity {
 
     public ReportsScreen getReportsScreen() {
         return this.reports;
+    }
+
+    public SettingsScreen getSettingsScreen() {
+        return this.settings;
     }
 
     /** Actualiza el footer bar segun los permisos actuales del usuario en sesion. */

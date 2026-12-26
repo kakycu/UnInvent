@@ -42,20 +42,30 @@ public class DashboardScreen extends MainActivity.BaseScreen {
         boolean dark = Ui.isDark(mainActivityActivity);
         LinearLayout column2 = Ui.column(mainActivityActivity);
         column2.setBackground(Ui.gradient(mainActivityActivity,
-                dark ? 0xFF14532D : 0xFF1D4ED8,
-                dark ? 0xFF198754 : 0xFF3B82F6, 20.0f));
-        column2.setPadding(Ui.dp(mainActivityActivity, 18.0f), Ui.dp(mainActivityActivity, 16.0f), Ui.dp(mainActivityActivity, 18.0f), Ui.dp(mainActivityActivity, 16.0f));
+                dark ? 0xFF176738 : 0xFF1D4ED8,
+                dark ? 0xFF146030 : 0xFF3B82F6, 18.0f));
+        column2.setPadding(Ui.dp(mainActivityActivity, 26.0f), Ui.dp(mainActivityActivity, 22.0f), Ui.dp(mainActivityActivity, 26.0f), Ui.dp(mainActivityActivity, 22.0f));
         column2.setClickable(true);
         LinearLayout linearLayoutRow = Ui.row(mainActivityActivity);
-        TextView textViewTv = Ui.tv(mainActivityActivity, "VENTAS DE HOY", 11.0f, -855638017, true);
-        textViewTv.setLetterSpacing(0.14f);
+        linearLayoutRow.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        TextView textViewTv = Ui.tv(mainActivityActivity, "VENTAS DE HOY", 13.0f, 0xD9FFFFFF, true);
+        textViewTv.setLetterSpacing(0.1f);
         linearLayoutRow.addView(textViewTv, new LinearLayout.LayoutParams(0, -2, 1.0f));
-        TextView textViewDetail = Ui.tv(mainActivityActivity, "Ver detalle", 11.0f, -855638017, true);
+        TextView textViewDetail = Ui.tv(mainActivityActivity, "Ver detalle", 13.5f, 0xE6FFFFFF, true);
         Ui.iconText(textViewDetail, "\uf06e", "Ver detalle");
         linearLayoutRow.addView(textViewDetail);
         column2.addView(linearLayoutRow);
-        column2.addView(Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, dArr2[1]), 30.0f, Ui.ON_DARK, true), topMargin(mainActivityActivity, 4));
-        column2.addView(Ui.tv(mainActivityActivity, Ui.qty(dArr2[0]) + (dArr2[0] == 1.0d ? " venta" : " ventas") + "   -   ganancia " + Ui.money(mainActivityActivity, dArr2[2]) + "   -   recuperado " + Ui.money(mainActivityActivity, dArr2[4]), 12.0f, -855638017, false), topMargin(mainActivityActivity, 3));
+        // Fila del monto con icono delante
+        LinearLayout amountRow = Ui.row(mainActivityActivity);
+        amountRow.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        TextView amountIcon = Ui.faIcon(mainActivityActivity, "\uf81d", 0xEBFFFFFF, 28.0f);
+        amountRow.addView(amountIcon);
+        TextView amountTv = Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, dArr2[1]), 40.0f, Ui.ON_DARK, true);
+        LinearLayout.LayoutParams amountLp = new LinearLayout.LayoutParams(-2, -2);
+        amountLp.leftMargin = Ui.dp(mainActivityActivity, 10.0f);
+        amountRow.addView(amountTv, amountLp);
+        column2.addView(amountRow, topMargin(mainActivityActivity, 4));
+        column2.addView(Ui.tv(mainActivityActivity, Ui.qty(dArr2[0]) + (dArr2[0] == 1.0d ? " venta" : " ventas") + " - ganancia " + Ui.money(mainActivityActivity, dArr2[2]) + " - recuperado " + Ui.money(mainActivityActivity, dArr2[4]), 14.5f, 0xD9FFFFFF, false), topMargin(mainActivityActivity, 3));
         column2.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.DashboardScreen.1
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {

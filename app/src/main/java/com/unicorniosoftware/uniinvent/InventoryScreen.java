@@ -446,39 +446,48 @@ public class InventoryScreen extends MainActivity.BaseScreen {
     /* JADX INFO: Access modifiers changed from: private */
     public void updateChips() {
         MainActivity mainActivityActivity = activity();
+        if (mainActivityActivity == null) return;
         boolean dark = Ui.isDark(mainActivityActivity);
         boolean all = (this.filterStock == 0) && !this.noBarcodeOnly;
         // Chip Todos: acento del tema (azul en claro, verde Bootstrap en oscuro).
-        if (all) {
-            this.chipAll.setTextColor(-1);
-            this.chipAll.setBackground(Ui.ripple(mainActivityActivity, Ui.ACCENT, 20.0f, 0x33FFFFFF));
-        } else {
-            this.chipAll.setTextColor(Ui.ACCENT);
-            this.chipAll.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 20.0f, 587202559));
+        if (this.chipAll != null) {
+            if (all) {
+                this.chipAll.setTextColor(-1);
+                this.chipAll.setBackground(Ui.ripple(mainActivityActivity, Ui.ACCENT, 20.0f, 0x33FFFFFF));
+            } else {
+                this.chipAll.setTextColor(Ui.ACCENT);
+                this.chipAll.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 20.0f, 587202559));
+            }
         }
         // Chip Stock bajo: rojo.
-        if (this.filterStock == 1) {
-            this.chipLow.setTextColor(-1);
-            this.chipLow.setBackground(Ui.ripple(mainActivityActivity, Ui.RED, 20.0f, 0x33FFFFFF));
-        } else {
-            this.chipLow.setTextColor(Ui.RED);
-            this.chipLow.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 20.0f, 587202559));
+        if (this.chipLow != null) {
+            if (this.filterStock == 1) {
+                this.chipLow.setTextColor(-1);
+                this.chipLow.setBackground(Ui.ripple(mainActivityActivity, Ui.RED, 20.0f, 0x33FFFFFF));
+            } else {
+                this.chipLow.setTextColor(Ui.RED);
+                this.chipLow.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 20.0f, 587202559));
+            }
         }
         // Chip Stock en cero: naranja oscuro en ambos temas.
-        if (this.filterStock == 3) {
-            this.chipZero.setTextColor(-1);
-            this.chipZero.setBackground(Ui.ripple(mainActivityActivity, Ui.ORANGE_DARK, 20.0f, 0x33FFFFFF));
-        } else {
-            this.chipZero.setTextColor(dark ? 0xFFFB923C : Ui.ORANGE_DARK);
-            this.chipZero.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 20.0f, 587202559));
+        if (this.chipZero != null) {
+            if (this.filterStock == 3) {
+                this.chipZero.setTextColor(-1);
+                this.chipZero.setBackground(Ui.ripple(mainActivityActivity, Ui.ORANGE_DARK, 20.0f, 0x33FFFFFF));
+            } else {
+                this.chipZero.setTextColor(dark ? 0xFFFB923C : Ui.ORANGE_DARK);
+                this.chipZero.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 20.0f, 587202559));
+            }
         }
         // Chip Sin código: violeta.
-        if (this.noBarcodeOnly) {
-            this.chipNoBarcode.setTextColor(-1);
-            this.chipNoBarcode.setBackground(Ui.ripple(mainActivityActivity, 0xFF7C3AED, 20.0f, 0x33FFFFFF));
-        } else {
-            this.chipNoBarcode.setTextColor(dark ? 0xFFC4B5FD : 0xFF7C3AED);
-            this.chipNoBarcode.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 20.0f, 587202559));
+        if (this.chipNoBarcode != null) {
+            if (this.noBarcodeOnly) {
+                this.chipNoBarcode.setTextColor(-1);
+                this.chipNoBarcode.setBackground(Ui.ripple(mainActivityActivity, 0xFF7C3AED, 20.0f, 0x33FFFFFF));
+            } else {
+                this.chipNoBarcode.setTextColor(dark ? 0xFFC4B5FD : 0xFF7C3AED);
+                this.chipNoBarcode.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 20.0f, 587202559));
+            }
         }
     }
 
@@ -492,13 +501,23 @@ public class InventoryScreen extends MainActivity.BaseScreen {
         textViewTv.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.InventoryScreen.4
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
-                if (mode == 0) { InventoryScreen.this.filterStock = 0; InventoryScreen.this.noBarcodeOnly = false; }
-                else if (mode == 1) { InventoryScreen.this.filterStock = 1; InventoryScreen.this.noBarcodeOnly = false; }
-                else if (mode == 2) { InventoryScreen.this.filterStock = 3; InventoryScreen.this.noBarcodeOnly = false; }
-                else if (mode == 3) { InventoryScreen.this.filterStock = 0; InventoryScreen.this.noBarcodeOnly = true; }
-                InventoryScreen.this.page = 0;
-                InventoryScreen.this.updateChips();
-                InventoryScreen.this.load();
+                try {
+                    if (mode == 0) { InventoryScreen.this.filterStock = 0; InventoryScreen.this.noBarcodeOnly = false; }
+                    else if (mode == 1) { InventoryScreen.this.filterStock = 1; InventoryScreen.this.noBarcodeOnly = false; }
+                    else if (mode == 2) { InventoryScreen.this.filterStock = 3; InventoryScreen.this.noBarcodeOnly = false; }
+                    else if (mode == 3) { InventoryScreen.this.filterStock = 0; InventoryScreen.this.noBarcodeOnly = true; }
+                    InventoryScreen.this.page = 0;
+                    InventoryScreen.this.updateChips();
+                    InventoryScreen.this.load();
+                } catch (Exception e) {
+                    String msg = e.getMessage();
+                    if (msg != null && msg.contains("Index: 0, Size: 0")) {
+                        // Sin productos que cumplan el filtro: no mostrar toast.
+                    } else {
+                        e.printStackTrace();
+                        Ui.toast(InventoryScreen.this.activity(), "Error filtro: " + (msg == null ? e.toString() : msg));
+                    }
+                }
             }
         });
         return textViewTv;

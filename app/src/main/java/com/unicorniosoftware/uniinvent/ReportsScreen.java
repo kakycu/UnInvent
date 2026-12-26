@@ -114,13 +114,15 @@ public class ReportsScreen extends MainActivity.BaseScreen {
         col.addView(tabs, top(a, 8));
 
         if (reportTab == 0) {
-            col.addView(buildDayCard(a, db), top(a, 12));
-            col.addView(buildWeekCard(a, db), top(a, 12));
-            col.addView(buildDailyCard(a, db), top(a, 12));
+            LinearLayout c1 = (LinearLayout) buildDayCard(a, db); makeCollapsible(c1); col.addView(c1, top(a, 12));
+            LinearLayout c2 = (LinearLayout) buildWeekCard(a, db); makeCollapsible(c2); col.addView(c2, top(a, 12));
+            LinearLayout c3 = (LinearLayout) buildDailyCard(a, db); makeCollapsible(c3); col.addView(c3, top(a, 12));
+            LinearLayout c4 = (LinearLayout) buildSalesReportCard(a, db); makeCollapsible(c4); col.addView(c4, top(a, 12));
+            LinearLayout c5 = (LinearLayout) buildMarginCard(a, db); makeCollapsible(c5); col.addView(c5, top(a, 12));
         } else if (reportTab == 1) {
-            col.addView(buildClosureCard(a, db), top(a, 12));
+            LinearLayout c6 = (LinearLayout) buildClosureCard(a, db); makeCollapsible(c6); col.addView(c6, top(a, 12));
         } else {
-            col.addView(buildPriceCard(a, db), top(a, 12));
+            LinearLayout c7 = (LinearLayout) buildPriceCard(a, db); makeCollapsible(c7); col.addView(c7, top(a, 12));
         }
 
         scrollView.addView(col);
@@ -134,6 +136,41 @@ public class ReportsScreen extends MainActivity.BaseScreen {
                 }
             });
         }
+    }
+
+    private void makeCollapsible(final LinearLayout card) {
+        if (card == null || card.getChildCount() == 0) return;
+        final MainActivity a = (MainActivity) card.getContext();
+        final View titleView = card.getChildAt(0);
+        card.removeView(titleView);
+        final LinearLayout body = new LinearLayout(a);
+        body.setOrientation(LinearLayout.VERTICAL);
+        while (card.getChildCount() > 0) {
+            View v = card.getChildAt(0);
+            card.removeView(v);
+            body.addView(v);
+        }
+        LinearLayout header = Ui.row(a);
+        header.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        header.setClickable(true);
+        header.setFocusable(true);
+        header.addView(titleView, new LinearLayout.LayoutParams(0, -2, 1.0f));
+        final TextView chevron = Ui.faIcon(a, "\uf078", Ui.DIM, 14.0f);
+        chevron.setPadding(Ui.dp(a, 8.0f), 0, 0, 0);
+        header.addView(chevron);
+        final boolean[] expanded = {false};
+        body.setVisibility(View.GONE);
+        chevron.setRotation(0f);
+        header.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                expanded[0] = !expanded[0];
+                body.setVisibility(expanded[0] ? View.VISIBLE : View.GONE);
+                chevron.animate().rotation(expanded[0] ? 180f : 0f).setDuration(180).start();
+            }
+        });
+        card.addView(header);
+        card.addView(body);
     }
 
     // ==================== REPORTE DEL DÍA ====================
@@ -240,7 +277,16 @@ public class ReportsScreen extends MainActivity.BaseScreen {
 
         if (w.salesCount == 0) {
             card.addView(Ui.tv(a, "Sin ventas esta semana.", 12.0f, Ui.DIM, false), top(a, 8));
-            card.addView(weekSendButton(a), top(a, 10));
+            TextView sendBtn = Ui.button(a, "Enviar informe", false, 44.0f);
+            Ui.iconText(sendBtn, "\uf1d8", "Enviar informe");
+            sendBtn.setTextSize(2, 13.0f);
+            sendBtn.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    shareText(a, ReportsCalc.weekReportText(Db.get(a), ReportsScreen.this.weekBase), "Compartir informe semanal");
+                }
+            });
+            card.addView(sendBtn, top(a, 10));
             return card;
         }
 
@@ -282,7 +328,42 @@ public class ReportsScreen extends MainActivity.BaseScreen {
                 card.addView(Ui.tv(a, "• " + s, 11.5f, Ui.TEXT, false), top(a, 4));
             }
         }
-        card.addView(weekSendButton(a), top(a, 12));
+        LinearLayout weekBtnRow = Ui.row(a);
+        TextView pdfBtn = Ui.button(a, "PDF", false, 44.0f);
+        Ui.iconText(pdfBtn, "\uf1c1", "PDF");
+        pdfBtn.setTextSize(2, 13.0f);
+        pdfBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                sharePdf(a, "informe-semanal-" + ReportsScreen.this.weekBase, ReportsCalc.weekReportHtml(Db.get(a), ReportsScreen.this.weekBase), "Enviar informe semanal");
+            }
+        });
+        TextView csvBtn = Ui.button(a, "Excel", false, 44.0f);
+        Ui.iconText(csvBtn, "\uf1c3", "Excel");
+        csvBtn.setTextSize(2, 13.0f);
+        csvBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                shareCsv(a, "informe-semanal-" + ReportsScreen.this.weekBase, ReportsCalc.weekReportCsv(Db.get(a), ReportsScreen.this.weekBase), "Enviar informe semanal");
+            }
+        });
+        TextView textBtn = Ui.button(a, "Enviar", false, 44.0f);
+        Ui.iconText(textBtn, "\uf1d8", "Enviar");
+        textBtn.setTextSize(2, 13.0f);
+        textBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                shareText(a, ReportsCalc.weekReportText(Db.get(a), ReportsScreen.this.weekBase), "Compartir informe semanal");
+            }
+        });
+        LinearLayout.LayoutParams wlp = new LinearLayout.LayoutParams(0, -2, 1.0f);
+        wlp.rightMargin = Ui.dp(a, 4.0f);
+        LinearLayout.LayoutParams wlp2 = new LinearLayout.LayoutParams(0, -2, 1.0f);
+        wlp2.leftMargin = Ui.dp(a, 4.0f);
+        weekBtnRow.addView(pdfBtn, wlp);
+        weekBtnRow.addView(csvBtn, wlp);
+        weekBtnRow.addView(textBtn, wlp2);
+        card.addView(weekBtnRow, top(a, 12));
         return card;
     }
 
@@ -374,6 +455,143 @@ public class ReportsScreen extends MainActivity.BaseScreen {
             }
         });
         card.addView(textBtn, top(a, 8));
+        return card;
+    }
+
+    // ==================== REPORTE DE VENTAS (desde Ajustes) ====================
+
+    private View buildSalesReportCard(final MainActivity a, final Db db) {
+        LinearLayout card = Ui.card(a);
+        card.addView(sectionTitle(a, "\uf201", "Reporte de ventas"));
+        card.addView(Ui.tv(a, "Ventas por día, mes o año con gráfico de barras, como en Ajustes.", 11.0f, Ui.DIM, false), top(a, 6));
+        TextView btn = Ui.button(a, "Abrir reporte de ventas", false, 44.0f);
+        Ui.iconText(btn, "\uf201", "Abrir reporte de ventas");
+        btn.setTextSize(2, 13.0f);
+        btn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                a.getSettingsScreen().showSalesReport(1);
+            }
+        });
+        card.addView(btn, top(a, 10));
+        return card;
+    }
+
+    // ==================== MARGEN POR CATEGORÍA ====================
+
+    private static class MarginRow {
+        String category;
+        int count;
+        double avg;
+    }
+
+    private List<MarginRow> marginRows(Db db) {
+        java.util.Map<String, double[]> map = new java.util.HashMap<>();
+        for (Db.Product p : db.products("", false)) {
+            String cat = (p.category == null || p.category.isEmpty()) ? "General" : p.category;
+            if (!map.containsKey(cat)) {
+                map.put(cat, new double[]{0.0, 0.0});
+            }
+            double[] v = map.get(cat);
+            v[0] += 1.0;
+            if (p.price > 0.0) {
+                v[1] += (p.price - p.cost) / p.price * 100.0;
+            }
+        }
+        List<MarginRow> rows = new ArrayList<>();
+        for (java.util.Map.Entry<String, double[]> e : map.entrySet()) {
+            MarginRow r = new MarginRow();
+            r.category = e.getKey();
+            r.count = (int) e.getValue()[0];
+            r.avg = e.getValue()[0] > 0 ? e.getValue()[1] / e.getValue()[0] : 0.0;
+            rows.add(r);
+        }
+        java.util.Collections.sort(rows, new java.util.Comparator<MarginRow>() {
+            @Override
+            public int compare(MarginRow a, MarginRow b) {
+                return Double.compare(b.avg, a.avg);
+            }
+        });
+        return rows;
+    }
+
+    private View buildMarginCard(final MainActivity a, final Db db) {
+        LinearLayout card = Ui.card(a);
+        card.addView(sectionTitle(a, "\uf571", "Margen por categoría"));
+        List<MarginRow> rows = marginRows(db);
+        if (rows.isEmpty()) {
+            card.addView(Ui.tv(a, "Sin productos.", 12.0f, Ui.DIM, false), top(a, 6));
+        } else {
+            double max = 0.0d;
+            for (MarginRow r : rows) if (r.avg > max) max = r.avg;
+            if (max <= 0.0d) max = 1.0d;
+            for (MarginRow r : rows) {
+                LinearLayout row = Ui.row(a);
+                row.setPadding(0, Ui.dp(a, 3.0f), 0, Ui.dp(a, 3.0f));
+                TextView lbl = Ui.tv(a, r.category + " (" + r.count + ")", 11.0f, Ui.DIM, false);
+                lbl.setSingleLine(true);
+                row.addView(lbl, new LinearLayout.LayoutParams(Ui.dp(a, 110.0f), -2));
+                LinearLayout track = new LinearLayout(a);
+                track.setOrientation(LinearLayout.HORIZONTAL);
+                track.setBackground(Ui.bg(a, Ui.CARD2, 4.0f));
+                int barHeight = Ui.dp(a, 8.0f);
+                double ratio = r.avg / max;
+                if (ratio < 0.0d) ratio = 0.0d;
+                if (ratio > 1.0d) ratio = 1.0d;
+                if (ratio > 0.0d) {
+                    View bar = new View(a);
+                    bar.setBackground(Ui.bg(a, Ui.ACCENT, 4.0f));
+                    track.addView(bar, new LinearLayout.LayoutParams(0, barHeight, (float) ratio));
+                }
+                if (ratio < 1.0d) {
+                    View rest = new View(a);
+                    track.addView(rest, new LinearLayout.LayoutParams(0, barHeight, (float) (1.0d - ratio)));
+                }
+                LinearLayout.LayoutParams trackLp = new LinearLayout.LayoutParams(0, barHeight, 1.0f);
+                trackLp.leftMargin = Ui.dp(a, 6.0f);
+                trackLp.rightMargin = Ui.dp(a, 6.0f);
+                row.addView(track, trackLp);
+                row.addView(Ui.tv(a, String.format(java.util.Locale.getDefault(), "%.1f", r.avg) + "%", 11.0f, Ui.TEXT, true));
+                card.addView(row, top(a, 3));
+            }
+        }
+
+        LinearLayout btnRow = Ui.row(a);
+        TextView pdfBtn = Ui.button(a, "PDF", false, 44.0f);
+        Ui.iconText(pdfBtn, "\uf1c1", "PDF");
+        pdfBtn.setTextSize(2, 13.0f);
+        pdfBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                sharePdf(a, "margen-categoria", ReportsCalc.marginReportHtml(Db.get(a)), "Margen por categoría");
+            }
+        });
+        TextView csvBtn = Ui.button(a, "Excel", false, 44.0f);
+        Ui.iconText(csvBtn, "\uf1c3", "Excel");
+        csvBtn.setTextSize(2, 13.0f);
+        csvBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                shareCsv(a, "margen-categoria", ReportsCalc.marginReportCsv(Db.get(a)), "Margen por categoría");
+            }
+        });
+        TextView textBtn = Ui.button(a, "Enviar", false, 44.0f);
+        Ui.iconText(textBtn, "\uf1d8", "Enviar");
+        textBtn.setTextSize(2, 13.0f);
+        textBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                shareText(a, ReportsCalc.marginReportText(Db.get(a)), "Margen por categoría");
+            }
+        });
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1.0f);
+        lp.rightMargin = Ui.dp(a, 4.0f);
+        LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(0, -2, 1.0f);
+        lp2.leftMargin = Ui.dp(a, 4.0f);
+        btnRow.addView(pdfBtn, lp);
+        btnRow.addView(csvBtn, lp);
+        btnRow.addView(textBtn, lp2);
+        card.addView(btnRow, top(a, 10));
         return card;
     }
 
@@ -989,7 +1207,7 @@ public class ReportsScreen extends MainActivity.BaseScreen {
         return (s == null ? "cierre" : s).replaceAll("[^A-Za-z0-9._-]", "-");
     }
 
-    private void shareText(Activity a, String text, String title) {
+    public void shareText(Activity a, String text, String title) {
         try {
             Intent intent = new Intent(Intent.ACTION_SEND);
             intent.setType("text/plain");
@@ -1024,7 +1242,7 @@ public class ReportsScreen extends MainActivity.BaseScreen {
         }
     }
 
-    private void shareCsv(final Activity a, String baseName, String csv, final String title) {
+    public void shareCsv(final Activity a, String baseName, String csv, final String title) {
         try {
             File file = getReportFile(a, baseName, "csv");
             FileOutputStream out = new FileOutputStream(file);
@@ -1061,7 +1279,7 @@ public class ReportsScreen extends MainActivity.BaseScreen {
         void onFinished(File file, String error);
     }
 
-    private void sharePdf(final Activity a, final String baseName, final String html, final String title) {
+    public void sharePdf(final Activity a, final String baseName, final String html, final String title) {
         final File outFile = getReportFile(a, baseName, "pdf");
         generatePdf(a, html, outFile, new PdfResult() {
             @Override

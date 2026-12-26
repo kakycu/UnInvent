@@ -160,44 +160,7 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         linearLayoutCard2.addView(textViewButton, top(mainActivityActivity, 14));
         TextView textViewCustomers = Ui.button(mainActivityActivity, "Gestionar clientes (" + db.customerCount() + ")", false, 46.0f);
         linearLayoutCard2.addView(textViewCustomers, top(mainActivityActivity, 8));
-        TextView textViewReports = Ui.button(mainActivityActivity, "Reporte de ventas", false, 46.0f);
-        textViewReports.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                SettingsScreen.this.showSalesReport(1);
-            }
-        });
-
-        linearLayoutCard2.addView(textViewReports, top(mainActivityActivity, 13));
-        TextView textViewMargins = Ui.button(mainActivityActivity, "Margen por categoría", false, 46.0f);
-        textViewMargins.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                Db db = Db.get(activity());
-                java.util.Map<String, double[]> map = new java.util.HashMap<>();
-                for (Db.Product p : db.products("", false)) {
-                    String cat = (p.category == null || p.category.isEmpty()) ? "General" : p.category;
-                    if (!map.containsKey(cat)) {
-                        map.put(cat, new double[]{0.0, 0.0});
-                    }
-                    double[] v = map.get(cat);
-                    v[0] += 1.0;
-                    if (p.price > 0.0) {
-                        v[1] += (p.price - p.cost) / p.price * 100.0;
-                    }
-                }
-                StringBuilder sb = new StringBuilder();
-                for (java.util.Map.Entry<String, double[]> e : map.entrySet()) {
-                    double avg = e.getValue()[0] > 0 ? e.getValue()[1] / e.getValue()[0] : 0.0;
-                    sb.append(e.getKey()).append(": ").append(String.format(java.util.Locale.getDefault(), "%.1f", avg)).append("%\n");
-                }
-                if (sb.length() == 0) {
-                    sb.append("Sin productos");
-                }
-                Ui.builder(activity()).setTitle("Margen por categoría").setMessage(sb.toString()).setPositiveButton("Cerrar", (android.content.DialogInterface.OnClickListener) null).show();
-            }
-        });
-        linearLayoutCard2.addView(textViewMargins, top(mainActivityActivity, 13));
+        // Reporte de ventas y Margen por categoría se movieron a la pestaña Informes.
         textViewCustomers.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SettingsScreen.21
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
@@ -609,7 +572,6 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         return popup;
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
     public void showSalesReport(final int initialMode) {
         final Activity a = activity();
         final Db db = Db.get(a);
@@ -819,6 +781,43 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         };
         updateContent[0].run();
 
+        LinearLayout exportRow = Ui.row(a);
+        TextView pdfBtn = Ui.button(a, "PDF", false, 44.0f);
+        Ui.iconText(pdfBtn, "\uf1c1", "PDF");
+        pdfBtn.setTextSize(2, 13.0f);
+        pdfBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                SettingsScreen.this.shareSalesReport(a, db, currentMode[0], specificDate[0], "pdf");
+            }
+        });
+        TextView csvBtn = Ui.button(a, "Excel", false, 44.0f);
+        Ui.iconText(csvBtn, "\uf1c3", "Excel");
+        csvBtn.setTextSize(2, 13.0f);
+        csvBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                SettingsScreen.this.shareSalesReport(a, db, currentMode[0], specificDate[0], "csv");
+            }
+        });
+        TextView textBtn = Ui.button(a, "Enviar", false, 44.0f);
+        Ui.iconText(textBtn, "\uf1d8", "Enviar");
+        textBtn.setTextSize(2, 13.0f);
+        textBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                SettingsScreen.this.shareSalesReport(a, db, currentMode[0], specificDate[0], "text");
+            }
+        });
+        LinearLayout.LayoutParams elp = new LinearLayout.LayoutParams(0, -2, 1.0f);
+        elp.rightMargin = Ui.dp(a, 4.0f);
+        LinearLayout.LayoutParams elp2 = new LinearLayout.LayoutParams(0, -2, 1.0f);
+        elp2.leftMargin = Ui.dp(a, 4.0f);
+        exportRow.addView(pdfBtn, elp);
+        exportRow.addView(csvBtn, elp);
+        exportRow.addView(textBtn, elp2);
+        col.addView(exportRow, top(a, 12));
+
         ScrollView scroll = new ScrollView(a);
         scroll.addView(col);
         Ui.builder(a).setTitle("Reporte de ventas").setView(scroll)
@@ -833,6 +832,18 @@ public class SettingsScreen extends MainActivity.BaseScreen {
             return s.substring(0, 1).toUpperCase(new Locale("es", "ES")) + s.substring(1);
         } catch (Exception e) {
             return month + "/" + year;
+        }
+    }
+
+    private void shareSalesReport(final Activity a, final Db db, int mode, String specificDate, String kind) {
+        String baseName = "reporte-ventas";
+        ReportsScreen rs = ((MainActivity) a).getReportsScreen();
+        if ("pdf".equals(kind)) {
+            rs.sharePdf(a, baseName, ReportsCalc.salesReportHtml(db, mode, specificDate), "Reporte de ventas");
+        } else if ("csv".equals(kind)) {
+            rs.shareCsv(a, baseName, ReportsCalc.salesReportCsv(db, mode, specificDate), "Reporte de ventas");
+        } else {
+            rs.shareText(a, ReportsCalc.salesReportText(db, mode, specificDate), "Reporte de ventas");
         }
     }
 

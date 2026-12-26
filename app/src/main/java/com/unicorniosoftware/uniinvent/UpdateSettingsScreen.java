@@ -31,12 +31,15 @@ public class UpdateSettingsScreen extends SettingsScreen {
     }
 
     private void bindBackupButtons() {
+        final MainActivity a = activity();
+        int backupColor = Ui.isDark(a) ? Ui.GREEN : Ui.BLUE;
         TextView export = findByContentDescription(this, "exportar_csv");
         if (export != null) {
             export.setEnabled(true);
             export.setAlpha(1f);
             Ui.iconText(export, "\uf56e", "Respaldar");
             export.setTextSize(2, 13.0f);
+            export.setTextColor(backupColor);
             export.setContentDescription("exportar_json");
             export.setOnClickListener(new View.OnClickListener() {
                 @Override
@@ -49,6 +52,7 @@ public class UpdateSettingsScreen extends SettingsScreen {
         if (importBtn != null) {
             Ui.iconText(importBtn, "\uf0e2", "Restaurar");
             importBtn.setTextSize(2, 13.0f);
+            importBtn.setTextColor(backupColor);
             importBtn.setContentDescription("importar_json");
             importBtn.setOnClickListener(new View.OnClickListener() {
                 @Override

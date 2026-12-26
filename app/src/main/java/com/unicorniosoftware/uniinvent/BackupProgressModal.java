@@ -490,7 +490,7 @@ public class BackupProgressModal extends Dialog {
         });
         this.footerIcon = icon("\uf00d", 12.8f, this.textMain);
         this.footerBtn.addView(this.footerIcon, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        this.footerLabel = text("Cancelar", 12.8f, this.textMain, true);
+        this.footerLabel = text("Cerrar", 12.8f, this.textMain, true);
         LinearLayout.LayoutParams footerLabelParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         footerLabelParams.leftMargin = dp(6.0f);
         this.footerBtn.addView(this.footerLabel, footerLabelParams);

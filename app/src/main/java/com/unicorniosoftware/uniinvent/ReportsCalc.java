@@ -942,6 +942,282 @@ public final class ReportsCalc {
         return sb.toString();
     }
 
+    public static String weekReportHtml(Db db, String baseDate) {
+        WeekData w = weekData(db, baseDate, true);
+        StringBuilder b = new StringBuilder();
+        b.append("<div class=\"muted\" style=\"font-size:12px;font-weight:600;color:#333;margin-bottom:6px\">").append(esc(businessName(db))).append("</div>");
+        b.append("<div class=\"muted\">Informe semanal — ").append(esc(w.monday)).append(" al ").append(esc(w.sunday)).append("</div>");
+        if (w.salesCount == 0) {
+            b.append("<p>Sin ventas esta semana.</p>");
+            return htmlShell("Informe semanal", b.toString());
+        }
+        b.append("<div>");
+        b.append(kpiHtml("Ventas", money(db, w.sales), false));
+        b.append(kpiHtml("# Ventas", String.valueOf(w.salesCount), false));
+        b.append(kpiHtml("Ganancia bruta", money(db, w.gross), false));
+        b.append("</div>");
+        b.append("<h2>Lo más vendido</h2>");
+        b.append("<table><tr><th>#</th><th>Producto</th><th class=\"num\">Cant.</th><th class=\"num\">Total</th></tr>");
+        for (int i = 0; i < w.top.size(); i++) {
+            Db.ProductStat p = w.top.get(i);
+            b.append("<tr><td>").append(i + 1).append("</td><td>").append(esc(p.name))
+                    .append("</td><td class=\"num\">").append(Ui.qty(p.qty))
+                    .append("</td><td class=\"num\">").append(esc(money(db, p.total))).append("</td></tr>");
+        }
+        b.append("</table>");
+        b.append("<h2>Ventas por día</h2>");
+        double maxDay = 0.0d;
+        for (double v : w.byDay) if (v > maxDay) maxDay = v;
+        if (maxDay <= 0.0d) maxDay = 1.0d;
+        for (int i = 0; i < 7; i++) {
+            int pct = (int) Math.round(w.byDay[i] / maxDay * 100.0d);
+            b.append("<div class=\"row\"><span>").append(DIAS[i]).append("</span>")
+                    .append("<div style=\"flex:1;margin:0 8px;background:#eee;height:8px;border-radius:4px;overflow:hidden\">")
+                    .append("<div style=\"width:").append(pct).append("%;background:#3b82f6;height:8px\"></div></div>")
+                    .append("<b>").append(esc(money(db, w.byDay[i]))).append("</b></div>");
+        }
+        b.append("<h2>Ventas por horario</h2>");
+        double maxBlock = 0.0d;
+        for (double v : w.byBlock) if (v > maxBlock) maxBlock = v;
+        if (maxBlock <= 0.0d) maxBlock = 1.0d;
+        String[] blocks = {"Madrugada 0–6h", "Mañana 6–12h", "Tarde 12–18h", "Noche 18–24h"};
+        for (int i = 0; i < 4; i++) {
+            int pct = (int) Math.round(w.byBlock[i] / maxBlock * 100.0d);
+            b.append("<div class=\"row\"><span>").append(blocks[i]).append("</span>")
+                    .append("<div style=\"flex:1;margin:0 8px;background:#eee;height:8px;border-radius:4px;overflow:hidden\">")
+                    .append("<div style=\"width:").append(pct).append("%;background:#3b82f6;height:8px\"></div></div>")
+                    .append("<b>").append(esc(money(db, w.byBlock[i]))).append("</b></div>");
+        }
+        if (!w.suggestions.isEmpty()) {
+            b.append("<h2>Sugerencias</h2>");
+            for (String s : w.suggestions) {
+                b.append("<p>• ").append(esc(s)).append("</p>");
+            }
+        }
+        return htmlShell("Informe semanal", b.toString());
+    }
+
+    public static String weekReportCsv(Db db, String baseDate) {
+        WeekData w = weekData(db, baseDate, true);
+        StringBuilder sb = new StringBuilder();
+        sb.append("Informe semanal,").append(csv(w.monday)).append(" al ").append(csv(w.sunday)).append("\n");
+        sb.append("Negocio,").append(csv(businessName(db))).append("\n\n");
+        sb.append("Resumen\n");
+        sb.append("Ventas,# Ventas,Ganancia bruta\n");
+        sb.append(Ui.csvNum(w.sales)).append(",").append(w.salesCount).append(",").append(Ui.csvNum(w.gross)).append("\n\n");
+        sb.append("Lo mas vendido\nProducto,Cantidad,Total\n");
+        for (Db.ProductStat p : w.top) {
+            sb.append(csv(p.name)).append(",").append(Ui.csvNum(p.qty)).append(",").append(Ui.csvNum(p.total)).append("\n");
+        }
+        sb.append("\nVentas por dia\nDia,Total\n");
+        for (int i = 0; i < 7; i++) {
+            sb.append(csv(DIAS[i])).append(",").append(Ui.csvNum(w.byDay[i])).append("\n");
+        }
+        sb.append("\nVentas por horario\nHorario,Total\n");
+        String[] blocks = {"Madrugada 0-6h", "Manana 6-12h", "Tarde 12-18h", "Noche 18-24h"};
+        for (int i = 0; i < 4; i++) {
+            sb.append(csv(blocks[i])).append(",").append(Ui.csvNum(w.byBlock[i])).append("\n");
+        }
+        if (!w.suggestions.isEmpty()) {
+            sb.append("\nSugerencias\nSugerencia\n");
+            for (String s : w.suggestions) {
+                sb.append(csv(s)).append("\n");
+            }
+        }
+        return sb.toString();
+    }
+
+    private static java.util.Map<String, double[]> marginMap(Db db) {
+        java.util.Map<String, double[]> map = new java.util.HashMap<>();
+        for (Db.Product p : db.products("", false)) {
+            String cat = (p.category == null || p.category.isEmpty()) ? "General" : p.category;
+            if (!map.containsKey(cat)) {
+                map.put(cat, new double[]{0.0, 0.0});
+            }
+            double[] v = map.get(cat);
+            v[0] += 1.0;
+            if (p.price > 0.0) {
+                v[1] += (p.price - p.cost) / p.price * 100.0;
+            }
+        }
+        return map;
+    }
+
+    public static String marginReportText(Db db) {
+        java.util.Map<String, double[]> map = marginMap(db);
+        StringBuilder sb = new StringBuilder();
+        sb.append("🏪 ").append(businessName(db)).append("\n");
+        sb.append("📊 Margen por categoría\n\n");
+        if (map.isEmpty()) {
+            sb.append("Sin productos");
+            return sb.toString();
+        }
+        for (java.util.Map.Entry<String, double[]> e : map.entrySet()) {
+            double avg = e.getValue()[0] > 0 ? e.getValue()[1] / e.getValue()[0] : 0.0;
+            sb.append(e.getKey()).append(": ").append(String.format(java.util.Locale.getDefault(), "%.1f", avg))
+                    .append("% (" + (int) e.getValue()[0] + " productos)\n");
+        }
+        return sb.toString();
+    }
+
+    public static String marginReportHtml(Db db) {
+        java.util.Map<String, double[]> map = marginMap(db);
+        StringBuilder b = new StringBuilder();
+        b.append("<div class=\"muted\" style=\"font-size:12px;font-weight:600;color:#333;margin-bottom:6px\">").append(esc(businessName(db))).append("</div>");
+        b.append("<div class=\"muted\">Margen por categoría</div>");
+        if (map.isEmpty()) {
+            b.append("<p>Sin productos.</p>");
+            return htmlShell("Margen por categoría", b.toString());
+        }
+        b.append("<table><tr><th>Categoría</th><th class=\"num\">Productos</th><th class=\"num\">Margen promedio</th></tr>");
+        for (java.util.Map.Entry<String, double[]> e : map.entrySet()) {
+            double avg = e.getValue()[0] > 0 ? e.getValue()[1] / e.getValue()[0] : 0.0;
+            b.append("<tr><td>").append(esc(e.getKey())).append("</td><td class=\"num\">")
+                    .append((int) e.getValue()[0]).append("</td><td class=\"num\">")
+                    .append(String.format(java.util.Locale.getDefault(), "%.1f", avg)).append("%</td></tr>");
+        }
+        b.append("</table>");
+        return htmlShell("Margen por categoría", b.toString());
+    }
+
+    public static String marginReportCsv(Db db) {
+        java.util.Map<String, double[]> map = marginMap(db);
+        StringBuilder sb = new StringBuilder();
+        sb.append("Margen por categoria\n");
+        sb.append("Categoria,Productos,Margen promedio %\n");
+        for (java.util.Map.Entry<String, double[]> e : map.entrySet()) {
+            double avg = e.getValue()[0] > 0 ? e.getValue()[1] / e.getValue()[0] : 0.0;
+            sb.append(csv(e.getKey())).append(",").append((int) e.getValue()[0]).append(",")
+                    .append(String.format(java.util.Locale.getDefault(), "%.1f", avg)).append("\n");
+        }
+        return sb.toString();
+    }
+
+    // ---------- Reporte de ventas (día / mes / año) ----------
+
+    public static String salesReportText(Db db, int mode, String specificDate) {
+        java.util.Calendar cal = java.util.Calendar.getInstance();
+        int year = cal.get(java.util.Calendar.YEAR);
+        int month = cal.get(java.util.Calendar.MONTH) + 1;
+        StringBuilder sb = new StringBuilder();
+        sb.append("🏪 ").append(businessName(db)).append("\n");
+        if (mode == 0) {
+            String day = (specificDate == null || specificDate.trim().isEmpty()) ? Db.today() : specificDate.trim();
+            double[] t = db.totalsForDate(day);
+            sb.append("Reporte de Ventas del Día: ").append(day).append("\n");
+            sb.append("Ventas: ").append(money(db, t[1])).append("\n");
+            sb.append("Ganancia: ").append(money(db, t[2])).append("\n");
+            sb.append("Unidades: ").append(Ui.qty(t[3])).append("\n");
+        } else if (mode == 1) {
+            String monthStr = String.format(java.util.Locale.US, "%04d-%02d", year, month);
+            double[] t = db.totalsForMonth(monthStr);
+            sb.append("Reportes de Ventas del Mes: ").append(month).append("/").append(year).append("\n");
+            sb.append("Ventas: ").append(money(db, t[1])).append("\n");
+            sb.append("Ganancia: ").append(money(db, t[2])).append("\n");
+            sb.append("Unidades: ").append(Ui.qty(t[3])).append("\n");
+            int lastDay = cal.getActualMaximum(java.util.Calendar.DAY_OF_MONTH);
+            for (int d = 1; d <= lastDay; d++) {
+                String ds = String.format("%04d-%02d-%02d", year, month, d);
+                sb.append(d).append(": ").append(money(db, db.totalsForDate(ds)[1])).append("\n");
+            }
+        } else {
+            double totalVentas = 0.0d, totalGan = 0.0d, totalUnid = 0.0d;
+            sb.append("Reportes de Ventas del año: ").append(year).append("\n");
+            for (int m = 1; m <= 12; m++) {
+                String key = String.format("%04d-%02d", year, m);
+                double[] t = db.totalsForMonth(key);
+                totalVentas += t[1];
+                totalGan += t[2];
+                totalUnid += t[3];
+                sb.append(m).append(": ").append(money(db, t[1])).append("\n");
+            }
+            sb.append("Ventas: ").append(money(db, totalVentas)).append("\n");
+            sb.append("Ganancia: ").append(money(db, totalGan)).append("\n");
+            sb.append("Unidades: ").append(Ui.qty(totalUnid)).append("\n");
+        }
+        return sb.toString();
+    }
+
+    public static String salesReportCsv(Db db, int mode, String specificDate) {
+        return salesReportText(db, mode, specificDate);
+    }
+
+    public static String salesReportHtml(Db db, int mode, String specificDate) {
+        java.util.Calendar cal = java.util.Calendar.getInstance();
+        int year = cal.get(java.util.Calendar.YEAR);
+        int month = cal.get(java.util.Calendar.MONTH) + 1;
+        StringBuilder b = new StringBuilder();
+        b.append("<div class=\"muted\" style=\"font-size:12px;font-weight:600;color:#333;margin-bottom:6px\">").append(esc(businessName(db))).append("</div>");
+        if (mode == 0) {
+            String day = (specificDate == null || specificDate.trim().isEmpty()) ? Db.today() : specificDate.trim();
+            double[] t = db.totalsForDate(day);
+            b.append("<div class=\"muted\">Reporte de Ventas del Día: ").append(esc(day)).append("</div>");
+            b.append("<div>");
+            b.append(kpiHtml("Ventas", money(db, t[1]), false));
+            b.append(kpiHtml("Ganancia", money(db, t[2]), false));
+            b.append(kpiHtml("Unidades", Ui.qty(t[3]), false));
+            b.append("</div>");
+        } else if (mode == 1) {
+            String monthStr = String.format(java.util.Locale.US, "%04d-%02d", year, month);
+            double[] t = db.totalsForMonth(monthStr);
+            b.append("<div class=\"muted\">Reportes de Ventas del Mes: ").append(month).append("/").append(year).append("</div>");
+            b.append("<div>");
+            b.append(kpiHtml("Ventas", money(db, t[1]), false));
+            b.append(kpiHtml("Ganancia", money(db, t[2]), false));
+            b.append(kpiHtml("Unidades", Ui.qty(t[3]), false));
+            b.append("</div>");
+            int lastDay = cal.getActualMaximum(java.util.Calendar.DAY_OF_MONTH);
+            double max = 0.0d;
+            java.util.List<Double> vals = new java.util.ArrayList<>();
+            for (int d = 1; d <= lastDay; d++) {
+                String ds = String.format("%04d-%02d-%02d", year, month, d);
+                double v = db.totalsForDate(ds)[1];
+                vals.add(v);
+                if (v > max) max = v;
+            }
+            if (max <= 0.0d) max = 1.0d;
+            b.append("<h2>Ventas por día</h2>");
+            for (int d = 1; d <= lastDay; d++) {
+                int pct = (int) Math.round(vals.get(d - 1) / max * 100.0d);
+                b.append("<div class=\"row\"><span>").append(d).append("</span>")
+                        .append("<div style=\"flex:1;margin:0 8px;background:#eee;height:8px;border-radius:4px;overflow:hidden\">")
+                        .append("<div style=\"width:").append(pct).append("%;background:#3b82f6;height:8px\"></div></div>")
+                        .append("<b>").append(esc(money(db, vals.get(d - 1)))).append("</b></div>");
+            }
+        } else {
+            double totalVentas = 0.0d, totalGan = 0.0d, totalUnid = 0.0d;
+            b.append("<div class=\"muted\">Reportes de Ventas del año: ").append(year).append("</div>");
+            java.util.List<Double> vals = new java.util.ArrayList<>();
+            double max = 0.0d;
+            for (int m = 1; m <= 12; m++) {
+                String key = String.format("%04d-%02d", year, m);
+                double[] t = db.totalsForMonth(key);
+                totalVentas += t[1];
+                totalGan += t[2];
+                totalUnid += t[3];
+                vals.add(t[1]);
+                if (t[1] > max) max = t[1];
+            }
+            if (max <= 0.0d) max = 1.0d;
+            String[] months = {"Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"};
+            b.append("<h2>Ventas por mes</h2>");
+            for (int m = 1; m <= 12; m++) {
+                int pct = (int) Math.round(vals.get(m - 1) / max * 100.0d);
+                b.append("<div class=\"row\"><span>").append(months[m - 1]).append("</span>")
+                        .append("<div style=\"flex:1;margin:0 8px;background:#eee;height:8px;border-radius:4px;overflow:hidden\">")
+                        .append("<div style=\"width:").append(pct).append("%;background:#3b82f6;height:8px\"></div></div>")
+                        .append("<b>").append(esc(money(db, vals.get(m - 1)))).append("</b></div>");
+            }
+            b.append("<div>");
+            b.append(kpiHtml("Ventas", money(db, totalVentas), false));
+            b.append(kpiHtml("Ganancia", money(db, totalGan), false));
+            b.append(kpiHtml("Unidades", Ui.qty(totalUnid), false));
+            b.append("</div>");
+        }
+        String title = mode == 0 ? "Reporte de ventas (día)" : (mode == 1 ? "Reporte de ventas (mes)" : "Reporte de ventas (año)");
+        return htmlShell(title, b.toString());
+    }
+
     public static String dailyFullText(Db db, String date) {
         DayData d = dayData(db, date);
         StringBuilder sb = new StringBuilder();
@@ -1033,7 +1309,7 @@ public final class ReportsCalc {
         return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }
 
-    private static String htmlShell(String title, String body) {
+    public static String htmlShell(String title, String body) {
         String icon = "data:image/png;base64," + AppIconBase64.VALUE;
         return "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>" + esc(title) + "</title>"
                 + "<style>"
