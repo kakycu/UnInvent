@@ -18,6 +18,29 @@ Begin VB.Form Form1
    EndProperty
    ForeColor       =   &H00E0E0E0&
    StartUpPosition =   2
+   Begin VB.PictureBox picProgress
+      BackColor       =   &H002D2D2D&
+      BorderStyle     =   0  'None
+      Height          =   255
+      Left            =   240
+      ScaleHeight     =   255
+      ScaleWidth      =   6735
+      TabIndex        =   8
+      Top             =   1440
+      Visible         =   0   'False
+      Width           =   6735
+      Begin VB.PictureBox picBar
+         BackColor       =   &H000D6EFD&
+         BorderStyle     =   0  'None
+         Height          =   255
+         Left            =   0
+         ScaleHeight     =   255
+         ScaleWidth      =   100
+         TabIndex        =   9
+         Top             =   0
+         Width           =   100
+      End
+   End
    Begin VB.PictureBox cmdDecompress
       BackColor       =   &H000D6EFD&
       BorderStyle     =   0  'None
@@ -275,8 +298,12 @@ Private Sub cmdDecompress_Click()
     Dim inp As String
     Dim outp As String
     Dim wsh As Object
+    Dim exec As Object
     Dim cmd As String
-    Dim ret As Long
+    Dim line As String
+    Dim total As Double
+    Dim pos As Double
+    Dim maxW As Single
 
     inp = Trim$(txtInput.Text)
     outp = Trim$(txtOutput.Text)
@@ -286,6 +313,17 @@ Private Sub cmdDecompress_Click()
         Exit Sub
     End If
 
+    On Error Resume Next
+    total = FileLen(inp)
+    On Error GoTo 0
+    If total <= 0 Then total = 1
+
+    picProgress.Visible = True
+    picProgress.Width = txtInput.Width
+    maxW = picProgress.ScaleWidth
+    picBar.Width = 0
+    Me.Refresh
+
     Set wsh = CreateObject("WScript.Shell")
     cmd = "powershell.exe -NoProfile -ExecutionPolicy Bypass -Command ""& { " & _
           "$in='" & PsQuote(inp) & "'; " & _
@@ -294,15 +332,45 @@ Private Sub cmdDecompress_Click()
           "$fs=[System.IO.File]::OpenRead($in); " & _
           "$gz=New-Object System.IO.Compression.GzipStream($fs,[System.IO.Compression.CompressionMode]::Decompress); " & _
           "$os=[System.IO.File]::Create($out); " & _
-          "$gz.CopyTo($os); " & _
+          "$buf=New-Object byte[] 65536; " & _
+          "while (($r=$gz.Read($buf,0,$buf.Length)) -gt 0) { $os.Write($buf,0,$r); Write-Output ('PROGRESS:' + $fs.Position) }; " & _
           "$gz.Close(); $os.Close(); $fs.Close(); " & _
-          "Write-Output 'OK' } " & _
+          "Write-Output 'DONE' } " & _
           "catch { Write-Error $_.Exception.Message; exit 1 } }"""
 
-    ret = wsh.Run(cmd, 0, True)
-    If ret = 0 Then
+    Set exec = wsh.Exec(cmd)
+    Do While exec.Status = 0
+        Do While Not exec.StdOut.AtEndOfStream
+            line = exec.StdOut.ReadLine()
+            If Left$(line, 9) = "PROGRESS:" Then
+                pos = Val(Mid$(line, 10))
+                If pos > 0 And total > 0 Then
+                    picBar.Width = (pos / total) * maxW
+                    If picBar.Width > maxW Then picBar.Width = maxW
+                    Me.Refresh
+                End If
+            End If
+        Loop
+        DoEvents
+    Loop
+    Do While Not exec.StdOut.AtEndOfStream
+        line = exec.StdOut.ReadLine()
+        If Left$(line, 9) = "PROGRESS:" Then
+            pos = Val(Mid$(line, 10))
+            If pos > 0 And total > 0 Then
+                picBar.Width = (pos / total) * maxW
+                If picBar.Width > maxW Then picBar.Width = maxW
+            End If
+        End If
+    Loop
+
+    picBar.Width = maxW
+    Me.Refresh
+    picProgress.Visible = False
+
+    If exec.ExitCode = 0 Then
         ShowMsg "Descomprimido correctamente:" & vbCrLf & outp
     Else
-        ShowMsg "Error al descomprimir (codigo " & ret & "). Revise la ruta y el archivo."
+        ShowMsg "Error al descomprimir. Revise la ruta y el archivo."
     End If
 End Sub
