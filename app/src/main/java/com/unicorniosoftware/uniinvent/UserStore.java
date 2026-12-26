@@ -53,6 +53,7 @@ public final class UserStore {
 
     public static final String[] PERM_KEYS = {"inventario", "ventas", "caja", "deudas", "usuarios", "ajustes", "reportes"};
     public static final String[] PERM_LABELS = {"Inventario", "Ventas", "Caja", "Deudas", "Usuarios", "Ajustes", "Reportes"};
+    public static final String[] PERM_ICONS = {"\uf468", "\uf07a", "\uf788", "\uf571", "\uf0c0", "\uf1de", "\uf200"};
 
     public static class User {
         public long id;
@@ -89,7 +90,7 @@ public final class UserStore {
         db.execSQL(CREATE_USER_TYPES);
         db.execSQL(CREATE_USERS);
         ensureColumn(db, "users_uninvent", "pin_salt", "TEXT NOT NULL DEFAULT ''");
-        seedTypes(db);
+        seedDefaultTypes(db);
         migratePermissions(db);
         return db;
     }
@@ -115,7 +116,8 @@ public final class UserStore {
         }
     }
 
-    private void seedTypes(SQLiteDatabase db) {
+    /** Re-inserta los tipos de usuario por defecto que falten (CONFLICT_IGNORE por código único). */
+    public static void seedDefaultTypes(SQLiteDatabase db) {
         String now = now();
         for (String[] t : DEFAULT_TYPES) {
             ContentValues v = new ContentValues();
@@ -205,8 +207,41 @@ public final class UserStore {
     public boolean deleteUserType(long id) {
         SQLiteDatabase db = open();
         try {
-            int rows = db.delete("user_types", "id=?", new String[]{String.valueOf(id)});
+            db.beginTransaction();
+            long depId = -1;
+            Cursor c = db.rawQuery("SELECT id FROM user_types WHERE code = 'dependiente' LIMIT 1", null);
+            try {
+                if (c.moveToFirst()) depId = c.getLong(0);
+            } finally {
+                c.close();
+            }
+            if (depId > 0) {
+                ContentValues v = new ContentValues();
+                v.put("user_type_id", depId);
+                v.put("permissions", "{}");
+                v.put("updated_at", now());
+                db.update("users_uninvent", v, "user_type_id = ?", new String[]{String.valueOf(id)});
+            }
+            int rows = db.delete("user_types", "id = ?", new String[]{String.valueOf(id)});
+            db.setTransactionSuccessful();
             return rows > 0;
+        } finally {
+            db.endTransaction();
+            db.close();
+        }
+    }
+
+    public boolean updateUserType(long id, String name, String description, String permissionsJson) {
+        if (id <= 0 || name == null || name.trim().isEmpty()) return false;
+        SQLiteDatabase db = open();
+        try {
+            ContentValues v = new ContentValues();
+            v.put("name", name.trim());
+            v.put("description", description == null ? "" : description.trim());
+            if (permissionsJson != null && !permissionsJson.trim().isEmpty()) {
+                v.put("permissions", permissionsJson.trim());
+            }
+            return db.update("user_types", v, "id=?", new String[]{String.valueOf(id)}) > 0;
         } finally {
             db.close();
         }

@@ -439,6 +439,11 @@ public final class BackupJson {
                 else if ("user_types".equals(table)) result.userTypes = rows.length();
             }
             insertPhase.complete();
+            // Re-seed built-in user types that may be missing after an older/partial restore.
+            try {
+                UserStore.seedDefaultTypes(db);
+            } catch (Exception ignored) {
+            }
             db.setTransactionSuccessful();
         } finally {
             db.endTransaction();

@@ -177,7 +177,7 @@ public class MainActivity extends Activity {
                     try {
                         Db db = Db.get(ctx);
                         List<Db.Product> lows = db.products("", true);
-                        if (!lows.isEmpty()) {
+                        if (!lows.isEmpty() && UpdateSettings.stockAlertsEnabled(ctx)) {
                             Notify.showStock(ctx, lows.size(), lows.get(0).name);
                         }
                         List<Db.Debt> debtsList = db.debts(false);

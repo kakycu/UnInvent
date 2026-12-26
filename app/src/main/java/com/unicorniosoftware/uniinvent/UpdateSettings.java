@@ -13,6 +13,7 @@ import android.widget.TextView;
 public final class UpdateSettings {
     private static final String PREFS = "uniinvent_prefs";
     private static final String KEY_AUTO_CHECK = "auto_check_updates";
+    private static final String KEY_STOCK_ALERTS = "stock_alerts_enabled";
     private static final String TAG_CARD = "auto_update_card";
 
     private UpdateSettings() {
@@ -26,6 +27,16 @@ public final class UpdateSettings {
     public static void setAutoCheckEnabled(Context context, boolean enabled) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .edit().putBoolean(KEY_AUTO_CHECK, enabled).apply();
+    }
+
+    public static boolean stockAlertsEnabled(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getBoolean(KEY_STOCK_ALERTS, true);
+    }
+
+    public static void setStockAlertsEnabled(Context context, boolean enabled) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putBoolean(KEY_STOCK_ALERTS, enabled).apply();
     }
 
     /** Agrega la tarjeta de Actualizaciones al final de la pestana Ajustes. */
@@ -52,7 +63,7 @@ public final class UpdateSettings {
 
         LinearLayout.LayoutParams sectionLp = new LinearLayout.LayoutParams(-1, -2);
         sectionLp.topMargin = Ui.dp(a, 22.0f);
-        column.addView(Ui.section(a, "Actualizaciones"), sectionLp);
+        column.addView(Ui.section(a, "Actualizaciones y Notificaciones"), sectionLp);
 
         LinearLayout card = Ui.card(a);
         card.setTag(TAG_CARD);
@@ -96,6 +107,30 @@ public final class UpdateSettings {
         });
         row.addView(sw);
         card.addView(row);
+
+        // Opcion de avisos de stock minimo en el movil.
+        LinearLayout stockRow = Ui.row(a);
+        stockRow.setPadding(0, Ui.dp(a, 8.0f), 0, 0);
+
+        LinearLayout stockTextCol = Ui.column(a);
+        stockTextCol.addView(Ui.tv(a, "\uD83D\uDD14 Aviso de stock mínimo", 14.0f, Ui.TEXT, false));
+        LinearLayout.LayoutParams stockSubLp = new LinearLayout.LayoutParams(-1, -2);
+        stockSubLp.topMargin = Ui.dp(a, 2.0f);
+        stockTextCol.addView(Ui.tv(a, "Activar Avisos en el movil", 11.0f, Ui.DIM, false), stockSubLp);
+        stockRow.addView(stockTextCol, new LinearLayout.LayoutParams(0, -2, 1.0f));
+
+        Switch stockSw = new Switch(a);
+        stockSw.setContentDescription("aviso_stock_minimo");
+        Ui.styleSwitch(stockSw);
+        stockSw.setChecked(stockAlertsEnabled(a));
+        stockSw.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                setStockAlertsEnabled(a, isChecked);
+            }
+        });
+        stockRow.addView(stockSw);
+        card.addView(stockRow);
 
         TextView btnCheck = Ui.button(a, "Buscar Nueva Actualizacion", false, 46.0f);
         btnCheck.setContentDescription("buscar_nueva_actualizacion");

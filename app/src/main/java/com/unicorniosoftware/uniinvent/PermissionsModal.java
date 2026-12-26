@@ -428,17 +428,6 @@ public final class PermissionsModal extends Dialog {
         sectionLabel.setIncludeFontPadding(false);
         body.addView(sectionLabel, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        // icon map per permission
-        String[] icons = new String[]{
-                "\uf468", // Inventario - boxes-stacked
-                "\uf07a", // Ventas - cart-shopping
-                "\uf788", // Caja - cash-register
-                "\uf571", // Deudas - file-invoice-dollar
-                "\uf0c0", // Usuarios - users
-                "\uf1de", // Ajustes - sliders
-                "\uf200"  // Reportes - chart-pie
-        };
-
         LinearLayout list = new LinearLayout(context);
         list.setOrientation(LinearLayout.VERTICAL);
         int gap = dp(6.0f);
@@ -465,7 +454,7 @@ public final class PermissionsModal extends Dialog {
             row.addView(left, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.0f));
 
             TextView rowIcon = new TextView(context);
-            rowIcon.setText(icons[pi]);
+            rowIcon.setText(UserStore.PERM_ICONS[pi]);
             rowIcon.setTypeface(Ui.fa(context));
             rowIcon.setTextColor(palette.accent);
             rowIcon.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.4f);
