@@ -19,6 +19,10 @@
 - Modal de cierre con 3 botones (Sesión, Cerrar APP, Cancelar) y texto explicativo.
 - Creación de datos de ejemplo borra todos los datos actuales y los reemplaza; aviso de que no incluyen imágenes.
 
+## build-66
+
+- build: recompilar DescomprimirSalvas.exe sin inyeccion Python (icono via Icon del Form)
+
 ## build-65
 
 - feat: actualizaciones DescomprimirSalvas VB6/C++ y ajustes de build
