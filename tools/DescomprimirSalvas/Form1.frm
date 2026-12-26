@@ -1,20 +1,37 @@
 VERSION 5.00
 Begin VB.Form Form1
+   BackColor       =   &H001E1E1E&
    Caption         =   "Descomprimir salvas UnInvent"
    ClientHeight    =   3120
    ClientLeft      =   120
    ClientTop       =   450
    ClientWidth     =   7200
+   BeginProperty Font
+      Name            =   "Segoe UI"
+      Size            =   9
+      Charset         =   0
+      Weight          =   400
+      Underline       =   0   'False
+      Italic          =   0   'False
+      Strikethrough   =   0   'False
+   EndProperty
+   ForeColor       =   &H00E0E0E0&
    StartUpPosition =   2
    Begin VB.CommandButton cmdDecompress
+      BackColor       =   &H000D6EFD&
       Caption         =   "Descomprimir"
       Height          =   495
       Left            =   2760
+      Style           =   1  'Graphical
       TabIndex        =   7
       Top             =   2400
       Width           =   1695
    End
    Begin VB.TextBox txtStatus
+      Appearance      =   0  'Flat
+      BackColor       =   &H002D2D2D&
+      BorderStyle     =   1  'Fixed Single
+      ForeColor       =   &H00E0E0E0&
       Height          =   735
       Left            =   240
       MultiLine       =   -1  'True
@@ -23,6 +40,10 @@ Begin VB.Form Form1
       Width           =   6735
    End
    Begin VB.TextBox txtOutput
+      Appearance      =   0  'Flat
+      BackColor       =   &H002D2D2D&
+      BorderStyle     =   1  'Fixed Single
+      ForeColor       =   &H00E0E0E0&
       Height          =   375
       Left            =   240
       TabIndex        =   4
@@ -30,14 +51,20 @@ Begin VB.Form Form1
       Width           =   5655
    End
    Begin VB.CommandButton cmdBrowseOut
+      BackColor       =   &H002D2D2D&
       Caption         =   "..."
       Height          =   375
       Left            =   6000
+      Style           =   1  'Graphical
       TabIndex        =   3
       Top             =   1080
       Width           =   495
    End
    Begin VB.TextBox txtInput
+      Appearance      =   0  'Flat
+      BackColor       =   &H002D2D2D&
+      BorderStyle     =   1  'Fixed Single
+      ForeColor       =   &H00E0E0E0&
       Height          =   375
       Left            =   240
       TabIndex        =   1
@@ -45,22 +72,28 @@ Begin VB.Form Form1
       Width           =   5655
    End
    Begin VB.CommandButton cmdBrowse
+      BackColor       =   &H002D2D2D&
       Caption         =   "..."
       Height          =   375
       Left            =   6000
+      Style           =   1  'Graphical
       TabIndex        =   0
       Top             =   480
       Width           =   495
    End
    Begin VB.Label lblOut
+      BackColor       =   &H001E1E1E&
       Caption         =   "Salida (.json):"
+      ForeColor       =   &H00E0E0E0&
       Height          =   255
       Left            =   240
       Top             =   840
       Width           =   2000
    End
    Begin VB.Label lblIn
+      BackColor       =   &H001E1E1E&
       Caption         =   "Archivo comprimido:"
+      ForeColor       =   &H00E0E0E0&
       Height          =   255
       Left            =   240
       Top             =   240
