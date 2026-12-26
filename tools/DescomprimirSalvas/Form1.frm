@@ -292,6 +292,8 @@ End Sub
 Private Sub Form_Load()
     On Error Resume Next
     Me.Icon = LoadPicture(App.Path & "\app.ico")
+    cmdDecompress.Picture = LoadPicture(App.Path & "\btn_decompress.bmp")
+    lblDecompress.Caption = ""
 End Sub
 
 Private Sub cmdDecompress_Click()
