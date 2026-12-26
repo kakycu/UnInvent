@@ -737,8 +737,8 @@ public class AuthActivity extends Activity {
             GradientDrawable g = new GradientDrawable();
             g.setShape(GradientDrawable.OVAL);
             boolean filled = i < pinBuffer.length();
-            g.setColor(filled ? AZUL : 0x00000000);
-            g.setStroke(dp(2), filled ? AZUL : 0xFF5B708C);
+            g.setColor(filled ? 0xFF198754 : 0x00000000);
+            g.setStroke(dp(2), filled ? 0xFF198754 : 0xFF5B708C);
             pinDots.get(i).setBackground(g);
         }
     }

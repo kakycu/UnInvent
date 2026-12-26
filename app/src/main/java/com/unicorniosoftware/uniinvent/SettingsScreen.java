@@ -228,8 +228,16 @@ public class SettingsScreen extends MainActivity.BaseScreen {
             this.fUsdRate.setAlpha(0.55f);
             this.fEurRate.setAlpha(0.55f);
         }
-        field(linearLayoutRates, "USD a MN CUP (pesos cubanos por 1 USD)", this.fUsdRate);
-        field(linearLayoutRates, "EUR a MN CUP (pesos cubanos por 1 EUR)", this.fEurRate);
+        LinearLayout linearLayoutRatesRow = Ui.row(mainActivityActivity);
+        LinearLayout colUsd = Ui.column(mainActivityActivity);
+        colUsd.addView(Ui.tv(mainActivityActivity, "USD a MN CUP", 11.0f, Ui.DIM, false), top(mainActivityActivity, 0));
+        colUsd.addView(this.fUsdRate, top(mainActivityActivity, 5));
+        LinearLayout colEur = Ui.column(mainActivityActivity);
+        colEur.addView(Ui.tv(mainActivityActivity, "EUR a MN CUP", 11.0f, Ui.DIM, false), top(mainActivityActivity, 0));
+        colEur.addView(this.fEurRate, top(mainActivityActivity, 5));
+        linearLayoutRatesRow.addView(colUsd, weight(mainActivityActivity, 1.0f, 0, 6));
+        linearLayoutRatesRow.addView(colEur, weight(mainActivityActivity, 1.0f, 6, 0));
+        linearLayoutRates.addView(linearLayoutRatesRow, top(mainActivityActivity, 12));
         if (!canEditRates) {
             linearLayoutRates.addView(Ui.tv(mainActivityActivity,
                     "Solo el administrador puede modificar las tasas de cambio.",
