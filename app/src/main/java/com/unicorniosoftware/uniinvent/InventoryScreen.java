@@ -37,13 +37,12 @@ public class InventoryScreen extends MainActivity.BaseScreen {
     private TextView chipLow;
     private TextView chipZero;
     private TextView chipNoBarcode;
+    private TextView filterChevron;
     private TextView empty;
     private LinearLayout emptyBox;
     private ListView list;
     private LinearLayout pagerBox;
     private int page = 0;
-    private boolean lowOnly;
-    private boolean zeroOnly = false;
     private boolean noBarcodeOnly = false;
     private boolean showFilters = false;
     private String filterCategory = "";
@@ -62,7 +61,6 @@ public class InventoryScreen extends MainActivity.BaseScreen {
 
     public InventoryScreen(Activity activity) {
         super(activity);
-        this.lowOnly = false;
     }
 
     private void dismissCategoryFilterPopup() {
@@ -79,8 +77,7 @@ public class InventoryScreen extends MainActivity.BaseScreen {
     }
 
     public void setLowOnly(boolean z) {
-        this.lowOnly = z;
-        this.zeroOnly = false;
+        this.filterStock = z ? 1 : 0;
         this.noBarcodeOnly = false;
     }
 
@@ -155,16 +152,33 @@ public class InventoryScreen extends MainActivity.BaseScreen {
             }
         });
         addView(searchRow, marginTop(mainActivityActivity, 14));
+        LinearLayout filterToggleRow = Ui.row(mainActivityActivity);
         TextView filterToggle = Ui.button(mainActivityActivity, "Filtros", false, 36.0f);
         Ui.iconText(filterToggle, "\uf0b0", "Filtros");
-        filterToggle.setOnClickListener(new View.OnClickListener() {
+        filterChevron = Ui.faIcon(mainActivityActivity, "\uf078", Ui.DIM, 14.0f);
+        filterChevron.setPadding(Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 8.0f), Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 8.0f));
+        filterChevron.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 10.0f, 587202559));
+        filterChevron.setClickable(true);
+        filterChevron.setRotation(showFilters ? 180f : 0f);
+        View.OnClickListener toggleFilters = new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                showFilters = !showFilters;
+                boolean now = !showFilters;
+                showFilters = now;
                 refresh();
+                if (filterChevron != null) {
+                    float from = now ? 0f : 180f;
+                    float to = now ? 180f : 0f;
+                    filterChevron.setRotation(from);
+                    filterChevron.animate().rotation(to).setDuration(180).start();
+                }
             }
-        });
-        addView(filterToggle, marginTop(mainActivityActivity, 8));
+        };
+        filterToggle.setOnClickListener(toggleFilters);
+        filterChevron.setOnClickListener(toggleFilters);
+        filterToggleRow.addView(filterToggle, new LinearLayout.LayoutParams(0, -2, 1.0f));
+        filterToggleRow.addView(filterChevron, new LinearLayout.LayoutParams(Ui.dp(mainActivityActivity, 40.0f), Ui.dp(mainActivityActivity, 40.0f)));
+        addView(filterToggleRow, marginTop(mainActivityActivity, 8));
         if (showFilters) {
             LinearLayout panel = Ui.column(mainActivityActivity);
             panel.setPadding(Ui.dp(mainActivityActivity, 8), Ui.dp(mainActivityActivity, 8), Ui.dp(mainActivityActivity, 8), Ui.dp(mainActivityActivity, 8));
@@ -262,7 +276,7 @@ public class InventoryScreen extends MainActivity.BaseScreen {
             TextView bNone = Ui.button(mainActivityActivity, "Sin código de barras", noBarcodeOnly, 34.0f);
             Ui.iconText(bNone, "\uf02a", "Sin código de barras");
             bAll.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { noBarcodeOnly = false; page = 0; refresh(); } });
-            bNone.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { noBarcodeOnly = true; lowOnly = false; zeroOnly = false; page = 0; refresh(); } });
+            bNone.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { noBarcodeOnly = true; page = 0; refresh(); } });
             barcodeRow.addView(bAll, new LinearLayout.LayoutParams(0, -2, 1.0f));
             LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(0, -2, 1.0f); bl.leftMargin = Ui.dp(mainActivityActivity, 4);
             barcodeRow.addView(bNone, bl);
@@ -341,7 +355,7 @@ public class InventoryScreen extends MainActivity.BaseScreen {
     public void load() {
         Db db = Db.get(activity());
         EditText editText = this.search;
-        List<Db.Product> listProducts = db.products(editText == null ? "" : editText.getText().toString(), this.lowOnly);
+        List<Db.Product> listProducts = db.products(editText == null ? "" : editText.getText().toString(), false);
         // Filtros avanzados
         List<Db.Product> filtered = new ArrayList();
         double minP = filterMinPrice.trim().isEmpty() ? -1 : Ui.parse(filterMinPrice);
@@ -350,7 +364,7 @@ public class InventoryScreen extends MainActivity.BaseScreen {
             if (!filterCategory.trim().isEmpty() && (p.category == null || !p.category.toLowerCase().contains(filterCategory.toLowerCase()))) continue;
             if (minP >= 0 && p.price < minP) continue;
             if (maxP >= 0 && p.price > maxP) continue;
-            if (this.zeroOnly && p.stock != 0.0d) continue;
+            if (this.filterStock == 3 && p.stock != 0.0d) continue;
             if (filterStock == 1 && !p.isLow(db.defaultMinStock())) continue;
             if (filterStock == 2 && p.isLow(db.defaultMinStock())) continue;
             if (filterStock == 3 && p.stock != 0.0d) continue;
@@ -378,9 +392,9 @@ public class InventoryScreen extends MainActivity.BaseScreen {
         }
         TextView textView = this.empty;
         if (textView != null) {
-            if (this.lowOnly) {
+            if (this.filterStock == 1) {
                 textView.setText("Sin productos con stock bajo");
-            } else if (this.zeroOnly || filterStock == 3) {
+            } else if (this.filterStock == 3) {
                 textView.setText("Sin productos con stock en cero");
             } else if (this.noBarcodeOnly) {
                 textView.setText("Sin productos sin código de barras");
@@ -433,7 +447,7 @@ public class InventoryScreen extends MainActivity.BaseScreen {
     public void updateChips() {
         MainActivity mainActivityActivity = activity();
         boolean dark = Ui.isDark(mainActivityActivity);
-        boolean all = !this.lowOnly && !this.zeroOnly && !this.noBarcodeOnly;
+        boolean all = (this.filterStock == 0) && !this.noBarcodeOnly;
         // Chip Todos: acento del tema (azul en claro, verde Bootstrap en oscuro).
         if (all) {
             this.chipAll.setTextColor(-1);
@@ -443,7 +457,7 @@ public class InventoryScreen extends MainActivity.BaseScreen {
             this.chipAll.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 20.0f, 587202559));
         }
         // Chip Stock bajo: rojo.
-        if (this.lowOnly) {
+        if (this.filterStock == 1) {
             this.chipLow.setTextColor(-1);
             this.chipLow.setBackground(Ui.ripple(mainActivityActivity, Ui.RED, 20.0f, 0x33FFFFFF));
         } else {
@@ -451,7 +465,7 @@ public class InventoryScreen extends MainActivity.BaseScreen {
             this.chipLow.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 20.0f, 587202559));
         }
         // Chip Stock en cero: naranja oscuro en ambos temas.
-        if (this.zeroOnly) {
+        if (this.filterStock == 3) {
             this.chipZero.setTextColor(-1);
             this.chipZero.setBackground(Ui.ripple(mainActivityActivity, Ui.ORANGE_DARK, 20.0f, 0x33FFFFFF));
         } else {
@@ -478,13 +492,11 @@ public class InventoryScreen extends MainActivity.BaseScreen {
         textViewTv.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.InventoryScreen.4
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
-                InventoryScreen.this.lowOnly = mode == 1;
-                InventoryScreen.this.zeroOnly = mode == 2;
-                InventoryScreen.this.noBarcodeOnly = mode == 3;
+                if (mode == 0) { InventoryScreen.this.filterStock = 0; InventoryScreen.this.noBarcodeOnly = false; }
+                else if (mode == 1) { InventoryScreen.this.filterStock = 1; InventoryScreen.this.noBarcodeOnly = false; }
+                else if (mode == 2) { InventoryScreen.this.filterStock = 3; InventoryScreen.this.noBarcodeOnly = false; }
+                else if (mode == 3) { InventoryScreen.this.filterStock = 0; InventoryScreen.this.noBarcodeOnly = true; }
                 InventoryScreen.this.page = 0;
-                if (filterStock != 0) {
-                    filterStock = 0;
-                }
                 InventoryScreen.this.updateChips();
                 InventoryScreen.this.load();
             }
@@ -654,7 +666,24 @@ public class InventoryScreen extends MainActivity.BaseScreen {
             linearLayoutRow2.addView(fieldColumn("Stock mínimo", editTextNumber4), layoutParams2);
             linearLayoutColumn.addView(linearLayoutRow2, marginTop(mainActivityActivity, 10));
             LinearLayout linearLayoutRow3 = Ui.row(mainActivityActivity);
-            linearLayoutRow3.addView(fieldColumn("Código de barras", editTextBarcode), new LinearLayout.LayoutParams(0, -2, 1.0f));
+            LinearLayout barcodeCol = Ui.column(mainActivityActivity);
+            barcodeCol.addView(Ui.tv(mainActivityActivity, "Código de barras", 11.0f, Ui.DIM, false));
+            LinearLayout barcodeRow = Ui.row(mainActivityActivity);
+            barcodeRow.addView(editTextBarcode, new LinearLayout.LayoutParams(0, -2, 1.0f));
+            final TextView clearBarcode = Ui.faIcon(mainActivityActivity, "\uf00d", Ui.DIM, 14.0f);
+            clearBarcode.setContentDescription("limpiar_codigo");
+            clearBarcode.setPadding(Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 8.0f), Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 8.0f));
+            clearBarcode.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 10.0f, 587202559));
+            clearBarcode.setClickable(true);
+            clearBarcode.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View view) {
+                    editTextBarcode.setText("");
+                }
+            });
+            barcodeRow.addView(clearBarcode, new LinearLayout.LayoutParams(Ui.dp(mainActivityActivity, 38.0f), Ui.dp(mainActivityActivity, 38.0f)));
+            barcodeCol.addView(barcodeRow, marginTop(mainActivityActivity, 5));
+            linearLayoutRow3.addView(barcodeCol, new LinearLayout.LayoutParams(0, -2, 1.0f));
             LinearLayout.LayoutParams expiryLp = new LinearLayout.LayoutParams(0, -2, 1.0f);
             expiryLp.leftMargin = Ui.dp(mainActivityActivity, 10.0f);
             LinearLayout expiryCol = Ui.column(mainActivityActivity);
