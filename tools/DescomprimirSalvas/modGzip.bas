@@ -11,6 +11,9 @@ End Type
 Private mOut() As Byte
 Private mOutLen As Long
 Private mOutCap As Long
+Public GzipErrMsg As String
+Private mOutTotal As Double
+Private mLastPct As Long
 Private LBase() As Long
 Private LExtra() As Long
 Private DBase() As Long
@@ -23,7 +26,18 @@ Private Sub OutByte(ByVal b As Long)
     End If
     mOut(mOutLen) = b And 255
     mOutLen = mOutLen + 1
-    If (mOutLen And 16383) = 0 Then DoEvents
+    If (mOutLen And 16383) = 0 Then
+        If mOutTotal > 0 Then
+            Dim pct As Long
+            pct = Int(mOutLen * 100# / mOutTotal)
+            If pct > 99 Then pct = 99
+            If pct <> mLastPct Then
+                mLastPct = pct
+                Form1.ProgressTick pct
+            End If
+        End If
+        DoEvents
+    End If
 End Sub
 
 Private Function GetBit(br As BitReader) As Long
@@ -122,6 +136,9 @@ Public Function DecompressGzip(ByVal inp As String, ByVal outp As String) As Boo
     On Error GoTo Fail
     InitTables
 
+    GzipErrMsg = ""
+    mLastPct = -1
+    mOutTotal = 0
     Dim fn As Integer
     fn = FreeFile
     Open inp For Binary As #fn
@@ -132,7 +149,9 @@ Public Function DecompressGzip(ByVal inp As String, ByVal outp As String) As Boo
     Get #fn, , data
     Close #fn
 
+    GzipErrMsg = "El archivo no es una salva .json.gz válida."
     If fsize < 18 Then GoTo Fail
+    mOutTotal = CDbl(data(fsize - 4)) + CDbl(data(fsize - 3)) * 256# + CDbl(data(fsize - 2)) * 65536# + CDbl(data(fsize - 1)) * 16777216#
     If data(0) <> &H1F Or data(1) <> &H8B Then GoTo Fail
     If data(2) <> 8 Then GoTo Fail
     Dim flags As Long
@@ -370,6 +389,7 @@ Public Function DecompressGzip(ByVal inp As String, ByVal outp As String) As Boo
         End If
     Loop While bfinal = 0
 
+    GzipErrMsg = "No se pudo escribir el archivo de salida. Verifica la carpeta de destino."
     fn = FreeFile
     Open outp For Binary As #fn
     If mOutLen > 0 Then
@@ -381,6 +401,7 @@ Public Function DecompressGzip(ByVal inp As String, ByVal outp As String) As Boo
     DecompressGzip = True
     Exit Function
 Fail:
+    If GzipErrMsg = "" Then GzipErrMsg = "No se pudo leer el archivo comprimido."
     On Error Resume Next
     Close
     DecompressGzip = False
