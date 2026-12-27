@@ -14,6 +14,7 @@ public final class UpdateSettings {
     private static final String PREFS = "uniinvent_prefs";
     private static final String KEY_AUTO_CHECK = "auto_check_updates";
     private static final String KEY_STOCK_ALERTS = "stock_alerts_enabled";
+    private static final String KEY_DEBT_ALERTS = "debt_alerts_enabled";
     private static final String TAG_CARD = "auto_update_card";
 
     private UpdateSettings() {
@@ -37,6 +38,16 @@ public final class UpdateSettings {
     public static void setStockAlertsEnabled(Context context, boolean enabled) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .edit().putBoolean(KEY_STOCK_ALERTS, enabled).apply();
+    }
+
+    public static boolean debtAlertsEnabled(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getBoolean(KEY_DEBT_ALERTS, true);
+    }
+
+    public static void setDebtAlertsEnabled(Context context, boolean enabled) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putBoolean(KEY_DEBT_ALERTS, enabled).apply();
     }
 
     /** Agrega la tarjeta de Actualizaciones al final de la pestana Ajustes. */
@@ -131,6 +142,30 @@ public final class UpdateSettings {
         });
         stockRow.addView(stockSw);
         card.addView(stockRow);
+
+        // Opcion de avisos de deudas por vencer en el movil.
+        LinearLayout debtRow = Ui.row(a);
+        debtRow.setPadding(0, Ui.dp(a, 8.0f), 0, 0);
+
+        LinearLayout debtTextCol = Ui.column(a);
+        debtTextCol.addView(Ui.tv(a, "\uD83D\uDCB8 Aviso de deudas por vencer", 14.0f, Ui.TEXT, false));
+        LinearLayout.LayoutParams debtSubLp = new LinearLayout.LayoutParams(-1, -2);
+        debtSubLp.topMargin = Ui.dp(a, 2.0f);
+        debtTextCol.addView(Ui.tv(a, "Activar Avisos en el movil", 11.0f, Ui.DIM, false), debtSubLp);
+        debtRow.addView(debtTextCol, new LinearLayout.LayoutParams(0, -2, 1.0f));
+
+        Switch debtSw = new Switch(a);
+        debtSw.setContentDescription("aviso_deudas_por_vencer");
+        Ui.styleSwitch(debtSw);
+        debtSw.setChecked(debtAlertsEnabled(a));
+        debtSw.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                setDebtAlertsEnabled(a, isChecked);
+            }
+        });
+        debtRow.addView(debtSw);
+        card.addView(debtRow);
 
         TextView btnCheck = Ui.button(a, "Buscar Nueva Actualizacion", false, 46.0f);
         btnCheck.setContentDescription("buscar_nueva_actualizacion");

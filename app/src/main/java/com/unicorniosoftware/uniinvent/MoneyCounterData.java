@@ -22,7 +22,7 @@ public final class MoneyCounterData {
     public static final String EUR = "EUR";
 
     private static final double[] BASE_DENOMINATIONS = {
-            20000, 10000, 5000, 2000, 1000, 500, 200, 100, 50, 20, 10, 5, 3
+            20000, 10000, 5000, 2000, 1000, 500, 200, 100, 50, 20, 10, 5, 3, 1
     };
     private static final String PREF_EXTRA_DENOMS = "money_counter_extra_denoms";
     private static final String PREF_CURRENCIES = "money_counter_currencies";

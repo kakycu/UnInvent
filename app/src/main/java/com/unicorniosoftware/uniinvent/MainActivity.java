@@ -190,7 +190,7 @@ public class MainActivity extends Activity {
                                 if (sb.length() == 0) sb.append(d.customerName).append(" - ").append(Ui.money(ctx, d.balance()));
                             }
                         }
-                        if (count > 0) {
+                        if (count > 0 && UpdateSettings.debtAlertsEnabled(ctx)) {
                             Notify.showDebts(ctx, count, sb.toString());
                         }
                     } catch (Exception ignored) {

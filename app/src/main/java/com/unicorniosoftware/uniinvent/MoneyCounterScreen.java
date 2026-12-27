@@ -20,6 +20,7 @@ import android.view.ViewGroup;
 import android.view.animation.DecelerateInterpolator;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -203,8 +204,14 @@ public final class MoneyCounterScreen extends MainActivity.BaseScreen {
         scroll.setClipToPadding(false);
         scroll.setVerticalScrollBarEnabled(false);
         scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
-        scroll.setPadding(0, 0, 0, dp(4.0f));
-        panel.addView(scroll, new LinearLayout.LayoutParams(
+        scroll.setPadding(0, 0, 0, dp(200.0f));
+        FrameLayout frame = new FrameLayout(context);
+        frame.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1.0f));
+        scroll.setLayoutParams(new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        frame.addView(scroll);
+        panel.addView(frame, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1.0f));
 
         LinearLayout card = new LinearLayout(context);
@@ -354,8 +361,10 @@ public final class MoneyCounterScreen extends MainActivity.BaseScreen {
         LinearLayout footer = new LinearLayout(context);
         footer.setOrientation(LinearLayout.VERTICAL);
         footer.setPadding(dp(12.0f), dp(4.0f), dp(12.0f), dp(12.0f));
-        panel.addView(footer, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        FrameLayout.LayoutParams footerLp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM);
+        footerLp.setMargins(dp(12.0f), 0, dp(12.0f), dp(12.0f));
+        frame.addView(footer, footerLp);
 
         LinearLayout sticky = new LinearLayout(context);
         sticky.setOrientation(LinearLayout.VERTICAL);

@@ -61,7 +61,6 @@ public final class AppHeader extends LinearLayout {
     private final TextView reportsButton;
     private final TextView toolsButton;
     private final TextView usersButton;
-    private final TextView cashButton;
     private final TextView logoutButton;
     private final LinearLayout userBox;
     private final View accentLine;
@@ -190,21 +189,6 @@ public final class AppHeader extends LinearLayout {
         usersLp.leftMargin = Ui.dp(activity, 8.0f);
         userBox.addView(usersButton, usersLp);
 
-        cashButton = Ui.faIcon(activity, "\uf788", 0, 16.0f);
-        cashButton.setGravity(Gravity.CENTER);
-        cashButton.setContentDescription("estado_caja");
-        cashButton.setClickable(true);
-        cashButton.setFocusable(true);
-        cashButton.setOnClickListener(new OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                activity.show(1);
-            }
-        });
-        LinearLayout.LayoutParams cashLp = new LinearLayout.LayoutParams(Ui.dp(activity, 38.0f), Ui.dp(activity, 38.0f));
-        cashLp.leftMargin = Ui.dp(activity, 8.0f);
-        userBox.addView(cashButton, cashLp);
-
         logoutButton = Ui.faIcon(activity, "\uf2f5", 0, 16.0f);
         logoutButton.setGravity(Gravity.CENTER);
         logoutButton.setContentDescription("cerrar_sesion_header");
@@ -268,11 +252,6 @@ public final class AppHeader extends LinearLayout {
         themeButton.setTextColor(gold);
         settingsButton.setTextColor(icon);
         reportsButton.setTextColor(icon);
-        Db.CashSession openToday = Db.get(activity).openSessionForDate(Db.today());
-        boolean cajaOpen = openToday != null;
-        cashButton.setTextColor(cajaOpen ? Ui.GREEN : Ui.RED);
-        cashButton.setContentDescription(cajaOpen ? "caja_abierta" : "caja_cerrada");
-        cashButton.setBackground(Ui.ripple(activity, actionBg, 12.0f, ripple));
         usersButton.setTextColor(icon);
         usersButton.setBackground(Ui.ripple(activity,
                 dark ? actionBg : LIGHT_PILL_ACTION_BG, 12.0f,
