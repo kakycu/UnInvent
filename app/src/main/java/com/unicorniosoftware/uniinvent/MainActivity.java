@@ -165,12 +165,19 @@ public class MainActivity extends Activity {
         setContentView(linearLayout);
         this.swipeDetector = new android.view.GestureDetector(this, new android.view.GestureDetector.SimpleOnGestureListener() {
             public boolean onFling(MotionEvent e1, MotionEvent e2, float velocityX, float velocityY) {
-                if (Math.abs(velocityX) < Math.abs(velocityY)) return false;
+                if (e1 == null || e2 == null) return false;
+                if (getCurrentFocus() instanceof android.widget.EditText) return false;
+                float dx = e2.getX() - e1.getX();
+                float dy = e2.getY() - e1.getY();
+                if (Math.abs(dx) < 150f) return false;
+                if (Math.abs(dy) > Math.abs(dx) * 0.4f) return false;
+                if (Math.abs(velocityX) < 900f) return false;
+                if (Math.abs(velocityX) < Math.abs(velocityY) * 2f) return false;
                 int[] order = {0, 2, 1, 3, 4};
                 int curIndex = -1;
                 for (int i = 0; i < order.length; i++) if (order[i] == MainActivity.this.current) { curIndex = i; break; }
                 if (curIndex < 0) return false;
-                if (velocityX < 0) { if (curIndex + 1 < order.length) { MainActivity.this.show(order[curIndex + 1]); return true; } }
+                if (dx < 0) { if (curIndex + 1 < order.length) { MainActivity.this.show(order[curIndex + 1]); return true; } }
                 else { if (curIndex - 1 >= 0) { MainActivity.this.show(order[curIndex - 1]); return true; } }
                 return false;
             }

@@ -177,21 +177,6 @@ public class SalesScreen extends MainActivity.BaseScreen {
                 SalesScreen.this.refresh();
             }
         });
-        TextView plusSaleBtn = Ui.faIcon(mainActivityActivity, "\uf067", Ui.ACCENT, 18.0f);
-        plusSaleBtn.setGravity(Gravity.CENTER);
-        plusSaleBtn.setContentDescription("nueva_venta_central");
-        plusSaleBtn.setClickable(true);
-        plusSaleBtn.setFocusable(true);
-        plusSaleBtn.setPadding(Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 8.0f), Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 8.0f));
-        plusSaleBtn.setBackground(Ui.ripple(mainActivityActivity, Ui.CARD2, 10.0f, 587202559));
-        plusSaleBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                SalesScreen.this.mode = SalesScreen.MODE_CART;
-                SalesScreen.this.refresh();
-            }
-        });
-        linearLayoutRow.addView(plusSaleBtn, new LinearLayout.LayoutParams(Ui.dp(mainActivityActivity, 40.0f), Ui.dp(mainActivityActivity, 40.0f)));
         linearLayoutRow.addView(newSaleBtn);
         linearLayoutColumn.addView(linearLayoutRow);
         Db.CashSession openToday = db.openSessionForDate(Db.today());
