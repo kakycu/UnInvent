@@ -157,7 +157,7 @@ public final class ReceiptPaper {
         sb.append("<div class=\"row total\"><span>TOTAL</span><span>").append(esc(Ui.money(ctx, sg.total))).append("</span></div>");
         sb.append("<div class=\"seller\">Venta Realizada Por: <strong class=\"seller-name\">").append(esc(sg.sellerName())).append("</strong></div>");
         row(sb, "Pago", paymentLabel(sg.payment));
-        if ("fiado".equals(sg.payment)) row(sb, "Estado", "Fiado");
+        if ("fiado".equals(Db.normalizePaymentKey(sg.payment))) row(sb, "Estado", "Fiado");
         if (sg.debtId > 0) {
             Db.Debt debt = db.debt(sg.debtId);
             if (debt != null) {

@@ -6,6 +6,7 @@ import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
+import java.text.Normalizer;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -329,13 +330,49 @@ public class Db extends SQLiteOpenHelper {
         }
     }
 
+    /**
+     * Normaliza la forma de pago a una clave canónica: efectivo, transfermovil, enzona,
+     * cheque o fiado. Los valores vacíos o desconocidos se tratan como efectivo, igual que
+     * el valor por defecto de la tabla de ventas.
+     */
+    public static String normalizePaymentKey(String key) {
+        String k = key == null ? "" : key.trim().toLowerCase(Locale.US);
+        k = Normalizer.normalize(k, Normalizer.Form.NFD).replaceAll("\\p{M}+", "").trim();
+        if (k.isEmpty() || k.equals("efectivo") || k.equals("efectivo en mano")
+                || k.equals("contado") || k.equals("cash")) {
+            return "efectivo";
+        }
+        if (k.equals("transferencia") || k.equals("transfermovil") || k.equals("transfer movil")
+                || k.equals("transfer") || k.equals("tm")) {
+            return "transfermovil";
+        }
+        if (k.equals("enzona") || k.equals("transferencia enzona")) {
+            return "enzona";
+        }
+        if (k.equals("pago en linea") || k.equals("pago linea") || k.equals("online")) {
+            return "pago en linea";
+        }
+        if (k.equals("cheque") || k.equals("cheque bancario") || k.equals("check")) {
+            return "cheque";
+        }
+        if (k.equals("fiado") || k.equals("credito") || k.equals("a credito")) {
+            return "fiado";
+        }
+        return k;
+    }
+
+    /** True solo para pagos en efectivo real (excluye transferencias, cheque y fiado). */
+    public static boolean isCashPayment(String key) {
+        return "efectivo".equals(normalizePaymentKey(key));
+    }
+
     /** Nombre visible de la forma de pago almacenada en la venta. */
     public static String paymentLabel(String key) {
-        String k = key == null ? "" : key.trim().toLowerCase(java.util.Locale.US);
-        if (k.equals("transferencia") || k.equals("transfermovil")) return "Transfermóvil";
+        String k = normalizePaymentKey(key);
+        if (k.equals("transfermovil")) return "Transfermóvil";
         if (k.equals("enzona")) return "EnZona";
+        if (k.equals("pago en linea")) return "Pago en Línea";
         if (k.equals("cheque")) return "Cheque";
-        if (k.equals("pago en linea") || k.equals("pago en línea")) return "Pago en Línea";
         if (k.equals("fiado")) return "Fiado";
         return "Efectivo";
     }
@@ -870,7 +907,7 @@ public class Db extends SQLiteOpenHelper {
             saleResult.error = "No hay productos en la venta";
             return saleResult;
         }
-        boolean zEquals = "fiado".equals(str);
+        boolean zEquals = "fiado".equals(normalizePaymentKey(str));
         String strTrim = str2 == null ? "" : str2.trim();
         if (zEquals && strTrim.isEmpty()) {
             saleResult.error = "Escribe el nombre del cliente";
@@ -959,7 +996,7 @@ public class Db extends SQLiteOpenHelper {
                 contentValues.put("date", str7);
                 contentValues.put("created_at", nowText());
                 contentValues.put("group_id", Long.valueOf(jNextGroupId));
-                contentValues.put("payment", str == null ? "efectivo" : str);
+                contentValues.put("payment", normalizePaymentKey(str));
                 contentValues.put("discount", Double.valueOf(discountAlloc[idx]));
                 contentValues.put("tax_rate", Double.valueOf(charges.taxRate));
                 contentValues.put("tax", Double.valueOf(taxAlloc[idx]));
@@ -2236,32 +2273,29 @@ public class Db extends SQLiteOpenHelper {
 
     /** Ventas en efectivo cobradas con una sesión de caja. */
     public double sessionCashSales(long sessionId) {
-        Cursor c = getReadableDatabase().rawQuery("SELECT IFNULL(SUM(total),0) FROM sales WHERE cash_session_id=? AND LOWER(TRIM(IFNULL(payment,'efectivo')))='efectivo'", new String[]{String.valueOf(sessionId)});
-        try {
-            return c.moveToFirst() ? round2(c.getDouble(0)) : 0.0d;
-        } finally {
-            c.close();
-        }
+        return sessionPaymentSum(sessionId, "efectivo");
     }
 
     /** Ventas cobradas por Transfermóvil en una sesión de caja. */
     public double sessionTransfermovilSales(long sessionId) {
-        Cursor c = getReadableDatabase().rawQuery("SELECT IFNULL(SUM(total),0) FROM sales WHERE cash_session_id=? AND LOWER(TRIM(IFNULL(payment,'')) ) IN ('transferencia','transfermovil')", new String[]{String.valueOf(sessionId)});
-        try {
-            return c.moveToFirst() ? round2(c.getDouble(0)) : 0.0d;
-        } finally {
-            c.close();
-        }
+        return sessionPaymentSum(sessionId, "transfermovil");
     }
 
-    /** Ventas cobradas por EnZona en una sesión de caja. */
+    /** Ventas cobradas por EnZona en una sesión de caja (incluye Pago en Línea). */
     public double sessionEnzonaSales(long sessionId) {
-        Cursor c = getReadableDatabase().rawQuery("SELECT IFNULL(SUM(total),0) FROM sales WHERE cash_session_id=? AND LOWER(TRIM(IFNULL(payment,'')) ) IN ('pago en linea','pago en línea','enzona')", new String[]{String.valueOf(sessionId)});
-        try {
-            return c.moveToFirst() ? round2(c.getDouble(0)) : 0.0d;
-        } finally {
-            c.close();
-        }
+        Map<String, Double> stats = sessionPaymentStats(sessionId);
+        double total = 0.0d;
+        Double enzona = stats.get("enzona");
+        if (enzona != null) total += enzona.doubleValue();
+        Double online = stats.get("pago en linea");
+        if (online != null) total += online.doubleValue();
+        return round2(total);
+    }
+
+    /** Suma ventas de una sesión para una forma de pago ya normalizada. */
+    public double sessionPaymentSum(long sessionId, String paymentKey) {
+        Double value = sessionPaymentStats(sessionId).get(normalizePaymentKey(paymentKey));
+        return value == null ? 0.0d : round2(value.doubleValue());
     }
 
     public double sessionMoves(long sessionId, String kind) {
@@ -2275,7 +2309,7 @@ public class Db extends SQLiteOpenHelper {
 
     /** Gastos en efectivo de la sesión (los vinculados y los registrados sin caja ese mismo día). */
     public double sessionCashExpenses(long sessionId, String date) {
-        Cursor c = getReadableDatabase().rawQuery("SELECT IFNULL(SUM(amount),0) FROM cash_expenses WHERE LOWER(TRIM(IFNULL(payment,'efectivo')))='efectivo' AND (session_id=? OR (session_id=0 AND date=?))", new String[]{String.valueOf(sessionId), date});
+        Cursor c = getReadableDatabase().rawQuery("SELECT IFNULL(SUM(amount),0) FROM cash_expenses WHERE COALESCE(NULLIF(LOWER(TRIM(IFNULL(payment,''))),''),'efectivo')='efectivo' AND (session_id=? OR (session_id=0 AND date=?))", new String[]{String.valueOf(sessionId), date});
         try {
             return c.moveToFirst() ? round2(c.getDouble(0)) : 0.0d;
         } finally {
@@ -2584,31 +2618,44 @@ public class Db extends SQLiteOpenHelper {
         return list;
     }
 
-    /** Ventas por forma de pago en un rango: clave -> total. */
-    public Map<String, Double> paymentStats(String from, String to) {
-        LinkedHashMap<String, Double> map = new LinkedHashMap<>();
-        Cursor c = getReadableDatabase().rawQuery("SELECT LOWER(TRIM(IFNULL(payment,'efectivo'))), IFNULL(SUM(total),0) FROM sales WHERE date>=? AND date<=? GROUP BY 1 ORDER BY 2 DESC", new String[]{from, to});
+    /** Agrupa ventas por forma de pago normalizada y las ordena de mayor a menor. */
+    private LinkedHashMap<String, Double> paymentStatsQuery(String sql, String[] args) {
+        HashMap<String, Double> sums = new HashMap<>();
+        Cursor c = getReadableDatabase().rawQuery(sql, args);
         try {
             while (c.moveToNext()) {
-                map.put(c.getString(0), round2(c.getDouble(1)));
+                String key = normalizePaymentKey(c.getString(0));
+                double amount = c.getDouble(1);
+                Double prev = sums.get(key);
+                sums.put(key, prev == null ? amount : prev.doubleValue() + amount);
             }
         } finally {
             c.close();
+        }
+        List<Map.Entry<String, Double>> entries = new ArrayList<>(sums.entrySet());
+        Collections.sort(entries, new Comparator<Map.Entry<String, Double>>() {
+            @Override
+            public int compare(Map.Entry<String, Double> a, Map.Entry<String, Double> b) {
+                return Double.compare(b.getValue().doubleValue(), a.getValue().doubleValue());
+            }
+        });
+        LinkedHashMap<String, Double> map = new LinkedHashMap<>();
+        for (Map.Entry<String, Double> e : entries) {
+            map.put(e.getKey(), round2(e.getValue().doubleValue()));
         }
         return map;
     }
 
+    /** Ventas por forma de pago en un rango: clave normalizada -> total. */
+    public Map<String, Double> paymentStats(String from, String to) {
+        return paymentStatsQuery("SELECT IFNULL(payment,'efectivo'), IFNULL(total,0) FROM sales WHERE date>=? AND date<=?",
+                new String[]{from, to});
+    }
+
+    /** Ventas por forma de pago de una sesión de caja: clave normalizada -> total. */
     public Map<String, Double> sessionPaymentStats(long sessionId) {
-        LinkedHashMap<String, Double> map = new LinkedHashMap<>();
-        Cursor c = getReadableDatabase().rawQuery("SELECT LOWER(TRIM(IFNULL(payment,'efectivo'))), IFNULL(SUM(total),0) FROM sales WHERE cash_session_id=? GROUP BY 1 ORDER BY 2 DESC", new String[]{String.valueOf(sessionId)});
-        try {
-            while (c.moveToNext()) {
-                map.put(c.getString(0), round2(c.getDouble(1)));
-            }
-        } finally {
-            c.close();
-        }
-        return map;
+        return paymentStatsQuery("SELECT IFNULL(payment,'efectivo'), IFNULL(total,0) FROM sales WHERE cash_session_id=?",
+                new String[]{String.valueOf(sessionId)});
     }
 
     /** Ventas por hora (0..23) en un rango de fechas. */
@@ -2649,12 +2696,8 @@ public class Db extends SQLiteOpenHelper {
 
     /** Ventas en efectivo cobradas en un rango de fechas (sin crédito). */
     public double cashSalesBetween(String from, String to) {
-        Cursor c = getReadableDatabase().rawQuery("SELECT IFNULL(SUM(total),0) FROM sales WHERE date>=? AND date<=? AND LOWER(TRIM(IFNULL(payment,'efectivo')))='efectivo'", new String[]{from, to});
-        try {
-            return c.moveToFirst() ? round2(c.getDouble(0)) : 0.0d;
-        } finally {
-            c.close();
-        }
+        Double cash = paymentStats(from, to).get("efectivo");
+        return cash == null ? 0.0d : round2(cash.doubleValue());
     }
 
     /** Depósitos semanales registrados en un rango (cash_moves con concepto 'Depósito semanal al banco'). */
@@ -2839,8 +2882,8 @@ public class Db extends SQLiteOpenHelper {
                 link.put("cash_session_id", sid);
                 db.update("sales", link, "date=?", new String[]{date});
                 // totales de efectivo
-                double cashSales = queryDouble(db, "SELECT IFNULL(SUM(total),0) FROM sales WHERE cash_session_id=? AND LOWER(TRIM(IFNULL(payment,'efectivo')))='efectivo'", new String[]{String.valueOf(sid)});
-                double cashExp = queryDouble(db, "SELECT IFNULL(SUM(amount),0) FROM cash_expenses WHERE LOWER(TRIM(IFNULL(payment,'efectivo')))='efectivo' AND session_id=?", new String[]{String.valueOf(sid)});
+                double cashSales = queryPaymentSum(db, "SELECT IFNULL(payment,'efectivo'), IFNULL(total,0) FROM sales WHERE cash_session_id=?", new String[]{String.valueOf(sid)}, "efectivo");
+                double cashExp = queryDouble(db, "SELECT IFNULL(SUM(amount),0) FROM cash_expenses WHERE COALESCE(NULLIF(LOWER(TRIM(IFNULL(payment,''))),''),'efectivo')='efectivo' AND session_id=?", new String[]{String.valueOf(sid)});
                 double in = queryDouble(db, "SELECT IFNULL(SUM(amount),0) FROM cash_moves WHERE session_id=? AND kind='in'", new String[]{String.valueOf(sid)});
                 double out = queryDouble(db, "SELECT IFNULL(SUM(amount),0) FROM cash_moves WHERE session_id=? AND kind='out'", new String[]{String.valueOf(sid)});
                 double expected = round2(opening + cashSales + in - out - cashExp);
@@ -2935,6 +2978,22 @@ public class Db extends SQLiteOpenHelper {
         } finally {
             c.close();
         }
+    }
+
+    private static double queryPaymentSum(SQLiteDatabase db, String sql, String[] args, String paymentKey) {
+        String wanted = normalizePaymentKey(paymentKey);
+        double total = 0.0d;
+        Cursor c = db.rawQuery(sql, args);
+        try {
+            while (c.moveToNext()) {
+                if (wanted.equals(normalizePaymentKey(c.getString(0)))) {
+                    total += c.getDouble(1);
+                }
+            }
+        } finally {
+            c.close();
+        }
+        return round2(total);
     }
 
     private String lastDayOfMonth(String yyyyMm) {

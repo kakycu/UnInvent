@@ -2,6 +2,8 @@
 
 ## Próxima compilación
 
+- Caja: el efectivo esperado solo suma ventas y gastos en efectivo real; transferencias (Transfermóvil/EnZona/Pago en Línea), cheques y fiado se muestran aparte como información de cuadre y no inflan el efectivo en caja. Las formas de pago se normalizan al guardar y al consultar (incluye variantes con o sin tilde) para que el arqueo y el cierre cuadren con lo que realmente hay en caja.
+- Ventas: «Mostrar comprobante» usa una vista previa nativa con scroll (sin WebView), muestra todas las copias según el formato del recibo y ya no cierra la aplicación en equipos antiguos.
 - Modal de primer inicio: diálogo nativo con diseño «Touch Moderno» que aparece tras crear el primer administrador; permite crear datos de ejemplo o empezar vacío, con progreso real por pasos.
 - Caja: indicador de estado en el header y en Ventas; resumen al cerrar; gastos bloqueados sin caja abierta; cierre programado por hora; posibilidad de reabrir la caja cerrada del día para vender.
 - Ventas: botón «+ Nueva venta» en el encabezado; modal de caja cerrada con estilo «Touch Moderno» y backdrop semitransparente; filtros por vendedor y forma de pago; total «Recuperado» calculado desde los grupos filtrados.

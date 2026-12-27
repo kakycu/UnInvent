@@ -46,7 +46,7 @@ public final class ReceiptText {
         sb.append("TOTAL: ").append(Ui.money(ctx, sg.total)).append("\n");
         sb.append("Venta Realizada Por: ").append(sg.sellerName()).append("\n");
         sb.append("Pago: ").append(sg.paymentLabel()).append("\n");
-        if ("fiado".equals(sg.payment)) {
+        if ("fiado".equals(Db.normalizePaymentKey(sg.payment))) {
             sb.append("Estado: Fiado\n");
         }
         sb.append("¡Gracias por su compra! 🙏");

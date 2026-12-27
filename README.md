@@ -20,7 +20,8 @@ Desarrollada por **Kaky-Franklyn Ramos Lamadrid**. Copyright © 2026 UnicornioSo
 - Personalizar la aplicación: nombre del negocio, moneda, nivel mínimo de existencias, tasas de cambio del dólar (USD) y del euro (EUR) en pesos cubanos (CUP) desde Ajustes → Divisas, y un tema claro u oscuro cómodo para usar de día o de noche.
 - Compartir tus datos por WhatsApp: enlace directo a la conversación con un mensaje personalizable que incluye nombre del negocio, dirección, teléfono, correo y número de WhatsApp, con botones para copiar el mensaje o enviarlo.
 - Generar el recibo de venta en PDF con diseño de ticket térmico: datos de contacto del negocio (dirección, teléfono, correo y WhatsApp), desglose de compra con Cant, Producto, P. Unit y Total, subtotal y ajustes del cobro, código de barras real del folio y QR de WhatsApp.
-- Reimprimir cualquier venta desde el historial y compartir el recibo en PDF directo por WhatsApp o correo, sin pasar por el selector de carpetas.
+- Reimprimir cualquier venta desde el historial y compartir el recibo en PDF directo por WhatsApp o correo, sin pasar por el selector de carpetas. El botón «Mostrar comprobante» abre una vista previa nativa con todas las copias del recibo, sin cerrar la aplicación.
+- Cuadrar la caja con tranquilidad: el efectivo esperado en Caja solo incluye ventas y gastos en efectivo real; las transferencias (Transfermóvil, EnZona y Pago en Línea), cheques y fiado se muestran aparte para el cuadre informativo y nunca se suman al efectivo.
 - Elegir el formato del recibo PDF: un recibo por página, copia cliente + copia negocio (dos por página) o dos recibos iguales por página.
 
 ## Pensada para el día a día

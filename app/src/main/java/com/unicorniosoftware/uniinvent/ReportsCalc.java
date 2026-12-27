@@ -330,14 +330,14 @@ public final class ReportsCalc {
         double cash = 0.0d, transfers = 0.0d, fiado = 0.0d, other = 0.0d;
         StringBuilder detail = new StringBuilder();
         for (Map.Entry<String, Double> e : d.payments.entrySet()) {
-            String key = e.getKey() == null ? "" : e.getKey().trim().toLowerCase(Locale.US);
+            String key = Db.normalizePaymentKey(e.getKey());
             double value = e.getValue() == null ? 0.0d : e.getValue().doubleValue();
             if (key.equals("efectivo")) {
                 cash += value;
             } else if (key.equals("fiado")) {
                 fiado += value;
-            } else if (key.equals("transferencia") || key.equals("transfermovil") || key.equals("enzona")
-                    || key.equals("cheque") || key.equals("pago en linea") || key.equals("pago en línea")) {
+            } else if (key.equals("transfermovil") || key.equals("enzona") || key.equals("pago en linea")
+                    || key.equals("cheque")) {
                 transfers += value;
                 if (detail.length() > 0) {
                     detail.append(" · ");
@@ -356,13 +356,14 @@ public final class ReportsCalc {
     }
 
     private static String shortPaymentLabel(String key) {
-        if ("efectivo".equals(key)) return "Efectivo";
-        if ("transferencia".equals(key) || "transfermovil".equals(key)) return "Transf.";
-        if ("enzona".equals(key)) return "EnZona";
-        if ("cheque".equals(key)) return "Cheque";
-        if ("pago en linea".equals(key) || "pago en línea".equals(key)) return "Pago en Línea";
-        if ("fiado".equals(key)) return "Fiado";
-        return Db.paymentLabel(key);
+        String k = Db.normalizePaymentKey(key);
+        if ("efectivo".equals(k)) return "Efectivo";
+        if ("transfermovil".equals(k)) return "Transfermóvil";
+        if ("enzona".equals(k)) return "EnZona";
+        if ("pago en linea".equals(k)) return "Pago en Línea";
+        if ("cheque".equals(k)) return "Cheque";
+        if ("fiado".equals(k)) return "Fiado";
+        return Db.paymentLabel(k);
     }
 
     // ---------- Informe semanal ----------
