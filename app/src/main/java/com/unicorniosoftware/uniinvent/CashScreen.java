@@ -152,6 +152,18 @@ public class CashScreen extends MainActivity.BaseScreen {
             });
             estadoCard.addView(reportBtn, top(a, 8));
 
+            TextView countBtn = Ui.button(a, "Arquear en contar", false, 44.0f);
+            Ui.iconText(countBtn, "\uf1ec", "Arquear en contar");
+            countBtn.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    if (a instanceof MainActivity) {
+                        ((MainActivity) a).showMoneyCounter();
+                    }
+                }
+            });
+            estadoCard.addView(countBtn, top(a, 8));
+
             // Cierre programado de caja.
             final android.content.SharedPreferences schedPrefs = a.getSharedPreferences("config", 0);
             estadoCard.addView(Ui.tv(a, "Cierre programado (HH:MM, vacío para desactivar)", 11.0f, Ui.DIM, false), top(a, 12));

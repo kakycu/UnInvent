@@ -710,6 +710,10 @@ public class MainActivity extends Activity {
             boolean selected = i == this.current;
             boolean allowed = allowedTab(i);
             int color = selected ? Ui.ACCENT : (allowed ? Ui.DIM : Ui.RED);
+            if (i == 1 && allowed && !selected) {
+                Db.CashSession openToday = Db.get(this).openSession();
+                color = (openToday != null) ? Ui.GREEN : Ui.RED;
+            }
             label.setTextColor(color);
             label.setTypeface(Typeface.create(selected ? "sans-serif-medium" : "sans-serif", 0));
             this.icons[i].setTextColor(color);
