@@ -2307,6 +2307,10 @@ public final class MoneyCounterScreen extends MainActivity.BaseScreen {
 
         boolean abierta = open != null;
 
+        MoneyCounterScreen.this.expectedTm = 0.0d;
+        MoneyCounterScreen.this.expectedEz = 0.0d;
+        MoneyCounterScreen.this.expectedCheque = 0.0d;
+        MoneyCounterScreen.this.expectedFiado = 0.0d;
         if (s != null) {
 
             fondo = s.openingAmount;
