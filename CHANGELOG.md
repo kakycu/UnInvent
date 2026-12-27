@@ -19,6 +19,10 @@
 - Modal de cierre con 3 botones (Sesión, Cerrar APP, Cancelar) y texto explicativo.
 - Creación de datos de ejemplo borra todos los datos actuales y los reemplaza; aviso de que no incluyen imágenes.
 
+## build-85
+
+- Pago en Linea en arqueo y referencia de pago en ventas
+
 ## build-84
 
 - Vista previa nativa completa del recibo y estado verde en arqueo
