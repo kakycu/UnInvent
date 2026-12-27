@@ -1105,7 +1105,13 @@ public final class MoneyCounterScreen extends MainActivity.BaseScreen {
 
                 clearQtyInputs(MoneyCounterScreen.this.currencyQtyInputs);
 
+                if (MoneyCounterScreen.this.arqTm != null) MoneyCounterScreen.this.arqTm.setText("");
+
+                if (MoneyCounterScreen.this.arqEz != null) MoneyCounterScreen.this.arqEz.setText("");
+
                 updateTotals();
+
+                updateArqueoFormas();
 
             }
 
@@ -2394,18 +2400,18 @@ public final class MoneyCounterScreen extends MainActivity.BaseScreen {
         double ezDiff = Db.round2(ezConfirmed - this.expectedEz);
         boolean tmOk = Math.abs(tmDiff) < 0.005d;
         boolean ezOk = Math.abs(ezDiff) < 0.005d;
-        String tmText = tmOk ? "🟢 cuadra" : "🔴 diferencia " + MoneyCounterData.fmt(tmDiff);
-        String ezText = ezOk ? "🟢 cuadra" : "🔴 diferencia " + MoneyCounterData.fmt(ezDiff);
         android.text.SpannableStringBuilder sb = new android.text.SpannableStringBuilder();
-        String tmPart = "Transfermóvil: " + tmText;
-        int s = sb.length();
-        sb.append(tmPart);
-        sb.setSpan(new android.text.style.ForegroundColorSpan(tmOk ? Ui.GREEN : Ui.RED), s, sb.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        sb.append("Transfermóvil: ");
+        sb.append(tmOk ? "🟢 " : "🔴 ");
+        int t0 = sb.length();
+        sb.append(tmOk ? "cuadra" : "diferencia " + MoneyCounterData.fmt(tmDiff));
+        sb.setSpan(new android.text.style.ForegroundColorSpan(tmOk ? Ui.GREEN : Ui.RED), t0, sb.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         sb.append("  ·  ");
-        String ezPart = "EnZona: " + ezText;
-        s = sb.length();
-        sb.append(ezPart);
-        sb.setSpan(new android.text.style.ForegroundColorSpan(ezOk ? Ui.GREEN : Ui.RED), s, sb.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        sb.append("EnZona: ");
+        sb.append(ezOk ? "🟢 " : "🔴 ");
+        int e0 = sb.length();
+        sb.append(ezOk ? "cuadra" : "diferencia " + MoneyCounterData.fmt(ezDiff));
+        sb.setSpan(new android.text.style.ForegroundColorSpan(ezOk ? Ui.GREEN : Ui.RED), e0, sb.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         this.arqFormas.setText(sb);
     }
 
