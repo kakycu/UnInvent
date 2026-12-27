@@ -2243,6 +2243,26 @@ public class Db extends SQLiteOpenHelper {
         }
     }
 
+    /** Ventas cobradas por Transfermóvil en una sesión de caja. */
+    public double sessionTransfermovilSales(long sessionId) {
+        Cursor c = getReadableDatabase().rawQuery("SELECT IFNULL(SUM(total),0) FROM sales WHERE cash_session_id=? AND LOWER(TRIM(IFNULL(payment,'')) ) IN ('transferencia','transfermovil')", new String[]{String.valueOf(sessionId)});
+        try {
+            return c.moveToFirst() ? round2(c.getDouble(0)) : 0.0d;
+        } finally {
+            c.close();
+        }
+    }
+
+    /** Ventas cobradas por EnZona en una sesión de caja. */
+    public double sessionEnzonaSales(long sessionId) {
+        Cursor c = getReadableDatabase().rawQuery("SELECT IFNULL(SUM(total),0) FROM sales WHERE cash_session_id=? AND LOWER(TRIM(IFNULL(payment,'')) ) IN ('pago en linea','pago en línea','enzona')", new String[]{String.valueOf(sessionId)});
+        try {
+            return c.moveToFirst() ? round2(c.getDouble(0)) : 0.0d;
+        } finally {
+            c.close();
+        }
+    }
+
     public double sessionMoves(long sessionId, String kind) {
         Cursor c = getReadableDatabase().rawQuery("SELECT IFNULL(SUM(amount),0) FROM cash_moves WHERE session_id=? AND kind=?", new String[]{String.valueOf(sessionId), kind});
         try {

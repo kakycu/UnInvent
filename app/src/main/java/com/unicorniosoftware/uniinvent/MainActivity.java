@@ -39,6 +39,7 @@ public class MainActivity extends Activity {
     private TextView floatingUp;
     private TextView floatingDown;
     private TextView floatingExit;
+    private TextView floatingSale;
     private DashboardScreen dashboard;
     private DebtsScreen debts;
     private Runnable pendingCameraAction;
@@ -410,6 +411,9 @@ public class MainActivity extends Activity {
         if (this.floatingExit != null) {
             this.floatingExit.bringToFront();
         }
+        if (this.floatingSale != null) {
+            this.floatingSale.bringToFront();
+        }
         updateFloatingForScreen();
         updateTabs();
     }
@@ -454,6 +458,28 @@ public class MainActivity extends Activity {
         lpUp.bottomMargin = Ui.dp(a, 124.0f);
         host.addView(this.floatingUp, lpUp);
 
+        this.floatingSale = Ui.faIcon(a, "\uf067", Ui.ACCENT, 16.0f);
+        this.floatingSale.setContentDescription("nueva_venta_rapida");
+        this.floatingSale.setGravity(17);
+        styleFloatingButton(this.floatingSale);
+        this.floatingSale.setClickable(true);
+        this.floatingSale.setFocusable(true);
+        this.floatingSale.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (MainActivity.this.screenAt(3) instanceof SalesScreen) {
+                    ((SalesScreen) MainActivity.this.screenAt(3)).openCart();
+                }
+                MainActivity.this.show(3);
+            }
+        });
+        FrameLayout.LayoutParams lpSale = new FrameLayout.LayoutParams(size, size);
+        lpSale.gravity = android.view.Gravity.BOTTOM | android.view.Gravity.END;
+        lpSale.rightMargin = margin;
+        lpSale.bottomMargin = Ui.dp(a, 99.0f);
+        host.addView(this.floatingSale, lpSale);
+        this.floatingSale.setVisibility(View.GONE);
+
         this.floatingExit = Ui.faIcon(a, "\uf2f5", Ui.isDark(a) ? -1 : Ui.TEXT, 16.0f);
         this.floatingExit.setContentDescription("contador_salir");
         this.floatingExit.setGravity(17);
@@ -477,8 +503,12 @@ public class MainActivity extends Activity {
     /** Ajusta los botones flotantes: en el contador se muestran inicio, salir y final. */
     private void updateFloatingForScreen() {
         boolean counter = this.current == 8;
+        boolean sales = this.current == 3;
         if (this.floatingExit != null) {
             this.floatingExit.setVisibility(counter ? View.VISIBLE : View.GONE);
+        }
+        if (this.floatingSale != null) {
+            this.floatingSale.setVisibility(sales ? View.VISIBLE : View.GONE);
         }
         if (this.floatingDown != null) {
             FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) this.floatingDown.getLayoutParams();
@@ -495,7 +525,7 @@ public class MainActivity extends Activity {
             lp.bottomMargin = Ui.dp(this, counter ? 314.0f : 124.0f);
             this.floatingUp.setLayoutParams(lp);
         }
-        TextView[] floats = {this.floatingUp, this.floatingExit, this.floatingDown};
+        TextView[] floats = {this.floatingUp, this.floatingExit, this.floatingSale, this.floatingDown};
         for (TextView b : floats) {
             if (b == null) {
                 continue;

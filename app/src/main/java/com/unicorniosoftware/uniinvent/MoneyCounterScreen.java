@@ -115,6 +115,9 @@ public final class MoneyCounterScreen extends MainActivity.BaseScreen {
     private TextView arqCounted;
 
     private TextView arqDiff;
+    private TextView arqFormas;
+    private double expectedTm;
+    private double expectedEz;
 
     private EditText arqTm;
 
@@ -769,9 +772,10 @@ public final class MoneyCounterScreen extends MainActivity.BaseScreen {
 
         arqueoCard.addView(this.arqCounted, topMargin(context, 2.0f));
 
-        this.arqDiff = Ui.tv(context, "Diferencia: $0", 15.0f, this.palette.green, true);
-
+                this.arqDiff = Ui.tv(context, "Diferencia: $0", 15.0f, this.palette.green, true);
         arqueoCard.addView(this.arqDiff, topMargin(context, 2.0f));
+        this.arqFormas = Ui.tv(context, "Transfermóvil: 🟢 cuadra · EnZona: 🟢 cuadra", 12.0f, this.palette.muted, false);
+        arqueoCard.addView(this.arqFormas, topMargin(context, 2.0f));
 
 
 
@@ -781,9 +785,13 @@ public final class MoneyCounterScreen extends MainActivity.BaseScreen {
 
         this.arqTm = numericInput(context, "0", 0, 34, 14.0f, Gravity.END | Gravity.CENTER_VERTICAL, 8.0f, 8.0f, 6.0f);
 
-        this.arqTm.setContentDescription("arqueo_transfermovil");
-
+                this.arqTm.setContentDescription("arqueo_transfermovil");
         arqueoCard.addView(this.arqTm, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(34.0f)));
+        this.arqTm.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int st, int c, int a) {}
+            @Override public void onTextChanged(CharSequence s, int st, int b, int c) {}
+            @Override public void afterTextChanged(android.text.Editable s) { updateArqueoFormas(); }
+        });
 
 
 
@@ -793,9 +801,13 @@ public final class MoneyCounterScreen extends MainActivity.BaseScreen {
 
         this.arqEz = numericInput(context, "0", 0, 34, 14.0f, Gravity.END | Gravity.CENTER_VERTICAL, 8.0f, 8.0f, 6.0f);
 
-        this.arqEz.setContentDescription("arqueo_enzona");
-
+                this.arqEz.setContentDescription("arqueo_enzona");
         arqueoCard.addView(this.arqEz, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(34.0f)));
+        this.arqEz.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int st, int c, int a) {}
+            @Override public void onTextChanged(CharSequence s, int st, int b, int c) {}
+            @Override public void afterTextChanged(android.text.Editable s) { updateArqueoFormas(); }
+        });
 
 
 
@@ -841,16 +853,11 @@ public final class MoneyCounterScreen extends MainActivity.BaseScreen {
 
         Ui.iconText(saveArq, "\uf0c7", "Guardar arqueo");
 
-        saveArq.setOnClickListener(new View.OnClickListener() {
-
+                saveArq.setOnClickListener(new View.OnClickListener() {
             @Override
-
             public void onClick(View v) {
-
-                Ui.toast(context, "Arqueo guardado");
-
+                saveArqueo(false);
             }
-
         });
 
         btnRow.addView(saveArq, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.0f));
@@ -895,32 +902,11 @@ public final class MoneyCounterScreen extends MainActivity.BaseScreen {
 
             final Db.CashSession sessionRef = openSession;
 
-            closeCajaBtn.setOnClickListener(new View.OnClickListener() {
-
+                        closeCajaBtn.setOnClickListener(new View.OnClickListener() {
                 @Override
-
                 public void onClick(View v) {
-
-                    UserStore.User u = UserStore.currentUser(context);
-
-                    String userName = u != null && u.name != null ? u.name : "";
-
-                    boolean ok = Db.get(context).closeCashSession(sessionRef.id, MoneyCounterScreen.this.lastTotalCup, userName, "Arqueo en contar");
-
-                    if (!ok) {
-
-                        Ui.toast(context, "No se pudo cerrar la caja");
-
-                        return;
-
-                    }
-
-                    Ui.toast(context, "Caja cerrada");
-
-                    MoneyCounterScreen.this.refresh();
-
+                    closeCajaWithArqueo(sessionRef);
                 }
-
             });
 
             arqueoCard.addView(closeCajaBtn, topMargin(context, 8.0f));
@@ -2325,9 +2311,10 @@ public final class MoneyCounterScreen extends MainActivity.BaseScreen {
 
             salidas = db.sessionMoves(s.id, "out");
 
-            gastos = db.sessionCashExpenses(s.id, s.date);
-
+                        gastos = db.sessionCashExpenses(s.id, s.date);
             expected = abierta ? db.sessionExpected(s.id) : s.expectedAmount;
+            MoneyCounterScreen.this.expectedTm = s != null ? db.sessionTransfermovilSales(s.id) : 0.0d;
+            MoneyCounterScreen.this.expectedEz = s != null ? db.sessionEnzonaSales(s.id) : 0.0d;
 
         }
 
@@ -2355,19 +2342,123 @@ public final class MoneyCounterScreen extends MainActivity.BaseScreen {
 
         }
 
-        if (this.arqDiff != null) {
-
+                if (this.arqDiff != null) {
             double diff = Db.round2(this.lastTotalCup - expected);
-
             this.arqDiff.setText("Diferencia: " + MoneyCounterData.fmt(diff));
-
             this.arqDiff.setTextColor(Math.abs(diff) < 0.005d ? this.palette.green : Ui.RED);
-
         }
-
+        updateArqueoFormas();
     }
 
 
+
+    private double parseArqueoInput(EditText input) {
+        if (input == null || input.getText() == null) return 0.0d;
+        String raw = input.getText().toString().trim();
+        if (raw.isEmpty()) return 0.0d;
+        try { return Ui.parse(raw); } catch (Exception e) { return 0.0d; }
+    }
+
+    private void updateArqueoFormas() {
+        if (this.arqFormas == null) return;
+        double tmConfirmed = parseArqueoInput(this.arqTm);
+        double ezConfirmed = parseArqueoInput(this.arqEz);
+        double tmDiff = Db.round2(tmConfirmed - this.expectedTm);
+        double ezDiff = Db.round2(ezConfirmed - this.expectedEz);
+        String tmText = Math.abs(tmDiff) < 0.005d ? "🟢 cuadra" : "🔴 diferencia " + MoneyCounterData.fmt(tmDiff);
+        String ezText = Math.abs(ezDiff) < 0.005d ? "🟢 cuadra" : "🔴 diferencia " + MoneyCounterData.fmt(ezDiff);
+        this.arqFormas.setText("Transfermóvil: " + tmText + " · EnZona: " + ezText);
+        int color = (Math.abs(tmDiff) < 0.005d && Math.abs(ezDiff) < 0.005d) ? this.palette.muted : Ui.RED;
+        this.arqFormas.setTextColor(color);
+    }
+
+    private void saveArqueo(final boolean closeCaja) {
+        final Context context = getContext();
+        Db db = Db.get(context);
+        Db.CashSession open = db.openSession();
+        Db.CashSession s = open != null ? open : db.cashSessionForDateAny(Db.today());
+        double expected = 0.0d;
+        if (s != null) expected = open != null ? db.sessionExpected(s.id) : s.expectedAmount;
+        double counted = this.lastTotalCup;
+        double diff = Db.round2(counted - expected);
+        double tmConfirmed = parseArqueoInput(this.arqTm);
+        double ezConfirmed = parseArqueoInput(this.arqEz);
+        double tmDiff = Db.round2(tmConfirmed - this.expectedTm);
+        double ezDiff = Db.round2(ezConfirmed - this.expectedEz);
+        boolean cuadra = Math.abs(diff) < 0.005d && Math.abs(tmDiff) < 0.005d && Math.abs(ezDiff) < 0.005d;
+        if (!cuadra) {
+            String msg = "⚠️ El arqueo NO cuadra.\nEsperado: " + MoneyCounterData.fmt(expected)
+                    + "\nContado: " + MoneyCounterData.fmt(counted)
+                    + "\nDiferencia: " + MoneyCounterData.fmt(diff)
+                    + "\n¿Guardarlo así, con la diferencia registrada?";
+            Ui.builder(context).setTitle("Arqueo").setMessage(msg)
+                    .setPositiveButton("Guardar", new android.content.DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(android.content.DialogInterface dialog, int which) {
+                            doSaveArqueo(closeCaja);
+                        }
+                    })
+                    .setNegativeButton("Cancelar", (android.content.DialogInterface.OnClickListener) null)
+                    .show();
+        } else {
+            doSaveArqueo(closeCaja);
+        }
+    }
+
+    private void doSaveArqueo(boolean closeCaja) {
+        final Context context = getContext();
+        if (closeCaja) {
+            Db db = Db.get(context);
+            Db.CashSession open = db.openSession();
+            if (open != null) {
+                UserStore.User u = UserStore.currentUser(context);
+                String userName = u != null && u.name != null ? u.name : "";
+                boolean ok = db.closeCashSession(open.id, this.lastTotalCup, userName, "Arqueo en contar");
+                if (!ok) { Ui.toast(context, "No se pudo cerrar la caja"); return; }
+                Ui.toast(context, "Caja cerrada");
+                this.refresh();
+                return;
+            }
+        }
+        Ui.toast(context, "Arqueo guardado" + (Math.abs(Db.round2(this.lastTotalCup - (Db.get(context).openSession() != null ? Db.get(context).sessionExpected(Db.get(context).openSession().id) : 0))) < 0.005d ? " · 🟢 Cuadra." : ""));
+    }
+
+    private void closeCajaWithArqueo(final Db.CashSession session) {
+        final Context context = getContext();
+        Db db = Db.get(context);
+        double expected = db.sessionExpected(session.id);
+        double diff = Db.round2(this.lastTotalCup - expected);
+        double tmDiff = Db.round2(parseArqueoInput(this.arqTm) - this.expectedTm);
+        double ezDiff = Db.round2(parseArqueoInput(this.arqEz) - this.expectedEz);
+        boolean cuadra = Math.abs(diff) < 0.005d && Math.abs(tmDiff) < 0.005d && Math.abs(ezDiff) < 0.005d;
+        if (!cuadra) {
+            String msg = "⚠️ El arqueo NO cuadra.\nEsperado: " + MoneyCounterData.fmt(expected)
+                    + "\nContado: " + MoneyCounterData.fmt(this.lastTotalCup)
+                    + "\nDiferencia: " + MoneyCounterData.fmt(diff)
+                    + "\n¿Guardarlo así, con la diferencia registrada?";
+            Ui.builder(context).setTitle("Cerrar caja").setMessage(msg)
+                    .setPositiveButton("Confirmar", new android.content.DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(android.content.DialogInterface dialog, int which) {
+                            doCloseCaja(session);
+                        }
+                    })
+                    .setNegativeButton("Cancelar", (android.content.DialogInterface.OnClickListener) null)
+                    .show();
+        } else {
+            doCloseCaja(session);
+        }
+    }
+
+    private void doCloseCaja(Db.CashSession session) {
+        final Context context = getContext();
+        UserStore.User u = UserStore.currentUser(context);
+        String userName = u != null && u.name != null ? u.name : "";
+        boolean ok = Db.get(context).closeCashSession(session.id, MoneyCounterScreen.this.lastTotalCup, userName, "Arqueo en contar");
+        if (!ok) { Ui.toast(context, "No se pudo cerrar la caja"); return; }
+        Ui.toast(context, "Caja cerrada");
+        MoneyCounterScreen.this.refresh();
+    }
 
     private static void clearQtyInputs(List<EditText> inputs) {
 
