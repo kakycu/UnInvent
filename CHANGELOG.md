@@ -19,6 +19,10 @@
 - Modal de cierre con 3 botones (Sesión, Cerrar APP, Cancelar) y texto explicativo.
 - Creación de datos de ejemplo borra todos los datos actuales y los reemplaza; aviso de que no incluyen imágenes.
 
+## build-73
+
+- feat: denominacion 1 CUP, total flotante, aviso deudas, quitar caja del header
+
 ## build-72
 
 - feat: finalizar dia con arqueo, usuarios en header, caja en footer, tema en verde
