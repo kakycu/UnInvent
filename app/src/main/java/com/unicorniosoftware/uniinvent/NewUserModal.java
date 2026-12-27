@@ -19,6 +19,7 @@ import android.view.WindowManager;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import java.util.List;
@@ -37,6 +38,11 @@ public final class NewUserModal extends Dialog {
     private EditText pinInput;
     private EditText pin2Input;
     private TextView roleText;
+
+    private FrameLayout rootView;
+    private View windowBox;
+    private BoundedScrollView bodyScroll;
+    private int imeInsetBottom;
 
     // Fixed colors from the HTML design.
     private static final int SCRIM = 0xB8000000;
@@ -91,11 +97,13 @@ public final class NewUserModal extends Dialog {
         root.setPadding(dp(14), dp(14), dp(14), dp(14));
         root.setClickable(true);
         root.setOnClickListener(v -> dismiss());
+        rootView = root;
 
         int screenW = context.getResources().getDisplayMetrics().widthPixels;
         int boxW = Math.min(screenW - dp(28), dp(400));
 
         LinearLayout box = new LinearLayout(context);
+        windowBox = box;
         box.setOrientation(LinearLayout.VERTICAL);
         box.setClickable(true);
         GradientDrawable boxBg = new GradientDrawable();
@@ -131,7 +139,16 @@ public final class NewUserModal extends Dialog {
         LinearLayout.LayoutParams f4p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         f4p.topMargin = dp(12);
         body.addView(f4, f4p);
-        box.addView(body, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        int screenHeight = context.getResources().getDisplayMetrics().heightPixels;
+        int initialMaxBody = Math.max(dp(120), screenHeight - dp(214));
+        BoundedScrollView bodyScrollView = new BoundedScrollView(context, initialMaxBody);
+        bodyScrollView.setVerticalScrollBarEnabled(false);
+        bodyScrollView.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        bodyScrollView.setFillViewport(false);
+        bodyScrollView.setClipToPadding(false);
+        bodyScroll = bodyScrollView;
+        bodyScrollView.addView(body, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        box.addView(bodyScrollView, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         // Save button
         LinearLayout save = new LinearLayout(context);
@@ -410,6 +427,28 @@ public final class NewUserModal extends Dialog {
         return group;
     }
 
+    private static final class BoundedScrollView extends ScrollView {
+        private int maxHeight;
+        BoundedScrollView(Context context, int maxHeight) {
+            super(context);
+            this.maxHeight = Math.max(1, maxHeight);
+        }
+        int getMaxHeight() { return maxHeight; }
+        void setMaxHeight(int maxHeight) {
+            this.maxHeight = Math.max(1, maxHeight);
+            requestLayout();
+        }
+        @Override
+        protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+            int limit = maxHeight;
+            if (android.view.View.MeasureSpec.getMode(heightMeasureSpec) != android.view.View.MeasureSpec.UNSPECIFIED) {
+                limit = Math.min(limit, android.view.View.MeasureSpec.getSize(heightMeasureSpec));
+            }
+            int spec = android.view.View.MeasureSpec.makeMeasureSpec(Math.max(0, limit), android.view.View.MeasureSpec.AT_MOST);
+            super.onMeasure(widthMeasureSpec, spec);
+        }
+    }
+
     private TextView faIcon(Context context, String glyph, int color, float sizeSp) {
         TextView icon = new TextView(context);
         icon.setText(glyph);
@@ -434,5 +473,78 @@ public final class NewUserModal extends Dialog {
             window.setAttributes(lp);
             window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         }
+        if (rootView != null) {
+            final View root = rootView;
+            root.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+                @Override
+                public android.view.WindowInsets onApplyWindowInsets(View view, android.view.WindowInsets insets) {
+                    NewUserModal.this.imeInsetBottom = keyboardInset(insets);
+                    NewUserModal.this.fitBodyToVisibleArea();
+                    return insets;
+                }
+            });
+            if (window != null) {
+                window.getDecorView().post(new Runnable() {
+                    @Override
+                    public void run() {
+                        root.requestApplyInsets();
+                        NewUserModal.this.fitBodyToVisibleArea();
+                    }
+                });
+            }
+            root.getViewTreeObserver().addOnGlobalLayoutListener(new android.view.ViewTreeObserver.OnGlobalLayoutListener() {
+                @Override
+                public void onGlobalLayout() {
+                    NewUserModal.this.fitBodyToVisibleArea();
+                }
+            });
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    private static int keyboardInset(android.view.WindowInsets insets) {
+        if (insets == null) return 0;
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+            return insets.getInsets(android.view.WindowInsets.Type.ime()).bottom;
+        }
+        return insets.getSystemWindowInsetBottom();
+    }
+
+    private void fitBodyToVisibleArea() {
+        if (rootView == null || windowBox == null || bodyScroll == null) return;
+        int rootHeight = rootView.getHeight();
+        if (rootHeight <= 0) return;
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+            android.view.WindowInsets rootInsets = rootView.getRootWindowInsets();
+            if (rootInsets != null) imeInsetBottom = keyboardInset(rootInsets);
+        }
+        int basePadding = dp(16);
+        android.graphics.Rect visible = new android.graphics.Rect();
+        rootView.getWindowVisibleDisplayFrame(visible);
+        int visibleHeight = visible.height();
+        int screenHeight = getContext().getResources().getDisplayMetrics().heightPixels;
+        int occludedBottom = 0;
+        int frameOccluded = visibleHeight > 0 ? rootHeight - visibleHeight : 0;
+        if (frameOccluded > dp(100)) occludedBottom = frameOccluded;
+        else if (imeInsetBottom > 0 && rootHeight >= screenHeight - dp(120)) occludedBottom = imeInsetBottom;
+        int available = Math.max(dp(160), rootHeight - occludedBottom);
+        int targetBottomPadding = basePadding + Math.max(0, occludedBottom);
+        if (rootView.getPaddingBottom() != targetBottomPadding) rootView.setPadding(basePadding, basePadding, basePadding, targetBottomPadding);
+        int chrome = 0;
+        if (windowBox instanceof ViewGroup) {
+            ViewGroup box = (ViewGroup) windowBox;
+            int width = rootView.getWidth();
+            if (width <= 0) width = box.getWidth();
+            for (int i = 0; i < box.getChildCount(); i++) {
+                View child = box.getChildAt(i);
+                if (child == bodyScroll) continue;
+                int childWidthSpec = android.view.View.MeasureSpec.makeMeasureSpec(Math.max(0, width), android.view.View.MeasureSpec.AT_MOST);
+                child.measure(childWidthSpec, android.view.View.MeasureSpec.makeMeasureSpec(0, android.view.View.MeasureSpec.UNSPECIFIED));
+                chrome += child.getMeasuredHeight();
+            }
+        }
+        int maxBody = Math.max(1, available - basePadding * 2 - chrome);
+        int max = Math.max(dp(80), Math.min(maxBody, screenHeight - dp(200)));
+        if (max != bodyScroll.getMaxHeight()) bodyScroll.setMaxHeight(max);
     }
 }

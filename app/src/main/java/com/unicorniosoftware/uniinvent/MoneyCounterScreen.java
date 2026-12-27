@@ -116,7 +116,10 @@ public final class MoneyCounterScreen extends MainActivity.BaseScreen {
 
     private TextView arqDiff;
     private TextView arqFormas;
+    private TextView arqPagos;
     private double expectedTm;
+    private double expectedCheque;
+    private double expectedFiado;
     private double expectedEz;
 
     private EditText arqTm;
@@ -776,6 +779,9 @@ public final class MoneyCounterScreen extends MainActivity.BaseScreen {
         arqueoCard.addView(this.arqDiff, topMargin(context, 2.0f));
         this.arqFormas = Ui.tv(context, "Transfermóvil: 🟢 cuadra · EnZona: 🟢 cuadra", 12.0f, this.palette.muted, false);
         arqueoCard.addView(this.arqFormas, topMargin(context, 2.0f));
+        this.arqPagos = Ui.tv(context, "", 11.0f, this.palette.muted, false);
+        this.arqPagos.setLineSpacing(0.0f, 1.3f);
+        arqueoCard.addView(this.arqPagos, topMargin(context, 2.0f));
 
 
 
@@ -2315,6 +2321,18 @@ public final class MoneyCounterScreen extends MainActivity.BaseScreen {
             expected = abierta ? db.sessionExpected(s.id) : s.expectedAmount;
             MoneyCounterScreen.this.expectedTm = s != null ? db.sessionTransfermovilSales(s.id) : 0.0d;
             MoneyCounterScreen.this.expectedEz = s != null ? db.sessionEnzonaSales(s.id) : 0.0d;
+            double cheque = 0.0d, fiado = 0.0d;
+            if (s != null) {
+                java.util.Map<String, Double> pays = db.sessionPaymentStats(s.id);
+                for (java.util.Map.Entry<String, Double> e : pays.entrySet()) {
+                    String k = e.getKey() == null ? "" : e.getKey().trim().toLowerCase(java.util.Locale.US);
+                    double v = e.getValue() == null ? 0.0d : e.getValue();
+                    if (k.equals("cheque")) cheque += v;
+                    else if (k.equals("fiado")) fiado += v;
+                }
+            }
+            MoneyCounterScreen.this.expectedCheque = Db.round2(cheque);
+            MoneyCounterScreen.this.expectedFiado = Db.round2(fiado);
 
         }
 
@@ -2347,6 +2365,11 @@ public final class MoneyCounterScreen extends MainActivity.BaseScreen {
             this.arqDiff.setText("Diferencia: " + MoneyCounterData.fmt(diff));
             this.arqDiff.setTextColor(Math.abs(diff) < 0.005d ? this.palette.green : Ui.RED);
         }
+        if (this.arqPagos != null) {
+            this.arqPagos.setText("Efectivo esperado: " + MoneyCounterData.fmt(expected)
+                    + "  ·  Cheque: " + MoneyCounterData.fmt(this.expectedCheque)
+                    + "  ·  Fiado: " + MoneyCounterData.fmt(this.expectedFiado));
+        }
         updateArqueoFormas();
     }
 
@@ -2365,11 +2388,21 @@ public final class MoneyCounterScreen extends MainActivity.BaseScreen {
         double ezConfirmed = parseArqueoInput(this.arqEz);
         double tmDiff = Db.round2(tmConfirmed - this.expectedTm);
         double ezDiff = Db.round2(ezConfirmed - this.expectedEz);
-        String tmText = Math.abs(tmDiff) < 0.005d ? "🟢 cuadra" : "🔴 diferencia " + MoneyCounterData.fmt(tmDiff);
-        String ezText = Math.abs(ezDiff) < 0.005d ? "🟢 cuadra" : "🔴 diferencia " + MoneyCounterData.fmt(ezDiff);
-        this.arqFormas.setText("Transfermóvil: " + tmText + " · EnZona: " + ezText);
-        int color = (Math.abs(tmDiff) < 0.005d && Math.abs(ezDiff) < 0.005d) ? Ui.GREEN : Ui.RED;
-        this.arqFormas.setTextColor(color);
+        boolean tmOk = Math.abs(tmDiff) < 0.005d;
+        boolean ezOk = Math.abs(ezDiff) < 0.005d;
+        String tmText = tmOk ? "🟢 cuadra" : "🔴 diferencia " + MoneyCounterData.fmt(tmDiff);
+        String ezText = ezOk ? "🟢 cuadra" : "🔴 diferencia " + MoneyCounterData.fmt(ezDiff);
+        android.text.SpannableStringBuilder sb = new android.text.SpannableStringBuilder();
+        String tmPart = "Transfermóvil: " + tmText;
+        int s = sb.length();
+        sb.append(tmPart);
+        sb.setSpan(new android.text.style.ForegroundColorSpan(tmOk ? Ui.GREEN : Ui.RED), s, sb.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        sb.append("  ·  ");
+        String ezPart = "EnZona: " + ezText;
+        s = sb.length();
+        sb.append(ezPart);
+        sb.setSpan(new android.text.style.ForegroundColorSpan(ezOk ? Ui.GREEN : Ui.RED), s, sb.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        this.arqFormas.setText(sb);
     }
 
     private void saveArqueo(final boolean closeCaja) {
