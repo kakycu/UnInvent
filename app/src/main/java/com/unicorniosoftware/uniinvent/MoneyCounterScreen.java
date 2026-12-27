@@ -2368,7 +2368,7 @@ public final class MoneyCounterScreen extends MainActivity.BaseScreen {
         String tmText = Math.abs(tmDiff) < 0.005d ? "🟢 cuadra" : "🔴 diferencia " + MoneyCounterData.fmt(tmDiff);
         String ezText = Math.abs(ezDiff) < 0.005d ? "🟢 cuadra" : "🔴 diferencia " + MoneyCounterData.fmt(ezDiff);
         this.arqFormas.setText("Transfermóvil: " + tmText + " · EnZona: " + ezText);
-        int color = (Math.abs(tmDiff) < 0.005d && Math.abs(ezDiff) < 0.005d) ? this.palette.muted : Ui.RED;
+        int color = (Math.abs(tmDiff) < 0.005d && Math.abs(ezDiff) < 0.005d) ? Ui.GREEN : Ui.RED;
         this.arqFormas.setTextColor(color);
     }
 
