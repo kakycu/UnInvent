@@ -19,6 +19,10 @@
 - Modal de cierre con 3 botones (Sesión, Cerrar APP, Cancelar) y texto explicativo.
 - Creación de datos de ejemplo borra todos los datos actuales y los reemplaza; aviso de que no incluyen imágenes.
 
+## build-77
+
+- Color verde en arqueo cuando cuadra
+
 ## build-76
 
 - feat: arqueo con confirmacion si no cuadra, diferencias TM/EnZona y boton + flotante en Ventas
