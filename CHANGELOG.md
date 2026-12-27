@@ -19,6 +19,10 @@
 - Modal de cierre con 3 botones (Sesión, Cerrar APP, Cancelar) y texto explicativo.
 - Creación de datos de ejemplo borra todos los datos actuales y los reemplaza; aviso de que no incluyen imágenes.
 
+## build-88
+
+- Listado de precios con existencia y modal nativo cerrar caja
+
 ## build-87
 
 - Permitir editar y eliminar gastos del dia con caja abierta sin cierre
