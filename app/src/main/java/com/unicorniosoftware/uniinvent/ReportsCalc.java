@@ -1692,7 +1692,7 @@ public final class ReportsCalc {
         return 0;
     }
 
-    public static String priceListHtml(Db db) {
+    public static String priceListHtml(Db db, Context context) {
         List<Db.Product> products = db.products("", false);
         double totalStock = 0.0d;
         double totalPrice = 0.0d;
@@ -1702,20 +1702,27 @@ public final class ReportsCalc {
         }
         totalStock = Db.round2(totalStock);
         totalPrice = Db.round2(totalPrice);
-        final int rowsPerPage = 36;
+        final int rowsPerPage = 34;
         int totalPages = Math.max(1, (products.size() + rowsPerPage - 1) / rowsPerPage);
+        String exportedAt = new SimpleDateFormat("dd/MM/yyyy hh:mm a", Locale.US).format(new Date());
+        UserStore.User exporter = context == null ? null : UserStore.currentUser(context);
+        String exporterName = (exporter == null || exporter.name == null || exporter.name.trim().isEmpty())
+                ? "Usuario no identificado" : exporter.name.trim();
+        String exporterRole = exporter == null ? "Sin rol" : exporter.role();
         String icon = "data:image/png;base64," + AppIconBase64.VALUE;
         StringBuilder b = new StringBuilder();
         b.append("<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>Listado de precios</title><style>");
-        b.append("@page{size:A4;margin:0}");
+        b.append("@page{size:8.5in 11in;margin:0}");
         b.append("body{font-family:Roboto,Arial,sans-serif;color:#111;font-size:10px;margin:0;padding:0}");
-        b.append(".page{width:210mm;height:296mm;padding:14mm 14mm 16mm 14mm;position:relative;overflow:hidden;page-break-after:always;break-after:page;box-sizing:border-box;background:#fff}");
+        b.append(".page{width:215.9mm;height:279.4mm;padding:14mm 14mm 16mm 14mm;position:relative;overflow:hidden;page-break-after:always;break-after:page;box-sizing:border-box;background:#fff}");
         b.append(".page:last-child{page-break-after:auto}");
         b.append(".doc-header{display:flex;align-items:center;gap:10px;border-bottom:2px solid #a855f7;padding:0 0 6px;margin-bottom:8px}");
         b.append(".doc-header img{width:30px;height:30px;border-radius:6px}");
+        b.append(".doc-header .doc-title{flex:1;min-width:0}");
         b.append(".doc-header .app{font-size:10px;color:#a855f7;font-weight:600}");
         b.append(".doc-header .title{font-size:16px;font-weight:700;color:#111;line-height:1.15}");
-        b.append(".doc-header .biz{font-size:9px;color:#555;margin-top:1px}");
+        b.append(".doc-header .biz{font-size:9px;color:#555;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}");
+        b.append(".doc-header .doc-meta{text-align:right;font-size:8.5px;color:#444;line-height:12px;white-space:nowrap}");
         b.append("table{width:100%;border-collapse:collapse;table-layout:fixed}");
         b.append("th,td{border:1px solid #ccc;padding:4px 6px;text-align:left;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:13px}");
         b.append("th{background:#f0f0f0}.num{text-align:right}");
@@ -1727,8 +1734,11 @@ public final class ReportsCalc {
             int to = Math.min(products.size(), from + rowsPerPage);
             b.append("<div class=\"page\">");
             b.append("<div class=\"doc-header\"><img src=\"").append(icon)
-                    .append("\" alt=\"UnInvent\"><div><div class=\"app\">UnInvent</div><div class=\"title\">Listado de precios</div><div class=\"biz\">")
-                    .append(esc(businessName(db))).append("</div></div></div>");
+                    .append("\" alt=\"UnInvent\"><div class=\"doc-title\"><div class=\"app\">UnInvent</div><div class=\"title\">Listado de precios</div><div class=\"biz\">")
+                    .append(esc(businessName(db)))
+                    .append("</div></div><div class=\"doc-meta\"><div><b>Fecha y hora:</b> ").append(esc(exportedAt))
+                    .append("</div><div><b>Usuario:</b> ").append(esc(exporterName))
+                    .append("</div><div><b>Rol:</b> ").append(esc(exporterRole)).append("</div></div></div>");
             b.append("<table><colgroup><col style=\"width:48%\"><col style=\"width:22%\"><col style=\"width:12%\"><col style=\"width:18%\"></colgroup>");
             b.append("<thead><tr><th>Producto</th><th>Código</th><th class=\"num\">Existencia</th><th class=\"num\">Precio</th></tr></thead><tbody>");
             if (products.isEmpty()) {

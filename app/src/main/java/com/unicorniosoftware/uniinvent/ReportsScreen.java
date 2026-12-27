@@ -1030,7 +1030,7 @@ public class ReportsScreen extends MainActivity.BaseScreen {
         printBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                printHtml(a, ReportsCalc.priceListHtml(Db.get(a)), "Listado de precios");
+                printHtml(a, ReportsCalc.priceListHtml(Db.get(a), a), "Listado de precios");
             }
         });
         TextView pdfBtn = Ui.button(a, "PDF", false, 44.0f);
@@ -1039,7 +1039,7 @@ public class ReportsScreen extends MainActivity.BaseScreen {
         pdfBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                sharePdf(a, "listado-precios", ReportsCalc.priceListHtml(Db.get(a)), "Listado de precios");
+                sharePdf(a, "listado-precios", ReportsCalc.priceListHtml(Db.get(a), a), "Listado de precios");
             }
         });
         TextView xlsxBtn = Ui.button(a, "Excel", false, 44.0f);
@@ -1394,7 +1394,7 @@ public class ReportsScreen extends MainActivity.BaseScreen {
                             try {
                                 final android.print.PrintDocumentAdapter adapter = view.createPrintDocumentAdapter("Reporte");
                                 android.print.PrintAttributes attrs = new android.print.PrintAttributes.Builder()
-                                        .setMediaSize(android.print.PrintAttributes.MediaSize.ISO_A4)
+                                        .setMediaSize(android.print.PrintAttributes.MediaSize.NA_LETTER)
                                         .setResolution(new android.print.PrintAttributes.Resolution("pdf", "pdf", 300, 300))
                                         .setMinMargins(android.print.PrintAttributes.Margins.NO_MARGINS)
                                         .build();
@@ -1484,7 +1484,7 @@ public class ReportsScreen extends MainActivity.BaseScreen {
                                     return;
                                 }
                                 android.print.PrintAttributes attrs = new android.print.PrintAttributes.Builder()
-                                        .setMediaSize(android.print.PrintAttributes.MediaSize.ISO_A4)
+                                        .setMediaSize(android.print.PrintAttributes.MediaSize.NA_LETTER)
                                         .setMinMargins(android.print.PrintAttributes.Margins.NO_MARGINS)
                                         .build();
                                 pm.print(jobName, view.createPrintDocumentAdapter(jobName), attrs);
