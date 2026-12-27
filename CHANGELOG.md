@@ -19,6 +19,10 @@
 - Modal de cierre con 3 botones (Sesión, Cerrar APP, Cancelar) y texto explicativo.
 - Creación de datos de ejemplo borra todos los datos actuales y los reemplaza; aviso de que no incluyen imágenes.
 
+## build-72
+
+- feat: finalizar dia con arqueo, usuarios en header, caja en footer, tema en verde
+
 ## build-71
 
 - feat: editar cargos personalizados, permisos por rol y aviso de stock minimo
