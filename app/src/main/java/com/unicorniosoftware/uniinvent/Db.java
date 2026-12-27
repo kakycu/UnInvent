@@ -27,7 +27,7 @@ public class Db extends SQLiteOpenHelper {
     private static final String CREATE_DEBTS = "CREATE TABLE IF NOT EXISTS debts (id INTEGER PRIMARY KEY AUTOINCREMENT,customer_id INTEGER NOT NULL DEFAULT 0,customer_name TEXT NOT NULL,group_id INTEGER NOT NULL DEFAULT 0,date TEXT NOT NULL,due_date TEXT,amount REAL NOT NULL DEFAULT 0,note TEXT,created_at TEXT NOT NULL DEFAULT '')";
     private static final String CREATE_DEBT_PAYMENTS = "CREATE TABLE IF NOT EXISTS debt_payments (id INTEGER PRIMARY KEY AUTOINCREMENT,debt_id INTEGER NOT NULL,amount REAL NOT NULL DEFAULT 0,date TEXT NOT NULL,note TEXT,created_at TEXT NOT NULL DEFAULT '')";
     private static final String CREATE_PRODUCTS = "CREATE TABLE IF NOT EXISTS products (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,category TEXT,cost REAL NOT NULL DEFAULT 0,price REAL NOT NULL DEFAULT 0,stock REAL NOT NULL DEFAULT 0,min_stock REAL NOT NULL DEFAULT 0,barcode TEXT,expiry_date TEXT,image_path TEXT,created_at TEXT NOT NULL DEFAULT '')";
-    private static final String CREATE_SALES = "CREATE TABLE IF NOT EXISTS sales (id INTEGER PRIMARY KEY AUTOINCREMENT,product_id INTEGER,product_name TEXT,qty REAL NOT NULL,unit_price REAL NOT NULL,unit_cost REAL NOT NULL,total REAL NOT NULL,profit REAL NOT NULL,date TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT '',group_id INTEGER NOT NULL DEFAULT 0,payment TEXT NOT NULL DEFAULT 'efectivo',discount REAL NOT NULL DEFAULT 0,tax_rate REAL NOT NULL DEFAULT 0,tax REAL NOT NULL DEFAULT 0,tip REAL NOT NULL DEFAULT 0,rounding REAL NOT NULL DEFAULT 0,user_name TEXT NOT NULL DEFAULT '',cash_session_id INTEGER NOT NULL DEFAULT 0)";
+    private static final String CREATE_SALES = "CREATE TABLE IF NOT EXISTS sales (id INTEGER PRIMARY KEY AUTOINCREMENT,product_id INTEGER,product_name TEXT,qty REAL NOT NULL,unit_price REAL NOT NULL,unit_cost REAL NOT NULL,total REAL NOT NULL,profit REAL NOT NULL,date TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT '',group_id INTEGER NOT NULL DEFAULT 0,payment TEXT NOT NULL DEFAULT 'efectivo',discount REAL NOT NULL DEFAULT 0,tax_rate REAL NOT NULL DEFAULT 0,tax REAL NOT NULL DEFAULT 0,tip REAL NOT NULL DEFAULT 0,rounding REAL NOT NULL DEFAULT 0,user_name TEXT NOT NULL DEFAULT '',payment_reference TEXT NOT NULL DEFAULT '',cash_session_id INTEGER NOT NULL DEFAULT 0)";
     private static final String CREATE_CASH_SESSIONS = "CREATE TABLE IF NOT EXISTS cash_sessions (id INTEGER PRIMARY KEY AUTOINCREMENT,date TEXT NOT NULL,opened_at TEXT NOT NULL,opened_by TEXT NOT NULL DEFAULT '',opening_amount REAL NOT NULL DEFAULT 0,status TEXT NOT NULL DEFAULT 'open',closed_at TEXT NOT NULL DEFAULT '',closed_by TEXT NOT NULL DEFAULT '',expected_amount REAL NOT NULL DEFAULT 0,counted_amount REAL NOT NULL DEFAULT 0,difference REAL NOT NULL DEFAULT 0,notes TEXT NOT NULL DEFAULT '',created_at TEXT NOT NULL DEFAULT '')";
     private static final String CREATE_CASH_EXPENSES = "CREATE TABLE IF NOT EXISTS cash_expenses (id INTEGER PRIMARY KEY AUTOINCREMENT,session_id INTEGER NOT NULL DEFAULT 0,date TEXT NOT NULL,category TEXT NOT NULL DEFAULT 'General',concept TEXT NOT NULL DEFAULT '',amount REAL NOT NULL DEFAULT 0,payment TEXT NOT NULL DEFAULT 'efectivo',user_name TEXT NOT NULL DEFAULT '',created_at TEXT NOT NULL DEFAULT '')";
     private static final String CREATE_CASH_MOVES = "CREATE TABLE IF NOT EXISTS cash_moves (id INTEGER PRIMARY KEY AUTOINCREMENT,session_id INTEGER NOT NULL DEFAULT 0,date TEXT NOT NULL,kind TEXT NOT NULL DEFAULT 'in',concept TEXT NOT NULL DEFAULT '',amount REAL NOT NULL DEFAULT 0,is_fund INTEGER NOT NULL DEFAULT 0,user_name TEXT NOT NULL DEFAULT '',created_at TEXT NOT NULL DEFAULT '')";
@@ -35,7 +35,7 @@ public class Db extends SQLiteOpenHelper {
     private static final String DEBT_SELECT = "SELECT d.id, d.customer_id, d.customer_name, d.group_id, d.date, IFNULL(d.due_date,''), d.amount, IFNULL((SELECT SUM(p.amount) FROM debt_payments p WHERE p.debt_id=d.id),0) AS paid, IFNULL(d.note,'') FROM debts d ";
     private static final String NAME = "uniinvent.db";
     public static final String DEFAULT_WA_MESSAGE = "¡Hola!\n\nSomos {negocio}.\nDirección: {direccion}\nTeléfono: {telefono}\nCorreo: {correo}\nWhatsApp: {whatsapp}\n\n¡Gracias por tu preferencia!";
-    private static final int VERSION = 11;
+    private static final int VERSION = 12;
     private static Db instance;
     private final SharedPreferences prefs;
     private final Context appContext;
@@ -165,6 +165,7 @@ public class Db extends SQLiteOpenHelper {
         public String productName = "";
         public String date = "";
         public String payment = "efectivo";
+        public String paymentReference = "";
         public String userName = "";
 
         public double subtotal() {
@@ -266,6 +267,9 @@ public class Db extends SQLiteOpenHelper {
         if (i < 11) {
             try { sQLiteDatabase.execSQL("ALTER TABLE cash_moves ADD COLUMN is_fund INTEGER NOT NULL DEFAULT 0"); } catch (Exception ignored) {}
         }
+        if (i < 12) {
+            try { sQLiteDatabase.execSQL("ALTER TABLE sales ADD COLUMN payment_reference TEXT NOT NULL DEFAULT ''"); } catch (Exception ignored) {}
+        }
     }
 
     public static class Product {
@@ -304,6 +308,7 @@ public class Db extends SQLiteOpenHelper {
         public double rounding;
         public String date = "";
         public String payment = "efectivo";
+        public String paymentReference = "";
         public String userName = "";
         public final List<Sale> lines = new ArrayList();
 
@@ -332,7 +337,7 @@ public class Db extends SQLiteOpenHelper {
 
     /**
      * Normaliza la forma de pago a una clave canónica: efectivo, transfermovil, enzona,
-     * cheque o fiado. Los valores vacíos o desconocidos se tratan como efectivo, igual que
+     * pago en linea, cheque o fiado. Los valores vacíos o desconocidos se tratan como efectivo, igual que
      * el valor por defecto de la tabla de ventas.
      */
     public static String normalizePaymentKey(String key) {
@@ -902,6 +907,10 @@ public class Db extends SQLiteOpenHelper {
     }
 
     public SaleResult registerSale(List<SaleItem> list, String str, long j, String str2, String str3, String str4, double discount, double taxRate, double tip, boolean roundTotal, String userName) {
+        return registerSale(list, str, j, str2, str3, str4, discount, taxRate, tip, roundTotal, userName, "");
+    }
+
+    public SaleResult registerSale(List<SaleItem> list, String str, long j, String str2, String str3, String str4, double discount, double taxRate, double tip, boolean roundTotal, String userName, String paymentReference) {
         SaleResult saleResult = new SaleResult();
         if (list == null || list.isEmpty()) {
             saleResult.error = "No hay productos en la venta";
@@ -919,6 +928,13 @@ public class Db extends SQLiteOpenHelper {
         }
         String strTrim2 = str3 != null ? str3.trim() : "";
         String strUser = userName == null ? "" : userName.trim();
+        String strRef = paymentReference == null ? "" : paymentReference.trim();
+        if (strRef.length() > 120) {
+            strRef = strRef.substring(0, 120);
+        }
+        if ("efectivo".equals(normalizePaymentKey(str))) {
+            strRef = "";
+        }
         String strToday = today();
         maybeAutoCloseCash();
         CashSession cajaAbierta = openSessionForDate(strToday);
@@ -997,6 +1013,7 @@ public class Db extends SQLiteOpenHelper {
                 contentValues.put("created_at", nowText());
                 contentValues.put("group_id", Long.valueOf(jNextGroupId));
                 contentValues.put("payment", normalizePaymentKey(str));
+                contentValues.put("payment_reference", strRef);
                 contentValues.put("discount", Double.valueOf(discountAlloc[idx]));
                 contentValues.put("tax_rate", Double.valueOf(charges.taxRate));
                 contentValues.put("tax", Double.valueOf(taxAlloc[idx]));
@@ -1120,6 +1137,9 @@ public class Db extends SQLiteOpenHelper {
             str = string;
         }
         sale.payment = str;
+        int refIndex = cursor.getColumnIndex("payment_reference");
+        String refValue = refIndex >= 0 ? cursor.getString(refIndex) : "";
+        sale.paymentReference = refValue == null ? "" : refValue.trim();
         sale.discount = readColumnDouble(cursor, "discount");
         sale.taxRate = readColumnDouble(cursor, "tax_rate");
         sale.tax = readColumnDouble(cursor, "tax");
@@ -1171,6 +1191,9 @@ public class Db extends SQLiteOpenHelper {
                 saleGroup.date = sale.date;
                 saleGroup.createdAt = sale.createdAt;
                 saleGroup.payment = sale.payment;
+                if (saleGroup.paymentReference.isEmpty() && sale.paymentReference != null) {
+                    saleGroup.paymentReference = sale.paymentReference;
+                }
                 saleGroup.taxRate = sale.taxRate;
                 linkedHashMap.put(Long.valueOf(j), saleGroup);
             }
@@ -1938,6 +1961,7 @@ public class Db extends SQLiteOpenHelper {
             contentValues3.put("created_at", textTime(next3.createdAt > 0 ? next3.createdAt : jCurrentTimeMillis));
             contentValues3.put("group_id", (Integer) 0);
             contentValues3.put("payment", (next3.payment == null || next3.payment.isEmpty()) ? "efectivo" : next3.payment);
+            contentValues3.put("payment_reference", next3.paymentReference == null ? "" : next3.paymentReference.trim());
             contentValues3.put("user_name", next3.userName == null ? "" : next3.userName.trim());
             if (writableDatabase.insert("sales", null, contentValues3) > 0) {
                 i7++;
@@ -2281,15 +2305,24 @@ public class Db extends SQLiteOpenHelper {
         return sessionPaymentSum(sessionId, "transfermovil");
     }
 
-    /** Ventas cobradas por EnZona en una sesión de caja (incluye Pago en Línea). */
+    /** Ventas cobradas por EnZona en una sesión de caja. */
     public double sessionEnzonaSales(long sessionId) {
-        Map<String, Double> stats = sessionPaymentStats(sessionId);
-        double total = 0.0d;
-        Double enzona = stats.get("enzona");
-        if (enzona != null) total += enzona.doubleValue();
-        Double online = stats.get("pago en linea");
-        if (online != null) total += online.doubleValue();
-        return round2(total);
+        return sessionPaymentSum(sessionId, "enzona");
+    }
+
+    /** Ventas cobradas por Pago en Línea en una sesión de caja. */
+    public double sessionPagoLineaSales(long sessionId) {
+        return sessionPaymentSum(sessionId, "pago en linea");
+    }
+
+    /** Ventas cobradas con cheque en una sesión de caja. */
+    public double sessionChequeSales(long sessionId) {
+        return sessionPaymentSum(sessionId, "cheque");
+    }
+
+    /** Ventas fiadas en una sesión de caja. */
+    public double sessionFiadoSales(long sessionId) {
+        return sessionPaymentSum(sessionId, "fiado");
     }
 
     /** Suma ventas de una sesión para una forma de pago ya normalizada. */

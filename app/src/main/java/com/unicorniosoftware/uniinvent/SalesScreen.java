@@ -616,6 +616,9 @@ public class SalesScreen extends MainActivity.BaseScreen {
             }
         }
         detailInfo.append("\nForma de pago: ").append(paymentLabel(saleGroup.payment));
+        if (saleGroup.paymentReference != null && !saleGroup.paymentReference.trim().isEmpty()) {
+            detailInfo.append("\nReferencia de Pago: ").append(saleGroup.paymentReference.trim());
+        }
         detailInfo.append("\nGanancia: ").append(Ui.money(mainActivityActivity, saleGroup.profit));
         linearLayoutCard.addView(Ui.tv(mainActivityActivity, detailInfo.toString(), 12.0f, Ui.DIM, false), marginTop(mainActivityActivity, 6));
         linearLayoutColumn.addView(linearLayoutCard);
@@ -1422,10 +1425,17 @@ public class SalesScreen extends MainActivity.BaseScreen {
         paymentButton.setBackground(Ui.ripple(a, Ui.CARD2, 10.0f, 587202559));
         paymentButton.setClickable(true);
         linearLayoutColumn.addView(paymentButton, marginTop(a, 7));
-        final LinearLayout cashBox = Ui.column(a);
+        final LinearLayout cashBox = Ui.row(a);
+        final LinearLayout cashCol = Ui.column(a);
+        final LinearLayout refCol = Ui.column(a);
         final EditText cashInput = Ui.number(a, "Opcional", "");
-        final TextView changeView = Ui.tv(a, "Cambio: —", 12.0f, Ui.DIM, true);
-        field(cashBox, "Efectivo recibido", cashInput);
+        final EditText refInput = Ui.input(a, "Opcional: nro. de operación", "");
+        refInput.setContentDescription("campo_referencia_pago");
+        final TextView changeView = Ui.tv(a, "Cambio: —", 18.0f, Ui.DIM, true);
+        changeView.setGravity(Gravity.CENTER);
+        changeView.setPadding(Ui.dp(a, 12.0f), Ui.dp(a, 10.0f), Ui.dp(a, 12.0f), Ui.dp(a, 10.0f));
+        changeView.setBackground(Ui.stroke(a, Ui.CARD2, Ui.HAIR, 12.0f, 1.2f));
+        field(cashCol, "Efectivo recibido", cashInput);
         LinearLayout exactRow = Ui.row(a);
         final TextView exactButton = Ui.tv(a, "Exacto", 11.0f, Ui.ACCENT, true);
         Ui.iconText(exactButton, "\uf058", "Exacto (" + Ui.money(a, dCartTotal) + ")");
@@ -1433,8 +1443,13 @@ public class SalesScreen extends MainActivity.BaseScreen {
         exactButton.setBackground(Ui.ripple(a, Ui.accentTint(0x1F), 10.0f, 587202559));
         exactButton.setClickable(true);
         exactRow.addView(exactButton);
-        cashBox.addView(exactRow, marginTop(a, 6));
-        cashBox.addView(changeView, marginTop(a, 8));
+        cashCol.addView(exactRow, marginTop(a, 6));
+        cashCol.addView(changeView, marginTop(a, 8));
+        field(refCol, "Referencia de Pago", refInput);
+        cashBox.addView(cashCol, new LinearLayout.LayoutParams(0, -2, 1.0f));
+        final LinearLayout.LayoutParams refColLp = new LinearLayout.LayoutParams(0, -2, 1.0f);
+        refColLp.leftMargin = Ui.dp(a, 8.0f);
+        cashBox.addView(refCol, refColLp);
         linearLayoutColumn.addView(cashBox, marginTop(a, 4));
         final LinearLayout fiadoBox = Ui.column(a);
         final EditText customerInput = Ui.input(a, "Nombre del cliente", "");
@@ -1500,12 +1515,15 @@ public class SalesScreen extends MainActivity.BaseScreen {
                 if (received <= 0.0d) {
                     changeView.setTextColor(Ui.DIM);
                     changeView.setText("Cambio: —");
+                    changeView.setBackground(Ui.stroke(a, Ui.CARD2, Ui.HAIR, 12.0f, 1.2f));
                 } else if (0.005d + received >= total) {
                     changeView.setTextColor(Ui.GREEN);
                     changeView.setText("Cambio: " + Ui.money(a, Db.round2(received - total)));
+                    changeView.setBackground(Ui.stroke(a, 0x1F22C55E, Ui.GREEN, 12.0f, 1.5f));
                 } else {
                     changeView.setTextColor(Ui.RED);
                     changeView.setText(Ui.boldPrefix("Falta: ", Ui.money(a, Db.round2(total - received))));
+                    changeView.setBackground(Ui.stroke(a, 0x1FEF4444, Ui.RED, 12.0f, 1.5f));
                 }
             }
         };
@@ -1596,7 +1614,11 @@ public class SalesScreen extends MainActivity.BaseScreen {
             @Override
             public void run() {
                 boolean isFiado = "fiado".equals(strArr[0]);
-                cashBox.setVisibility(isFiado ? View.GONE : View.VISIBLE);
+                cashBox.setVisibility(View.VISIBLE);
+                cashCol.setVisibility(isFiado ? View.GONE : View.VISIBLE);
+                refCol.setVisibility("efectivo".equals(strArr[0]) ? View.GONE : View.VISIBLE);
+                refColLp.leftMargin = Ui.dp(a, isFiado ? 0.0f : 8.0f);
+                refCol.setLayoutParams(refColLp);
                 fiadoBox.setVisibility(isFiado ? View.VISIBLE : View.GONE);
                 String label = strArr[0];
                 if ("transfermovil".equals(strArr[0])) {
@@ -1708,7 +1730,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
                         }
                         UserStore.User currentUser = UserStore.currentUser(a);
                         String sellerName = currentUser != null && currentUser.name != null ? currentUser.name : "";
-                        Db.SaleResult saleResultRegisterSale = Db.get(a).registerSale(arrayList, strArr[0], j2, customerName, dueDate, noteInput.getText().toString(), discount, taxRate, tip, roundOn, sellerName);
+                        Db.SaleResult saleResultRegisterSale = Db.get(a).registerSale(arrayList, strArr[0], j2, customerName, dueDate, noteInput.getText().toString(), discount, taxRate, tip, roundOn, sellerName, refInput.getText().toString());
                         if (saleResultRegisterSale.error != null) {
                             Ui.toast(a, saleResultRegisterSale.error);
                             return;
@@ -1976,7 +1998,13 @@ __TICKETS__
     }
 
     private String receiptSummaryRows(Db.SaleGroup saleGroup, String payment) {
-        return "<div class=\"row\"><span class=\"k\">Forma de pago</span><span class=\"v\">" + escapeHtml(payment) + "</span></div>";
+        StringBuilder sb = new StringBuilder();
+        sb.append("<div class=\"row\"><span class=\"k\">Forma de pago</span><span class=\"v\">").append(escapeHtml(payment)).append("</span></div>");
+        String ref = saleGroup.paymentReference == null ? "" : saleGroup.paymentReference.trim();
+        if (!ref.isEmpty()) {
+            sb.append("<div class=\"row\"><span class=\"k\">Referencia de Pago</span><span class=\"v\">").append(escapeHtml(ref)).append("</span></div>");
+        }
+        return sb.toString();
     }
 
     private String receiptCustomerBlock(android.content.Context ctx, Db.Debt debt) {

@@ -121,10 +121,13 @@ public final class MoneyCounterScreen extends MainActivity.BaseScreen {
     private double expectedCheque;
     private double expectedFiado;
     private double expectedEz;
+    private double expectedPagoLinea;
 
     private EditText arqTm;
 
     private EditText arqEz;
+
+    private EditText arqPagoLinea;
 
     private EditText arqResp;
 
@@ -777,7 +780,7 @@ public final class MoneyCounterScreen extends MainActivity.BaseScreen {
 
                 this.arqDiff = Ui.tv(context, "Diferencia: $0", 15.0f, this.palette.green, true);
         arqueoCard.addView(this.arqDiff, topMargin(context, 2.0f));
-        this.arqFormas = Ui.tv(context, "Transfermóvil: —  ·  EnZona: —", 12.0f, this.palette.muted, false);
+        this.arqFormas = Ui.tv(context, "Transfermóvil: —  ·  EnZona: —  ·  Pago en Línea: —", 12.0f, this.palette.muted, false);
         arqueoCard.addView(this.arqFormas, topMargin(context, 2.0f));
         this.arqPagos = Ui.tv(context, "", 11.0f, this.palette.muted, false);
         this.arqPagos.setLineSpacing(0.0f, 1.3f);
@@ -810,6 +813,22 @@ public final class MoneyCounterScreen extends MainActivity.BaseScreen {
                 this.arqEz.setContentDescription("arqueo_enzona");
         arqueoCard.addView(this.arqEz, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(34.0f)));
         this.arqEz.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int st, int c, int a) {}
+            @Override public void onTextChanged(CharSequence s, int st, int b, int c) {}
+            @Override public void afterTextChanged(android.text.Editable s) { updateArqueoFormas(); }
+        });
+
+
+
+        TextView plLabel = Ui.tv(context, "Pago en Línea confirmado (banco)", 11.0f, this.palette.muted, false);
+
+        arqueoCard.addView(plLabel, topMargin(context, 6.0f));
+
+        this.arqPagoLinea = numericInput(context, "0", 0, 34, 14.0f, Gravity.END | Gravity.CENTER_VERTICAL, 8.0f, 8.0f, 6.0f);
+
+                this.arqPagoLinea.setContentDescription("arqueo_pago_linea");
+        arqueoCard.addView(this.arqPagoLinea, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(34.0f)));
+        this.arqPagoLinea.addTextChangedListener(new android.text.TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int st, int c, int a) {}
             @Override public void onTextChanged(CharSequence s, int st, int b, int c) {}
             @Override public void afterTextChanged(android.text.Editable s) { updateArqueoFormas(); }
@@ -1108,6 +1127,8 @@ public final class MoneyCounterScreen extends MainActivity.BaseScreen {
                 if (MoneyCounterScreen.this.arqTm != null) MoneyCounterScreen.this.arqTm.setText("");
 
                 if (MoneyCounterScreen.this.arqEz != null) MoneyCounterScreen.this.arqEz.setText("");
+
+                if (MoneyCounterScreen.this.arqPagoLinea != null) MoneyCounterScreen.this.arqPagoLinea.setText("");
 
                 updateTotals();
 
@@ -2315,6 +2336,7 @@ public final class MoneyCounterScreen extends MainActivity.BaseScreen {
 
         MoneyCounterScreen.this.expectedTm = 0.0d;
         MoneyCounterScreen.this.expectedEz = 0.0d;
+        MoneyCounterScreen.this.expectedPagoLinea = 0.0d;
         MoneyCounterScreen.this.expectedCheque = 0.0d;
         MoneyCounterScreen.this.expectedFiado = 0.0d;
         if (s != null) {
@@ -2329,20 +2351,11 @@ public final class MoneyCounterScreen extends MainActivity.BaseScreen {
 
                         gastos = db.sessionCashExpenses(s.id, s.date);
             expected = abierta ? db.sessionExpected(s.id) : s.expectedAmount;
-            MoneyCounterScreen.this.expectedTm = s != null ? db.sessionTransfermovilSales(s.id) : 0.0d;
-            MoneyCounterScreen.this.expectedEz = s != null ? db.sessionEnzonaSales(s.id) : 0.0d;
-            double cheque = 0.0d, fiado = 0.0d;
-            if (s != null) {
-                java.util.Map<String, Double> pays = db.sessionPaymentStats(s.id);
-                for (java.util.Map.Entry<String, Double> e : pays.entrySet()) {
-                    String k = e.getKey() == null ? "" : e.getKey().trim().toLowerCase(java.util.Locale.US);
-                    double v = e.getValue() == null ? 0.0d : e.getValue();
-                    if (k.equals("cheque")) cheque += v;
-                    else if (k.equals("fiado")) fiado += v;
-                }
-            }
-            MoneyCounterScreen.this.expectedCheque = Db.round2(cheque);
-            MoneyCounterScreen.this.expectedFiado = Db.round2(fiado);
+            MoneyCounterScreen.this.expectedTm = db.sessionTransfermovilSales(s.id);
+            MoneyCounterScreen.this.expectedEz = db.sessionEnzonaSales(s.id);
+            MoneyCounterScreen.this.expectedPagoLinea = db.sessionPagoLineaSales(s.id);
+            MoneyCounterScreen.this.expectedCheque = db.sessionChequeSales(s.id);
+            MoneyCounterScreen.this.expectedFiado = db.sessionFiadoSales(s.id);
 
         }
 
@@ -2378,7 +2391,8 @@ public final class MoneyCounterScreen extends MainActivity.BaseScreen {
         if (this.arqPagos != null) {
             this.arqPagos.setText("Efectivo esperado: " + MoneyCounterData.fmt(expected)
                     + "  ·  Cheque: " + MoneyCounterData.fmt(this.expectedCheque)
-                    + "  ·  Fiado: " + MoneyCounterData.fmt(this.expectedFiado));
+                    + "  ·  Fiado: " + MoneyCounterData.fmt(this.expectedFiado)
+                    + "  ·  Pago en Línea: " + MoneyCounterData.fmt(this.expectedPagoLinea));
         }
         updateArqueoFormas();
     }
@@ -2396,10 +2410,13 @@ public final class MoneyCounterScreen extends MainActivity.BaseScreen {
         if (this.arqFormas == null) return;
         double tmConfirmed = parseArqueoInput(this.arqTm);
         double ezConfirmed = parseArqueoInput(this.arqEz);
+        double plConfirmed = parseArqueoInput(this.arqPagoLinea);
         double tmDiff = Db.round2(tmConfirmed - this.expectedTm);
         double ezDiff = Db.round2(ezConfirmed - this.expectedEz);
+        double plDiff = Db.round2(plConfirmed - this.expectedPagoLinea);
         boolean tmOk = Math.abs(tmDiff) < 0.005d;
         boolean ezOk = Math.abs(ezDiff) < 0.005d;
+        boolean plOk = Math.abs(plDiff) < 0.005d;
         android.text.SpannableStringBuilder sb = new android.text.SpannableStringBuilder();
         sb.append("Transfermóvil: ");
         Ui.appendFaIcon(sb, getContext(), tmOk ? "\uf058" : "\uf057", tmOk ? Ui.GREEN : Ui.RED);
@@ -2413,7 +2430,36 @@ public final class MoneyCounterScreen extends MainActivity.BaseScreen {
         int e0 = sb.length();
         sb.append(ezOk ? "cuadra" : "diferencia " + MoneyCounterData.fmt(ezDiff));
         sb.setSpan(new android.text.style.ForegroundColorSpan(ezOk ? Ui.GREEN : Ui.RED), e0, sb.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        sb.append("  ·  Pago en Línea: ");
+        Ui.appendFaIcon(sb, getContext(), plOk ? "\uf058" : "\uf057", plOk ? Ui.GREEN : Ui.RED);
+        sb.append(" ");
+        int p0 = sb.length();
+        sb.append(plOk ? "cuadra" : "diferencia " + MoneyCounterData.fmt(plDiff));
+        sb.setSpan(new android.text.style.ForegroundColorSpan(plOk ? Ui.GREEN : Ui.RED), p0, sb.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         this.arqFormas.setText(sb);
+    }
+
+    private String arqueoFormasMismatch(double tmConfirmed, double ezConfirmed, double plConfirmed) {
+        StringBuilder b = new StringBuilder();
+        double tmDiff = Db.round2(tmConfirmed - this.expectedTm);
+        if (Math.abs(tmDiff) >= 0.005d) {
+            b.append("\nTransfermóvil: confirmado ").append(MoneyCounterData.fmt(tmConfirmed))
+             .append(" / esperado ").append(MoneyCounterData.fmt(this.expectedTm))
+             .append(" (dif. ").append(MoneyCounterData.fmt(tmDiff)).append(")");
+        }
+        double ezDiff = Db.round2(ezConfirmed - this.expectedEz);
+        if (Math.abs(ezDiff) >= 0.005d) {
+            b.append("\nEnZona: confirmado ").append(MoneyCounterData.fmt(ezConfirmed))
+             .append(" / esperado ").append(MoneyCounterData.fmt(this.expectedEz))
+             .append(" (dif. ").append(MoneyCounterData.fmt(ezDiff)).append(")");
+        }
+        double plDiff = Db.round2(plConfirmed - this.expectedPagoLinea);
+        if (Math.abs(plDiff) >= 0.005d) {
+            b.append("\nPago en Línea: confirmado ").append(MoneyCounterData.fmt(plConfirmed))
+             .append(" / esperado ").append(MoneyCounterData.fmt(this.expectedPagoLinea))
+             .append(" (dif. ").append(MoneyCounterData.fmt(plDiff)).append(")");
+        }
+        return b.toString();
     }
 
     private void saveArqueo(final boolean closeCaja) {
@@ -2427,13 +2473,16 @@ public final class MoneyCounterScreen extends MainActivity.BaseScreen {
         double diff = Db.round2(counted - expected);
         double tmConfirmed = parseArqueoInput(this.arqTm);
         double ezConfirmed = parseArqueoInput(this.arqEz);
+        double plConfirmed = parseArqueoInput(this.arqPagoLinea);
         double tmDiff = Db.round2(tmConfirmed - this.expectedTm);
         double ezDiff = Db.round2(ezConfirmed - this.expectedEz);
-        boolean cuadra = Math.abs(diff) < 0.005d && Math.abs(tmDiff) < 0.005d && Math.abs(ezDiff) < 0.005d;
+        double plDiff = Db.round2(plConfirmed - this.expectedPagoLinea);
+        boolean cuadra = Math.abs(diff) < 0.005d && Math.abs(tmDiff) < 0.005d && Math.abs(ezDiff) < 0.005d && Math.abs(plDiff) < 0.005d;
         if (!cuadra) {
             String msg = "⚠️ El arqueo NO cuadra.\nEsperado: " + MoneyCounterData.fmt(expected)
                     + "\nContado: " + MoneyCounterData.fmt(counted)
                     + "\nDiferencia: " + MoneyCounterData.fmt(diff)
+                    + arqueoFormasMismatch(tmConfirmed, ezConfirmed, plConfirmed)
                     + "\n¿Guardarlo así, con la diferencia registrada?";
             Ui.builder(context).setTitle("Arqueo").setMessage(msg)
                     .setPositiveButton("Guardar", new android.content.DialogInterface.OnClickListener() {
@@ -2472,13 +2521,18 @@ public final class MoneyCounterScreen extends MainActivity.BaseScreen {
         Db db = Db.get(context);
         double expected = db.sessionExpected(session.id);
         double diff = Db.round2(this.lastTotalCup - expected);
-        double tmDiff = Db.round2(parseArqueoInput(this.arqTm) - this.expectedTm);
-        double ezDiff = Db.round2(parseArqueoInput(this.arqEz) - this.expectedEz);
-        boolean cuadra = Math.abs(diff) < 0.005d && Math.abs(tmDiff) < 0.005d && Math.abs(ezDiff) < 0.005d;
+        double tmConfirmed = parseArqueoInput(this.arqTm);
+        double ezConfirmed = parseArqueoInput(this.arqEz);
+        double plConfirmed = parseArqueoInput(this.arqPagoLinea);
+        double tmDiff = Db.round2(tmConfirmed - this.expectedTm);
+        double ezDiff = Db.round2(ezConfirmed - this.expectedEz);
+        double plDiff = Db.round2(plConfirmed - this.expectedPagoLinea);
+        boolean cuadra = Math.abs(diff) < 0.005d && Math.abs(tmDiff) < 0.005d && Math.abs(ezDiff) < 0.005d && Math.abs(plDiff) < 0.005d;
         if (!cuadra) {
             String msg = "⚠️ El arqueo NO cuadra.\nEsperado: " + MoneyCounterData.fmt(expected)
                     + "\nContado: " + MoneyCounterData.fmt(this.lastTotalCup)
                     + "\nDiferencia: " + MoneyCounterData.fmt(diff)
+                    + arqueoFormasMismatch(tmConfirmed, ezConfirmed, plConfirmed)
                     + "\n¿Guardarlo así, con la diferencia registrada?";
             Ui.builder(context).setTitle("Cerrar caja").setMessage(msg)
                     .setPositiveButton("Confirmar", new android.content.DialogInterface.OnClickListener() {

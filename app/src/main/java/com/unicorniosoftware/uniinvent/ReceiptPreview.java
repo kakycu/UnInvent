@@ -264,6 +264,9 @@ public final class ReceiptPreview {
 
         // Forma de pago
         addSummaryRow(context, ticket, "Forma de pago", Db.paymentLabel(sg.payment), false);
+        if (sg.paymentReference != null && !sg.paymentReference.trim().isEmpty()) {
+            addSummaryRow(context, ticket, "Referencia de Pago", sg.paymentReference.trim(), false);
+        }
 
         // Caja de venta a crédito
         if (sg.debtId > 0) {
