@@ -2482,23 +2482,96 @@ public class Db extends SQLiteOpenHelper {
     }
 
     public long addExpense(long sessionId, String concept, double amount, String userName) {
-        if (sessionId <= 0) {
-            CashSession cs = openSessionForDate(today());
-            if (cs == null) {
-                return -1L;
-            }
-            sessionId = cs.id;
+        String date = today();
+        CashSession open = openSessionForDate(date);
+        if (open == null || isDailyClosureClosed(date)) {
+            return -1L;
+        }
+        if (sessionId > 0 && sessionId != open.id) {
+            return -1L;
+        }
+        String text = concept == null ? "" : concept.trim();
+        double value = round2(amount);
+        if (text.isEmpty() || value <= 0.0d) {
+            return -1L;
         }
         ContentValues v = new ContentValues();
-        v.put("session_id", Long.valueOf(sessionId));
-        v.put("date", today());
+        v.put("session_id", Long.valueOf(open.id));
+        v.put("date", date);
         v.put("category", "General");
-        v.put("concept", concept == null ? "" : concept.trim());
-        v.put("amount", Double.valueOf(round2(Math.max(0.0d, amount))));
+        v.put("concept", text);
+        v.put("amount", Double.valueOf(value));
         v.put("payment", "efectivo");
         v.put("user_name", userName == null ? "" : userName.trim());
         v.put("created_at", nowText());
         return getWritableDatabase().insert("cash_expenses", null, v);
+    }
+
+    /** Indica si existe un cierre contable diario cerrado para la fecha indicada. */
+    public boolean isDailyClosureClosed(String date) {
+        if (date == null || date.trim().isEmpty()) {
+            return false;
+        }
+        ReportClosure closure = reportClosureByKey("diario", date.trim());
+        return closure != null && closure.isClosed();
+    }
+
+    /**
+     * Los gastos de hoy solo se pueden registrar, editar o eliminar mientras la caja de hoy
+     * siga abierta y no exista un cierre contable diario cerrado para hoy.
+     */
+    public boolean canModifyTodayExpenses() {
+        String date = today();
+        if (openSessionForDate(date) == null) {
+            return false;
+        }
+        return !isDailyClosureClosed(date);
+    }
+
+    /** true si el gasto pertenece a la caja abierta de hoy y el día no está cerrado. */
+    public boolean canModifyExpense(CashExpense expense) {
+        if (expense == null || !today().equals(expense.date) || !canModifyTodayExpenses()) {
+            return false;
+        }
+        CashSession open = openSessionForDate(expense.date);
+        return open != null && (expense.sessionId == 0L || expense.sessionId == open.id);
+    }
+
+    /** Edita concepto y monto de un gasto de hoy solo si la caja sigue abierta y el día no está cerrado. */
+    public boolean updateExpense(long id, String concept, double amount) {
+        CashExpense existing = expense(id);
+        if (existing == null || !canModifyExpense(existing)) {
+            return false;
+        }
+        String text = concept == null ? "" : concept.trim();
+        double value = round2(amount);
+        if (text.isEmpty() || value <= 0.0d) {
+            return false;
+        }
+        ContentValues v = new ContentValues();
+        v.put("concept", text);
+        v.put("amount", Double.valueOf(value));
+        return getWritableDatabase().update("cash_expenses", v, "id=? AND date=?",
+                new String[]{String.valueOf(id), existing.date}) > 0;
+    }
+
+    /** Elimina un gasto de hoy solo si la caja sigue abierta y el día no está cerrado. */
+    public boolean deleteExpense(long id) {
+        CashExpense existing = expense(id);
+        if (existing == null || !canModifyExpense(existing)) {
+            return false;
+        }
+        return getWritableDatabase().delete("cash_expenses", "id=? AND date=?",
+                new String[]{String.valueOf(id), existing.date}) > 0;
+    }
+
+    private CashExpense expense(long id) {
+        Cursor c = getReadableDatabase().rawQuery("SELECT * FROM cash_expenses WHERE id=?", new String[]{String.valueOf(id)});
+        try {
+            return c.moveToFirst() ? readCashExpense(c) : null;
+        } finally {
+            c.close();
+        }
     }
 
     public List<CashExpense> expensesForDate(String date) {

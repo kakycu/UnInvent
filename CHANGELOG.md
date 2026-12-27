@@ -2,6 +2,7 @@
 
 ## Próxima compilación
 
+- Caja: los gastos del día se pueden editar (concepto y monto) o eliminar desde Caja > Gastos mientras la caja siga abierta y no exista un cierre contable diario cerrado; al editar o eliminar se recalcula automáticamente el efectivo esperado y los reportes. Una vez cerrada la caja o cerrado el día, los gastos quedan bloqueados para edición y eliminación.
 - Ventas: «Pago en Línea» es una forma de pago propia y separada de EnZona; el arqueo de caja la confirma y la muestra en su propia fila sin sumarla al efectivo.
 - Ventas: la «Referencia de Pago» (opcional, hasta 120 caracteres) se habilita para pagos que no son en efectivo, se limpia al elegir efectivo y se guarda en la venta (`sales.payment_reference`); aparece en el detalle, la vista previa nativa, el recibo térmico y los comprobantes de texto.
 - Ventas: el Cambio del modal «Cobrar venta» se muestra en una tarjeta centrada y destacada, en verde cuando el pago cubre el total, en rojo cuando falta y en color neutro cuando está exacto.

@@ -2,6 +2,7 @@ package com.unicorniosoftware.uniinvent;
 
 import android.app.Activity;
 import android.content.DialogInterface;
+import android.view.Gravity;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.LinearLayout;
@@ -685,6 +686,10 @@ public class CashScreen extends MainActivity.BaseScreen {
     // ==================== PANEL GASTOS ====================
 
     private void buildGastosPanel(final MainActivity a, final Db db, LinearLayout col) {
+        final boolean cajaAbierta = db.openSessionForDate(Db.today()) != null;
+        final boolean diaCerrado = db.isDailyClosureClosed(Db.today());
+        final boolean editable = cajaAbierta && !diaCerrado;
+
         LinearLayout formCard = Ui.card(a);
         formCard.addView(Ui.tv(a, "Registrar gasto", 15.0f, Ui.TEXT, true));
         final EditText concepto = Ui.input(a, "Ej: transporte, hielo, bolsas...", "");
@@ -714,6 +719,10 @@ public class CashScreen extends MainActivity.BaseScreen {
                     Ui.toast(a, "Abre la caja para registrar gastos");
                     return;
                 }
+                if (db.isDailyClosureClosed(Db.today())) {
+                    Ui.toast(a, "El día está cerrado; no se pueden registrar gastos");
+                    return;
+                }
                 UserStore.User user = UserStore.currentUser(a);
                 String userName = user != null && user.name != null ? user.name : "";
                 long res = db.addExpense(open.id, text, amount, userName);
@@ -731,6 +740,12 @@ public class CashScreen extends MainActivity.BaseScreen {
 
         LinearLayout listCard = Ui.card(a);
         listCard.addView(Ui.tv(a, "Gastos de hoy", 14.0f, Ui.TEXT, true));
+        if (editable) {
+            listCard.addView(Ui.tv(a, "Puedes editar o eliminar los gastos de hoy mientras la caja siga abierta y el día no esté cerrado. Los cambios actualizan el efectivo esperado y los reportes.", 10.5f, Ui.DIM, false), top(a, 4));
+        } else {
+            String motivo = !cajaAbierta ? "La caja está cerrada." : "El día está cerrado.";
+            listCard.addView(Ui.tv(a, motivo + " Los gastos de hoy no se pueden editar ni eliminar.", 10.5f, Ui.AMBER, true), top(a, 4));
+        }
         List<Db.CashExpense> expenses = db.expensesForDate(Db.today());
         if (expenses.isEmpty()) {
             listCard.addView(Ui.tv(a, "No hay gastos hoy.", 12.0f, Ui.DIM, false), top(a, 6));
@@ -740,7 +755,7 @@ public class CashScreen extends MainActivity.BaseScreen {
                 total += e.amount;
             }
             listCard.addView(Ui.tv(a, "Total hoy: " + ReportsCalc.money(db, Db.round2(total)), 12.5f, Ui.TEXT, true), top(a, 6));
-            for (Db.CashExpense e : expenses) {
+            for (final Db.CashExpense e : expenses) {
                 LinearLayout row = Ui.row(a);
                 LinearLayout info = Ui.column(a);
                 info.addView(Ui.tv(a, e.concept, 13.0f, Ui.TEXT, true));
@@ -751,10 +766,134 @@ public class CashScreen extends MainActivity.BaseScreen {
                 info.addView(Ui.tv(a, sub, 10.5f, Ui.DIM, false), top(a, 2));
                 row.addView(info, new LinearLayout.LayoutParams(0, -2, 1.0f));
                 row.addView(Ui.tv(a, "−" + ReportsCalc.money(db, e.amount), 13.0f, Ui.RED, true));
+                if (db.canModifyExpense(e)) {
+                    TextView editBtn = actionIcon(a, "\uf044", Ui.ACCENT, "editar_gasto_" + e.id);
+                    editBtn.setOnClickListener(new View.OnClickListener() {
+                        @Override
+                        public void onClick(View v) {
+                            showEditExpenseDialog(a, db, e);
+                        }
+                    });
+                    LinearLayout.LayoutParams editLp = new LinearLayout.LayoutParams(Ui.dp(a, 36), Ui.dp(a, 36));
+                    editLp.leftMargin = Ui.dp(a, 6);
+                    row.addView(editBtn, editLp);
+
+                    TextView deleteBtn = actionIcon(a, "\uf2ed", Ui.RED, "eliminar_gasto_" + e.id);
+                    deleteBtn.setOnClickListener(new View.OnClickListener() {
+                        @Override
+                        public void onClick(View v) {
+                            confirmDeleteExpense(a, db, e);
+                        }
+                    });
+                    LinearLayout.LayoutParams delLp = new LinearLayout.LayoutParams(Ui.dp(a, 36), Ui.dp(a, 36));
+                    delLp.leftMargin = Ui.dp(a, 4);
+                    row.addView(deleteBtn, delLp);
+                }
                 listCard.addView(row, top(a, 7));
             }
         }
         col.addView(listCard, top(a, 10));
+    }
+
+    private void showEditExpenseDialog(final MainActivity a, final Db db, final Db.CashExpense expense) {
+        if (!db.canModifyExpense(expense)) {
+            Ui.toast(a, "No se puede editar: la caja está cerrada o el día está cerrado");
+            CashScreen.this.refresh();
+            return;
+        }
+        LinearLayout col = Ui.column(a);
+        col.setPadding(Ui.dp(a, 18.0f), Ui.dp(a, 4.0f), Ui.dp(a, 18.0f), 0);
+        final EditText concepto = Ui.input(a, "Ej: transporte, hielo, bolsas...", expense.concept == null ? "" : expense.concept);
+        concepto.setContentDescription("campo_gasto_concepto");
+        final EditText monto = Ui.number(a, "0", Ui.csvNum(expense.amount));
+        monto.setContentDescription("campo_gasto_monto");
+        col.addView(Ui.tv(a, "Concepto", 11.0f, Ui.DIM, false));
+        col.addView(concepto, top(a, 5));
+        col.addView(Ui.tv(a, "Monto", 11.0f, Ui.DIM, false), top(a, 10));
+        col.addView(monto, top(a, 5));
+        String registered = "Registrado: " + time12(expense.createdAt);
+        if (expense.userName != null && !expense.userName.trim().isEmpty()) {
+            registered += " · " + expense.userName.trim();
+        }
+        col.addView(Ui.tv(a, registered, 10.5f, Ui.DIM, false), top(a, 8));
+        final Modal dialog = Ui.builder(a)
+                .setTitle("Editar gasto")
+                .setView(col)
+                .setPositiveButton("Guardar", (DialogInterface.OnClickListener) null)
+                .setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null)
+                .create();
+        dialog.setOnShowListener(new DialogInterface.OnShowListener() {
+            @Override
+            public void onShow(DialogInterface d) {
+                dialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        String text = concepto.getText().toString().trim();
+                        double amount = Ui.parse(monto.getText().toString());
+                        if (text.isEmpty()) {
+                            Ui.toast(a, "Escribe el concepto");
+                            return;
+                        }
+                        if (amount <= 0.0d) {
+                            Ui.toast(a, "Monto inválido");
+                            return;
+                        }
+                        if (!db.canModifyExpense(expense)) {
+                            Ui.toast(a, "No se puede editar: la caja está cerrada o el día está cerrado");
+                            dialog.dismiss();
+                            CashScreen.this.refresh();
+                            return;
+                        }
+                        if (!db.updateExpense(expense.id, text, amount)) {
+                            Ui.toast(a, "No se pudo actualizar el gasto");
+                            return;
+                        }
+                        dialog.dismiss();
+                        Ui.toast(a, "Gasto actualizado");
+                        CashScreen.this.refresh();
+                    }
+                });
+            }
+        });
+        dialog.show();
+        Ui.decorateDialog(dialog);
+    }
+
+    private void confirmDeleteExpense(final MainActivity a, final Db db, final Db.CashExpense expense) {
+        if (!db.canModifyExpense(expense)) {
+            Ui.toast(a, "No se puede eliminar: la caja está cerrada o el día está cerrado");
+            CashScreen.this.refresh();
+            return;
+        }
+        Ui.builder(a)
+                .setTitle("Eliminar gasto")
+                .setMessage("Se eliminará \"" + expense.concept + "\" por " + ReportsCalc.money(db, expense.amount)
+                        + ".\n\nEl efectivo esperado en caja y los reportes se actualizarán automáticamente.\n¿Eliminar?")
+                .setPositiveButton("Eliminar", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        if (!db.deleteExpense(expense.id)) {
+                            Ui.toast(a, "No se puede eliminar: la caja está cerrada o el día está cerrado");
+                            CashScreen.this.refresh();
+                            return;
+                        }
+                        Ui.toast(a, "Gasto eliminado");
+                        CashScreen.this.refresh();
+                    }
+                })
+                .setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null)
+                .show();
+    }
+
+    private TextView actionIcon(Activity a, String glyph, int color, String desc) {
+        TextView v = Ui.faIcon(a, glyph, color, 16.0f);
+        v.setContentDescription(desc);
+        v.setGravity(Gravity.CENTER);
+        v.setClickable(true);
+        v.setFocusable(true);
+        v.setPadding(Ui.dp(a, 8.0f), Ui.dp(a, 8.0f), Ui.dp(a, 8.0f), Ui.dp(a, 8.0f));
+        v.setBackground(Ui.ripple(a, Ui.CARD2, 10.0f, 587202559));
+        return v;
     }
 
     // ==================== REPORTE DE CAJA ====================
