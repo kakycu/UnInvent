@@ -14,6 +14,7 @@ import android.graphics.drawable.RippleDrawable;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.TextPaint;
+import android.text.style.ForegroundColorSpan;
 import android.text.style.MetricAffectingSpan;
 import android.text.style.StyleSpan;
 import android.util.TypedValue;
@@ -472,6 +473,17 @@ public final class Ui {
             spannableStringBuilder.append("  ").append(text);
         }
         textView.setText(spannableStringBuilder);
+    }
+
+    /** Añade un icono FontAwesome coloreado dentro de un SpannableStringBuilder. */
+    public static void appendFaIcon(SpannableStringBuilder sb, Context context, String glyph, int color) {
+        if (sb == null || glyph == null || glyph.isEmpty()) {
+            return;
+        }
+        int start = sb.length();
+        sb.append(glyph);
+        sb.setSpan(new FaSpan(fa(context)), start, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        sb.setSpan(new ForegroundColorSpan(color), start, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
     }
 
     private static boolean isFaIcon(String s) {

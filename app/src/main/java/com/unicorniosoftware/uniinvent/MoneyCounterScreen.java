@@ -777,7 +777,7 @@ public final class MoneyCounterScreen extends MainActivity.BaseScreen {
 
                 this.arqDiff = Ui.tv(context, "Diferencia: $0", 15.0f, this.palette.green, true);
         arqueoCard.addView(this.arqDiff, topMargin(context, 2.0f));
-        this.arqFormas = Ui.tv(context, "Transfermóvil: 🟢 cuadra · EnZona: 🟢 cuadra", 12.0f, this.palette.muted, false);
+        this.arqFormas = Ui.tv(context, "Transfermóvil: —  ·  EnZona: —", 12.0f, this.palette.muted, false);
         arqueoCard.addView(this.arqFormas, topMargin(context, 2.0f));
         this.arqPagos = Ui.tv(context, "", 11.0f, this.palette.muted, false);
         this.arqPagos.setLineSpacing(0.0f, 1.3f);
@@ -2402,13 +2402,14 @@ public final class MoneyCounterScreen extends MainActivity.BaseScreen {
         boolean ezOk = Math.abs(ezDiff) < 0.005d;
         android.text.SpannableStringBuilder sb = new android.text.SpannableStringBuilder();
         sb.append("Transfermóvil: ");
-        sb.append(tmOk ? "🟢 " : "🔴 ");
+        Ui.appendFaIcon(sb, getContext(), tmOk ? "\uf058" : "\uf057", tmOk ? Ui.GREEN : Ui.RED);
+        sb.append(" ");
         int t0 = sb.length();
         sb.append(tmOk ? "cuadra" : "diferencia " + MoneyCounterData.fmt(tmDiff));
         sb.setSpan(new android.text.style.ForegroundColorSpan(tmOk ? Ui.GREEN : Ui.RED), t0, sb.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        sb.append("  ·  ");
-        sb.append("EnZona: ");
-        sb.append(ezOk ? "🟢 " : "🔴 ");
+        sb.append("  ·  EnZona: ");
+        Ui.appendFaIcon(sb, getContext(), ezOk ? "\uf058" : "\uf057", ezOk ? Ui.GREEN : Ui.RED);
+        sb.append(" ");
         int e0 = sb.length();
         sb.append(ezOk ? "cuadra" : "diferencia " + MoneyCounterData.fmt(ezDiff));
         sb.setSpan(new android.text.style.ForegroundColorSpan(ezOk ? Ui.GREEN : Ui.RED), e0, sb.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
