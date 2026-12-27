@@ -412,6 +412,17 @@ public final class MoneyCounterScreen extends MainActivity.BaseScreen {
 
         this.admin = MoneyCounterData.isAdmin(context);
 
+        if (Db.get(context).openSession() == null) {
+            this.denomValues.clear();
+            this.currencyValues.clear();
+            this.lastTotalCup = 0.0d;
+            this.expectedTm = 0.0d;
+            this.expectedEz = 0.0d;
+            this.expectedPagoLinea = 0.0d;
+            this.expectedCheque = 0.0d;
+            this.expectedFiado = 0.0d;
+        }
+
         this.denomQtyInputs.clear();
 
         this.currencyQtyInputs.clear();
@@ -2328,7 +2339,7 @@ public final class MoneyCounterScreen extends MainActivity.BaseScreen {
 
         Db.CashSession open = db.openSession();
 
-        Db.CashSession s = open != null ? open : db.cashSessionForDateAny(Db.today());
+        Db.CashSession s = open;
 
         double fondo = 0, ventas = 0, entradas = 0, salidas = 0, gastos = 0, expected = 0;
 
@@ -2339,7 +2350,7 @@ public final class MoneyCounterScreen extends MainActivity.BaseScreen {
         MoneyCounterScreen.this.expectedPagoLinea = 0.0d;
         MoneyCounterScreen.this.expectedCheque = 0.0d;
         MoneyCounterScreen.this.expectedFiado = 0.0d;
-        if (s != null) {
+        if (abierta) {
 
             fondo = s.openingAmount;
 
@@ -2349,8 +2360,8 @@ public final class MoneyCounterScreen extends MainActivity.BaseScreen {
 
             salidas = db.sessionMoves(s.id, "out");
 
-                        gastos = db.sessionCashExpenses(s.id, s.date);
-            expected = abierta ? db.sessionExpected(s.id) : s.expectedAmount;
+            gastos = db.sessionCashExpenses(s.id, s.date);
+            expected = db.sessionExpected(s.id);
             MoneyCounterScreen.this.expectedTm = db.sessionTransfermovilSales(s.id);
             MoneyCounterScreen.this.expectedEz = db.sessionEnzonaSales(s.id);
             MoneyCounterScreen.this.expectedPagoLinea = db.sessionPagoLineaSales(s.id);
@@ -2367,7 +2378,7 @@ public final class MoneyCounterScreen extends MainActivity.BaseScreen {
 
                     + " − salidas " + MoneyCounterData.fmt(salidas) + " − gastos " + MoneyCounterData.fmt(gastos)
 
-                    + (abierta ? "" : " (caja cerrada: ventas de hoy)"));
+                    + (abierta ? "" : " (caja cerrada)"));
 
         }
 
@@ -2466,9 +2477,7 @@ public final class MoneyCounterScreen extends MainActivity.BaseScreen {
         final Context context = getContext();
         Db db = Db.get(context);
         Db.CashSession open = db.openSession();
-        Db.CashSession s = open != null ? open : db.cashSessionForDateAny(Db.today());
-        double expected = 0.0d;
-        if (s != null) expected = open != null ? db.sessionExpected(s.id) : s.expectedAmount;
+        double expected = open != null ? db.sessionExpected(open.id) : 0.0d;
         double counted = this.lastTotalCup;
         double diff = Db.round2(counted - expected);
         double tmConfirmed = parseArqueoInput(this.arqTm);

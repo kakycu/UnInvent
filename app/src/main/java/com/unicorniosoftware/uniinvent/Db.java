@@ -1960,8 +1960,16 @@ public class Db extends SQLiteOpenHelper {
             contentValues3.put("date", next3.date);
             contentValues3.put("created_at", textTime(next3.createdAt > 0 ? next3.createdAt : jCurrentTimeMillis));
             contentValues3.put("group_id", (Integer) 0);
-            contentValues3.put("payment", (next3.payment == null || next3.payment.isEmpty()) ? "efectivo" : next3.payment);
-            contentValues3.put("payment_reference", next3.paymentReference == null ? "" : next3.paymentReference.trim());
+            String paymentKey = normalizePaymentKey(next3.payment);
+            String saleRef = next3.paymentReference == null ? "" : next3.paymentReference.trim();
+            if (saleRef.length() > 120) {
+                saleRef = saleRef.substring(0, 120);
+            }
+            if ("efectivo".equals(paymentKey)) {
+                saleRef = "";
+            }
+            contentValues3.put("payment", paymentKey);
+            contentValues3.put("payment_reference", saleRef);
             contentValues3.put("user_name", next3.userName == null ? "" : next3.userName.trim());
             if (writableDatabase.insert("sales", null, contentValues3) > 0) {
                 i7++;

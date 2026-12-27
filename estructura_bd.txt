@@ -3,7 +3,7 @@ ESTRUCTURA DE LA BASE DE DATOS - UnInvent
 
 Motor: SQLite
 Archivo en el dispositivo: uniinvent.db
-Versión del esquema: 10
+Versión del esquema: 12
 Paquete Android: com.unicorniosoftware.uniinvent
 
 La base de datos es local y pertenece a la app (carpeta databases/ de la aplicación).
@@ -60,7 +60,8 @@ profit        REAL NOT NULL               Ganancia de la línea (subtotal - cost
 date          TEXT NOT NULL               Fecha de la venta (YYYY-MM-DD)
 created_at    TEXT NOT NULL DEFAULT ''     Fecha y hora de la venta (YYYY-MM-DD HH:MM:SS). La exportación CSV la guarda en la columna Hora.
 group_id      INTEGER NOT NULL DEFAULT 0  Grupo de venta (una venta con varios productos)
-payment       TEXT NOT NULL DEFAULT 'efectivo'  Forma de pago: efectivo, transferencia, cheque, pago en línea o fiado
+payment       TEXT NOT NULL DEFAULT 'efectivo'  Forma de pago normalizada: efectivo, transfermovil, enzona, pago en linea, cheque o fiado
+payment_reference TEXT NOT NULL DEFAULT ''  Referencia de pago opcional (hasta 120 caracteres) para pagos que no son en efectivo
 discount      REAL NOT NULL DEFAULT 0     Descuento en dinero prorrateado en la línea
 tax_rate      REAL NOT NULL DEFAULT 0     Porcentaje de impuesto aplicado a la venta
 tax           REAL NOT NULL DEFAULT 0     Impuesto en dinero prorrateado en la línea
@@ -131,6 +132,7 @@ date       TEXT NOT NULL                 Fecha del movimiento (YYYY-MM-DD)
 kind       TEXT NOT NULL DEFAULT 'in'    in = entrada, out = salida
 concept    TEXT NOT NULL DEFAULT ''       Concepto
 amount     REAL NOT NULL DEFAULT 0       Monto
+is_fund    INTEGER NOT NULL DEFAULT 0     1 = movimiento de fondo, 0 = movimiento normal
 user_name  TEXT NOT NULL DEFAULT ''       Usuario que registró el movimiento
 created_at TEXT NOT NULL DEFAULT ''       Fecha y hora del movimiento
 
@@ -194,7 +196,7 @@ idx_sales_cash_session ON sales(cash_session_id)
 DDL COMPLETO (para crear una base desde cero)
 ---------------------------------------------
 CREATE TABLE products (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,category TEXT,cost REAL NOT NULL DEFAULT 0,price REAL NOT NULL DEFAULT 0,stock REAL NOT NULL DEFAULT 0,min_stock REAL NOT NULL DEFAULT 0,barcode TEXT,expiry_date TEXT,image_path TEXT,created_at TEXT NOT NULL DEFAULT '');
-CREATE TABLE sales (id INTEGER PRIMARY KEY AUTOINCREMENT,product_id INTEGER,product_name TEXT,qty REAL NOT NULL,unit_price REAL NOT NULL,unit_cost REAL NOT NULL,total REAL NOT NULL,profit REAL NOT NULL,date TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT '',group_id INTEGER NOT NULL DEFAULT 0,payment TEXT NOT NULL DEFAULT 'efectivo',discount REAL NOT NULL DEFAULT 0,tax_rate REAL NOT NULL DEFAULT 0,tax REAL NOT NULL DEFAULT 0,tip REAL NOT NULL DEFAULT 0,rounding REAL NOT NULL DEFAULT 0,user_name TEXT NOT NULL DEFAULT '',cash_session_id INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE sales (id INTEGER PRIMARY KEY AUTOINCREMENT,product_id INTEGER,product_name TEXT,qty REAL NOT NULL,unit_price REAL NOT NULL,unit_cost REAL NOT NULL,total REAL NOT NULL,profit REAL NOT NULL,date TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT '',group_id INTEGER NOT NULL DEFAULT 0,payment TEXT NOT NULL DEFAULT 'efectivo',discount REAL NOT NULL DEFAULT 0,tax_rate REAL NOT NULL DEFAULT 0,tax REAL NOT NULL DEFAULT 0,tip REAL NOT NULL DEFAULT 0,rounding REAL NOT NULL DEFAULT 0,user_name TEXT NOT NULL DEFAULT '',payment_reference TEXT NOT NULL DEFAULT '',cash_session_id INTEGER NOT NULL DEFAULT 0);
 CREATE INDEX idx_sales_date ON sales(date);
 CREATE TABLE categories (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,cost REAL NOT NULL DEFAULT 0,price REAL NOT NULL DEFAULT 0,created_at TEXT NOT NULL DEFAULT '');
 CREATE TABLE customers (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,phone TEXT,address TEXT,whatsapp TEXT,note TEXT,created_at TEXT NOT NULL DEFAULT '');
@@ -204,7 +206,7 @@ CREATE INDEX idx_debts_customer ON debts(customer_id);
 CREATE INDEX idx_payments_debt ON debt_payments(debt_id);
 CREATE TABLE cash_sessions (id INTEGER PRIMARY KEY AUTOINCREMENT,date TEXT NOT NULL,opened_at TEXT NOT NULL,opened_by TEXT NOT NULL DEFAULT '',opening_amount REAL NOT NULL DEFAULT 0,status TEXT NOT NULL DEFAULT 'open',closed_at TEXT NOT NULL DEFAULT '',closed_by TEXT NOT NULL DEFAULT '',expected_amount REAL NOT NULL DEFAULT 0,counted_amount REAL NOT NULL DEFAULT 0,difference REAL NOT NULL DEFAULT 0,notes TEXT NOT NULL DEFAULT '',created_at TEXT NOT NULL DEFAULT '');
 CREATE TABLE cash_expenses (id INTEGER PRIMARY KEY AUTOINCREMENT,session_id INTEGER NOT NULL DEFAULT 0,date TEXT NOT NULL,category TEXT NOT NULL DEFAULT 'General',concept TEXT NOT NULL DEFAULT '',amount REAL NOT NULL DEFAULT 0,payment TEXT NOT NULL DEFAULT 'efectivo',user_name TEXT NOT NULL DEFAULT '',created_at TEXT NOT NULL DEFAULT '');
-CREATE TABLE cash_moves (id INTEGER PRIMARY KEY AUTOINCREMENT,session_id INTEGER NOT NULL DEFAULT 0,date TEXT NOT NULL,kind TEXT NOT NULL DEFAULT 'in',concept TEXT NOT NULL DEFAULT '',amount REAL NOT NULL DEFAULT 0,user_name TEXT NOT NULL DEFAULT '',created_at TEXT NOT NULL DEFAULT '');
+CREATE TABLE cash_moves (id INTEGER PRIMARY KEY AUTOINCREMENT,session_id INTEGER NOT NULL DEFAULT 0,date TEXT NOT NULL,kind TEXT NOT NULL DEFAULT 'in',concept TEXT NOT NULL DEFAULT '',amount REAL NOT NULL DEFAULT 0,is_fund INTEGER NOT NULL DEFAULT 0,user_name TEXT NOT NULL DEFAULT '',created_at TEXT NOT NULL DEFAULT '');
 CREATE TABLE report_closures (id INTEGER PRIMARY KEY AUTOINCREMENT,tipo TEXT NOT NULL,clave TEXT NOT NULL,etiqueta TEXT NOT NULL DEFAULT '',desde TEXT NOT NULL DEFAULT '',hasta TEXT NOT NULL DEFAULT '',estado TEXT NOT NULL DEFAULT 'cerrado',fecha_cierre INTEGER NOT NULL DEFAULT 0,responsable TEXT NOT NULL DEFAULT '',observaciones TEXT NOT NULL DEFAULT '',totales TEXT NOT NULL DEFAULT '{}',historial TEXT NOT NULL DEFAULT '[]',created_at TEXT NOT NULL DEFAULT '',UNIQUE(tipo,clave));
 CREATE INDEX idx_cash_sessions_date ON cash_sessions(date);
 CREATE INDEX idx_cash_expenses_date ON cash_expenses(date);
@@ -222,6 +224,8 @@ La versión 7 agrega address y whatsapp a customers.
 La versión 8 agrega la columna image_path (ruta de imagen) a products.
 La versión 9 agrega user_name (usuario que realizó la venta) a sales; las ventas antiguas quedan con cadena vacía.
 La versión 10 agrega la columna cash_session_id a sales y crea las tablas cash_sessions, cash_expenses, cash_moves y report_closures.
+La versión 11 agrega is_fund (movimiento de fondo) a cash_moves.
+La versión 12 agrega payment_reference (referencia de pago opcional) a sales; las ventas antiguas quedan con cadena vacía.
 
 
 PREFERENCIAS (SharedPreferences "config")
@@ -244,12 +248,17 @@ ARCHIVOS DE EJEMPLO
 datos_ejemplo.csv    Respaldo CSV compatible con Ajustes > Importar CSV y con la exportación CSV.
                      Columnas de productos: Producto,Categoría,Código,Costo,Precio,Stock,Mínimo.
                      150 productos con código de barras, 30 categorías, 30 clientes,
-                     1200 ventas con horas distintas y 75 deudas de todos los tipos.
-                     La sección de ventas incluye Usuario antes de Hora (HH:MM:SS):
-                     Fecha,Producto,Cantidad,PrecioUnitario,CostoUnitario,Total,Ganancia,Usuario,Hora.
-                     Los CSV antiguos sin columna Usuario se siguen importando sin problema.
-univent_demo.db      Base SQLite de demostración                      con el esquema 9 (la versión 10 solo agrega tablas de caja y cierres),
-                     que incluye barcode y expiry_date en products, los ajustes de venta
-                     y user_name en sales, las columnas de permisos en user_types y
-                     users_uninvent, y los mismos datos.
+                     1200 ventas con horas distintas, formas de pago variadas y referencias
+                     en las ventas no efectivo, y 75 deudas de todos los tipos.
+                     La sección de ventas incluye Usuario, Forma de Pago y Referencia de Pago
+                     antes de Hora (HH:MM:SS):
+                     Fecha,Producto,Cantidad,PrecioUnitario,CostoUnitario,Total,Ganancia,Usuario,Forma de Pago,Referencia de Pago,Hora.
+                     Los CSV antiguos sin Usuario, Forma de Pago o Referencia de Pago se siguen importando sin problema.
+univent_demo.db      Base SQLite de demostración con el esquema 12 (el mismo que usa la app),
+                     que incluye barcode, expiry_date e image_path en products; payment,
+                     payment_reference, cash_session_id y los ajustes de venta en sales;
+                     is_fund en cash_moves; las tablas de caja y cierres contables
+                     (cash_sessions, cash_expenses, cash_moves, report_closures); las columnas
+                     de permisos en user_types y users_uninvent; y los mismos datos (con
+                     sesiones de caja cerradas, gastos y movimientos de ejemplo).
                      Se puede abrir con cualquier visor SQLite.

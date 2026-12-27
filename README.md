@@ -9,19 +9,20 @@ Desarrollada por **Kaky-Franklyn Ramos Lamadrid**. Copyright © 2026 UnicornioSo
 ## Lo que puedes hacer
 
 - Administrar productos y categorías con costo, precio, existencias y nivel mínimo.
-- Registrar ventas de varios artículos en una sola operación mediante un carrito editable, con descuento en dinero, impuesto en porcentaje, propina y redondeo opcional al entero. Cada venta guarda el nombre del usuario que la realizó y lo muestra en el detalle y en todos los comprobantes.
+- Registrar ventas de varios artículos en una sola operación mediante un carrito editable, con descuento en dinero, impuesto en porcentaje, propina y redondeo opcional al entero. Cada venta guarda el nombre del usuario que la realizó y lo muestra en el detalle y en todos los comprobantes. En «Nueva venta», los productos con stock en cero muestran su importe y el botón «+» en rojo y deshabilitados para evitar agregarlos.
 - Consultar tus ventas por día, mes o año, buscar una fecha específica y revisar el resumen de cada período; el historial muestra la cantidad de ventas del día, mes o año seleccionado.
 - Ver tus cifras con claridad: ganancia real, ingresos del día, ventas del mes e inversión recuperada.
 - Gestionar usuarios con nombre y apellidos, roles, permisos y confirmación cuando un administrador cambia a un rol sin privilegios de administración.
 - Recibir avisos cuando las existencias estén bajas para no quedarte sin mercancía.
-- Exportar e importar tus datos en CSV para respaldarlos o transferirlos entre dispositivos (botones lado a lado en Ajustes). La exportación usa el selector de archivos de Android, conserva la hora de las ventas, incluye el usuario que realizó cada venta y el código de barras de los productos; se puede compartir el archivo al terminar. Los CSV y respaldos antiguos sin usuario se siguen importando sin problema.
+- Exportar e importar tus datos en CSV para respaldarlos o transferirlos entre dispositivos (botones lado a lado en Ajustes). La exportación usa el selector de archivos de Android, conserva la hora de las ventas, incluye el usuario que realizó cada venta, la forma de pago, la referencia de pago y el código de barras de los productos; se puede compartir el archivo al terminar. Los CSV y respaldos antiguos sin usuario, forma de pago o referencia se siguen importando sin problema.
 - Respaldar y restaurar todos tus datos (productos, ventas, clientes, deudas, imágenes y ajustes) desde Ajustes. El modal «Respaldar datos» permite elegir con una casilla si el respaldo se guarda comprimido en gzip (`.json.gz`) o como JSON sin comprimir (`.json`); la restauración reconoce ambos formatos.
 - Usar el menú «Herramientas» del header (botón con el símbolo de caja de herramientas, antes de «Caja») para abrir el «Listado de Precios», «Generar Códigos de Barra Imprimibles» o el «Contador de Dinero», una pantalla nativa con denominaciones de pesos cubanos (incluida la de 3 CUP), divisas con su valor del día editable por el administrador, totales siempre visibles, botones flotantes (inicio, salir y final) y la misma cabecera y footer de opciones fijas del resto de la app.
 - Personalizar la aplicación: nombre del negocio, moneda, nivel mínimo de existencias, tasas de cambio del dólar (USD) y del euro (EUR) en pesos cubanos (CUP) desde Ajustes → Divisas, y un tema claro u oscuro cómodo para usar de día o de noche.
 - Compartir tus datos por WhatsApp: enlace directo a la conversación con un mensaje personalizable que incluye nombre del negocio, dirección, teléfono, correo y número de WhatsApp, con botones para copiar el mensaje o enviarlo.
 - Generar el recibo de venta en PDF con diseño de ticket térmico: datos de contacto del negocio (dirección, teléfono, correo y WhatsApp), desglose de compra con Cant, Producto, P. Unit y Total, subtotal y ajustes del cobro, código de barras real del folio y QR de WhatsApp.
 - Reimprimir cualquier venta desde el historial y compartir el recibo en PDF directo por WhatsApp o correo, sin pasar por el selector de carpetas. El botón «Mostrar comprobante» abre una vista previa nativa con todas las copias del recibo, sin cerrar la aplicación.
-- Cuadrar la caja con tranquilidad: el efectivo esperado en Caja solo incluye ventas y gastos en efectivo real; las transferencias (Transfermóvil, EnZona y Pago en Línea), cheques y fiado se muestran aparte para el cuadre informativo y nunca se suman al efectivo.
+- Cuadrar la caja con tranquilidad: el efectivo esperado en Caja solo incluye ventas y gastos en efectivo real; las transferencias (Transfermóvil, EnZona y Pago en Línea), cheques y fiado se muestran aparte para el cuadre informativo y nunca se suman al efectivo. Si la caja está cerrada, el Contador de Dinero muestra todos sus datos en 0.
+- Cobrar una venta con «Pago en Línea» como forma de pago propia, separada de EnZona, y guardar una «Referencia de Pago» opcional (máximo 120 caracteres) en los pagos que no son en efectivo; la referencia se muestra en el detalle de la venta y en todos los comprobantes. El modal «Cobrar venta» destaca el Cambio en una tarjeta centrada.
 - Elegir el formato del recibo PDF: un recibo por página, copia cliente + copia negocio (dos por página) o dos recibos iguales por página.
 
 ## Pensada para el día a día
@@ -36,6 +37,13 @@ Desarrollada por **Kaky-Franklyn Ramos Lamadrid**. Copyright © 2026 UnicornioSo
 
 ## Novedades de la versión 1.0.6
 
+- Ventas: «Pago en Línea» es una forma de pago propia y separada de EnZona; el arqueo de caja la confirma y la muestra en su propia fila sin sumarla al efectivo.
+- Ventas: la «Referencia de Pago» (opcional, hasta 120 caracteres) se habilita para pagos que no son en efectivo, se limpia al elegir efectivo y se guarda en la venta; aparece en el detalle, la vista previa nativa, el recibo térmico y los comprobantes de texto.
+- Ventas: el Cambio del modal «Cobrar venta» se muestra en una tarjeta centrada y destacada, en verde cuando el pago cubre el total, en rojo cuando falta y en color neutro cuando está exacto.
+- Ventas: en «Nueva venta», cuando un producto tiene stock en cero su importe y el botón «+» para agregarlo se muestran en rojo y deshabilitados; el producto no se puede agregar desde la cuadrícula, el escáner ni el inventario.
+- Contador de Dinero: si la caja está cerrada, todos los datos del contador (conteos de denominaciones y divisas, totales y datos del arqueo) se muestran en 0 y no se reutiliza la sesión cerrada de hoy.
+- Exportación e importación CSV: la sección de ventas agrega «Forma de Pago» y «Referencia de Pago» antes de «Hora»; los CSV antiguos siguen siendo compatibles.
+- Datos de ejemplo actualizados al esquema versión 12: `univent_demo.db` incluye las tablas de caja, `payment_reference` en `sales` y `is_fund` en `cash_moves`; `datos_ejemplo.csv` incluye formas de pago variadas y referencias en las ventas no efectivo; `estructura_bd.txt` documenta el esquema completo y las migraciones 11 y 12.
 - Respaldo de datos: el modal «Respaldar datos» incluye la casilla seleccionable «Respaldo comprimido» (activada por defecto) para guardar el respaldo en gzip (`.json.gz`) o como JSON sin comprimir (`.json`); la restauración acepta ambos formatos.
 - Inventario: el modal de acciones del producto (Editar producto, Agregar stock, Vender, Compartir por WhatsApp, Ver imagen del producto y Eliminar) usa el nuevo diseño compacto nativo con iconos, animaciones de pulsación y adaptación a los temas claro y oscuro.
 - PIN de usuarios: siempre 6 dígitos en la creación, edición e inicio de sesión; el teclado PIN es más compacto y muestra 6 puntos.
@@ -46,7 +54,7 @@ Desarrollada por **Kaky-Franklyn Ramos Lamadrid**. Copyright © 2026 UnicornioSo
 - Ventas: la fila «Recibo: ...» del detalle muestra un chevron para indicar que abre el modal «Formato del recibo».
 - Ventanas modales de selección: las opciones muestran animación de color al tocar y un resaltado al seleccionarlas.
 - Inventario: el chip «Todos» muestra la cantidad de productos entre paréntesis («Todos (N)»), igual que «Stock bajo (N)» y «Stock en cero (N)».
-- Datos de ejemplo actualizados con el usuario que realizó cada venta en `datos_ejemplo.csv`, `univent_demo.db` (esquema versión 9) y `estructura_bd.txt`; la exportación e importación CSV y los respaldos JSON conservan el nuevo campo y son compatibles con archivos antiguos sin usuario.
+- Datos de ejemplo actualizados con el usuario que realizó cada venta, la forma de pago y la referencia en `datos_ejemplo.csv` y `univent_demo.db` (esquema versión 12); la exportación e importación CSV y los respaldos JSON conservan estos campos y son compatibles con archivos antiguos.
 - Ventas: el selector de período usa tres botones de opción («Hoy», «Mes» y «Año») con marca de verificación en el modo activo.
 - Inventario: el botón «Filtros» y los botones de anular usan iconos de Font Awesome acordes con su acción.
 - Inicio: cambiar entre «Última Semana» y «Mes» en el gráfico conserva la posición de desplazamiento.
@@ -117,12 +125,13 @@ Desarrollada por **Kaky-Franklyn Ramos Lamadrid**. Copyright © 2026 UnicornioSo
 - Versión: 1.0.6 (versionCode 106)
 - Android mínimo: 5.0 (API 21)
 - Java; usa AndroidX Core 1.13.1 y ZXing Android Embedded 4.3.0 (escáner de códigos de barras) mediante Gradle.
-- Base de datos SQLite local: `uniinvent.db` (esquema versión 9)
-  - Tablas: `products`, `categories`, `sales`, `customers`, `debts`, `debt_payments`
-  - Índices: `idx_sales_date`, `idx_debts_customer`, `idx_payments_debt`
+- Base de datos SQLite local: `uniinvent.db` (esquema versión 12)
+  - Tablas: `products`, `categories`, `sales`, `customers`, `debts`, `debt_payments`, `cash_sessions`, `cash_expenses`, `cash_moves`, `report_closures`, `user_types`, `users_uninvent`
+  - Índices: `idx_sales_date`, `idx_debts_customer`, `idx_payments_debt`, `idx_cash_sessions_date`, `idx_cash_expenses_date`, `idx_cash_moves_session`, `idx_report_closures_fecha`, `idx_sales_cash_session`
   - `products` incluye `barcode` (código de barras en texto, conserva ceros a la izquierda) y `expiry_date` (vencimiento opcional). `image_path` guarda la ruta relativa de la foto del producto en `files/product_images/`.
   - `users_uninvent` guarda el PIN de 6 dígitos cifrado (PBKDF2 con sal aleatoria); la longitud se valida en la app, por eso el esquema no cambia.
-  - `sales` incluye `discount`, `tax_rate`, `tax`, `tip` y `rounding` para conservar el desglose de cada venta, y `user_name` con el nombre del usuario que realizó la venta (cadena vacía en ventas antiguas); las ventas anteriores quedan con esos valores en 0.
+  - `sales` incluye `payment` (claves `efectivo`, `transfermovil`, `enzona`, `pago en linea`, `cheque` o `fiado`), `payment_reference` (referencia opcional de hasta 120 caracteres para pagos no efectivo), `discount`, `tax_rate`, `tax`, `tip`, `rounding`, `user_name` y `cash_session_id`.
+  - `cash_moves` incluye `is_fund` para marcar los movimientos de fondo; `cash_sessions`, `cash_expenses`, `cash_moves` y `report_closures` guardan la operación de caja y los cierres contables.
   - Fechas guardadas como texto legible: `date` y `due_date` en `YYYY-MM-DD`; `created_at` en `YYYY-MM-DD HH:MM:SS`. Las versiones anteriores migran sus marcas numéricas al abrir la app.
 - 5 pestañas: Inicio, Inventario, Ventas, Deudas y Ajustes.
 - Para compartir recibos PDF por WhatsApp o correo se usa un `FileProvider` de AndroidX Core (`app/src/main/res/xml/file_paths.xml`, autoridad `${applicationId}.fileprovider`); los PDF se generan en la caché privada de la app (`cache/receipts/`).
@@ -134,7 +143,7 @@ Desarrollada por **Kaky-Franklyn Ramos Lamadrid**. Copyright © 2026 UnicornioSo
   - `MainActivity`: pestañas, navegación, escaneo de códigos de barras y modo del teclado.
   - `DashboardScreen`, `InventoryScreen`, `SalesScreen`, `DebtsScreen`, `SettingsScreen`: pantallas.
   - `Db`: base SQLite y lógica de negocio.
-  - `Csv`, `CsvImport`: exportar e importar CSV (incluye productos con código de barras y ventas con hora y usuario).
+  - `Csv`, `CsvImport`: exportar e importar CSV (incluye productos con código de barras y ventas con hora, usuario, forma de pago y referencia de pago).
   - `Ui`, `Modal`, `AppToast`, `License`: interfaz, iconos, ventanas modales, avisos y acuerdo de licencia.
   - `AppUpdater`: comprobación de actualizaciones y descarga del APK.
   - `AboutDialog`, `ContactDialog`, `ExitModal`: información de la app, datos de contacto y modal de cierre de sesión/aplicación.
@@ -145,10 +154,10 @@ Desarrollada por **Kaky-Franklyn Ramos Lamadrid**. Copyright © 2026 UnicornioSo
 - `app/src/main/assets/fonts/fa-solid-900.ttf`: fuente Font Awesome Free (licencia en `FontAwesome-LICENSE.txt`).
 - `app/src/main/res/`: iconos, tema, colores y rutas del `FileProvider` para compartir recibos PDF.
 - `.github/workflows/android-build.yml`: compilación automática del APK en GitHub Actions.
-- `estructura_bd.txt`: estructura de la base de datos SQLite (tablas, columnas, índices y DDL, esquema versión 9).
-- `datos_ejemplo.csv`: datos de ejemplo compatibles con Ajustes > Importar CSV y con la exportación CSV (150 productos de impresión, ropa, calzado y aseo con código de barras; 30 categorías; 30 clientes; 1200 ventas distribuidas de enero a diciembre de 2026 con horas distintas y usuario vendedor; 75 deudas de todos los tipos). También se incluye en los assets de la app para el botón «Crear Datos de Ejemplo».
+- `estructura_bd.txt`: estructura de la base de datos SQLite (tablas, columnas, índices y DDL, esquema versión 12).
+- `datos_ejemplo.csv`: datos de ejemplo compatibles con Ajustes > Importar CSV y con la exportación CSV (150 productos de impresión, ropa, calzado y aseo con código de barras; 30 categorías; 30 clientes; 1200 ventas distribuidas de enero a diciembre de 2026 con horas distintas, usuario vendedor, forma de pago y referencia de pago; 75 deudas de todos los tipos). También se incluye en los assets de la app para el botón «Crear Datos de Ejemplo».
 - `app/src/main/assets/demo_images/`: 150 imágenes reales y actuales de los productos de ejemplo, descargadas de internet y optimizadas (una por código de barras), con sus orígenes en `credits.txt`; se asignan automáticamente a los productos al crear los datos de ejemplo, sin necesitar conexión.
-- `univent_demo.db`: base SQLite de demostración con esos mismos datos y el esquema actual (versión 9, con `barcode`, `expiry_date` e `image_path` en `products`, y los ajustes de venta y `user_name` en `sales`).
+- `univent_demo.db`: base SQLite de demostración con esos mismos datos y el esquema actual (versión 12, con `barcode`, `expiry_date` e `image_path` en `products`; `payment_reference`, `payment` y `cash_session_id` en `sales`; `is_fund` en `cash_moves`; y las tablas de caja, cierres, usuarios y permisos).
 
 ## Control de versiones y compilación automática
 

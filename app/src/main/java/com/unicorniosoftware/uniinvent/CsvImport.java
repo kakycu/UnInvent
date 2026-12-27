@@ -19,6 +19,8 @@ import java.util.regex.Pattern;
 public final class CsvImport {
     private static boolean productsHaveBarcode = false;
     private static int salesUserColumn = -1;
+    private static int salesPaymentColumn = -1;
+    private static int salesReferenceColumn = -1;
     private static final Pattern SINGLE = Pattern.compile("-?\\d+(?:\\.\\d+)?");
     private static final Pattern GROUPED = Pattern.compile("-?\\d{1,3}(?:,\\d{3})+(?:\\.\\d+)?");
 
@@ -58,11 +60,19 @@ public final class CsvImport {
                     } else if (isSalesHeader(strArr)) {
                         c = 2;
                         salesUserColumn = -1;
+                        salesPaymentColumn = -1;
+                        salesReferenceColumn = -1;
                         for (int col = 0; col < strArr.length; col++) {
                             String header = norm(strArr[col]);
                             if (header.startsWith("usuario") || header.startsWith("vendedor")) {
                                 salesUserColumn = col;
-                                break;
+                            } else if (header.equals("forma de pago") || header.equals("formapago")
+                                    || header.equals("pago") || header.equals("metodo de pago")
+                                    || header.equals("metodopago") || header.equals("tipo de pago")
+                                    || header.equals("tipopago")) {
+                                salesPaymentColumn = col;
+                            } else if (header.startsWith("referencia")) {
+                                salesReferenceColumn = col;
                             }
                         }
                     } else if (isCustomersHeader(strArr)) {
@@ -273,6 +283,19 @@ public final class CsvImport {
                 user = "";
             }
             sale.userName = user;
+        }
+        if (salesPaymentColumn >= 0 && salesPaymentColumn < values.length) {
+            String pay = values[salesPaymentColumn].trim();
+            sale.payment = pay.isEmpty() ? "efectivo" : Db.normalizePaymentKey(pay);
+        }
+        if (salesReferenceColumn >= 0 && salesReferenceColumn < values.length) {
+            String ref = values[salesReferenceColumn].trim();
+            if (ref.length() > 120) {
+                ref = ref.substring(0, 120);
+            }
+            if (!"efectivo".equals(Db.normalizePaymentKey(sale.payment))) {
+                sale.paymentReference = ref;
+            }
         }
         if (!time.isEmpty()) {
             sale.createdAt = dateTime(strTrim, time);

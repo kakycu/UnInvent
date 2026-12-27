@@ -1278,9 +1278,9 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         for (Db.Product product : db.products(null, false)) {
             outputStreamWriter.write(csv(product.name) + "," + csv(product.category) + "," + csv(product.barcode) + "," + Ui.csvNum(product.cost) + "," + Ui.csvNum(product.price) + "," + Ui.csvNum(product.stock) + "," + Ui.csvNum(product.minStock) + "\n");
         }
-        outputStreamWriter.write("\nFecha,Producto,Cantidad,PrecioUnitario,CostoUnitario,Total,Ganancia,Usuario,Hora\n");
+        outputStreamWriter.write("\nFecha,Producto,Cantidad,PrecioUnitario,CostoUnitario,Total,Ganancia,Usuario,Forma de Pago,Referencia de Pago,Hora\n");
         for (Db.Sale sale : db.allSales()) {
-            outputStreamWriter.write(sale.date + "," + csv(sale.productName) + "," + Ui.csvNum(sale.qty) + "," + Ui.csvNum(sale.unitPrice) + "," + Ui.csvNum(sale.unitCost) + "," + Ui.csvNum(sale.total) + "," + Ui.csvNum(sale.profit) + "," + csv(sale.userName) + "," + timeOf(sale.createdAt) + "\n");
+            outputStreamWriter.write(sale.date + "," + csv(sale.productName) + "," + Ui.csvNum(sale.qty) + "," + Ui.csvNum(sale.unitPrice) + "," + Ui.csvNum(sale.unitCost) + "," + Ui.csvNum(sale.total) + "," + Ui.csvNum(sale.profit) + "," + csv(sale.userName) + "," + csv(Db.paymentLabel(sale.payment)) + "," + csv(sale.paymentReference) + "," + timeOf(sale.createdAt) + "\n");
         }
         outputStreamWriter.write("\nCliente,Teléfono,Dirección,WhatsApp,Nota\n");
         for (Db.Customer customer : db.customers()) {

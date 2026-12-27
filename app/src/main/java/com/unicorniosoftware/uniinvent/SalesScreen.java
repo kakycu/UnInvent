@@ -115,20 +115,22 @@ public class SalesScreen extends MainActivity.BaseScreen {
         this.mode = MODE_CART;
     }
 
-    public void openCartWith(long j) {
+    public boolean openCartWith(long j) {
         this.mode = MODE_CART;
         Db.Product product = Db.get(getContext()).product(j);
         if (product != null) {
-            addLine(product);
+            return addLine(product);
         }
+        return false;
     }
 
     @Override
     public void onBarcodeScanned(String code) {
         Db.Product product = Db.get(activity()).productByBarcode(code);
         if (product != null) {
-            openCartWith(product.id);
-            Ui.toast(activity(), "Producto agregado: " + product.name);
+            if (openCartWith(product.id)) {
+                Ui.toast(activity(), "Producto agregado: " + product.name);
+            }
         } else {
             Ui.toast(activity(), "No se encontró producto con código " + code);
         }
@@ -1013,8 +1015,11 @@ public class SalesScreen extends MainActivity.BaseScreen {
 
     private View productCard(final Db.Product product) {
         MainActivity mainActivityActivity = activity();
+        final boolean sinStock = product.stock <= 0.0d;
         LinearLayout linearLayoutColumn = Ui.column(mainActivityActivity);
-        linearLayoutColumn.setBackground(Ui.rippleOutline(mainActivityActivity, Ui.CARD, Ui.HAIR, 14.0f, 352321535));
+        linearLayoutColumn.setBackground(sinStock
+                ? Ui.stroke(mainActivityActivity, Ui.CARD, Ui.HAIR, 14.0f, 1.0f)
+                : Ui.rippleOutline(mainActivityActivity, Ui.CARD, Ui.HAIR, 14.0f, 352321535));
         linearLayoutColumn.setPadding(Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, 10.0f), Ui.dp(mainActivityActivity, 12.0f), Ui.dp(mainActivityActivity, 10.0f));
         android.widget.ImageView saleThumb = new android.widget.ImageView(mainActivityActivity);
         saleThumb.setContentDescription("venta_imagen_" + product.id);
@@ -1042,19 +1047,30 @@ public class SalesScreen extends MainActivity.BaseScreen {
         linearLayoutColumn.addView(Ui.tv(mainActivityActivity, ((product.category == null || product.category.trim().isEmpty()) ? "General" : product.category) + "  -  stock " + Ui.qty(product.stock), 9.5f, Ui.DIM, false), marginTop(mainActivityActivity, 3));
         LinearLayout linearLayoutRow2 = Ui.row(mainActivityActivity);
         linearLayoutRow2.setPadding(0, Ui.dp(mainActivityActivity, 7.0f), 0, 0);
-        linearLayoutRow2.addView(Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, defaultPrice(product)), 14.0f, Ui.ACCENT, true), new LinearLayout.LayoutParams(0, -2, 1.0f));
-        TextView textViewTv3 = Ui.faIcon(mainActivityActivity, "\uf067", Ui.ON_DARK, 16.0f);
+        linearLayoutRow2.addView(Ui.tv(mainActivityActivity, Ui.money(mainActivityActivity, defaultPrice(product)), 14.0f, sinStock ? Ui.RED : Ui.ACCENT, true), new LinearLayout.LayoutParams(0, -2, 1.0f));
+        TextView textViewTv3 = Ui.faIcon(mainActivityActivity, "\uf067", sinStock ? Ui.RED : Ui.ON_DARK, 16.0f);
         textViewTv3.setContentDescription("agregar_" + product.id);
-        textViewTv3.setBackground(Ui.ripple(mainActivityActivity, Ui.ACCENT, 9.0f, 1157627903));
-        textViewTv3.setClickable(true);
+        textViewTv3.setBackground(sinStock
+                ? Ui.bg(mainActivityActivity, (Ui.RED & 0x00FFFFFF) | 0x26000000, 9.0f)
+                : Ui.ripple(mainActivityActivity, Ui.ACCENT, 9.0f, 1157627903));
+        textViewTv3.setClickable(!sinStock);
+        textViewTv3.setFocusable(!sinStock);
+        textViewTv3.setEnabled(!sinStock);
         linearLayoutRow2.addView(textViewTv3, new LinearLayout.LayoutParams(Ui.dp(mainActivityActivity, 28.0f), Ui.dp(mainActivityActivity, 28.0f)));
         linearLayoutColumn.addView(linearLayoutRow2);
+        if (sinStock) {
+            linearLayoutColumn.setClickable(false);
+            linearLayoutColumn.setFocusable(false);
+            linearLayoutColumn.setEnabled(false);
+            return linearLayoutColumn;
+        }
         View.OnClickListener onClickListener = new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.12
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
                 SalesScreen.this.addLine(product);
             }
         };
+        linearLayoutColumn.setClickable(true);
         linearLayoutColumn.setOnClickListener(onClickListener);
         textViewTv3.setOnClickListener(onClickListener);
         return linearLayoutColumn;
@@ -1285,7 +1301,14 @@ public class SalesScreen extends MainActivity.BaseScreen {
     }
 
     /* JADX INFO: Access modifiers changed from: private */
-    public void addLine(Db.Product product) {
+    public boolean addLine(Db.Product product) {
+        if (product == null) {
+            return false;
+        }
+        if (product.stock <= 0.0d) {
+            Ui.toast(activity(), "Sin stock: " + product.name);
+            return false;
+        }
         CartLine next;
         Iterator<CartLine> it = this.cart.iterator();
         do {
@@ -1307,6 +1330,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         refreshCart();
         updateBottom();
         updateBadges();
+        return true;
     }
 
     /* JADX INFO: Access modifiers changed from: private */
@@ -1426,6 +1450,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
         paymentButton.setClickable(true);
         linearLayoutColumn.addView(paymentButton, marginTop(a, 7));
         final LinearLayout cashBox = Ui.row(a);
+        cashBox.setGravity(Gravity.TOP);
         final LinearLayout cashCol = Ui.column(a);
         final LinearLayout refCol = Ui.column(a);
         final EditText cashInput = Ui.number(a, "Opcional", "");
