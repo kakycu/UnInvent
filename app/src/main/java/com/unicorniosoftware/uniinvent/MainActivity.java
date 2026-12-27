@@ -107,10 +107,9 @@ public class MainActivity extends Activity {
         this.footerBar = linearLayout2;
         linearLayout.addView(linearLayout2, new LinearLayout.LayoutParams(-1, -2));
         // Ajustes no tiene pestaña en el footer: se abre desde el icono del header.
-        for (int i = 0; i < TAB_LABELS.length - 1; i++) {
-            if (i == 1) {
-                continue; // Caja ya está en el header.
-            }
+        // Usuarios se movió al header. Caja se muestra en el footer después de Inventario.
+        int[] footerTabs = {0, 2, 1, 3, 4};
+        for (int i : footerTabs) {
             LinearLayout tab = Ui.column(this);
             tab.setGravity(17);
             tab.setPadding(0, Ui.dp(this, 6.0f), 0, Ui.dp(this, 4.0f));

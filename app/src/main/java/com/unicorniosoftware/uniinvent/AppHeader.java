@@ -60,6 +60,7 @@ public final class AppHeader extends LinearLayout {
     private final TextView settingsButton;
     private final TextView reportsButton;
     private final TextView toolsButton;
+    private final TextView usersButton;
     private final TextView cashButton;
     private final TextView logoutButton;
     private final LinearLayout userBox;
@@ -174,6 +175,21 @@ public final class AppHeader extends LinearLayout {
         toolsLp.leftMargin = Ui.dp(activity, 8.0f);
         userBox.addView(toolsButton, toolsLp);
 
+        usersButton = Ui.faIcon(activity, "\uf0c0", 0, 16.0f);
+        usersButton.setGravity(Gravity.CENTER);
+        usersButton.setContentDescription("abrir_usuarios");
+        usersButton.setClickable(true);
+        usersButton.setFocusable(true);
+        usersButton.setOnClickListener(new OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                activity.show(5);
+            }
+        });
+        LinearLayout.LayoutParams usersLp = new LinearLayout.LayoutParams(Ui.dp(activity, 38.0f), Ui.dp(activity, 38.0f));
+        usersLp.leftMargin = Ui.dp(activity, 8.0f);
+        userBox.addView(usersButton, usersLp);
+
         cashButton = Ui.faIcon(activity, "\uf788", 0, 16.0f);
         cashButton.setGravity(Gravity.CENTER);
         cashButton.setContentDescription("estado_caja");
@@ -257,6 +273,10 @@ public final class AppHeader extends LinearLayout {
         cashButton.setTextColor(cajaOpen ? Ui.GREEN : Ui.RED);
         cashButton.setContentDescription(cajaOpen ? "caja_abierta" : "caja_cerrada");
         cashButton.setBackground(Ui.ripple(activity, actionBg, 12.0f, ripple));
+        usersButton.setTextColor(icon);
+        usersButton.setBackground(Ui.ripple(activity,
+                dark ? actionBg : LIGHT_PILL_ACTION_BG, 12.0f,
+                dark ? ripple : LIGHT_PILL_RIPPLE));
         toolsButton.setTextColor(dark ? DARK_TITLE : LIGHT_PILL_ICON);
         toolsButton.setBackground(Ui.ripple(activity,
                 dark ? actionBg : LIGHT_PILL_ACTION_BG, 12.0f,

@@ -29,12 +29,12 @@ public class Db extends SQLiteOpenHelper {
     private static final String CREATE_SALES = "CREATE TABLE IF NOT EXISTS sales (id INTEGER PRIMARY KEY AUTOINCREMENT,product_id INTEGER,product_name TEXT,qty REAL NOT NULL,unit_price REAL NOT NULL,unit_cost REAL NOT NULL,total REAL NOT NULL,profit REAL NOT NULL,date TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT '',group_id INTEGER NOT NULL DEFAULT 0,payment TEXT NOT NULL DEFAULT 'efectivo',discount REAL NOT NULL DEFAULT 0,tax_rate REAL NOT NULL DEFAULT 0,tax REAL NOT NULL DEFAULT 0,tip REAL NOT NULL DEFAULT 0,rounding REAL NOT NULL DEFAULT 0,user_name TEXT NOT NULL DEFAULT '',cash_session_id INTEGER NOT NULL DEFAULT 0)";
     private static final String CREATE_CASH_SESSIONS = "CREATE TABLE IF NOT EXISTS cash_sessions (id INTEGER PRIMARY KEY AUTOINCREMENT,date TEXT NOT NULL,opened_at TEXT NOT NULL,opened_by TEXT NOT NULL DEFAULT '',opening_amount REAL NOT NULL DEFAULT 0,status TEXT NOT NULL DEFAULT 'open',closed_at TEXT NOT NULL DEFAULT '',closed_by TEXT NOT NULL DEFAULT '',expected_amount REAL NOT NULL DEFAULT 0,counted_amount REAL NOT NULL DEFAULT 0,difference REAL NOT NULL DEFAULT 0,notes TEXT NOT NULL DEFAULT '',created_at TEXT NOT NULL DEFAULT '')";
     private static final String CREATE_CASH_EXPENSES = "CREATE TABLE IF NOT EXISTS cash_expenses (id INTEGER PRIMARY KEY AUTOINCREMENT,session_id INTEGER NOT NULL DEFAULT 0,date TEXT NOT NULL,category TEXT NOT NULL DEFAULT 'General',concept TEXT NOT NULL DEFAULT '',amount REAL NOT NULL DEFAULT 0,payment TEXT NOT NULL DEFAULT 'efectivo',user_name TEXT NOT NULL DEFAULT '',created_at TEXT NOT NULL DEFAULT '')";
-    private static final String CREATE_CASH_MOVES = "CREATE TABLE IF NOT EXISTS cash_moves (id INTEGER PRIMARY KEY AUTOINCREMENT,session_id INTEGER NOT NULL DEFAULT 0,date TEXT NOT NULL,kind TEXT NOT NULL DEFAULT 'in',concept TEXT NOT NULL DEFAULT '',amount REAL NOT NULL DEFAULT 0,user_name TEXT NOT NULL DEFAULT '',created_at TEXT NOT NULL DEFAULT '')";
+    private static final String CREATE_CASH_MOVES = "CREATE TABLE IF NOT EXISTS cash_moves (id INTEGER PRIMARY KEY AUTOINCREMENT,session_id INTEGER NOT NULL DEFAULT 0,date TEXT NOT NULL,kind TEXT NOT NULL DEFAULT 'in',concept TEXT NOT NULL DEFAULT '',amount REAL NOT NULL DEFAULT 0,is_fund INTEGER NOT NULL DEFAULT 0,user_name TEXT NOT NULL DEFAULT '',created_at TEXT NOT NULL DEFAULT '')";
     private static final String CREATE_REPORT_CLOSURES = "CREATE TABLE IF NOT EXISTS report_closures (id INTEGER PRIMARY KEY AUTOINCREMENT,tipo TEXT NOT NULL,clave TEXT NOT NULL,etiqueta TEXT NOT NULL DEFAULT '',desde TEXT NOT NULL DEFAULT '',hasta TEXT NOT NULL DEFAULT '',estado TEXT NOT NULL DEFAULT 'cerrado',fecha_cierre INTEGER NOT NULL DEFAULT 0,responsable TEXT NOT NULL DEFAULT '',observaciones TEXT NOT NULL DEFAULT '',totales TEXT NOT NULL DEFAULT '{}',historial TEXT NOT NULL DEFAULT '[]',created_at TEXT NOT NULL DEFAULT '',UNIQUE(tipo,clave))";
     private static final String DEBT_SELECT = "SELECT d.id, d.customer_id, d.customer_name, d.group_id, d.date, IFNULL(d.due_date,''), d.amount, IFNULL((SELECT SUM(p.amount) FROM debt_payments p WHERE p.debt_id=d.id),0) AS paid, IFNULL(d.note,'') FROM debts d ";
     private static final String NAME = "uniinvent.db";
     public static final String DEFAULT_WA_MESSAGE = "¡Hola!\n\nSomos {negocio}.\nDirección: {direccion}\nTeléfono: {telefono}\nCorreo: {correo}\nWhatsApp: {whatsapp}\n\n¡Gracias por tu preferencia!";
-    private static final int VERSION = 10;
+    private static final int VERSION = 11;
     private static Db instance;
     private final SharedPreferences prefs;
     private final Context appContext;
@@ -109,6 +109,7 @@ public class Db extends SQLiteOpenHelper {
         public String kind = "in";
         public String concept = "";
         public double amount;
+        public boolean isFund;
         public String userName = "";
         public String createdAt = "";
 
@@ -260,6 +261,9 @@ public class Db extends SQLiteOpenHelper {
             try { sQLiteDatabase.execSQL("ALTER TABLE sales ADD COLUMN cash_session_id INTEGER NOT NULL DEFAULT 0"); } catch (Exception ignored) {}
             createCashTables(sQLiteDatabase);
             try { sQLiteDatabase.execSQL("CREATE INDEX IF NOT EXISTS idx_sales_cash_session ON sales(cash_session_id)"); } catch (Exception ignored) {}
+        }
+        if (i < 11) {
+            try { sQLiteDatabase.execSQL("ALTER TABLE cash_moves ADD COLUMN is_fund INTEGER NOT NULL DEFAULT 0"); } catch (Exception ignored) {}
         }
     }
 
@@ -2342,6 +2346,7 @@ public class Db extends SQLiteOpenHelper {
                 m.kind = c.getString(c.getColumnIndexOrThrow("kind"));
                 m.concept = c.getString(c.getColumnIndexOrThrow("concept"));
                 m.amount = c.getDouble(c.getColumnIndexOrThrow("amount"));
+                try { m.isFund = c.getInt(c.getColumnIndexOrThrow("is_fund")) == 1; } catch (Exception ignored) { m.isFund = false; }
                 m.userName = c.getString(c.getColumnIndexOrThrow("user_name"));
                 m.createdAt = c.getString(c.getColumnIndexOrThrow("created_at"));
                 list.add(m);
@@ -2352,13 +2357,29 @@ public class Db extends SQLiteOpenHelper {
         return list;
     }
 
+    /** Movimientos de fondo de caja de una sesión. */
+    public List<CashMove> cashFundMoves(long sessionId) {
+        ArrayList<CashMove> list = new ArrayList<>();
+        for (CashMove m : cashMoves(sessionId)) {
+            if (m.isFund) {
+                list.add(m);
+            }
+        }
+        return list;
+    }
+
     public long addCashMove(long sessionId, String kind, String concept, double amount, String userName) {
+        return addCashMove(sessionId, kind, concept, amount, userName, false);
+    }
+
+    public long addCashMove(long sessionId, String kind, String concept, double amount, String userName, boolean isFund) {
         ContentValues v = new ContentValues();
         v.put("session_id", Long.valueOf(sessionId));
         v.put("date", today());
         v.put("kind", "out".equals(kind) ? "out" : "in");
         v.put("concept", concept == null ? "" : concept.trim());
         v.put("amount", Double.valueOf(round2(Math.max(0.0d, amount))));
+        v.put("is_fund", isFund ? 1 : 0);
         v.put("user_name", userName == null ? "" : userName.trim());
         v.put("created_at", nowText());
         return getWritableDatabase().insert("cash_moves", null, v);
@@ -2600,6 +2621,26 @@ public class Db extends SQLiteOpenHelper {
         Cursor c = getReadableDatabase().rawQuery("SELECT IFNULL(SUM(CASE WHEN kind='in' THEN amount ELSE 0 END),0), IFNULL(SUM(CASE WHEN kind='out' THEN amount ELSE 0 END),0) FROM cash_moves WHERE date>=? AND date<=?", new String[]{from, to});
         try {
             return c.moveToFirst() ? new double[]{round2(c.getDouble(0)), round2(c.getDouble(1))} : new double[]{0, 0};
+        } finally {
+            c.close();
+        }
+    }
+
+    /** Ventas en efectivo cobradas en un rango de fechas (sin crédito). */
+    public double cashSalesBetween(String from, String to) {
+        Cursor c = getReadableDatabase().rawQuery("SELECT IFNULL(SUM(total),0) FROM sales WHERE date>=? AND date<=? AND LOWER(TRIM(IFNULL(payment,'efectivo')))='efectivo'", new String[]{from, to});
+        try {
+            return c.moveToFirst() ? round2(c.getDouble(0)) : 0.0d;
+        } finally {
+            c.close();
+        }
+    }
+
+    /** Depósitos semanales registrados en un rango (cash_moves con concepto 'Depósito semanal al banco'). */
+    public double depositsBetween(String from, String to) {
+        Cursor c = getReadableDatabase().rawQuery("SELECT IFNULL(SUM(amount),0) FROM cash_moves WHERE date>=? AND date<=? AND kind='out' AND concept LIKE 'Depósito semanal al banco%'", new String[]{from, to});
+        try {
+            return c.moveToFirst() ? round2(c.getDouble(0)) : 0.0d;
         } finally {
             c.close();
         }

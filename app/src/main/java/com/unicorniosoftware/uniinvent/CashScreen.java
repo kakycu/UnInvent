@@ -227,6 +227,153 @@ public class CashScreen extends MainActivity.BaseScreen {
         }
         col.addView(estadoCard, top(a, 14));
 
+        // Fondo de caja (entradas/extracciones que no son ventas ni gastos).
+        if (open != null) {
+            LinearLayout fondoCard = Ui.card(a);
+            fondoCard.addView(Ui.tv(a, "💼 Fondo de caja hoy", 14.0f, Ui.TEXT, true));
+            double fundIn = 0.0d, fundOut = 0.0d;
+            List<Db.CashMove> fundMoves = db.cashFundMoves(open.id);
+            for (Db.CashMove m : fundMoves) {
+                if (m.isIn()) fundIn += m.amount; else fundOut += m.amount;
+            }
+            fundIn = Db.round2(fundIn);
+            fundOut = Db.round2(fundOut);
+            fondoCard.addView(Ui.tv(a, "Entradas de fondo: " + ReportsCalc.money(db, fundIn) + "  ·  Extracciones: " + ReportsCalc.money(db, fundOut), 12.0f, Ui.DIM, false), top(a, 6));
+            if (fundMoves.isEmpty()) {
+                fondoCard.addView(Ui.tv(a, "Sin movimientos de fondo.", 11.5f, Ui.DIM, false), top(a, 6));
+            } else {
+                for (Db.CashMove m : fundMoves) {
+                    LinearLayout row = Ui.row(a);
+                    LinearLayout info = Ui.column(a);
+                    info.addView(Ui.tv(a, m.concept.replace("Fondo: ", ""), 12.5f, Ui.TEXT, true));
+                    info.addView(Ui.tv(a, time12(m.createdAt) + (m.userName != null && !m.userName.trim().isEmpty() ? " · " + m.userName.trim() : ""), 10.0f, Ui.DIM, false), top(a, 2));
+                    row.addView(info, new LinearLayout.LayoutParams(0, -2, 1.0f));
+                    row.addView(Ui.tv(a, (m.isIn() ? "+" : "−") + ReportsCalc.money(db, m.amount), 12.5f, m.isIn() ? Ui.GREEN : Ui.RED, true));
+                    fondoCard.addView(row, top(a, 6));
+                }
+            }
+            LinearLayout btns = Ui.row(a);
+            TextView inBtn = Ui.button(a, "➕ Entrada de fondo", false, 40.0f);
+            inBtn.setTextSize(2, 12.0f);
+            inBtn.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    showFundMoveDialog(a, db, open, "in");
+                }
+            });
+            TextView outBtn = Ui.button(a, "➖ Extracción de fondo", false, 40.0f);
+            outBtn.setTextSize(2, 12.0f);
+            outBtn.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    showFundMoveDialog(a, db, open, "out");
+                }
+            });
+            LinearLayout.LayoutParams lp1 = new LinearLayout.LayoutParams(0, -2, 1.0f);
+            lp1.rightMargin = Ui.dp(a, 4.0f);
+            LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(0, -2, 1.0f);
+            lp2.leftMargin = Ui.dp(a, 4.0f);
+            btns.addView(inBtn, lp1);
+            btns.addView(outBtn, lp2);
+            fondoCard.addView(btns, top(a, 10));
+            TextView finishBtn = Ui.button(a, "🌙 Finalizar día", false, 40.0f);
+            finishBtn.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    final Db.CashSession session = db.openSession();
+                    if (session == null) {
+                        Ui.toast(a, "No hay caja abierta");
+                        return;
+                    }
+                    final double expected = db.sessionExpected(session.id);
+                    LinearLayout col = Ui.column(a);
+                    col.setPadding(Ui.dp(a, 18.0f), Ui.dp(a, 4.0f), Ui.dp(a, 18.0f), 0);
+                    col.addView(Ui.tv(a, "Efectivo contado", 11.0f, Ui.DIM, false));
+                    final EditText contado = Ui.number(a, "0", "");
+                    col.addView(contado, top(a, 5));
+                    col.addView(Ui.tv(a, "Esperado: " + ReportsCalc.money(db, expected), 11.0f, Ui.DIM, false), top(a, 8));
+                    final Modal dialog = Ui.builder(a)
+                            .setTitle("Finalizar día")
+                            .setView(col)
+                            .setPositiveButton("Finalizar", (DialogInterface.OnClickListener) null)
+                            .setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null)
+                            .create();
+                    dialog.setOnShowListener(new DialogInterface.OnShowListener() {
+                        @Override
+                        public void onShow(DialogInterface d) {
+                            dialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener(new View.OnClickListener() {
+                                @Override
+                                public void onClick(View v2) {
+                                    String raw = contado.getText() == null ? "" : contado.getText().toString().trim();
+                                    if (!raw.matches("-?\\d+([.,]\\d+)?")) {
+                                        Ui.toast(a, "Escribe el efectivo contado");
+                                        return;
+                                    }
+                                    final double counted = Ui.parse(raw);
+                                    final double diff = Db.round2(counted - expected);
+                                    UserStore.User user = UserStore.currentUser(a);
+                                    String userName = user != null && user.name != null ? user.name : "";
+                                    boolean ok = db.closeCashSession(session.id, counted, userName, "Finalizado del día");
+                                    if (!ok) {
+                                        Ui.toast(a, "No se pudo finalizar el día");
+                                        return;
+                                    }
+                                    dialog.dismiss();
+                                    Ui.toast(a, "Día finalizado. Diferencia: " + ReportsCalc.money(db, diff));
+                                    CashScreen.this.refresh();
+                                    showSessionReport(a, db, session.id);
+                                }
+                            });
+                        }
+                    });
+                    dialog.show();
+                    Ui.decorateDialog(dialog);
+                }
+            });
+            fondoCard.addView(finishBtn, top(a, 8));
+            col.addView(fondoCard, top(a, 10));
+        }
+
+        // Depósitos semanales (100% de ingresos).
+        {
+            java.util.Calendar cal = java.util.Calendar.getInstance();
+            // lunes de esta semana
+            int dow = cal.get(java.util.Calendar.DAY_OF_WEEK);
+            int diff = (dow == java.util.Calendar.SUNDAY) ? -6 : (2 - dow);
+            cal.add(java.util.Calendar.DAY_OF_MONTH, diff);
+            String lunes = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(cal.getTime());
+            cal.add(java.util.Calendar.DAY_OF_MONTH, 6);
+            String domingo = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(cal.getTime());
+            double ingresos = db.cashSalesBetween(lunes, domingo);
+            double depositado = db.depositsBetween(lunes, domingo);
+            double pendiente = Db.round2(ingresos - depositado);
+            LinearLayout depCard = Ui.card(a);
+            depCard.addView(Ui.tv(a, "🏦 Depósitos semanales (100 % de ingresos)", 14.0f, Ui.TEXT, true));
+            depCard.addView(Ui.tv(a, "Semana del " + lunes + " al " + domingo, 11.0f, Ui.DIM, false), top(a, 6));
+            depCard.addView(Ui.tv(a, "Ingresos de la semana: " + ReportsCalc.money(db, ingresos), 12.0f, Ui.TEXT, false), top(a, 6));
+            depCard.addView(Ui.tv(a, "Depositado: " + ReportsCalc.money(db, depositado), 12.0f, Ui.TEXT, false), top(a, 4));
+            TextView pend = Ui.tv(a, "Pendiente por depositar: " + ReportsCalc.money(db, pendiente), 12.5f, pendiente > 0.005d ? Ui.RED : Ui.GREEN, true);
+            depCard.addView(pend, top(a, 4));
+            if (pendiente > 0.005d) {
+                depCard.addView(Ui.tv(a, "⚠️ Falta depositar " + ReportsCalc.money(db, pendiente) + " de esta semana.", 11.5f, Ui.AMBER, true), top(a, 6));
+            } else if (ingresos > 0.005d) {
+                depCard.addView(Ui.tv(a, "✅ Semana depositada completa.", 11.5f, Ui.GREEN, true), top(a, 6));
+            }
+            if (open != null) {
+                TextView regBtn = Ui.button(a, "🏦 Registrar depósito", false, 44.0f);
+                regBtn.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        showDepositDialog(a, db, open, pendiente);
+                    }
+                });
+                depCard.addView(regBtn, top(a, 10));
+            } else {
+                depCard.addView(Ui.tv(a, "Abre la caja para registrar depósitos.", 11.0f, Ui.DIM, false), top(a, 10));
+            }
+            col.addView(depCard, top(a, 10));
+        }
+
         if (open != null) {
             LinearLayout movCard = Ui.card(a);
             movCard.addView(Ui.tv(a, "Movimientos del turno", 14.0f, Ui.TEXT, true));
@@ -425,6 +572,104 @@ public class CashScreen extends MainActivity.BaseScreen {
         Ui.decorateDialog(dialog);
     }
 
+    private void showFundMoveDialog(final MainActivity a, final Db db, final Db.CashSession session, final String kind) {
+        LinearLayout col = Ui.column(a);
+        col.setPadding(Ui.dp(a, 18.0f), Ui.dp(a, 4.0f), Ui.dp(a, 18.0f), 0);
+        String[] origins = {"capital", "banco", "cambio", "otro"};
+        String[] labels = {"Dueño / capital", "Banco", "Cambio", "Otro"};
+        final android.widget.Spinner originSpinner = new android.widget.Spinner(a);
+        android.widget.ArrayAdapter<String> adapter = new android.widget.ArrayAdapter<String>(a, android.R.layout.simple_spinner_item, labels);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        originSpinner.setAdapter(adapter);
+        final EditText motivo = Ui.input(a, "Ej: fondo para cambio, depósito, retiro del dueño", "");
+        final EditText monto = Ui.number(a, "0", "");
+        col.addView(Ui.tv(a, "Origen/Destino", 11.0f, Ui.DIM, false));
+        col.addView(originSpinner, top(a, 5));
+        col.addView(Ui.tv(a, "Motivo", 11.0f, Ui.DIM, false), top(a, 10));
+        col.addView(motivo, top(a, 5));
+        col.addView(Ui.tv(a, "Monto", 11.0f, Ui.DIM, false), top(a, 10));
+        col.addView(monto, top(a, 5));
+        final Modal dialog = Ui.builder(a)
+                .setTitle("in".equals(kind) ? "Entrada de fondo" : "Extracción de fondo")
+                .setView(col)
+                .setPositiveButton("Guardar", (DialogInterface.OnClickListener) null)
+                .setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null)
+                .create();
+        dialog.setOnShowListener(new DialogInterface.OnShowListener() {
+            @Override
+            public void onShow(DialogInterface d) {
+                dialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        double amount = Ui.parse(monto.getText().toString());
+                        if (amount <= 0.0d) {
+                            Ui.toast(a, "Monto inválido");
+                            return;
+                        }
+                        int idx = originSpinner.getSelectedItemPosition();
+                        String origin = (idx >= 0 && idx < origins.length) ? origins[idx] : "otro";
+                        String concept = "Fondo: " + origin + " - " + (motivo.getText().toString().trim().isEmpty() ? ("in".equals(kind) ? "entrada" : "extracción") : motivo.getText().toString().trim());
+                        UserStore.User user = UserStore.currentUser(a);
+                        String userName = user != null && user.name != null ? user.name : "";
+                        db.addCashMove(session.id, kind, concept, amount, userName, true);
+                        dialog.dismiss();
+                        Ui.toast(a, "Movimiento de fondo guardado");
+                        CashScreen.this.refresh();
+                    }
+                });
+            }
+        });
+        dialog.show();
+        Ui.decorateDialog(dialog);
+    }
+
+    private void showDepositDialog(final MainActivity a, final Db db, final Db.CashSession session, final double suggested) {
+        LinearLayout col = Ui.column(a);
+        col.setPadding(Ui.dp(a, 18.0f), Ui.dp(a, 4.0f), Ui.dp(a, 18.0f), 0);
+        final EditText fecha = Ui.input(a, "yyyy-MM-dd", Db.today());
+        final EditText monto = Ui.number(a, "0", suggested > 0 ? String.valueOf(suggested) : "");
+        final EditText comprobante = Ui.input(a, "Ej: 123456", "");
+        final EditText cuenta = Ui.input(a, "Ej: cuenta principal", "");
+        col.addView(Ui.tv(a, "Fecha", 11.0f, Ui.DIM, false));
+        col.addView(fecha, top(a, 5));
+        col.addView(Ui.tv(a, "Monto", 11.0f, Ui.DIM, false), top(a, 10));
+        col.addView(monto, top(a, 5));
+        col.addView(Ui.tv(a, "Comprobante", 11.0f, Ui.DIM, false), top(a, 10));
+        col.addView(comprobante, top(a, 5));
+        col.addView(Ui.tv(a, "Cuenta", 11.0f, Ui.DIM, false), top(a, 10));
+        col.addView(cuenta, top(a, 5));
+        final Modal dialog = Ui.builder(a)
+                .setTitle("Registrar depósito semanal")
+                .setView(col)
+                .setPositiveButton("Guardar", (DialogInterface.OnClickListener) null)
+                .setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null)
+                .create();
+        dialog.setOnShowListener(new DialogInterface.OnShowListener() {
+            @Override
+            public void onShow(DialogInterface d) {
+                dialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        double amount = Ui.parse(monto.getText().toString());
+                        if (amount <= 0.0d) {
+                            Ui.toast(a, "Monto inválido");
+                            return;
+                        }
+                        UserStore.User user = UserStore.currentUser(a);
+                        String userName = user != null && user.name != null ? user.name : "";
+                        String concept = "Depósito semanal al banco" + (comprobante.getText().toString().trim().isEmpty() ? "" : " · comprobante " + comprobante.getText().toString().trim()) + (cuenta.getText().toString().trim().isEmpty() ? "" : " · cuenta " + cuenta.getText().toString().trim());
+                        db.addCashMove(session.id, "out", concept, amount, userName);
+                        dialog.dismiss();
+                        Ui.toast(a, "Depósito registrado");
+                        CashScreen.this.refresh();
+                    }
+                });
+            }
+        });
+        dialog.show();
+        Ui.decorateDialog(dialog);
+    }
+
     // ==================== PANEL GASTOS ====================
 
     private void buildGastosPanel(final MainActivity a, final Db db, LinearLayout col) {
@@ -583,10 +828,104 @@ public class CashScreen extends MainActivity.BaseScreen {
         if (s.notes != null && !s.notes.trim().isEmpty()) {
             col.addView(Ui.tv(a, "Notas: " + s.notes.trim(), 12.0f, Ui.DIM, false), top(a, 10));
         }
+        StringBuilder acta = new StringBuilder();
+        acta.append("<html><head><meta charset='utf-8'></head><body style='font-family:sans-serif;font-size:12px'>");
+        acta.append("<h2>Acta de caja</h2>");
+        acta.append("<p><b>Fecha:</b> ").append(s.date).append("</p>");
+        acta.append("<p><b>Apertura:</b> ").append(time12(s.openedAt)).append("</p>");
+        if (s.openedBy != null && !s.openedBy.trim().isEmpty()) acta.append("<p><b>Abierta por:</b> ").append(s.openedBy.trim()).append("</p>");
+        if (!open) {
+            acta.append("<p><b>Cierre:</b> ").append(time12(s.closedAt)).append("</p>");
+            if (s.closedBy != null && !s.closedBy.trim().isEmpty()) acta.append("<p><b>Cerrada por:</b> ").append(s.closedBy.trim()).append("</p>");
+        }
+        acta.append("<h3>Resumen</h3>");
+        acta.append("<p>Ventas del turno (").append((int) totals[0]).append(" ventas): ").append(ReportsCalc.money(db, salesAll)).append("</p>");
+        acta.append("<p>Costo de lo vendido: ").append(ReportsCalc.money(db, cost)).append("</p>");
+        acta.append("<p>Ventas en efectivo: ").append(ReportsCalc.money(db, cashSales)).append("</p>");
+        acta.append("<p>Fondo inicial: ").append(ReportsCalc.money(db, s.openingAmount)).append("</p>");
+        acta.append("<p>Entradas de efectivo: ").append(ReportsCalc.money(db, movesIn)).append("</p>");
+        acta.append("<p>Salidas de efectivo: ").append(ReportsCalc.money(db, movesOut)).append("</p>");
+        acta.append("<p>Gastos (efectivo): ").append(ReportsCalc.money(db, cashExpenses)).append("</p>");
+        acta.append("<p><b>Efectivo esperado en caja: ").append(ReportsCalc.money(db, expected)).append("</b></p>");
+        if (!open) {
+            acta.append("<p>Efectivo contado: ").append(ReportsCalc.money(db, s.countedAmount)).append("</p>");
+            acta.append("<p>Diferencia: ").append(ReportsCalc.money(db, s.difference)).append("</p>");
+        }
+        acta.append("<p><b>Ventas netas: ").append(ReportsCalc.money(db, netSales)).append("</b></p>");
+        if (!moves.isEmpty()) {
+            acta.append("<h3>Movimientos del turno</h3>");
+            for (Db.CashMove m : moves) {
+                String concept = (m.concept == null || m.concept.trim().isEmpty()) ? (m.isIn() ? "Entrada" : "Salida") : m.concept.trim();
+                acta.append("<p>").append(m.isIn() ? "+ " : "− ").append(concept).append(" (" + time12(m.createdAt) + ") - ").append(ReportsCalc.money(db, m.amount)).append("</p>");
+            }
+        }
+        if (!sessionExpenses.isEmpty()) {
+            acta.append("<h3>Gastos del turno</h3>");
+            for (Db.CashExpense e : sessionExpenses) {
+                acta.append("<p>").append(e.concept).append(" (" + time12(e.createdAt) + ") - ").append(ReportsCalc.money(db, e.amount)).append("</p>");
+            }
+        }
+        acta.append("</body></html>");
+        final String actaHtml = acta.toString();
+        TextView printBtn = Ui.button(a, "Imprimir acta (PDF)", false, 44.0f);
+        printBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                printActa(a, actaHtml, "Acta de caja");
+            }
+        });
+        col.addView(printBtn, top(a, 10));
         ScrollView scroll = new ScrollView(a);
         scroll.addView(col);
         Ui.builder(a).setTitle("Reporte de caja").setView(scroll)
                 .setPositiveButton("Cerrar", (DialogInterface.OnClickListener) null).show();
+    }
+
+    private void printActa(final MainActivity a, final String html, final String title) {
+        try {
+            android.print.PrintManager pm = (android.print.PrintManager) a.getSystemService(android.content.Context.PRINT_SERVICE);
+            if (pm == null) {
+                Ui.toast(a, "Impresión no disponible");
+                return;
+            }
+            final android.webkit.WebView webView = new android.webkit.WebView(a);
+            webView.setVisibility(android.view.View.INVISIBLE);
+            final android.view.ViewGroup root = (android.view.ViewGroup) a.findViewById(android.R.id.content);
+            root.addView(webView, new android.view.ViewGroup.LayoutParams(1, 1));
+            webView.setWebViewClient(new android.webkit.WebViewClient() {
+                @Override
+                public void onPageFinished(final android.webkit.WebView view, String url) {
+                    view.postDelayed(new Runnable() {
+                        @Override
+                        public void run() {
+                            try {
+                                android.print.PrintDocumentAdapter adapter = view.createPrintDocumentAdapter(title);
+                                android.print.PrintAttributes attrs = new android.print.PrintAttributes.Builder()
+                                        .setMediaSize(android.print.PrintAttributes.MediaSize.ISO_A4)
+                                        .setResolution(new android.print.PrintAttributes.Resolution("pdf", "pdf", 300, 300))
+                                        .setMinMargins(android.print.PrintAttributes.Margins.NO_MARGINS)
+                                        .build();
+                                pm.print(title, adapter, attrs);
+                            } catch (Exception e) {
+                                Ui.toast(a, "No se pudo imprimir: " + e.getMessage());
+                            }
+                            view.postDelayed(new Runnable() {
+                                @Override
+                                public void run() {
+                                    try {
+                                        root.removeView(view);
+                                    } catch (Exception ignored) {
+                                    }
+                                }
+                            }, 3000);
+                        }
+                    }, 500);
+                }
+            });
+            webView.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null);
+        } catch (Exception e) {
+            Ui.toast(a, "No se pudo imprimir: " + e.getMessage());
+        }
     }
 
     private View repLine(MainActivity a, Db db, String label, double value, boolean strong) {

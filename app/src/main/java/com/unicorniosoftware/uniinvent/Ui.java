@@ -1102,6 +1102,7 @@ public final class Ui {
             // En tema oscuro los acentos y botones marcados usan el verde de Bootstrap.
             ACCENT = 0xFF198754;
             BLUE = 0xFF198754;
+            GREEN = 0xFF22C55E;
         } else {
             BG = 0xFFDCE5F1;
             CARD = 0xFFFFFFFF;
@@ -1113,6 +1114,7 @@ public final class Ui {
             // En tema claro se conserva el azul de siempre.
             ACCENT = 0xFF3B82F6;
             BLUE = 0xFF3B82F6;
+            GREEN = 0xFF15803D;
         }
     }
 }
