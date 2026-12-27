@@ -517,28 +517,21 @@ public class CashScreen extends MainActivity.BaseScreen {
         final double counted = Ui.parse(raw);
         final double expected = db.sessionExpected(session.id);
         final double diff = Db.round2(counted - expected);
-        String msg = "Cerrar caja.\nEsperado: " + ReportsCalc.money(db, expected)
-                + "\nContado: " + ReportsCalc.money(db, counted)
-                + "\nDiferencia: " + ReportsCalc.money(db, diff)
-                + "\n\nAl cerrar la caja no se podrán registrar más ventas hasta abrirla de nuevo.\n¿Confirmar?";
-        Ui.builder(a).setTitle("Cerrar caja").setMessage(msg)
-                .setPositiveButton("Confirmar", new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        UserStore.User user = UserStore.currentUser(a);
-                        String userName = user != null && user.name != null ? user.name : "";
-                        boolean ok = db.closeCashSession(session.id, counted, userName, "");
-                        if (!ok) {
-                            Ui.toast(a, "No se pudo cerrar la caja");
-                            return;
-                        }
-                        Ui.toast(a, "Caja cerrada. Diferencia: " + ReportsCalc.money(db, diff));
-                        CashScreen.this.refresh();
-                        showSessionReport(a, db, session.id);
-                    }
-                })
-                .setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null)
-                .show();
+        new CloseCashDialog(a, db, expected, counted, diff, new CloseCashDialog.OnConfirmListener() {
+            @Override
+            public void onConfirm() {
+                UserStore.User user = UserStore.currentUser(a);
+                String userName = user != null && user.name != null ? user.name : "";
+                boolean ok = db.closeCashSession(session.id, counted, userName, "");
+                if (!ok) {
+                    Ui.toast(a, "No se pudo cerrar la caja");
+                    return;
+                }
+                Ui.toast(a, "Caja cerrada. Diferencia: " + ReportsCalc.money(db, diff));
+                CashScreen.this.refresh();
+                showSessionReport(a, db, session.id);
+            }
+        }).show();
     }
 
     private void showMoveDialog(final MainActivity a, final Db db, final Db.CashSession session, final String kind) {

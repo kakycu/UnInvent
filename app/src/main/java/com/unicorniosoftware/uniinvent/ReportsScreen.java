@@ -50,7 +50,7 @@ public class ReportsScreen extends MainActivity.BaseScreen {
     private java.util.List<String[]> priceListRows(Db db) {
         java.util.List<String[]> rows = new java.util.ArrayList<>();
         for (Db.Product p : db.products("", false)) {
-            rows.add(new String[]{p.name, p.barcode == null ? "" : p.barcode, money(db, p.price)});
+            rows.add(new String[]{p.name, p.barcode == null ? "" : p.barcode, Ui.csvNum(p.stock), money(db, p.price)});
         }
         return rows;
     }
@@ -1027,7 +1027,7 @@ public class ReportsScreen extends MainActivity.BaseScreen {
         xlsxBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                shareXlsx(a, "listado-precios", "Listado de precios", new String[]{"Producto", "Código", "Precio"}, priceListRows(Db.get(a)), "Listado de precios");
+                shareXlsx(a, "listado-precios", "Listado de precios", new String[]{"Producto", "Código", "Existencia", "Precio"}, priceListRows(Db.get(a)), "Listado de precios");
             }
         });
         TextView waBtn = Ui.button(a, "WhatsApp", false, 44.0f);
@@ -1067,17 +1067,36 @@ public class ReportsScreen extends MainActivity.BaseScreen {
             container.addView(Ui.tv(a, "No hay productos.", 12.0f, Ui.DIM, false), top(a, 6));
             return;
         }
+        LinearLayout head = Ui.row(a);
+        head.setPadding(0, Ui.dp(a, 4.0f), 0, Ui.dp(a, 4.0f));
+        head.addView(Ui.tv(a, "Producto", 10.0f, Ui.DIM, true), priceColParams(a, 1.4f, 0.0f));
+        head.addView(Ui.tv(a, "Código", 10.0f, Ui.DIM, true), priceColParams(a, 1.1f, 4.0f));
+        head.addView(Ui.tv(a, "Existencia", 10.0f, Ui.DIM, true), priceColParams(a, 0.9f, 4.0f));
+        TextView priceHead = Ui.tv(a, "Precio", 10.0f, Ui.DIM, true);
+        priceHead.setGravity(android.view.Gravity.END);
+        head.addView(priceHead, priceColParams(a, 0.8f, 4.0f));
+        container.addView(head);
         for (Db.Product p : products) {
             LinearLayout row = Ui.row(a);
             row.setPadding(0, Ui.dp(a, 4.0f), 0, Ui.dp(a, 4.0f));
-            String label = p.name;
-            if (p.barcode != null && !p.barcode.trim().isEmpty()) {
-                label = label + "  (" + p.barcode.trim() + ")";
-            }
-            row.addView(Ui.tv(a, label, 12.0f, Ui.TEXT, false), new LinearLayout.LayoutParams(0, -2, 1.0f));
-            row.addView(Ui.tv(a, money(db, p.price), 12.0f, Ui.TEXT, true));
+            row.addView(Ui.tv(a, p.name == null ? "" : p.name, 11.5f, Ui.TEXT, false),
+                    priceColParams(a, 1.4f, 0.0f));
+            row.addView(Ui.tv(a, p.barcode == null ? "" : p.barcode.trim(), 11.0f, Ui.DIM, false),
+                    priceColParams(a, 1.1f, 4.0f));
+            TextView stockView = Ui.tv(a, Ui.qty(p.stock), 11.5f, Ui.TEXT, false);
+            stockView.setGravity(android.view.Gravity.END);
+            row.addView(stockView, priceColParams(a, 0.9f, 4.0f));
+            TextView priceView = Ui.tv(a, money(db, p.price), 11.5f, Ui.TEXT, true);
+            priceView.setGravity(android.view.Gravity.END);
+            row.addView(priceView, priceColParams(a, 0.8f, 4.0f));
             container.addView(row);
         }
+    }
+
+    private LinearLayout.LayoutParams priceColParams(MainActivity a, float weight, float leftMarginDp) {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, weight);
+        lp.leftMargin = Ui.dp(a, leftMarginDp);
+        return lp;
     }
 
     // ==================== COMPONENTES ====================

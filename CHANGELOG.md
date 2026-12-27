@@ -2,6 +2,8 @@
 
 ## Próxima compilación
 
+- Reportes: «Listado de precios» incluye la columna «Existencia» justo después del código de barras en la lista en pantalla, la impresión/PDF, Excel y el texto compartido por WhatsApp.
+- Caja: el modal nativo «Cerrar caja» usa el diseño oscuro de referencia (cabecera con icono y cierre, resumen de efectivo, diferencia destacada, advertencia y acciones Cancelar/Confirmar), sin WebView.
 - Caja: los gastos del día se pueden editar (concepto y monto) o eliminar desde Caja > Gastos mientras la caja siga abierta y no exista un cierre contable diario cerrado; al editar o eliminar se recalcula automáticamente el efectivo esperado y los reportes. Una vez cerrada la caja o cerrado el día, los gastos quedan bloqueados para edición y eliminación.
 - Ventas: «Pago en Línea» es una forma de pago propia y separada de EnZona; el arqueo de caja la confirma y la muestra en su propia fila sin sumarla al efectivo.
 - Ventas: la «Referencia de Pago» (opcional, hasta 120 caracteres) se habilita para pagos que no son en efectivo, se limpia al elegir efectivo y se guarda en la venta (`sales.payment_reference`); aparece en el detalle, la vista previa nativa, el recibo térmico y los comprobantes de texto.
