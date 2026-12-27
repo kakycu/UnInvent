@@ -19,6 +19,10 @@
 - Modal de cierre con 3 botones (Sesión, Cerrar APP, Cancelar) y texto explicativo.
 - Creación de datos de ejemplo borra todos los datos actuales y los reemplaza; aviso de que no incluyen imágenes.
 
+## build-91
+
+- Listado de precios en carta con encabezado de fecha, usuario y rol
+
 ## build-90
 
 - Numeracion de paginas y totales en listado de precios
