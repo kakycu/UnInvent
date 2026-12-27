@@ -19,6 +19,10 @@
 - Modal de cierre con 3 botones (Sesión, Cerrar APP, Cancelar) y texto explicativo.
 - Creación de datos de ejemplo borra todos los datos actuales y los reemplaza; aviso de que no incluyen imágenes.
 
+## build-81
+
+- EnZona cuadra visible y limpiar conteo limpia TM/EnZona
+
 ## build-80
 
 - Teclado visible en NewUserModal y arqueo contempla todos los pagos
