@@ -19,6 +19,10 @@
 - Modal de cierre con 3 botones (Sesión, Cerrar APP, Cancelar) y texto explicativo.
 - Creación de datos de ejemplo borra todos los datos actuales y los reemplaza; aviso de que no incluyen imágenes.
 
+## build-71
+
+- feat: editar cargos personalizados, permisos por rol y aviso de stock minimo
+
 ## build-70
 
 - feat: boton + en sesion actual y card Cargos personalizados en Usuarios
