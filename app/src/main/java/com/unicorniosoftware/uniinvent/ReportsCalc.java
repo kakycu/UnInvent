@@ -1674,6 +1674,24 @@ public final class ReportsCalc {
         return v;
     }
 
+    /**
+     * Nivel de existencia para los listados de precios:
+     * 1 = agotado (rojo), 2 = en el mínimo (verde), 0 = normal.
+     */
+    public static int stockLevel(Db db, Db.Product p) {
+        if (p == null) {
+            return 0;
+        }
+        if (p.stock <= 0.0d) {
+            return 1;
+        }
+        double min = p.minStock > 0.0d ? p.minStock : db.defaultMinStock();
+        if (min > 0.0d && p.stock <= min) {
+            return 2;
+        }
+        return 0;
+    }
+
     public static String priceListHtml(Db db) {
         StringBuilder b = new StringBuilder();
         b.append("<div class=\"muted\" style=\"font-size:12px;font-weight:600;color:#333;margin-bottom:6px\">").append(esc(businessName(db))).append("</div>");
@@ -1684,8 +1702,12 @@ public final class ReportsCalc {
         } else {
             b.append("<table><tr><th>Producto</th><th>Código</th><th class=\"num\">Existencia</th><th class=\"num\">Precio</th></tr>");
             for (Db.Product p : products) {
+                int level = stockLevel(db, p);
+                String stockStyle = level == 1
+                        ? " style=\"color:#dc2626;font-weight:700\""
+                        : (level == 2 ? " style=\"color:#15803d;font-weight:700\"" : "");
                 b.append("<tr><td>").append(esc(p.name)).append("</td><td>").append(esc(p.barcode == null ? "" : p.barcode))
-                        .append("</td><td class=\"num\">").append(Ui.qty(p.stock))
+                        .append("</td><td class=\"num\"").append(stockStyle).append(">").append(Ui.qty(p.stock))
                         .append("</td><td class=\"num\"><b>").append(esc(money(db, p.price))).append("</b></td></tr>");
             }
             b.append("</table>");

@@ -55,6 +55,17 @@ public class ReportsScreen extends MainActivity.BaseScreen {
         return rows;
     }
 
+    private int[][] priceListStyles(Db db) {
+        List<Db.Product> products = db.products("", false);
+        int[][] styles = new int[products.size()][4];
+        for (int i = 0; i < products.size(); i++) {
+            int level = ReportsCalc.stockLevel(db, products.get(i));
+            styles[i][2] = level == 1 ? XlsxWriter.STYLE_RED
+                    : (level == 2 ? XlsxWriter.STYLE_GREEN : XlsxWriter.STYLE_DEFAULT);
+        }
+        return styles;
+    }
+
     public void showPriceList() {
         reportTab = 2;
         refresh();
@@ -1027,7 +1038,7 @@ public class ReportsScreen extends MainActivity.BaseScreen {
         xlsxBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                shareXlsx(a, "listado-precios", "Listado de precios", new String[]{"Producto", "Código", "Existencia", "Precio"}, priceListRows(Db.get(a)), "Listado de precios");
+                shareXlsx(a, "listado-precios", "Listado de precios", new String[]{"Producto", "Código", "Existencia", "Precio"}, priceListRows(Db.get(a)), priceListStyles(Db.get(a)), "Listado de precios");
             }
         });
         TextView waBtn = Ui.button(a, "WhatsApp", false, 44.0f);
@@ -1083,7 +1094,9 @@ public class ReportsScreen extends MainActivity.BaseScreen {
                     priceColParams(a, 1.4f, 0.0f));
             row.addView(Ui.tv(a, p.barcode == null ? "" : p.barcode.trim(), 11.0f, Ui.DIM, false),
                     priceColParams(a, 1.1f, 4.0f));
-            TextView stockView = Ui.tv(a, Ui.qty(p.stock), 11.5f, Ui.TEXT, false);
+            int level = ReportsCalc.stockLevel(db, p);
+            int stockColor = level == 1 ? Ui.RED : (level == 2 ? Ui.GREEN : Ui.TEXT);
+            TextView stockView = Ui.tv(a, Ui.qty(p.stock), 11.5f, stockColor, level != 0);
             stockView.setGravity(android.view.Gravity.END);
             row.addView(stockView, priceColParams(a, 0.9f, 4.0f));
             TextView priceView = Ui.tv(a, money(db, p.price), 11.5f, Ui.TEXT, true);
@@ -1287,11 +1300,15 @@ public class ReportsScreen extends MainActivity.BaseScreen {
     }
 
     private void shareXlsx(final Activity a, String baseName, String sheetName, String[] headers, java.util.List<String[]> rows, final String title) {
+        shareXlsx(a, baseName, sheetName, headers, rows, null, title);
+    }
+
+    private void shareXlsx(final Activity a, String baseName, String sheetName, String[] headers, java.util.List<String[]> rows, int[][] cellStyles, final String title) {
         try {
             File file = getReportFile(a, baseName, "xlsx");
             FileOutputStream out = new FileOutputStream(file);
             try {
-                XlsxWriter.write(out, sheetName, headers, rows);
+                XlsxWriter.write(out, sheetName, headers, rows, cellStyles);
                 out.flush();
             } finally {
                 out.close();
