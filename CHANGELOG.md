@@ -19,6 +19,10 @@
 - Modal de cierre con 3 botones (Sesión, Cerrar APP, Cancelar) y texto explicativo.
 - Creación de datos de ejemplo borra todos los datos actuales y los reemplaza; aviso de que no incluyen imágenes.
 
+## build-75
+
+- fix: swipe horizontal claro y quitar boton + redundante en ventas
+
 ## build-74
 
 - feat: usuarios con tema, boton + en ventas, swipe entre tabs, ajustes actualizaciones
