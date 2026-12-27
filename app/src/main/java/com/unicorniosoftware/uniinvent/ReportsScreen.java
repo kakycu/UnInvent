@@ -49,20 +49,30 @@ public class ReportsScreen extends MainActivity.BaseScreen {
 
     private java.util.List<String[]> priceListRows(Db db) {
         java.util.List<String[]> rows = new java.util.ArrayList<>();
+        double totalStock = 0.0d;
+        double totalPrice = 0.0d;
         for (Db.Product p : db.products("", false)) {
+            totalStock += p.stock;
+            totalPrice += p.price;
             rows.add(new String[]{p.name, p.barcode == null ? "" : p.barcode, Ui.csvNum(p.stock), money(db, p.price)});
         }
+        rows.add(new String[]{"Total general", "", Ui.csvNum(Db.round2(totalStock)), money(db, Db.round2(totalPrice))});
         return rows;
     }
 
     private int[][] priceListStyles(Db db) {
         List<Db.Product> products = db.products("", false);
-        int[][] styles = new int[products.size()][4];
+        int[][] styles = new int[products.size() + 1][4];
         for (int i = 0; i < products.size(); i++) {
             int level = ReportsCalc.stockLevel(db, products.get(i));
             styles[i][2] = level == 1 ? XlsxWriter.STYLE_RED
                     : (level == 2 ? XlsxWriter.STYLE_GREEN : XlsxWriter.STYLE_DEFAULT);
         }
+        int totalRow = products.size();
+        styles[totalRow][0] = XlsxWriter.STYLE_BOLD;
+        styles[totalRow][1] = XlsxWriter.STYLE_BOLD;
+        styles[totalRow][2] = XlsxWriter.STYLE_BOLD;
+        styles[totalRow][3] = XlsxWriter.STYLE_BOLD;
         return styles;
     }
 
@@ -1087,6 +1097,8 @@ public class ReportsScreen extends MainActivity.BaseScreen {
         priceHead.setGravity(android.view.Gravity.END);
         head.addView(priceHead, priceColParams(a, 0.8f, 4.0f));
         container.addView(head);
+        double totalStock = 0.0d;
+        double totalPrice = 0.0d;
         for (Db.Product p : products) {
             LinearLayout row = Ui.row(a);
             row.setPadding(0, Ui.dp(a, 4.0f), 0, Ui.dp(a, 4.0f));
@@ -1103,7 +1115,20 @@ public class ReportsScreen extends MainActivity.BaseScreen {
             priceView.setGravity(android.view.Gravity.END);
             row.addView(priceView, priceColParams(a, 0.8f, 4.0f));
             container.addView(row);
+            totalStock += p.stock;
+            totalPrice += p.price;
         }
+        LinearLayout totalRow = Ui.row(a);
+        totalRow.setPadding(0, Ui.dp(a, 4.0f), 0, Ui.dp(a, 4.0f));
+        totalRow.addView(Ui.tv(a, "Total", 11.5f, Ui.TEXT, true), priceColParams(a, 1.4f, 0.0f));
+        totalRow.addView(Ui.tv(a, "", 11.0f, Ui.DIM, false), priceColParams(a, 1.1f, 4.0f));
+        TextView totalStockView = Ui.tv(a, Ui.qty(Db.round2(totalStock)), 11.5f, Ui.TEXT, true);
+        totalStockView.setGravity(android.view.Gravity.END);
+        totalRow.addView(totalStockView, priceColParams(a, 0.9f, 4.0f));
+        TextView totalPriceView = Ui.tv(a, money(db, Db.round2(totalPrice)), 11.5f, Ui.TEXT, true);
+        totalPriceView.setGravity(android.view.Gravity.END);
+        totalRow.addView(totalPriceView, priceColParams(a, 0.8f, 4.0f));
+        container.addView(totalRow);
     }
 
     private LinearLayout.LayoutParams priceColParams(MainActivity a, float weight, float leftMarginDp) {

@@ -1693,43 +1693,97 @@ public final class ReportsCalc {
     }
 
     public static String priceListHtml(Db db) {
-        StringBuilder b = new StringBuilder();
-        b.append("<div class=\"muted\" style=\"font-size:12px;font-weight:600;color:#333;margin-bottom:6px\">").append(esc(businessName(db))).append("</div>");
-        b.append("<div class=\"muted\">Listado de precios</div>");
         List<Db.Product> products = db.products("", false);
-        if (products.isEmpty()) {
-            b.append("<p>No hay productos.</p>");
-        } else {
-            b.append("<table><tr><th>Producto</th><th>Código</th><th class=\"num\">Existencia</th><th class=\"num\">Precio</th></tr>");
-            for (Db.Product p : products) {
-                int level = stockLevel(db, p);
-                String stockStyle = level == 1
-                        ? " style=\"color:#dc2626;font-weight:700\""
-                        : (level == 2 ? " style=\"color:#15803d;font-weight:700\"" : "");
-                b.append("<tr><td>").append(esc(p.name)).append("</td><td>").append(esc(p.barcode == null ? "" : p.barcode))
-                        .append("</td><td class=\"num\"").append(stockStyle).append(">").append(Ui.qty(p.stock))
-                        .append("</td><td class=\"num\"><b>").append(esc(money(db, p.price))).append("</b></td></tr>");
-            }
-            b.append("</table>");
+        double totalStock = 0.0d;
+        double totalPrice = 0.0d;
+        for (Db.Product p : products) {
+            totalStock += p.stock;
+            totalPrice += p.price;
         }
-        return htmlShell("Listado de precios", b.toString());
+        totalStock = Db.round2(totalStock);
+        totalPrice = Db.round2(totalPrice);
+        final int rowsPerPage = 36;
+        int totalPages = Math.max(1, (products.size() + rowsPerPage - 1) / rowsPerPage);
+        String icon = "data:image/png;base64," + AppIconBase64.VALUE;
+        StringBuilder b = new StringBuilder();
+        b.append("<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>Listado de precios</title><style>");
+        b.append("@page{size:A4;margin:0}");
+        b.append("body{font-family:Roboto,Arial,sans-serif;color:#111;font-size:10px;margin:0;padding:0}");
+        b.append(".page{width:210mm;height:296mm;padding:14mm 14mm 16mm 14mm;position:relative;overflow:hidden;page-break-after:always;break-after:page;box-sizing:border-box;background:#fff}");
+        b.append(".page:last-child{page-break-after:auto}");
+        b.append(".doc-header{display:flex;align-items:center;gap:10px;border-bottom:2px solid #a855f7;padding:0 0 6px;margin-bottom:8px}");
+        b.append(".doc-header img{width:30px;height:30px;border-radius:6px}");
+        b.append(".doc-header .app{font-size:10px;color:#a855f7;font-weight:600}");
+        b.append(".doc-header .title{font-size:16px;font-weight:700;color:#111;line-height:1.15}");
+        b.append(".doc-header .biz{font-size:9px;color:#555;margin-top:1px}");
+        b.append("table{width:100%;border-collapse:collapse;table-layout:fixed}");
+        b.append("th,td{border:1px solid #ccc;padding:4px 6px;text-align:left;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:13px}");
+        b.append("th{background:#f0f0f0}.num{text-align:right}");
+        b.append("tr.total td{font-weight:700;background:#f7f7f7}");
+        b.append(".page-footer{position:absolute;left:14mm;right:14mm;bottom:7mm;border-top:1px solid #ddd;padding-top:4px;display:flex;justify-content:space-between;font-size:9px;color:#555}");
+        b.append("</style></head><body>");
+        for (int page = 0; page < totalPages; page++) {
+            int from = page * rowsPerPage;
+            int to = Math.min(products.size(), from + rowsPerPage);
+            b.append("<div class=\"page\">");
+            b.append("<div class=\"doc-header\"><img src=\"").append(icon)
+                    .append("\" alt=\"UnInvent\"><div><div class=\"app\">UnInvent</div><div class=\"title\">Listado de precios</div><div class=\"biz\">")
+                    .append(esc(businessName(db))).append("</div></div></div>");
+            b.append("<table><colgroup><col style=\"width:48%\"><col style=\"width:22%\"><col style=\"width:12%\"><col style=\"width:18%\"></colgroup>");
+            b.append("<thead><tr><th>Producto</th><th>Código</th><th class=\"num\">Existencia</th><th class=\"num\">Precio</th></tr></thead><tbody>");
+            if (products.isEmpty()) {
+                b.append("<tr><td colspan=\"4\" style=\"text-align:center;color:#555\">No hay productos.</td></tr>");
+            } else {
+                for (int i = from; i < to; i++) {
+                    Db.Product p = products.get(i);
+                    int level = stockLevel(db, p);
+                    String stockStyle = level == 1
+                            ? " style=\"color:#dc2626;font-weight:700\""
+                            : (level == 2 ? " style=\"color:#15803d;font-weight:700\"" : "");
+                    b.append("<tr><td>").append(esc(p.name)).append("</td><td>").append(esc(p.barcode == null ? "" : p.barcode))
+                            .append("</td><td class=\"num\"").append(stockStyle).append(">").append(Ui.qty(p.stock))
+                            .append("</td><td class=\"num\"><b>").append(esc(money(db, p.price))).append("</b></td></tr>");
+                }
+            }
+            if (page == totalPages - 1) {
+                b.append("<tr class=\"total\"><td colspan=\"2\">Total general</td><td class=\"num\">")
+                        .append(esc(Ui.qty(totalStock))).append("</td><td class=\"num\">")
+                        .append(esc(money(db, totalPrice))).append("</td></tr>");
+            }
+            b.append("</tbody></table>");
+            b.append("<div class=\"page-footer\"><span>UnInvent · Documento generado automáticamente</span><span>Página ")
+                    .append(page + 1).append(" de ").append(totalPages).append("</span></div>");
+            b.append("</div>");
+        }
+        b.append("</body></html>");
+        return b.toString();
     }
 
     public static String priceListCsv(Db db) {
         StringBuilder b = new StringBuilder();
+        double totalStock = 0.0d;
+        double totalPrice = 0.0d;
         b.append("Producto,Código,Existencia,Precio\n");
         for (Db.Product p : db.products("", false)) {
+            totalStock += p.stock;
+            totalPrice += p.price;
             b.append(csv(p.name)).append(",").append(csv(p.barcode == null ? "" : p.barcode))
                     .append(",").append(Ui.csvNum(p.stock))
                     .append(",").append(Ui.csvNum(p.price)).append("\n");
         }
+        b.append("Total general,,").append(Ui.csvNum(Db.round2(totalStock))).append(",")
+                .append(Ui.csvNum(Db.round2(totalPrice))).append("\n");
         return b.toString();
     }
 
     public static String priceListText(Db db) {
         StringBuilder b = new StringBuilder();
         b.append(businessName(db)).append(" - Listado de precios\n\n");
+        double totalStock = 0.0d;
+        double totalPrice = 0.0d;
         for (Db.Product p : db.products("", false)) {
+            totalStock += p.stock;
+            totalPrice += p.price;
             b.append(p.name);
             if (p.barcode != null && !p.barcode.trim().isEmpty()) {
                 b.append(" (" + p.barcode.trim() + ")");
@@ -1737,6 +1791,8 @@ public final class ReportsCalc {
             b.append(" - Existencia: ").append(Ui.qty(p.stock));
             b.append(" - ").append(money(db, p.price)).append("\n");
         }
+        b.append("\nTotal existencia: ").append(Ui.qty(Db.round2(totalStock))).append("\n");
+        b.append("Total precio: ").append(money(db, Db.round2(totalPrice))).append("\n");
         return b.toString();
     }
 }

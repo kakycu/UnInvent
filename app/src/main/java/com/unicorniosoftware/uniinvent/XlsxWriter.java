@@ -10,6 +10,7 @@ public final class XlsxWriter {
     public static final int STYLE_DEFAULT = 0;
     public static final int STYLE_RED = 1;
     public static final int STYLE_GREEN = 2;
+    public static final int STYLE_BOLD = 3;
 
     private XlsxWriter() {}
 
@@ -19,7 +20,7 @@ public final class XlsxWriter {
 
     /**
      * Genera el XLSX. cellStyles es opcional y tiene la misma forma que rows:
-     * 0 = normal, 1 = texto rojo, 2 = texto verde.
+     * 0 = normal, 1 = texto rojo, 2 = texto verde, 3 = negrita.
      */
     public static void write(OutputStream out, String sheetName, String[] headers, List<String[]> rows,
             int[][] cellStyles) throws Exception {
@@ -61,18 +62,20 @@ public final class XlsxWriter {
         zos.putNextEntry(new ZipEntry("xl/styles.xml"));
         zos.write(("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>"
                 + "<styleSheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\">"
-                + "<fonts count=\"3\">"
+                + "<fonts count=\"4\">"
                 + "<font><sz val=\"11\"/><name val=\"Calibri\"/></font>"
                 + "<font><b/><sz val=\"11\"/><color rgb=\"FFDC2626\"/><name val=\"Calibri\"/></font>"
                 + "<font><b/><sz val=\"11\"/><color rgb=\"FF15803D\"/><name val=\"Calibri\"/></font>"
+                + "<font><b/><sz val=\"11\"/><name val=\"Calibri\"/></font>"
                 + "</fonts>"
                 + "<fills count=\"2\"><fill><patternFill patternType=\"none\"/></fill><fill><patternFill patternType=\"gray125\"/></fill></fills>"
                 + "<borders count=\"1\"><border><left/><right/><top/><bottom/><diagonal/></border></borders>"
                 + "<cellStyleXfs count=\"1\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\"/></cellStyleXfs>"
-                + "<cellXfs count=\"3\">"
+                + "<cellXfs count=\"4\">"
                 + "<xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\"/>"
                 + "<xf numFmtId=\"0\" fontId=\"1\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyFont=\"1\"/>"
                 + "<xf numFmtId=\"0\" fontId=\"2\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyFont=\"1\"/>"
+                + "<xf numFmtId=\"0\" fontId=\"3\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyFont=\"1\"/>"
                 + "</cellXfs>"
                 + "<cellStyles count=\"1\"><cellStyle name=\"Normal\" xfId=\"0\" builtinId=\"0\"/></cellStyles>"
                 + "</styleSheet>").getBytes("UTF-8"));
