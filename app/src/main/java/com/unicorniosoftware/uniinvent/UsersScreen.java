@@ -932,165 +932,32 @@ public class UsersScreen extends MainActivity.BaseScreen {
 
         }
 
-        final int[] typeIndex = {0};
-
-
-
-        LinearLayout form = Ui.column(a);
-
-        form.setPadding(Ui.dp(a, 4), 0, Ui.dp(a, 4), 0);
-
-
-
-        form.addView(Ui.tv(a, "Nombre y Apellidos", 12f, Ui.AMBER, true), top(2));
-
-        final EditText name = Ui.input(a, "Nombre y apellidos del usuario", "");
-
-        form.addView(name, top(6));
-
-
-
-        form.addView(Ui.tv(a, "PIN (6 digitos)", 12f, Ui.AMBER, true), top(12));
-
-        final EditText pin = Ui.input(a, "PIN", "");
-
-        pin.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
-
-        pin.setFilters(new InputFilter[]{new InputFilter.LengthFilter(6)});
-
-        form.addView(pin, top(6));
-
-
-
-        form.addView(Ui.tv(a, "Repite el PIN", 12f, Ui.AMBER, true), top(12));
-
-        final EditText pin2 = Ui.input(a, "Repite el PIN", "");
-
-        pin2.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
-
-        pin2.setFilters(new InputFilter[]{new InputFilter.LengthFilter(6)});
-
-        form.addView(pin2, top(6));
-
-
-
-        form.addView(Ui.tv(a, "Tipo de usuario", 12f, Ui.AMBER, true), top(12));
-
-        final TextView role = Ui.button(a, "Rol: " + types.get(0).name, false, 44f);
-
-        role.setGravity(Gravity.CENTER);
-
-        role.setOnClickListener(new View.OnClickListener() {
-
+        NewUserModal.show(a, types, new NewUserModal.OnSaveListener() {
             @Override
-
-            public void onClick(View v) {
-
-                String[] names = new String[types.size()];
-
-                for (int i = 0; i < types.size(); i++) {
-
-                    names[i] = types.get(i).name;
-
-                }
-
-                Ui.builder(a).setTitle("Tipo de usuario").setItems(names, new DialogInterface.OnClickListener() {
-
-                    @Override
-
-                    public void onClick(DialogInterface dialog, int which) {
-
-                        typeIndex[0] = which;
-
-                        Ui.iconText(role, "\uf2bd", "Rol: " + types.get(which).name);
-
-                    }
-
-                }).show();
-
-            }
-
-        });
-
-        Ui.iconText(role, "\uf2bd", "Rol: " + types.get(0).name);
-
-        form.addView(role, top(6));
-
-
-
-        final Modal[] holder = new Modal[1];
-
-        TextView save = Ui.button(a, "Guardar usuario", true, 46f);
-
-        save.setOnClickListener(new View.OnClickListener() {
-
-            @Override
-
-            public void onClick(View v) {
-
-                String n = UserStore.titleCase(name.getText().toString());
-
-                String p1 = pin.getText().toString();
-
-                String p2 = pin2.getText().toString();
-
+            public void onSave(NewUserModal modal, String rawName, String p1, String p2, int roleIdx) {
+                String n = UserStore.titleCase(rawName);
                 if (n.isEmpty()) {
-
                     Ui.toast(a, "Escribe el nombre del usuario");
-
                     return;
-
                 }
-
                 if (!p1.matches("\\d{6}")) {
-
                     Ui.toast(a, "El PIN debe tener 6 digitos");
-
                     return;
-
                 }
-
                 if (!p1.equals(p2)) {
-
                     Ui.toast(a, "Los PIN no coinciden");
-
                     return;
-
                 }
-
-                long id = store.createUser(n, p1, types.get(typeIndex[0]).id);
-
+                long id = store.createUser(n, p1, types.get(roleIdx).id);
                 if (id <= 0) {
-
                     Ui.toast(a, "No se pudo crear. Ese nombre ya existe.");
-
                     return;
-
                 }
-
-                if (holder[0] != null) {
-
-                    holder[0].dismiss();
-
-                }
-
+                modal.dismiss();
                 Ui.toast(a, "Usuario creado");
-
                 refresh();
-
             }
-
         });
-
-        form.addView(save, top(16));
-
-
-
-        holder[0] = Ui.builder(a).setTitle("Nuevo usuario").setView(form)
-
-                .setNegativeButton("Cancelar", null).create();
-
-        holder[0].show();
 
     }
 
