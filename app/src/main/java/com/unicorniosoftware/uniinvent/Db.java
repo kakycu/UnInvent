@@ -332,7 +332,8 @@ public class Db extends SQLiteOpenHelper {
     /** Nombre visible de la forma de pago almacenada en la venta. */
     public static String paymentLabel(String key) {
         String k = key == null ? "" : key.trim().toLowerCase(java.util.Locale.US);
-        if (k.equals("transferencia")) return "Transferencia";
+        if (k.equals("transferencia") || k.equals("transfermovil")) return "Transfermóvil";
+        if (k.equals("enzona")) return "EnZona";
         if (k.equals("cheque")) return "Cheque";
         if (k.equals("pago en linea") || k.equals("pago en línea")) return "Pago en Línea";
         if (k.equals("fiado")) return "Fiado";

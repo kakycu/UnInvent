@@ -242,11 +242,11 @@ public class SalesScreen extends MainActivity.BaseScreen {
         payBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                final String[] labels = {"Todos", "Efectivo", "Transferencia", "Cheque", "Pago en Línea", "Fiado"};
+                final String[] labels = {"Todos", "Efectivo", "Transfermóvil", "EnZona", "Cheque", "Pago en Línea", "Fiado"};
                 Ui.builder(mainActivityActivity).setTitle("Filtrar por forma de pago").setItems(labels, new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
-                        String[] keys = {"", "efectivo", "transferencia", "cheque", "pago en linea", "fiado"};
+                        String[] keys = {"", "efectivo", "transfermovil", "enzona", "cheque", "pago en linea", "fiado"};
                         SalesScreen.this.filterPayment = keys[which];
                         SalesScreen.this.refresh();
                     }
@@ -405,7 +405,16 @@ public class SalesScreen extends MainActivity.BaseScreen {
             for (Db.SaleGroup g : listSaleGroupsForDate) {
                 boolean okSeller = this.filterSeller.isEmpty() || this.filterSeller.equals(g.sellerName());
                 String payKey = g.payment == null || g.payment.trim().isEmpty() ? "efectivo" : g.payment.trim().toLowerCase(java.util.Locale.US);
-                boolean okPay = this.filterPayment.isEmpty() || this.filterPayment.equals(payKey);
+                boolean okPay;
+                if (this.filterPayment.isEmpty()) {
+                    okPay = true;
+                } else if (this.filterPayment.equals("transfermovil")) {
+                    okPay = payKey.equals("transferencia") || payKey.equals("transfermovil");
+                } else if (this.filterPayment.equals("enzona")) {
+                    okPay = payKey.equals("enzona") || payKey.equals("pago en linea") || payKey.equals("pago en línea");
+                } else {
+                    okPay = this.filterPayment.equals(payKey);
+                }
                 if (okSeller && okPay) filtered.add(g);
             }
             listSaleGroupsForDate = filtered;
@@ -1634,16 +1643,22 @@ public class SalesScreen extends MainActivity.BaseScreen {
                 cashBox.setVisibility(isFiado ? View.GONE : View.VISIBLE);
                 fiadoBox.setVisibility(isFiado ? View.VISIBLE : View.GONE);
                 String label = strArr[0];
-                for (int i = 0; i < paymentKeys.length; i++) {
-                    if (paymentKeys[i].equals(strArr[0])) {
-                        label = paymentLabels[i];
-                        break;
+                if ("transfermovil".equals(strArr[0])) {
+                    label = "Transferencia · Transfermóvil";
+                } else if ("enzona".equals(strArr[0])) {
+                    label = "Transferencia · EnZona";
+                } else {
+                    for (int i = 0; i < paymentKeys.length; i++) {
+                        if (paymentKeys[i].equals(strArr[0])) {
+                            label = paymentLabels[i];
+                            break;
+                        }
                     }
                 }
                 String payGlyph = "\uf0d6";
                 if ("efectivo".equals(strArr[0])) {
                     payGlyph = "\uf155";
-                } else if ("transferencia".equals(strArr[0])) {
+                } else if ("transferencia".equals(strArr[0]) || "transfermovil".equals(strArr[0]) || "enzona".equals(strArr[0])) {
                     payGlyph = "\uf362";
                 } else if ("cheque".equals(strArr[0])) {
                     payGlyph = "\uf53c";
@@ -1661,8 +1676,18 @@ public class SalesScreen extends MainActivity.BaseScreen {
                 Ui.builder(a).setTitle("Forma de pago").setItems(paymentLabels, new android.content.DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialogInterface, int i) {
-                        strArr[0] = paymentKeys[i];
-                        paymentRunnable.run();
+                        if ("transferencia".equals(paymentKeys[i])) {
+                            Ui.builder(a).setTitle("Medio de transferencia").setItems(new String[]{"Transfermóvil", "EnZona"}, new android.content.DialogInterface.OnClickListener() {
+                                @Override
+                                public void onClick(DialogInterface d, int which) {
+                                    strArr[0] = (which == 0) ? "transfermovil" : "enzona";
+                                    paymentRunnable.run();
+                                }
+                            }).setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null).show();
+                        } else {
+                            strArr[0] = paymentKeys[i];
+                            paymentRunnable.run();
+                        }
                     }
                 }).setNegativeButton("Cerrar", (DialogInterface.OnClickListener) null).show();
             }
