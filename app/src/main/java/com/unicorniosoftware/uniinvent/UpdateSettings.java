@@ -74,7 +74,19 @@ public final class UpdateSettings {
 
         LinearLayout.LayoutParams sectionLp = new LinearLayout.LayoutParams(-1, -2);
         sectionLp.topMargin = Ui.dp(a, 22.0f);
-        column.addView(Ui.section(a, "Actualizaciones y Notificaciones"), sectionLp);
+        TextView sectionView = Ui.section(a, "Actualizaciones y Notificaciones");
+        int insertIndex = column.getChildCount();
+        for (int i = 0; i < column.getChildCount(); i++) {
+            View childView = column.getChildAt(i);
+            if (childView instanceof TextView) {
+                CharSequence t = ((TextView) childView).getText();
+                if (t != null && t.toString().trim().equalsIgnoreCase("Acerca de")) {
+                    insertIndex = i;
+                    break;
+                }
+            }
+        }
+        column.addView(sectionView, insertIndex, sectionLp);
 
         LinearLayout card = Ui.card(a);
         card.setTag(TAG_CARD);
@@ -99,7 +111,10 @@ public final class UpdateSettings {
 
         LinearLayout row = Ui.row(a);
 
+        row.addView(Ui.faIcon(a, "\uf021", Ui.ACCENT, 14.0f));
+
         LinearLayout textCol = Ui.column(a);
+        textCol.setPadding(Ui.dp(a, 8.0f), 0, 0, 0);
         textCol.addView(Ui.tv(a, "Buscar actualizaciones al iniciar", 14.0f, Ui.TEXT, false));
         LinearLayout.LayoutParams subLp = new LinearLayout.LayoutParams(-1, -2);
         subLp.topMargin = Ui.dp(a, 2.0f);
@@ -181,6 +196,6 @@ public final class UpdateSettings {
 
         LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(-1, -2);
         cardLp.topMargin = Ui.dp(a, 8.0f);
-        column.addView(card, cardLp);
+        column.addView(card, insertIndex + 1, cardLp);
     }
 }

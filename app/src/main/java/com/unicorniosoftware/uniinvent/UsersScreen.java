@@ -110,7 +110,7 @@ public class UsersScreen extends MainActivity.BaseScreen {
 
             row.addView(texts, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
-            TextView addUser = Ui.faIcon(a, "\uf067", Ui.GREEN, 18f);
+            TextView addUser = Ui.faIcon(a, "\uf067", Ui.ACCENT, 18f);
 
             addUser.setContentDescription("agregar_usuario");
 
@@ -364,7 +364,7 @@ public class UsersScreen extends MainActivity.BaseScreen {
 
             TextView add = Ui.button(a, "+ Nuevo usuario", true, 50f);
 
-            add.setBackground(Ui.ripple(a, Ui.GREEN, 14f, 1157627903));
+            add.setBackground(Ui.ripple(a, Ui.ACCENT, 14f, 1157627903));
 
             add.setOnClickListener(new View.OnClickListener() {
 
@@ -540,7 +540,7 @@ public class UsersScreen extends MainActivity.BaseScreen {
 
             TextView addRole = Ui.button(a, "+ Nuevo cargo", true, 50f);
 
-            addRole.setBackground(Ui.ripple(a, Ui.GREEN, 14f, 1157627903));
+            addRole.setBackground(Ui.ripple(a, Ui.ACCENT, 14f, 1157627903));
 
             addRole.setOnClickListener(new View.OnClickListener() {
 

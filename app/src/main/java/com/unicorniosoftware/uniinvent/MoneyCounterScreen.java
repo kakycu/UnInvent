@@ -1125,7 +1125,7 @@ public final class MoneyCounterScreen extends MainActivity.BaseScreen {
 
         clearLp.topMargin = dp(10.0f);
 
-        footer.addView(clearBtn, clearLp);
+        arqueoCard.addView(clearBtn, clearLp);
 
 
 

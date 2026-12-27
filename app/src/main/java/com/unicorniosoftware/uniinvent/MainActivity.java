@@ -11,6 +11,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
@@ -55,6 +56,7 @@ public class MainActivity extends Activity {
     private static boolean alertsChecked = false;
     private static final String[] TAB_ICONS = {"\uf015", "\uf788", "\uf466", "\uf07a", "\uf4c0", "\uf0c0", "\uf013"};
     private final TextView[] tabs = new TextView[7];
+    private android.view.GestureDetector swipeDetector;
     private final TextView[] icons = new TextView[7];
     private final LinearLayout[] tabBoxes = new LinearLayout[7];
     private int current = 0;
@@ -161,6 +163,18 @@ public class MainActivity extends Activity {
         });
         linearLayout2.addView(closeBox, new LinearLayout.LayoutParams(0, -2, 1.0f));
         setContentView(linearLayout);
+        this.swipeDetector = new android.view.GestureDetector(this, new android.view.GestureDetector.SimpleOnGestureListener() {
+            public boolean onFling(MotionEvent e1, MotionEvent e2, float velocityX, float velocityY) {
+                if (Math.abs(velocityX) < Math.abs(velocityY)) return false;
+                int[] order = {0, 2, 1, 3, 4};
+                int curIndex = -1;
+                for (int i = 0; i < order.length; i++) if (order[i] == MainActivity.this.current) { curIndex = i; break; }
+                if (curIndex < 0) return false;
+                if (velocityX < 0) { if (curIndex + 1 < order.length) { MainActivity.this.show(order[curIndex + 1]); return true; } }
+                else { if (curIndex - 1 >= 0) { MainActivity.this.show(order[curIndex - 1]); return true; } }
+                return false;
+            }
+        });
         int startTab = bundle != null ? bundle.getInt("tab", 0) : 0;
         if (!allowedTab(startTab)) {
             startTab = 0;
@@ -697,6 +711,14 @@ public class MainActivity extends Activity {
     }
 
     /** Actualiza el footer bar segun los permisos actuales del usuario en sesion. */
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        if (this.swipeDetector != null) {
+            this.swipeDetector.onTouchEvent(ev);
+        }
+        return super.dispatchTouchEvent(ev);
+    }
+
     public void updateTabPermissions() {
         updateTabs();
     }
