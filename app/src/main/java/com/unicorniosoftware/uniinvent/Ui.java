@@ -601,7 +601,7 @@ public final class Ui {
     }
 
     public static RippleDrawable ripple(Context context, int i, float f, int i2) {
-        return new RippleDrawable(ColorStateList.valueOf(adaptRipple(context, i, i2)), bg(context, i, f), null);
+        return new RippleDrawable(ColorStateList.valueOf(adaptRipple(context, i, i2)), bg(context, i, f), bg(context, i, f));
     }
 
     /** Tinte translúcido del acento activo (verde en oscuro, azul en claro). */

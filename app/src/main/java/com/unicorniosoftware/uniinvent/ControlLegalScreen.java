@@ -80,15 +80,15 @@ public class ControlLegalScreen extends MainActivity.BaseScreen {
 
         // Search card
         LinearLayout searchCard = Ui.card(a);
-        questionInput = Ui.input(a, "Escribe tu duda, por ejemplo: puede el inspector confiscar mi mercancia?", "");
+        questionInput = Ui.input(a, "Escribe tu duda, por ejemplo: ¿puede el inspector confiscar mi mercancía?", "");
+        questionInput.setSingleLine(false);
+        questionInput.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         questionInput.setMaxLines(4);
+        questionInput.setMinLines(2);
         searchCard.addView(questionInput, marginTop(a, 4));
         TextView askBtn = Ui.button(a, "\ud83d\udd0e Preguntar", true, 44f);
         askBtn.setOnClickListener(v -> doAsk());
         searchCard.addView(askBtn, marginTop(a, 8));
-        answerView = Ui.tv(a, "", 13f, Ui.TEXT, false);
-        answerView.setVisibility(View.GONE);
-        searchCard.addView(answerView, marginTop(a, 8));
         root.addView(searchCard, marginTop(a, 12));
 
         // Cards row
@@ -163,9 +163,9 @@ public class ControlLegalScreen extends MainActivity.BaseScreen {
         sv.addView(root);
         FrameLayout host = new FrameLayout(a);
         host.addView(sv, new FrameLayout.LayoutParams(-1, -1));
-        addFab(host, sv, "\uf077", Ui.dp(a, 124f), v -> sv.smoothScrollTo(0, 0));
-        addFab(host, sv, "\ud83c\udfa4", Ui.dp(a, 99f), v -> recordAudio());
-        addFab(host, sv, "\ud83d\udcf7", Ui.dp(a, 74f), v -> takePhoto());
+        addFab(host, sv, "\uf077", Ui.dp(a, 192f), v -> sv.smoothScrollTo(0, 0));
+        addFab(host, sv, "\ud83c\udfa4", Ui.dp(a, 136f), v -> recordAudio());
+        addFab(host, sv, "\ud83d\udcf7", Ui.dp(a, 80f), v -> takePhoto());
         addFab(host, sv, "\uf078", Ui.dp(a, 24f), v -> sv.post(() -> sv.fullScroll(View.FOCUS_DOWN)));
         addView(host, new LinearLayout.LayoutParams(-1, -1));
 
@@ -190,7 +190,7 @@ public class ControlLegalScreen extends MainActivity.BaseScreen {
     }
 
     // Full-screen white dialog helper
-    private Dialog showFullScreen(String title, View content, boolean showDownload, final String downloadAsset, boolean whiteBg, boolean showFabs) {
+    private Dialog showFullScreen(String title, View content, boolean showDownload, final String downloadAsset, boolean whiteBg, boolean showFabs, final Runnable exportPdfAction) {
         final int bgColor = whiteBg ? Color.WHITE : Ui.BG;
         final int barColor = whiteBg ? Ui.CARD2 : Ui.CARD;
         final MainActivity a = activity();
@@ -216,6 +216,15 @@ public class ControlLegalScreen extends MainActivity.BaseScreen {
             dl.setPadding(Ui.dp(a, 8), 0, Ui.dp(a, 8), 0);
             dl.setOnClickListener(v -> downloadPdf(downloadAsset));
             bar.addView(dl);
+        }
+        if (exportPdfAction != null) {
+            TextView exp = Ui.tv(a, "\uf1c1", 20f, Ui.TEXT, true);
+            exp.setTypeface(Ui.fa(a));
+            exp.setClickable(true);
+            exp.setFocusable(true);
+            exp.setPadding(Ui.dp(a, 8), 0, Ui.dp(a, 8), 0);
+            exp.setOnClickListener(v -> exportPdfAction.run());
+            bar.addView(exp);
         }
         TextView close = Ui.tv(a, "\u2715", 20f, Ui.TEXT, true);
         close.setPadding(Ui.dp(a, 8), 0, Ui.dp(a, 4), 0);
@@ -267,44 +276,269 @@ public class ControlLegalScreen extends MainActivity.BaseScreen {
 
     private void doAsk() {
         String q = questionInput.getText().toString().trim();
-        if (q.isEmpty()) {
-            Toast.makeText(activity(), "Escribe tu duda", Toast.LENGTH_SHORT).show();
+        if (q.length() < 3) {
+            Toast.makeText(activity(), "Escribe un poco más para poder buscar algo útil", Toast.LENGTH_SHORT).show();
             return;
         }
+        showResultados(q);
+    }
+
+    private String limpiarTexto(String s) {
+        if (s == null) return "";
+        String t = s.toLowerCase(java.util.Locale.ROOT);
+        t = java.text.Normalizer.normalize(t, java.text.Normalizer.Form.NFD);
+        t = t.replaceAll("\\p{Mn}+", "");
+        t = t.replaceAll("[^a-z0-9ñ\\s]", " ");
+        return t;
+    }
+
+    private java.util.List<String> tokenizar(String s) {
+        java.util.List<String> out = new ArrayList<>();
+        String t = limpiarTexto(s);
+        String[] parts = t.split("\\s+");
+        java.util.Set<String> vacias = new java.util.HashSet<>(java.util.Arrays.asList(
+            "el","la","los","las","de","del","un","una","y","o","que","en","por","para","con","se","es","mi","me","no","si","a","al","lo","su","sus","como","esta","este","esa","ese","pero","porque","mas","cual","tengo","tiene","puedo","quiero","hay","ya"));
+        for (String p : parts) {
+            if (p.length() < 3) continue;
+            if (vacias.contains(p)) continue;
+            out.add(p);
+        }
+        return out;
+    }
+
+    private boolean comparten(String a, String b) {
+        int la = a.length();
+        int lb = b.length();
+        int v = Math.min(4, Math.min(la, lb));
+        if (la < v || lb < v) return false;
+        return a.substring(0, v).equals(b.substring(0, v));
+    }
+
+    private int puntuar(java.util.List<String> tokensUsuario, String palabrasClave) {
+        if (palabrasClave == null || palabrasClave.trim().isEmpty()) return 0;
+        String limpio = limpiarTexto(palabrasClave);
+        String[] toks = limpio.split("\\s+");
+        java.util.List<String> tk = new ArrayList<>();
+        for (String t : toks) if (!t.isEmpty()) tk.add(t);
+        int score = 0;
+        for (String tu : tokensUsuario) {
+            for (String tc : tk) {
+                if (comparten(tu, tc)) { score++; break; }
+            }
+        }
+        return score;
+    }
+
+    private void justify(TextView tv) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            tv.setJustificationMode(android.text.Layout.JUSTIFICATION_MODE_INTER_WORD);
+        }
+    }
+
+    private void showResultados(String consulta) {
         ensureDb();
         if (db == null) return;
-        String[] tokens = q.toLowerCase().replaceAll("[^a-z0-9 ]", " ").split("\s+");
-        Cursor c = db.rawQuery("SELECT pregunta, respuesta, fuente_articulos, palabras_clave FROM preguntas", null);
-        int bestScore = 0;
-        String bestPreg = "", bestResp = "", bestFuente = "";
+        MainActivity a = activity();
+        java.util.List<String> tokens = tokenizar(consulta);
+        java.util.List<String[]> rowsP = new ArrayList<>();
+        java.util.List<Integer> scoresP = new ArrayList<>();
+        Cursor c = db.rawQuery("SELECT pregunta, palabras_clave, respuesta, fuente_articulos FROM preguntas", null);
         while (c.moveToNext()) {
-            String pk = c.getString(3) == null ? "" : c.getString(3).toLowerCase();
-            int score = 0;
-            for (String t : tokens) {
-                if (t.length() < 3) continue;
-                if (pk.contains(t)) score += 2;
-                if (c.getString(0).toLowerCase().contains(t)) score += 1;
-            }
-            if (score > bestScore) {
-                bestScore = score;
-                bestPreg = c.getString(0);
-                bestResp = c.getString(1);
-                bestFuente = c.getString(2);
-            }
+            String pregunta = c.getString(0);
+            String pk = c.getString(1);
+            String respuesta = c.getString(2);
+            String fuente = c.getString(3);
+            int sc = tokens.isEmpty() ? 1 : puntuar(tokens, pk);
+            if (sc <= 0 && !tokens.isEmpty()) continue;
+            rowsP.add(new String[]{pregunta, respuesta, fuente});
+            scoresP.add(sc);
         }
         c.close();
-        if (bestScore == 0) {
-            Cursor c2 = db.rawQuery("SELECT pregunta, respuesta, fuente_articulos FROM preguntas LIMIT 1", null);
-            if (c2.moveToNext()) {
-                bestPreg = c2.getString(0);
-                bestResp = c2.getString(1);
-                bestFuente = c2.getString(2);
+        java.util.List<Integer> idxP = new ArrayList<>();
+        for (int i = 0; i < rowsP.size(); i++) idxP.add(i);
+        java.util.Collections.sort(idxP, new java.util.Comparator<Integer>() {
+            public int compare(Integer o1, Integer o2) {
+                return scoresP.get(o2) - scoresP.get(o1);
             }
-            c2.close();
+        });
+        java.util.List<String[]> topP = new ArrayList<>();
+        int maxP = Math.min(3, idxP.size());
+        for (int i = 0; i < maxP; i++) topP.add(rowsP.get(idxP.get(i)));
+
+        java.util.List<String[]> rowsF = new ArrayList<>();
+        java.util.List<Integer> scoresF = new ArrayList<>();
+        Cursor c2 = db.rawQuery("SELECT titulo_norma, referencia, texto, palabras_clave FROM fragmentos", null);
+        while (c2.moveToNext()) {
+            String titulo = c2.getString(0);
+            String ref = c2.getString(1);
+            String texto = c2.getString(2);
+            String pk = c2.getString(3);
+            int sc = tokens.isEmpty() ? 1 : puntuar(tokens, pk);
+            if (sc <= 0 && !tokens.isEmpty()) continue;
+            rowsF.add(new String[]{titulo, ref, texto});
+            scoresF.add(sc);
         }
-        answerView.setVisibility(View.VISIBLE);
-        answerView.setText("Pregunta: " + bestPreg + "\n\n" + bestResp + "\n\nFuente: " + (bestFuente == null ? "" : bestFuente));
+        c2.close();
+        java.util.List<Integer> idxF = new ArrayList<>();
+        for (int i = 0; i < rowsF.size(); i++) idxF.add(i);
+        java.util.Collections.sort(idxF, new java.util.Comparator<Integer>() {
+            public int compare(Integer o1, Integer o2) {
+                return scoresF.get(o2) - scoresF.get(o1);
+            }
+        });
+        java.util.List<String[]> topF = new ArrayList<>();
+        int maxF = Math.min(6, idxF.size());
+        for (int i = 0; i < maxF; i++) topF.add(rowsF.get(idxF.get(i)));
+
+        LinearLayout col = Ui.column(a);
+        TextView consultaTv = Ui.tv(a, "Tu consulta: \u201c" + consulta + "\u201d", 13f, Ui.DIM, true);
+        col.addView(consultaTv);
+        if (topP.isEmpty() && topF.isEmpty()) {
+            TextView sin = Ui.tv(a, "No encontré nada parecido en los documentos que tengo cargados. Prueba con otras palabras, o revisa el banco de preguntas y los documentos completos.", 13f, Ui.DIM, false);
+            col.addView(sin, marginTop(a, 16));
+        }
+        for (String[] r : topP) {
+            LinearLayout card = new LinearLayout(a);
+            card.setOrientation(LinearLayout.VERTICAL);
+            card.setPadding(Ui.dp(a, 16), Ui.dp(a, 16), Ui.dp(a, 16), Ui.dp(a, 16));
+            GradientDrawable bg = new GradientDrawable();
+            bg.setColor(0xFFE3F5EB);
+            bg.setCornerRadius(Ui.dp(a, 16));
+            card.setBackground(bg);
+            TextView qtv = Ui.tv(a, r[0] == null ? "" : r[0], 15f, 0xFF166B45, true);
+            justify(qtv);
+            card.addView(qtv);
+            TextView rtv = Ui.tv(a, r[1] == null ? "" : r[1], 14f, 0xFF1B2A3D, false);
+            justify(rtv);
+            card.addView(rtv, marginTop(a, 8));
+            if (r[2] != null && !r[2].trim().isEmpty()) {
+                TextView ftv = Ui.tv(a, r[2], 11f, 0xFF166B45, false);
+                ftv.setPadding(Ui.dp(a, 10), Ui.dp(a, 4), Ui.dp(a, 10), Ui.dp(a, 4));
+                GradientDrawable chip = new GradientDrawable();
+                chip.setColor(0xFFE3F5EB);
+                chip.setCornerRadius(Ui.dp(a, 12));
+                ftv.setBackground(chip);
+                card.addView(ftv, marginTop(a, 10));
+            }
+            col.addView(card, marginTop(a, 12));
+        }
+        for (String[] r : topF) {
+            LinearLayout card = Ui.card(a);
+            String ref = r[1];
+            if (ref == null || ref.trim().isEmpty()) {
+                String t = r[0];
+                if (t != null && t.length() > 60) t = t.substring(0, 60);
+                ref = (t == null || t.isEmpty()) ? "Documento oficial" : t;
+            }
+            TextView refTv = Ui.tv(a, ref, 11f, 0xFF166B45, true);
+            refTv.setPadding(Ui.dp(a, 10), Ui.dp(a, 4), Ui.dp(a, 10), Ui.dp(a, 4));
+            GradientDrawable chip = new GradientDrawable();
+            chip.setColor(0xFFE3F5EB);
+            chip.setCornerRadius(Ui.dp(a, 12));
+            refTv.setBackground(chip);
+            card.addView(refTv);
+            TextView txt = Ui.tv(a, r[2] == null ? "" : r[2], 13f, Ui.TEXT, false);
+            justify(txt);
+            card.addView(txt, marginTop(a, 10));
+            col.addView(card, marginTop(a, 12));
+        }
+        final StringBuilder exportText = new StringBuilder();
+        exportText.append("Consulta: ").append(consulta).append("\n\n");
+        for (String[] r : topP) {
+            exportText.append("Pregunta: ").append(r[0] == null ? "" : r[0]).append("\n");
+            exportText.append(r[1] == null ? "" : r[1]).append("\n");
+            if (r[2] != null && !r[2].trim().isEmpty()) exportText.append("Fuente: ").append(r[2]).append("\n");
+            exportText.append("\n");
+        }
+        for (String[] r : topF) {
+            exportText.append(r[2] == null ? "" : r[2]).append("\n\n");
+        }
+        Runnable exportPdfAction = new Runnable() {
+            public void run() {
+                exportResultadosPdf(consulta, exportText.toString());
+            }
+        };
+        showFullScreen("Resultado", col, false, null, false, true, exportPdfAction);
     }
+
+    private void exportResultadosPdf(String consulta, String text) {
+        MainActivity a = activity();
+        try {
+            android.graphics.pdf.PdfDocument doc = new android.graphics.pdf.PdfDocument();
+            int pageWidth = 595;
+            int pageHeight = 842;
+            int margin = 40;
+            int y = margin;
+            android.graphics.pdf.PdfDocument.PageInfo pi = new android.graphics.pdf.PdfDocument.PageInfo.Builder(pageWidth, pageHeight, 1).create();
+            android.graphics.pdf.PdfDocument.Page page = doc.startPage(pi);
+            android.graphics.Canvas canvas = page.getCanvas();
+            android.graphics.Paint paint = new android.graphics.Paint();
+            paint.setTextSize(12f);
+            paint.setColor(android.graphics.Color.BLACK);
+            float maxWidth = pageWidth - (2 * margin);
+            String[] paragraphs = text.split("\n");
+            for (String para : paragraphs) {
+                String remaining = para;
+                if (remaining.isEmpty()) { y += 8; continue; }
+                while (remaining.length() > 0) {
+                    int count = paint.breakText(remaining, true, maxWidth, null);
+                    if (count <= 0) count = 1;
+                    String chunk = remaining.substring(0, count);
+                    remaining = remaining.substring(count);
+                    if (y > pageHeight - margin) {
+                        doc.finishPage(page);
+                        pi = new android.graphics.pdf.PdfDocument.PageInfo.Builder(pageWidth, pageHeight, doc.getPages().size() + 1).create();
+                        page = doc.startPage(pi);
+                        canvas = page.getCanvas();
+                        y = margin;
+                    }
+                    canvas.drawText(chunk, margin, y, paint);
+                    y += 16;
+                }
+                y += 4;
+            }
+            doc.finishPage(page);
+            File cacheDir = new File(a.getCacheDir(), "receipts");
+            if (!cacheDir.exists()) cacheDir.mkdirs();
+            File out = new File(cacheDir, "ControlLegal_Resultados.pdf");
+            FileOutputStream fos = new FileOutputStream(out);
+            doc.writeTo(fos);
+            fos.close();
+            doc.close();
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.Downloads.DISPLAY_NAME, "ControlLegal_Resultados.pdf");
+                values.put(MediaStore.Downloads.MIME_TYPE, "application/pdf");
+                values.put(MediaStore.Downloads.IS_PENDING, 1);
+                Uri uri = a.getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                if (uri != null) {
+                    OutputStream os = a.getContentResolver().openOutputStream(uri);
+                    FileInputStream fis = new FileInputStream(out);
+                    byte[] buf = new byte[8192];
+                    int n;
+                    while ((n = fis.read(buf)) > 0) os.write(buf, 0, n);
+                    fis.close(); os.close();
+                    values.clear();
+                    values.put(MediaStore.Downloads.IS_PENDING, 0);
+                    a.getContentResolver().update(uri, values, null, null);
+                }
+            } else {
+                File downloads = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                if (!downloads.exists()) downloads.mkdirs();
+                File dest = new File(downloads, "ControlLegal_Resultados.pdf");
+                FileInputStream fis = new FileInputStream(out);
+                FileOutputStream fos2 = new FileOutputStream(dest);
+                byte[] buf2 = new byte[8192];
+                int n;
+                while ((n = fis.read(buf2)) > 0) fos2.write(buf2, 0, n);
+                fis.close(); fos2.close();
+            }
+            Toast.makeText(a, "PDF guardado en Descargas", Toast.LENGTH_SHORT).show();
+        } catch (Exception e) {
+            Toast.makeText(a, "No se pudo exportar PDF: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+        }
+    }
+
 
     private void showDocumentos() {
         ensureDb();
@@ -335,7 +569,7 @@ public class ControlLegalScreen extends MainActivity.BaseScreen {
             card.setOnClickListener(v -> openPdf(d[3], d[0]));
             col.addView(card, marginTop(a, 8));
         }
-        showFullScreen("\ud83d\udcc4 Documentos oficiales", col, false, null, false, true);
+        showFullScreen("\ud83d\udcc4 Documentos oficiales", col, false, null, false, true, null);
     }
 
     private void openPdf(String assetName, String title) {
@@ -384,7 +618,7 @@ public class ControlLegalScreen extends MainActivity.BaseScreen {
             renderer.close();
             pfd.close();
 
-            showFullScreen("\ud83d\udcc4 " + title, pages, true, assetName, true, false);
+            showFullScreen("\ud83d\udcc4 " + title, pages, true, assetName, true, true, null);
         } catch (Exception e) {
             Toast.makeText(a, "No se pudo abrir el PDF: " + e.getMessage(), Toast.LENGTH_SHORT).show();
         }
@@ -494,7 +728,7 @@ public class ControlLegalScreen extends MainActivity.BaseScreen {
                 card.addView(Ui.tv(a, "\ud83c\udf10 " + ct[8], 10f, Ui.DIM, false), marginTop(a, 2));
             col.addView(card, marginTop(a, 8));
         }
-        showFullScreen("\ud83d\uddfa\ufe0f Directorio", col, false, null, false, "Todas".equals(provincia));
+        showFullScreen("\ud83d\uddfa\ufe0f Directorio", col, false, null, false, "Todas".equals(provincia), null);
     }
     private void loadFaqs() {
         ensureDb();
@@ -1034,10 +1268,7 @@ public class ControlLegalScreen extends MainActivity.BaseScreen {
         TextView btn = Ui.faIcon(a, glyph, Ui.isDark(a) ? -1 : Ui.TEXT, 16f);
         btn.setGravity(Gravity.CENTER);
         int size = Ui.dp(a, 42f);
-        GradientDrawable gd = new GradientDrawable();
-        gd.setColor(Ui.CARD2);
-        gd.setCornerRadius(size / 2f);
-        btn.setBackground(gd);
+        btn.setBackground(Ui.ripple(activity(), Ui.CARD2, size / 2f, Ui.ACCENT));
         btn.setClickable(true);
         btn.setFocusable(true);
         btn.setOnClickListener(action);
@@ -1074,10 +1305,7 @@ public class ControlLegalScreen extends MainActivity.BaseScreen {
     }
 
     private void styleFab(TextView b, int size) {
-        GradientDrawable gd = new GradientDrawable();
-        gd.setColor(Ui.CARD2);
-        gd.setCornerRadius(size / 2f);
-        b.setBackground(gd);
+        b.setBackground(Ui.ripple(activity(), Ui.CARD2, size / 2f, Ui.ACCENT));
         b.setClickable(true);
         b.setFocusable(true);
     }
