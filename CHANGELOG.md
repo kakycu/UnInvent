@@ -19,6 +19,10 @@
 - Modal de cierre con 3 botones (Sesión, Cerrar APP, Cancelar) y texto explicativo.
 - Creación de datos de ejemplo borra todos los datos actuales y los reemplaza; aviso de que no incluyen imágenes.
 
+## build-93
+
+- feat: boton importar respaldo en primer inicio, PDF y mejoras de impresion
+
 ## build-92
 
 - feat: Control Legal completo, impresion Bluetooth y mejoras UI/UX
