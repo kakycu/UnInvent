@@ -19,6 +19,10 @@
 - Modal de cierre con 3 botones (Sesión, Cerrar APP, Cancelar) y texto explicativo.
 - Creación de datos de ejemplo borra todos los datos actuales y los reemplaza; aviso de que no incluyen imágenes.
 
+## build-92
+
+- feat: Control Legal completo, impresion Bluetooth y mejoras UI/UX
+
 ## build-91
 
 - Listado de precios en carta con encabezado de fecha, usuario y rol
