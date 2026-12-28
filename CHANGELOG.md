@@ -19,6 +19,10 @@
 - Modal de cierre con 3 botones (Sesión, Cerrar APP, Cancelar) y texto explicativo.
 - Creación de datos de ejemplo borra todos los datos actuales y los reemplaza; aviso de que no incluyen imágenes.
 
+## build-97
+
+- chore(build): unificar numero de build con GitHub (ultimo tag remoto + 1)
+
 ## build-96
 
 - feat(control-legal): busqueda fija de documentos, zoom en el visor PDF y 7 PDFs nuevos
