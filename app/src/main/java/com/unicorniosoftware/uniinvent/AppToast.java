@@ -166,7 +166,7 @@ public final class AppToast {
         LinearLayout card = new LinearLayout(activity);
         card.setOrientation(LinearLayout.VERTICAL);
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(dark ? 0xFF232332 : 0xFFFFFFFF);
+        bg.setColor(dark ? 0xFF232332 : 0xFFF2F2F2);
         bg.setCornerRadius(dp(activity, 12.0f));
         bg.setStroke(dp(activity, 1.0f), dark ? 0xFF3A3A55 : 0xFFD1D5DB);
         card.setBackground(bg);

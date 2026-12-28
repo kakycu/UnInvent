@@ -33,6 +33,7 @@ public final class ToolsModal extends Dialog {
     private static final int TOOL_PRICES = 0;
     private static final int TOOL_BARCODES = 1;
     private static final int TOOL_COUNTER = 2;
+    private static final int TOOL_LEGAL = 3;
 
     private final Palette palette;
     private final Activity activity;
@@ -248,6 +249,7 @@ public final class ToolsModal extends Dialog {
         addToolItem(context, list, "Listado de Precios", "\uf02c", TOOL_PRICES, 0);
         addToolItem(context, list, "Generar Códigos de Barra Imprimibles", "\uf02a", TOOL_BARCODES, 1);
         addToolItem(context, list, "Contador de Dinero", "\uf1ec", TOOL_COUNTER, 2);
+        addToolItem(context, list, "Base Legal", "\uf24e", TOOL_LEGAL, 3);
 
         int maxListHeight = Math.max(dp(110.0f), screenHeight - rootPadding * 2 - dp(190.0f));
         ScrollView scroll = Ui.maxHeightScroll(context, maxListHeight);
@@ -438,6 +440,8 @@ public final class ToolsModal extends Dialog {
                 ((MainActivity) activity).getReportsScreen().printBarcodeLabels();
             } else if (tool == TOOL_COUNTER) {
                 ((MainActivity) activity).showMoneyCounter();
+            } else if (tool == TOOL_LEGAL) {
+                ((MainActivity) activity).openControlLegal();
             }
         } catch (Exception e) {
             Ui.toast(activity, "No se pudo abrir la herramienta.");

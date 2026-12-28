@@ -30,6 +30,8 @@ public class MainActivity extends Activity {
     public static final int REQ_EXPORT_CSV = 7102;
     public static final int REQ_PICK_PDF_FOLDER = 7103;
     public static final int REQ_CAMERA = 7104;
+    public static final int REQ_AUDIO = 7106;
+    public static final int REQ_LOCATION = 7105;
     private FrameLayout content;
     private AppHeader header;
     private LinearLayout rootLayout;
@@ -38,11 +40,15 @@ public class MainActivity extends Activity {
     private View currentScreenView;
     private TextView floatingUp;
     private TextView floatingDown;
+    private TextView closeFooterIcon;
+    private TextView closeFooterLabel;
     private TextView floatingExit;
     private TextView floatingSale;
     private DashboardScreen dashboard;
     private DebtsScreen debts;
     private Runnable pendingCameraAction;
+    private Runnable pendingAudioAction;
+    private Runnable pendingLocationAction;
     private InventoryScreen inventory;
     private SalesScreen sales;
     private UsersScreen users;
@@ -50,6 +56,8 @@ public class MainActivity extends Activity {
     private CashScreen cash;
     private ReportsScreen reports;
     private MoneyCounterScreen counter;
+    private ControlLegalScreen controlLegal;
+    private int controlLegalReturnTab = 0;
     private boolean lowStockNotified = false;
     private int counterReturnTab = 0;
     private static final String[] TAB_LABELS = {"Inicio", "Caja", "Inventario", "Ventas", "Deudas", "Usuarios", "Ajustes"};
@@ -88,6 +96,7 @@ public class MainActivity extends Activity {
         this.debts = new UpdateDebtsScreen(this);
         this.users = new UsersScreen(this);
         this.settings = new UpdateSettingsScreen(this);
+        this.controlLegal = new ControlLegalScreen(this);
         LinearLayout linearLayout = new LinearLayout(this);
         linearLayout.setOrientation(1);
         linearLayout.setBackgroundColor(Ui.BG);
@@ -145,17 +154,17 @@ public class MainActivity extends Activity {
         closeBox.setPadding(0, Ui.dp(this, 6.0f), 0, Ui.dp(this, 4.0f));
         closeBox.setClickable(true);
         closeBox.setFocusable(true);
-        TextView closeIcon = Ui.faIcon(this, "\uf2f5", Ui.DIM, 18.0f);
-        closeBox.addView(closeIcon);
-        TextView closeLabel = new TextView(this);
-        closeLabel.setText("Cerrar");
-        closeLabel.setGravity(17);
-        closeLabel.setSingleLine(true);
-        closeLabel.setTextSize(2, 9.5f);
-        closeLabel.setTextColor(Ui.DIM);
+        this.closeFooterIcon = Ui.faIcon(this, "\uf2f5", Ui.DIM, 18.0f);
+        closeBox.addView(this.closeFooterIcon);
+        this.closeFooterLabel = new TextView(this);
+        this.closeFooterLabel.setText("Cerrar");
+        this.closeFooterLabel.setGravity(17);
+        this.closeFooterLabel.setSingleLine(true);
+        this.closeFooterLabel.setTextSize(2, 9.5f);
+        this.closeFooterLabel.setTextColor(Ui.DIM);
         LinearLayout.LayoutParams closeLp = new LinearLayout.LayoutParams(-2, -2);
         closeLp.topMargin = Ui.dp(this, 3.0f);
-        closeBox.addView(closeLabel, closeLp);
+        closeBox.addView(this.closeFooterLabel, closeLp);
         closeBox.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -244,6 +253,26 @@ public class MainActivity extends Activity {
         requestPermissions(new String[]{android.Manifest.permission.CAMERA}, REQ_CAMERA);
     }
 
+    public void requestAudio(Runnable onGranted) {
+        if (android.content.pm.PackageManager.PERMISSION_GRANTED == checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)) {
+            if (onGranted != null) {
+                onGranted.run();
+            }
+            return;
+        }
+        this.pendingAudioAction = onGranted;
+        requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, REQ_AUDIO);
+    }
+
+    public void requestLocation(Runnable onGranted) {
+        if (android.content.pm.PackageManager.PERMISSION_GRANTED == checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION)) {
+            if (onGranted != null) onGranted.run();
+            return;
+        }
+        this.pendingLocationAction = onGranted;
+        requestPermissions(new String[]{android.Manifest.permission.ACCESS_FINE_LOCATION}, REQ_LOCATION);
+    }
+
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
@@ -255,6 +284,26 @@ public class MainActivity extends Activity {
         } else if (requestCode == REQ_CAMERA) {
             this.pendingCameraAction = null;
             Ui.toast(this, "Se necesita permiso de cámara para escanear.");
+        } else if (requestCode == REQ_AUDIO) {
+            if (grantResults.length > 0 && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                if (this.pendingAudioAction != null) {
+                    this.pendingAudioAction.run();
+                    this.pendingAudioAction = null;
+                }
+            } else {
+                this.pendingAudioAction = null;
+                Ui.toast(this, "Se necesita permiso de micrófono para grabar audio.");
+            }
+        } else if (requestCode == REQ_LOCATION) {
+            if (grantResults.length > 0 && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                if (this.pendingLocationAction != null) {
+                    this.pendingLocationAction.run();
+                    this.pendingLocationAction = null;
+                }
+            } else {
+                this.pendingLocationAction = null;
+                Ui.toast(this, "Se necesita permiso de ubicación para buscar dispositivos.");
+            }
         }
     }
 
@@ -303,7 +352,11 @@ public class MainActivity extends Activity {
         if (this.header != null) {
             this.header.refreshHeader();
         }
-        screenAt(this.current).refresh();
+        if (this.currentScreenView == this.controlLegal && this.controlLegal != null) {
+            this.controlLegal.refresh();
+        } else {
+            screenAt(this.current).refresh();
+        }
         checkScheduledCashClose();
         if (!this.lowStockNotified) {
             this.lowStockNotified = true;
@@ -316,6 +369,10 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        if (this.current == -1) {
+            show(this.controlLegalReturnTab >= 0 && this.controlLegalReturnTab <= 7 ? this.controlLegalReturnTab : 0);
+            return;
+        }
         if (this.current == 8) {
             closeMoneyCounter();
             return;
@@ -747,6 +804,26 @@ public class MainActivity extends Activity {
         return this.settings;
     }
 
+    public ControlLegalScreen getControlLegalScreen() {
+        return this.controlLegal;
+    }
+
+    public void openControlLegal() {
+        this.controlLegalReturnTab = this.current < 0 ? 0 : this.current;
+        this.current = -1;
+        this.controlLegal.refresh();
+        if (this.currentScreenView != null) {
+            this.content.removeView(this.currentScreenView);
+        }
+        this.currentScreenView = this.controlLegal;
+        this.content.addView(this.controlLegal, new FrameLayout.LayoutParams(-1, -1));
+        if (this.header != null) {
+            this.header.refreshHeader();
+        }
+        updateFloatingForScreen();
+        updateTabs();
+    }
+
     /** Actualiza el footer bar segun los permisos actuales del usuario en sesion. */
     @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {
@@ -782,6 +859,8 @@ public class MainActivity extends Activity {
                     ? Ui.ripple(this, selectedBg, 14.0f, 587202559)
                     : Ui.ripple(this, 0, 14.0f, 587202559));
         }
+        if (this.closeFooterIcon != null) this.closeFooterIcon.setTextColor(Ui.DIM);
+        if (this.closeFooterLabel != null) this.closeFooterLabel.setTextColor(Ui.DIM);
     }
 
     /** Ajusta los iconos de las barras del sistema para que contrasten con el tema activo. */
@@ -850,6 +929,9 @@ public class MainActivity extends Activity {
             }
         }
         screen.refresh();
+        if (this.currentScreenView == this.controlLegal && this.controlLegal != null) {
+            this.controlLegal.rebuild();
+        }
         final int targetScroll = savedScroll;
         if (targetScroll >= 0) {
             final ScrollView scroll = findScrollView(screen);
@@ -892,6 +974,9 @@ public class MainActivity extends Activity {
         this.settings.refresh();
         if (this.counter != null) {
             this.counter.refresh();
+        }
+        if (this.controlLegal != null) {
+            this.controlLegal.refresh();
         }
     }
 

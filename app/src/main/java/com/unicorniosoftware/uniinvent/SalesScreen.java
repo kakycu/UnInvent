@@ -721,6 +721,14 @@ public class SalesScreen extends MainActivity.BaseScreen {
         mailLp.leftMargin = Ui.dp(mainActivityActivity, 5.0f);
         shareRow.addView(emailButton, mailLp);
         linearLayoutColumn.addView(shareRow, marginTop(mainActivityActivity, 8));
+        TextView btCfgButton = Ui.button(mainActivityActivity, "Configurar impresora BT", false, 44.0f);
+        btCfgButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                BluetoothPrinter.showSearch(mainActivityActivity, new BluetoothPrinter.SearchCallback() { public void onSelected(String addr, String name) { } public void onCancelled() { } });
+            }
+        });
+        linearLayoutColumn.addView(btCfgButton, marginTop(mainActivityActivity, 8));
         TextView textViewButton = Ui.button(mainActivityActivity, "Anular venta", false, 46.0f);
         textViewButton.setTextColor(Ui.RED);
         textViewButton.setOnClickListener(new View.OnClickListener() { // from class: com.unicorniosoftware.uniinvent.SalesScreen.5
@@ -1775,6 +1783,8 @@ public class SalesScreen extends MainActivity.BaseScreen {
                         }
                         Ui.toast(a, str2);
                         SalesScreen.this.activity().refreshAll();
+                        final long registeredGroupId = saleResultRegisterSale.groupId;
+                        SalesScreen.this.promptPrintReceipt(a, registeredGroupId);
                     }
                 });
             }
@@ -2821,4 +2831,75 @@ __TICKETS__
         linearLayout.addView(Ui.tv(mainActivityActivity, str, 11.0f, Ui.DIM, false), marginTop(mainActivityActivity, 12));
         linearLayout.addView(view, marginTop(mainActivityActivity, 5));
     }
+
+    private void promptPrintReceipt(final MainActivity a, final long groupId) {
+        Ui.builder(a).setTitle("¿Imprimir comprobante?")
+                .setMessage("¿Se va a imprimir el comprobante para el cliente?")
+                .setPositiveButton("SI", (DialogInterface.OnClickListener) (d, w) -> showPrintOptions(a, groupId))
+                .setNegativeButton("NO", (DialogInterface.OnClickListener) null)
+                .show();
+    }
+
+    private void showPrintOptions(final MainActivity a, final long groupId) {
+        final String[] opts = new String[]{"Imprimir en la Impresora de Tickets", "Configurar Impresora"};
+        Ui.builder(a).setTitle("Comprobante impreso:")
+                .setItems(opts, (DialogInterface d, int which) -> {
+                    if (which == 0) {
+                        printTicketToBt(a, groupId);
+                    } else {
+                        BluetoothPrinter.showSearch(a, new BluetoothPrinter.SearchCallback() { public void onSelected(String addr, String name) { } public void onCancelled() { } });
+                    }
+                })
+                .setNegativeButton("Cerrar", (DialogInterface.OnClickListener) null)
+                .show();
+    }
+
+    private void printTicketToBt(final MainActivity a, final long groupId) {
+        android.bluetooth.BluetoothAdapter bt = BluetoothPrinter.adapter();
+        if (bt == null || !bt.isEnabled()) {
+            showBtOffModal(a, groupId);
+            return;
+        }
+        if (!BluetoothPrinter.hasPrinter(a)) {
+            Ui.toast(a, "Configura primero la impresora Bluetooth");
+            BluetoothPrinter.showSearch(a, new BluetoothPrinter.SearchCallback() { public void onSelected(String addr, String name) { printTicketToBt(a, groupId); } public void onCancelled() { } });
+            return;
+        }
+        Db.SaleGroup sg = findSaleGroup(a, groupId);
+        if (sg == null) {
+            Ui.toast(a, "No se encontró la venta");
+            return;
+        }
+        byte[] data = BluetoothPrinter.buildTicket(a, sg);
+        Ui.toast(a, "Imprimiendo...");
+        BluetoothPrinter.send(a, BluetoothPrinter.address(a), data, (ok, msg) -> {
+            if (!ok) Ui.toast(a, "Error al imprimir: " + msg);
+            else Ui.toast(a, "Impreso");
+        });
+    }
+
+    private void showBtOffModal(final MainActivity a, final long groupId) {
+        Ui.builder(a).setTitle("El bluetooth está apagado")
+                .setMessage("Enciende el BlueTooth y vuelve a Intentarlo")
+                .setPositiveButton("abrir ajustes Bluetooth", (DialogInterface.OnClickListener) (d, w) -> {
+                    try {
+                        a.startActivity(new android.content.Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS));
+                    } catch (Exception e) {
+                        Ui.toast(a, "No se pudo abrir ajustes");
+                    }
+                })
+                .setNegativeButton("Cancelar", (DialogInterface.OnClickListener) null)
+                .show();
+    }
+
+    private Db.SaleGroup findSaleGroup(MainActivity a, long groupId) {
+        try {
+            List<Db.SaleGroup> groups = Db.get(a).saleGroupsForDate(Db.today());
+            for (Db.SaleGroup g : groups) {
+                if (g.groupId == groupId) return g;
+            }
+        } catch (Exception ignored) {}
+        return null;
+    }
+
 }
