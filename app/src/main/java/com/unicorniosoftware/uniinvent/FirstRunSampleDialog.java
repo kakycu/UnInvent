@@ -206,6 +206,34 @@ public final class FirstRunSampleDialog {
         secLp.topMargin = Ui.dp(activity, 8.0f);
         choiceGroup.addView(secondaryRow, secLp);
 
+        // Boton naranja: Importar un respaldo
+        LinearLayout importRow = new LinearLayout(activity);
+        importRow.setOrientation(LinearLayout.HORIZONTAL);
+        importRow.setGravity(Gravity.CENTER);
+        importRow.setPadding(Ui.dp(activity, 12.0f), Ui.dp(activity, 10.0f), Ui.dp(activity, 12.0f), Ui.dp(activity, 10.0f));
+        importRow.setMinimumHeight(Ui.dp(activity, 46.0f));
+        importRow.setClickable(true);
+        importRow.setFocusable(true);
+        android.graphics.drawable.GradientDrawable importBg = new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR, new int[]{0xFFF97316, 0xFFEA580C});
+        importBg.setCornerRadius(Ui.dp(activity, 11.0f));
+        importRow.setBackground(importBg);
+        TextView importIcon = Ui.faIcon(activity, "\uf0e2", 0xFFFFFFFF, 13.0f);
+        importIcon.setPadding(0, 0, Ui.dp(activity, 8.0f), 0);
+        importRow.addView(importIcon);
+        importRow.addView(Ui.tv(activity, "Importar un respaldo", 13.8f, 0xFFFFFFFF, true));
+        LinearLayout.LayoutParams importLp = new LinearLayout.LayoutParams(-1, -2);
+        importLp.topMargin = Ui.dp(activity, 8.0f);
+        importRow.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dialog.dismiss();
+                if (activity instanceof AuthActivity) {
+                    ((AuthActivity) activity).openBackupModal(true);
+                }
+            }
+        });
+        choiceGroup.addView(importRow, importLp);
+
         body.addView(choiceGroup, cgLp);
         modal.addView(body);
 

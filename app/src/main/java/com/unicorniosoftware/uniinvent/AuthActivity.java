@@ -314,7 +314,7 @@ public class AuthActivity extends Activity {
 
     // ---------- Importar respaldo en primer arranque ----------
 
-    private void openBackupModal(final boolean restore) {
+    public void openBackupModal(final boolean restore) {
         if (backupModal != null) {
             try {
                 backupModal.dismiss();

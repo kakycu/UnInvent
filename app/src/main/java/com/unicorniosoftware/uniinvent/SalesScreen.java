@@ -681,14 +681,13 @@ public class SalesScreen extends MainActivity.BaseScreen {
             }
         });
         linearLayoutColumn.addView(formatRow, marginTop(mainActivityActivity, 10));
-        TextView pdfButton = Ui.button(mainActivityActivity, "Reimprimir / guardar PDF", false, 46.0f);
+        TextView pdfButton = Ui.button(mainActivityActivity, "PDF", false, 46.0f);
         pdfButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
                 SalesScreen.this.generateReceiptPdf(saleGroup);
             }
         });
-        linearLayoutColumn.addView(pdfButton, marginTop(mainActivityActivity, 8));
         TextView previewButton = Ui.button(mainActivityActivity, "Mostrar comprobante", false, 46.0f);
         Ui.iconText(previewButton, "\uf06e", "Mostrar comprobante");
         previewButton.setContentDescription("mostrar_comprobante");
@@ -699,6 +698,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
             }
         });
         linearLayoutColumn.addView(previewButton, marginTop(mainActivityActivity, 8));
+        linearLayoutColumn.addView(pdfButton, marginTop(mainActivityActivity, 8));
         LinearLayout shareRow = Ui.row(mainActivityActivity);
         TextView whatsappButton = Ui.button(mainActivityActivity, "WhatsApp", false, 44.0f);
         whatsappButton.setOnClickListener(new View.OnClickListener() {
@@ -725,6 +725,11 @@ public class SalesScreen extends MainActivity.BaseScreen {
         btCfgButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
+                android.bluetooth.BluetoothAdapter bt = BluetoothPrinter.adapter();
+                if (bt == null || !bt.isEnabled()) {
+                    showBtOffModal(activity(), saleGroup.groupId);
+                    return;
+                }
                 BluetoothPrinter.showSearch(mainActivityActivity, new BluetoothPrinter.SearchCallback() { public void onSelected(String addr, String name) { } public void onCancelled() { } });
             }
         });
@@ -755,6 +760,7 @@ public class SalesScreen extends MainActivity.BaseScreen {
             final MainActivity a = activity();
             Modal preview = Ui.builder(a).setTitle("Comprobante de venta")
                     .setView(ReceiptPreview.build(a, saleGroup))
+                    .setPositiveButton("Imprimir", (DialogInterface.OnClickListener) (d, w) -> SalesScreen.this.printTicketToBt(a, saleGroup.groupId))
                     .setNegativeButton("Cerrar", (DialogInterface.OnClickListener) null)
                     .create();
             preview.show();
@@ -2847,6 +2853,11 @@ __TICKETS__
                     if (which == 0) {
                         printTicketToBt(a, groupId);
                     } else {
+                        android.bluetooth.BluetoothAdapter bt = BluetoothPrinter.adapter();
+                        if (bt == null || !bt.isEnabled()) {
+                            showBtOffModal(a, groupId);
+                            return;
+                        }
                         BluetoothPrinter.showSearch(a, new BluetoothPrinter.SearchCallback() { public void onSelected(String addr, String name) { } public void onCancelled() { } });
                     }
                 })
