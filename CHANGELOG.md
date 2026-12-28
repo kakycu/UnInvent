@@ -19,6 +19,10 @@
 - Modal de cierre con 3 botones (Sesión, Cerrar APP, Cancelar) y texto explicativo.
 - Creación de datos de ejemplo borra todos los datos actuales y los reemplaza; aviso de que no incluyen imágenes.
 
+## build-95
+
+- feat: actualizar guia_local.db con normas recientes (2025-2026)
+
 ## build-94
 
 - feat: Control Legal pregunta session, PDF export and UI fixes
