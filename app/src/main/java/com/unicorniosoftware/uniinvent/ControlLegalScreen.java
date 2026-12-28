@@ -22,6 +22,9 @@ import android.os.Looper;
 import android.os.Environment;
 import android.os.ParcelFileDescriptor;
 import android.provider.MediaStore;
+import android.text.Editable;
+import android.text.InputType;
+import android.text.TextWatcher;
 import android.util.DisplayMetrics;
 import android.view.Gravity;
 import android.view.MotionEvent;
@@ -31,6 +34,7 @@ import android.view.Window;
 import android.view.WindowManager;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -191,6 +195,10 @@ public class ControlLegalScreen extends MainActivity.BaseScreen {
 
     // Full-screen white dialog helper
     private Dialog showFullScreen(String title, View content, boolean showDownload, final String downloadAsset, boolean whiteBg, boolean showFabs, final Runnable exportPdfAction) {
+        return showFullScreen(title, content, showDownload, downloadAsset, whiteBg, showFabs, exportPdfAction, null);
+    }
+
+    private Dialog showFullScreen(String title, View content, boolean showDownload, final String downloadAsset, boolean whiteBg, boolean showFabs, final Runnable exportPdfAction, View header) {
         final int bgColor = whiteBg ? Color.WHITE : Ui.BG;
         final int barColor = whiteBg ? Ui.CARD2 : Ui.CARD;
         final MainActivity a = activity();
@@ -231,6 +239,9 @@ public class ControlLegalScreen extends MainActivity.BaseScreen {
         close.setOnClickListener(v -> d.dismiss());
         bar.addView(close);
         inner.addView(bar, new LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT));
+        if (header != null) {
+            inner.addView(header, new LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT));
+        }
 
         ScrollView sv = new ScrollView(a);
         sv.setBackgroundColor(bgColor);
@@ -260,13 +271,21 @@ public class ControlLegalScreen extends MainActivity.BaseScreen {
             File dir = new File(activity().getFilesDir(), DB_DIR);
             if (!dir.exists()) dir.mkdirs();
             File dbFile = new File(dir, DB_NAME);
-            if (!dbFile.exists()) {
-                InputStream is = activity().getAssets().open(DB_NAME);
-                OutputStream os = new FileOutputStream(dbFile);
-                byte[] buf = new byte[8192];
-                int n;
-                while ((n = is.read(buf)) > 0) os.write(buf, 0, n);
-                os.close(); is.close();
+            long assetSize = -1;
+            try (InputStream probe = activity().getAssets().open(DB_NAME)) {
+                java.io.File tmp = new java.io.File(dir, DB_NAME + ".new");
+                try (OutputStream os = new FileOutputStream(tmp)) {
+                    byte[] buf = new byte[8192];
+                    int n;
+                    while ((n = probe.read(buf)) > 0) os.write(buf, 0, n);
+                }
+                assetSize = tmp.length();
+                if (!dbFile.exists() || dbFile.length() != assetSize) {
+                    if (dbFile.exists()) dbFile.delete();
+                    tmp.renameTo(dbFile);
+                } else {
+                    tmp.delete();
+                }
             }
             db = SQLiteDatabase.openDatabase(dbFile.getAbsolutePath(), null, SQLiteDatabase.OPEN_READONLY);
         } catch (Exception e) {
@@ -550,7 +569,33 @@ public class ControlLegalScreen extends MainActivity.BaseScreen {
         }
         c.close();
         MainActivity a = activity();
+
+        // Header fijo con buscador y boton X para limpiar el filtro
+        LinearLayout header = Ui.row(a);
+        header.setPadding(Ui.dp(a, 12), Ui.dp(a, 8), Ui.dp(a, 12), Ui.dp(a, 8));
+        TextView lupa = Ui.faIcon(a, "\uf002", Ui.DIM, 15f);
+        lupa.setPadding(0, 0, Ui.dp(a, 8), 0);
+        header.addView(lupa);
+        final EditText search = Ui.input(a, "Buscar por norma, organismo o palabra...", "");
+        search.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        LinearLayout.LayoutParams sLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        header.addView(search, sLp);
+        final TextView clearBtn = Ui.faIcon(a, "\uf00d", Ui.DIM, 14f);
+        clearBtn.setPadding(Ui.dp(a, 12), Ui.dp(a, 12), Ui.dp(a, 12), Ui.dp(a, 12));
+        clearBtn.setBackground(Ui.ripple(a, Ui.CARD2, 10f, 587202559));
+        clearBtn.setClickable(true);
+        clearBtn.setVisibility(View.GONE);
+        LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(Ui.dp(a, 40), Ui.dp(a, 40));
+        cLp.leftMargin = Ui.dp(a, 8);
+        header.addView(clearBtn, cLp);
+
         LinearLayout col = Ui.column(a);
+        col.setPadding(Ui.dp(a, 12), 0, Ui.dp(a, 12), Ui.dp(a, 24));
+        final TextView empty = Ui.tv(a, "No hay documentos que coincidan con la busqueda.", 13f, Ui.DIM, false);
+        empty.setVisibility(View.GONE);
+        col.addView(empty, marginTop(a, 12));
+        final List<View> cards = new ArrayList<>();
+        final List<String> keys = new ArrayList<>();
         for (String[] d : docs) {
             LinearLayout card = Ui.card(a);
             card.setBackground(Ui.ripple(a, Ui.CARD, 18f, 587202559));
@@ -568,11 +613,40 @@ public class ControlLegalScreen extends MainActivity.BaseScreen {
             card.addView(r);
             card.setOnClickListener(v -> openPdf(d[3], d[0]));
             col.addView(card, marginTop(a, 8));
+            cards.add(card);
+            keys.add(limpiarTexto((d[0] == null ? "" : d[0]) + " " + (d[1] == null ? "" : d[1]) + " " + (d[2] == null ? "" : d[2]) + " " + (d[3] == null ? "" : d[3])));
         }
-        showFullScreen("\ud83d\udcc4 Documentos oficiales", col, false, null, false, true, null);
+
+        final Runnable applyFilter = new Runnable() {
+            public void run() {
+                String q = search.getText() == null ? "" : search.getText().toString();
+                List<String> toks = tokenizar(q);
+                boolean any = false;
+                for (int i = 0; i < cards.size(); i++) {
+                    boolean ok = true;
+                    for (String t : toks) {
+                        if (!keys.get(i).contains(t)) { ok = false; break; }
+                    }
+                    cards.get(i).setVisibility(ok ? View.VISIBLE : View.GONE);
+                    if (ok) any = true;
+                }
+                empty.setVisibility(any ? View.GONE : View.VISIBLE);
+                clearBtn.setVisibility(q.trim().isEmpty() ? View.GONE : View.VISIBLE);
+            }
+        };
+        search.addTextChangedListener(new TextWatcher() {
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            public void afterTextChanged(Editable s) { applyFilter.run(); }
+        });
+        clearBtn.setOnClickListener(v -> {
+            search.setText("");
+            applyFilter.run();
+        });
+        showFullScreen("\ud83d\udcc4 Documentos oficiales", col, false, null, false, true, null, header);
     }
 
-    private void openPdf(String assetName, String title) {
+    private void openPdf(final String assetName, final String title) {
         MainActivity a = activity();
         try {
             File dir = new File(a.getCacheDir(), "receipts");
@@ -586,42 +660,209 @@ public class ControlLegalScreen extends MainActivity.BaseScreen {
                 while ((n = is.read(buf)) > 0) os.write(buf, 0, n);
                 os.close(); is.close();
             }
-            ParcelFileDescriptor pfd = ParcelFileDescriptor.open(out, ParcelFileDescriptor.MODE_READ_ONLY);
-            PdfRenderer renderer = new PdfRenderer(pfd);
-            int pageCount = renderer.getPageCount();
+            final ParcelFileDescriptor pfd = ParcelFileDescriptor.open(out, ParcelFileDescriptor.MODE_READ_ONLY);
+            final PdfRenderer renderer = new PdfRenderer(pfd);
+            final int pageCount = renderer.getPageCount();
             DisplayMetrics dm = a.getResources().getDisplayMetrics();
-            int targetWidth = dm.widthPixels - Ui.dp(a, 32);
-            if (targetWidth < 100) targetWidth = dm.widthPixels;
-
-            LinearLayout pages = Ui.column(a);
-            pages.setBackgroundColor(Color.WHITE);
+            final int baseWidth = Math.max(100, dm.widthPixels - Ui.dp(a, 32));
+            final int[] pageW = new int[pageCount];
+            final int[] pageH = new int[pageCount];
             for (int i = 0; i < pageCount; i++) {
-                PdfRenderer.Page page = renderer.openPage(i);
-                int pw = page.getWidth();
-                int ph = page.getHeight();
-                float scale = (float) targetWidth / (float) pw;
-                int th = (int) (ph * scale);
-                if (th < 1) th = 1;
-                Bitmap bitmap = Bitmap.createBitmap(targetWidth, th, Bitmap.Config.ARGB_8888);
-                Matrix matrix = new Matrix();
-                matrix.setScale(scale, scale);
-                page.render(bitmap, null, matrix, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
-                page.close();
-                ImageView iv = new ImageView(a);
-                iv.setImageBitmap(bitmap);
-                iv.setAdjustViewBounds(true);
-                iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
-                pages.addView(iv, marginTop(a, 8));
-                TextView pageNum = Ui.tv(a, "Pagina " + (i + 1) + " de " + pageCount, 10f, Ui.DIM, false);
-                pages.addView(pageNum, marginTop(a, 2));
+                PdfRenderer.Page p = renderer.openPage(i);
+                pageW[i] = p.getWidth();
+                pageH[i] = p.getHeight();
+                p.close();
             }
-            renderer.close();
-            pfd.close();
+            final float[] levels = {1f, 1.25f, 1.5f, 2f, 2.5f, 3f};
+            final int[] levelIdx = {0};
 
-            showFullScreen("\ud83d\udcc4 " + title, pages, true, assetName, true, true, null);
+            final LinearLayout pages = Ui.column(a);
+            pages.setBackgroundColor(Color.WHITE);
+            final LinearLayout[] boxes = new LinearLayout[pageCount];
+            final ImageView[] ivs = new ImageView[pageCount];
+            final int[] renderedW = new int[pageCount];
+            for (int i = 0; i < pageCount; i++) {
+                LinearLayout box = Ui.column(a);
+                ImageView iv = new ImageView(a);
+                iv.setBackgroundColor(0xFFEEF2F7);
+                iv.setScaleType(ImageView.ScaleType.FIT_XY);
+                box.addView(iv, new LinearLayout.LayoutParams(baseWidth, Math.max(1, Math.round((float) pageH[i] / (float) pageW[i] * baseWidth))));
+                TextView lbl = Ui.tv(a, "Pagina " + (i + 1) + " de " + pageCount, 10f, 0xFF5A748C, false);
+                box.addView(lbl, marginTop(a, 2));
+                pages.addView(box, marginTop(a, i == 0 ? 0 : 12));
+                boxes[i] = box;
+                ivs[i] = iv;
+            }
+            final HorizontalScrollView hsv = new HorizontalScrollView(a);
+            hsv.setBackgroundColor(Color.WHITE);
+            hsv.setFillViewport(true);
+            hsv.addView(pages, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+            final Runnable applyLayout = new Runnable() {
+                public void run() {
+                    int w = Math.round(baseWidth * levels[levelIdx[0]]);
+                    for (int i = 0; i < pageCount; i++) {
+                        int h = Math.max(1, Math.round((float) pageH[i] / (float) pageW[i] * w));
+                        ivs[i].setLayoutParams(new LinearLayout.LayoutParams(w, h));
+                    }
+                }
+            };
+            final Runnable clearAll = new Runnable() {
+                public void run() {
+                    for (int i = 0; i < pageCount; i++) {
+                        ivs[i].setImageDrawable(null);
+                        renderedW[i] = 0;
+                    }
+                }
+            };
+            final Runnable refreshVisible = new Runnable() {
+                public void run() {
+                    ScrollView sv = findParentScroll(hsv);
+                    if (sv == null || sv.getHeight() <= 0) return;
+                    int w = Math.round(baseWidth * levels[levelIdx[0]]);
+                    int rw = Math.min(w, 1600);
+                    int top = sv.getScrollY();
+                    int bottom = top + sv.getHeight();
+                    int first = -1, last = -1;
+                    for (int i = 0; i < pageCount; i++) {
+                        if (boxes[i].getBottom() >= top && boxes[i].getTop() <= bottom) {
+                            if (first < 0) first = i;
+                            last = i;
+                        }
+                    }
+                    if (first < 0) return;
+                    int keepFrom = Math.max(0, first - 2);
+                    int keepTo = Math.min(pageCount - 1, last + 2);
+                    for (int i = 0; i < pageCount; i++) {
+                        if ((i < keepFrom || i > keepTo) && renderedW[i] != 0) {
+                            ivs[i].setImageDrawable(null);
+                            renderedW[i] = 0;
+                        }
+                    }
+                    int drawFrom = Math.max(0, first - 1);
+                    int drawTo = Math.min(pageCount - 1, last + 1);
+                    for (int i = drawFrom; i <= drawTo; i++) {
+                        if (renderedW[i] == rw) continue;
+                        try {
+                            PdfRenderer.Page pg = renderer.openPage(i);
+                            int rh = Math.max(1, Math.round((float) pageH[i] / (float) pageW[i] * rw));
+                            Bitmap bmp = Bitmap.createBitmap(rw, rh, Bitmap.Config.ARGB_8888);
+                            bmp.eraseColor(Color.WHITE);
+                            Matrix matrix = new Matrix();
+                            float s = (float) rw / (float) pageW[i];
+                            matrix.setScale(s, s);
+                            pg.render(bmp, null, matrix, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
+                            pg.close();
+                            ivs[i].setImageBitmap(bmp);
+                            renderedW[i] = rw;
+                        } catch (Exception ex) {
+                            renderedW[i] = 0;
+                        }
+                    }
+                }
+            };
+
+            // Barra de zoom fija
+            LinearLayout zoomBar = Ui.row(a);
+            zoomBar.setBackgroundColor(Color.WHITE);
+            zoomBar.setPadding(Ui.dp(a, 12), Ui.dp(a, 8), Ui.dp(a, 12), Ui.dp(a, 8));
+            final TextView pct = Ui.tv(a, "100%", 12f, 0xFF1B2A3D, true);
+            final TextView minus = Ui.tv(a, "\uf068", 14f, 0xFF1B2A3D, true);
+            minus.setTypeface(Ui.fa(a));
+            minus.setGravity(Gravity.CENTER);
+            minus.setPadding(Ui.dp(a, 14), Ui.dp(a, 10), Ui.dp(a, 14), Ui.dp(a, 10));
+            minus.setBackground(Ui.ripple(a, 0xFFE2E8F0, 10f, 0x33000000));
+            minus.setClickable(true);
+            final TextView plus = Ui.tv(a, "\uf067", 14f, 0xFF1B2A3D, true);
+            plus.setTypeface(Ui.fa(a));
+            plus.setGravity(Gravity.CENTER);
+            plus.setPadding(Ui.dp(a, 14), Ui.dp(a, 10), Ui.dp(a, 14), Ui.dp(a, 10));
+            plus.setBackground(Ui.ripple(a, 0xFFE2E8F0, 10f, 0x33000000));
+            plus.setClickable(true);
+            final TextView fit = Ui.tv(a, "Ajustar", 12f, 0xFF1B2A3D, true);
+            fit.setGravity(Gravity.CENTER);
+            fit.setPadding(Ui.dp(a, 12), Ui.dp(a, 10), Ui.dp(a, 12), Ui.dp(a, 10));
+            fit.setBackground(Ui.ripple(a, 0xFFE2E8F0, 10f, 0x33000000));
+            fit.setClickable(true);
+            LinearLayout.LayoutParams minusLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            minusLp.rightMargin = Ui.dp(a, 8);
+            zoomBar.addView(minus, minusLp);
+            zoomBar.addView(plus);
+            LinearLayout.LayoutParams pctLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            pctLp.leftMargin = Ui.dp(a, 10);
+            pctLp.rightMargin = Ui.dp(a, 10);
+            zoomBar.addView(pct, pctLp);
+            zoomBar.addView(fit);
+
+            final Runnable zoomChanged = new Runnable() {
+                public void run() {
+                    pct.setText(Math.round(levels[levelIdx[0]] * 100f) + "%");
+                    applyLayout.run();
+                    clearAll.run();
+                    pages.post(refreshVisible);
+                }
+            };
+            minus.setOnClickListener(v -> {
+                if (levelIdx[0] > 0) { levelIdx[0]--; zoomChanged.run(); }
+            });
+            plus.setOnClickListener(v -> {
+                if (levelIdx[0] < levels.length - 1) { levelIdx[0]++; zoomChanged.run(); }
+            });
+            fit.setOnClickListener(v -> {
+                levelIdx[0] = 0;
+                zoomChanged.run();
+            });
+
+            // Zoom con dos dedos
+            final float[] pinchFactor = {1f};
+            final android.view.ScaleGestureDetector sgd = new android.view.ScaleGestureDetector(a, new android.view.ScaleGestureDetector.SimpleOnScaleGestureListener() {
+                public boolean onScaleBegin(android.view.ScaleGestureDetector d) {
+                    pinchFactor[0] = 1f;
+                    return true;
+                }
+                public boolean onScale(android.view.ScaleGestureDetector d) {
+                    pinchFactor[0] *= d.getScaleFactor();
+                    return true;
+                }
+                public void onScaleEnd(android.view.ScaleGestureDetector d) {
+                    float f = pinchFactor[0];
+                    if (f > 1.15f && levelIdx[0] < levels.length - 1) { levelIdx[0]++; zoomChanged.run(); }
+                    else if (f < 0.87f && levelIdx[0] > 0) { levelIdx[0]--; zoomChanged.run(); }
+                }
+            });
+            hsv.setOnTouchListener(new View.OnTouchListener() {
+                public boolean onTouch(View v, MotionEvent ev) {
+                    sgd.onTouchEvent(ev);
+                    return false;
+                }
+            });
+
+            pages.getViewTreeObserver().addOnScrollChangedListener(new android.view.ViewTreeObserver.OnScrollChangedListener() {
+                public void onScrollChanged() {
+                    refreshVisible.run();
+                }
+            });
+
+            Dialog d = showFullScreen("\ud83d\udcc4 " + title, hsv, true, assetName, true, true, null, zoomBar);
+            d.setOnDismissListener(new DialogInterface.OnDismissListener() {
+                public void onDismiss(DialogInterface di) {
+                    try { renderer.close(); } catch (Exception ignored) {}
+                    try { pfd.close(); } catch (Exception ignored) {}
+                }
+            });
+            pages.post(refreshVisible);
         } catch (Exception e) {
             Toast.makeText(a, "No se pudo abrir el PDF: " + e.getMessage(), Toast.LENGTH_SHORT).show();
         }
+    }
+
+    private ScrollView findParentScroll(View v) {
+        android.view.ViewParent p = v.getParent();
+        while (p != null) {
+            if (p instanceof ScrollView) return (ScrollView) p;
+            p = p.getParent();
+        }
+        return null;
     }
 
     private void downloadPdf(String assetName) {
