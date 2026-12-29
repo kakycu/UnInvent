@@ -19,6 +19,10 @@
 - Modal de cierre con 3 botones (Sesión, Cerrar APP, Cancelar) y texto explicativo.
 - Creación de datos de ejemplo borra todos los datos actuales y los reemplaza; aviso de que no incluyen imágenes.
 
+## build-104
+
+- fix(password): mantener campo en modo contraseña al abrir modal
+
 ## build-103
 
 - feat(password): modal nativo de contraseña con toggle de visibilidad correcto
