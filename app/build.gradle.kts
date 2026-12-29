@@ -18,10 +18,12 @@ val appBaseBuild: Int = (project.findProperty("appBaseBuild") as String?)?.toInt
 val appVersionCodeBase: Int = (project.findProperty("appVersionCodeBase") as String?)?.toIntOrNull()
     ?.takeIf { it > 0 } ?: 10000
 
-// Numero de compilacion dinamico y coordinado con GitHub:
-// -PbuildNumber (lo pasa GitHub Actions o un build manual), el mayor tag
-// "build-N" en origin (siempre desde appBaseBuild), tags locales o, como
-// ultimo recurso, appBaseBuild. Cada build nuevo suma uno sobre el anterior.
+// Numero de compilacion unico, con el mismo calculo que usa GitHub Actions:
+// siempre el mayor tag "build-N" publicado en origin + 1 (nunca por debajo
+// de appBaseBuild). No se admiten saltos manuales con -PbuildNumber: si se
+// pasa, debe coincidir con el calculo; si no, la build falla. Si no hay tags
+// remotos, usa los tags locales y, como ultimo recurso, appBaseBuild.
+// Si no se puede consultar origin, la build falla en vez de usar un numero desfasado.
 fun maxBuildFromGit(vararg args: String): Int {
     val outFile: File = File.createTempFile("univent-tags", ".txt")
     return try {
@@ -30,29 +32,45 @@ fun maxBuildFromGit(vararg args: String): Int {
             .redirectErrorStream(true)
             .redirectOutput(outFile)
             .start()
-        val finished = proc.waitFor(15, TimeUnit.SECONDS)
+        val finished = proc.waitFor(30, TimeUnit.SECONDS)
         if (!finished) {
             proc.destroyForcibly()
-            return 0
+            return -1
         }
+        if (proc.exitValue() != 0) return -1
         outFile.readLines().mapNotNull { line ->
             Regex("build-(\\d+)").find(line)?.groupValues?.get(1)?.toIntOrNull()
         }.maxOrNull() ?: 0
     } catch (e: Exception) {
-        0
+        -1
     } finally {
         outFile.delete()
     }
 }
 
 val buildNumber: Int = run {
-    val fromProperty = (project.findProperty("buildNumber") as String?)?.toIntOrNull()
-    if (fromProperty != null && fromProperty >= appBaseBuild) return@run fromProperty
     val fromRemoteTags = maxBuildFromGit("ls-remote", "--tags", "origin", "refs/tags/build-*")
-    if (fromRemoteTags >= appBaseBuild) return@run fromRemoteTags + 1
-    val fromLocalTags = maxBuildFromGit("tag", "--list", "build-*")
-    if (fromLocalTags >= appBaseBuild) return@run fromLocalTags + 1
-    appBaseBuild
+    if (fromRemoteTags < 0) {
+        throw GradleException(
+            "No se pudo consultar el ultimo tag build-* en origin. El numero de build " +
+                "se calcula solo como ultimo tag remoto build-* + 1; revisa la conexion."
+        )
+    }
+    val calculated = when {
+        fromRemoteTags >= appBaseBuild -> fromRemoteTags + 1
+        else -> {
+            val fromLocalTags = maxBuildFromGit("tag", "--list", "build-*")
+            if (fromLocalTags >= appBaseBuild) fromLocalTags + 1 else appBaseBuild
+        }
+    }
+    val manual = project.findProperty("buildNumber") as String?
+    if (manual != null && manual.toIntOrNull() != calculated) {
+        throw GradleException(
+            "-PbuildNumber=$manual no es valido: el numero de build se calcula solo " +
+                "(ultimo tag remoto build-* + 1 = $calculated)."
+        )
+    }
+    calculated
 }
 
 android {

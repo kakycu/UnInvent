@@ -185,11 +185,11 @@ export ANDROID_HOME="C:/Users/kakyc/AppData/Local/Android/Sdk"
 # APK debug (pruebas)
 ./gradlew assembleDebug
 
-# APK release (distribución); -PbuildNumber es opcional y equivale a APP_BUILD
-./gradlew assembleRelease -PbuildNumber=<numero-de-compilacion>
+# APK release (distribución); el número de build se calcula solo
+./gradlew assembleRelease
 ```
 
-El número de compilación nunca se escribe a mano en el código y se coordina con GitHub: se toma de `-PbuildNumber` (GitHub Actions pasa `github.run_number`), de la variable de entorno `GITHUB_RUN_NUMBER`/`BUILD_NUMBER` o, en compilaciones locales, del mayor tag `build-N` publicado en `origin` (el mismo número que usan las releases de GitHub); si no hay red ni tags, usa los tags locales y, como último recurso, el número de commits del repositorio. Ese valor se muestra junto a la versión en la pantalla de bienvenida, el login, la tarjeta «Actualizaciones» de Ajustes y el modal de búsqueda de actualizaciones, y se añade al nombre del APK.
+El número de compilación nunca se escribe a mano: locales y GitHub usan el mismo cálculo, el mayor tag `build-N` publicado en `origin` + 1 (el número que usan las releases). No se admiten saltos manuales: si se pasa `-PbuildNumber` con un valor distinto al calculado, la compilación falla. Si no se pueden consultar los tags remotos, la compilación falla; si el repositorio aún no tiene tags remotos, usa los tags locales y, como último recurso, `appBaseBuild`. Ese valor se muestra junto a la versión en la pantalla de bienvenida, el login, la tarjeta «Actualizaciones» de Ajustes y el modal de búsqueda de actualizaciones, y se añade al nombre del APK.
 
 - Debug: `app/build/outputs/apk/debug/UnInvent-1.0.6-build<compilacion>.apk` (firmado con `debug.keystore`).
 - Release: `app/build/outputs/apk/release/UnInvent-1.0.6-build<compilacion>.apk` (firmado con `release.keystore`).
