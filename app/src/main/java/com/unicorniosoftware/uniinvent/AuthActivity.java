@@ -383,7 +383,7 @@ public class AuthActivity extends Activity {
         modal.showConfirm(
                 "Listo para restaurar",
                 fileName,
-                "Restaurar datos",
+                "Restaurar Datos",
                 new Runnable() {
                     @Override
                     public void run() {

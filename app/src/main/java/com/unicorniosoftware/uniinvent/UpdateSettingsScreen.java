@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.view.View;
 import android.view.ViewGroup;
+import android.graphics.Color;
 import android.widget.TextView;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -53,7 +54,8 @@ public class UpdateSettingsScreen extends SettingsScreen {
         if (importBtn != null) {
             Ui.iconText(importBtn, "\uf0e2", "Restaurar");
             importBtn.setTextSize(2, 13.0f);
-            importBtn.setTextColor(backupColor);
+            importBtn.setTextColor(Color.WHITE);
+            importBtn.setBackground(Ui.ripple(activity(), 0xFFDC2626, 14.0f, 0x33FFFFFF));
             importBtn.setContentDescription("importar_json");
             importBtn.setOnClickListener(new View.OnClickListener() {
                 @Override
@@ -157,7 +159,7 @@ public class UpdateSettingsScreen extends SettingsScreen {
         modal.showConfirm(
                 "Listo para restaurar",
                 fileName,
-                "Restaurar datos",
+                "Restaurar Datos",
                 new Runnable() {
                     @Override
                     public void run() {
@@ -211,6 +213,33 @@ public class UpdateSettingsScreen extends SettingsScreen {
         if (modal == null) {
             return;
         }
+        String fileName = uri.getLastPathSegment();
+        if (fileName == null || fileName.trim().isEmpty()) {
+            fileName = "Copia de seguridad seleccionada";
+        } else {
+            int slash = fileName.lastIndexOf('/');
+            if (slash >= 0) {
+                fileName = fileName.substring(slash + 1);
+            }
+            int colon = fileName.lastIndexOf(':');
+            if (colon >= 0) {
+                fileName = fileName.substring(colon + 1);
+            }
+        }
+        final Uri pickedUri = uri;
+        modal.showConfirm(
+                "Listo para respaldar",
+                fileName,
+                "Iniciar respaldo",
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        doExportJson(a, pickedUri, modal);
+                    }
+                });
+    }
+
+    private void doExportJson(final MainActivity a, final Uri uri, final BackupProgressModal modal) {
         modal.setWorking();
         final boolean compressed = pendingBackupCompressed;
         new Thread(new Runnable() {

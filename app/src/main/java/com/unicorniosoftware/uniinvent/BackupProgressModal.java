@@ -470,7 +470,9 @@ public class BackupProgressModal extends Dialog {
         this.primaryBtn.setMinimumHeight(dp(46.0f));
         this.primaryBtn.setPadding(dp(14.0f), 0, dp(14.0f), 0);
         GradientDrawable primaryBg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{0xFF16A34A, 0xFF15803D});
+                this.restore
+                        ? new int[]{0xFFDC2626, 0xFFB91C1C}
+                        : new int[]{0xFF16A34A, 0xFF15803D});
         primaryBg.setCornerRadius(dp(11.0f));
         this.primaryBtn.setBackground(primaryBg);
         this.primaryBtn.setElevation(dp(4.0f));
@@ -684,7 +686,7 @@ public class BackupProgressModal extends Dialog {
                 : "Pulsa el botón para iniciar el proceso");
         this.doneBanner.setVisibility(View.GONE);
         setButton(this.restore ? "\uf0ed" : "\uf0ee",
-                this.restore ? "Restaurar datos" : "Iniciar respaldo", true, false);
+                this.restore ? "Seleccionar ubicacion" : "Seleccionar Ubicacion", true, false);
         setCompressEnabled(true);
         this.closeIcon.setEnabled(true);
         this.closeIcon.setAlpha(1f);
