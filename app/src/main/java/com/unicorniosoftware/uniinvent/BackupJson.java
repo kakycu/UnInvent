@@ -783,7 +783,7 @@ public final class BackupJson {
         rnd.nextBytes(salt);
         byte[] iv = new byte[12];
         rnd.nextBytes(iv);
-        SecretKeyFactory factory = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
+        SecretKeyFactory factory = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA1");
         PBEKeySpec spec = new PBEKeySpec(password.toCharArray(), salt, 100000, 256);
         SecretKey tmp = factory.generateSecret(spec);
         SecretKeySpec key = new SecretKeySpec(tmp.getEncoded(), "AES");
@@ -806,7 +806,7 @@ public final class BackupJson {
         byte[] iv = Arrays.copyOfRange(data, MAGIC.length + 16, MAGIC.length + 28);
         byte[] ct = Arrays.copyOfRange(data, MAGIC.length + 28, data.length);
         try {
-            SecretKeyFactory factory = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
+            SecretKeyFactory factory = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA1");
             PBEKeySpec spec = new PBEKeySpec(password.toCharArray(), salt, 100000, 256);
             SecretKey tmp = factory.generateSecret(spec);
             SecretKeySpec key = new SecretKeySpec(tmp.getEncoded(), "AES");

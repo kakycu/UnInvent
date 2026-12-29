@@ -390,7 +390,7 @@ public class AuthActivity extends Activity {
                     @Override
                     public void run() {
                         if (BackupJson.isEncrypted(AuthActivity.this, uri)) {
-                            UpdateSettingsScreen.askPassword(AuthActivity.this, true, new UpdateSettingsScreen.PasswordCallback() {
+                            UpdateSettingsScreen.askPassword(AuthActivity.this, true, true, new UpdateSettingsScreen.PasswordCallback() {
                                 public void onResult(String password) {
                                     if (password == null) return;
                                     doImportJson(uri, modal, password);

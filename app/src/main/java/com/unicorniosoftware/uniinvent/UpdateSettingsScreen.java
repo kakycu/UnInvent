@@ -170,7 +170,7 @@ public class UpdateSettingsScreen extends SettingsScreen {
                     @Override
                     public void run() {
                         if (BackupJson.isEncrypted(a, uri)) {
-                            askPassword(a, true, new PasswordCallback() {
+                            askPassword(a, true, true, new PasswordCallback() {
                                 public void onResult(String password) {
                                     if (password == null) return;
                                     doImportJson(a, uri, modal, password);
@@ -249,12 +249,16 @@ public class UpdateSettingsScreen extends SettingsScreen {
                 new Runnable() {
                     @Override
                     public void run() {
-                        askPassword(a, false, new PasswordCallback() {
-                            public void onResult(String password) {
-                                if (password == null) return;
-                                doExportJson(a, pickedUri, modal, password);
-                            }
-                        });
+                        if (modal.isBackupEncrypted()) {
+                            askPassword(a, false, true, new PasswordCallback() {
+                                public void onResult(String password) {
+                                    if (password == null) return;
+                                    doExportJson(a, pickedUri, modal, password);
+                                }
+                            });
+                        } else {
+                            doExportJson(a, pickedUri, modal, null);
+                        }
                     }
                 });
     }
@@ -321,37 +325,22 @@ public class UpdateSettingsScreen extends SettingsScreen {
         void onResult(String password);
     }
 
-    static void askPassword(final Activity a, boolean required, final PasswordCallback cb) {
-        final EditText input = new EditText(a);
-        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        input.setHint(required ? "Contraseña del respaldo" : "Dejar vacío para sin cifrado");
-        LinearLayout box = new LinearLayout(a);
-        box.setOrientation(LinearLayout.VERTICAL);
-        int pad = (int) (16 * a.getResources().getDisplayMetrics().density);
-        box.setPadding(pad, pad / 2, pad, 0);
-        TextView msg = new TextView(a);
-        msg.setText(required
-                ? "Este respaldo está cifrado. Introduce la contraseña."
-                : "Opcional: protege el respaldo con contraseña.");
-        msg.setTextSize(13f);
-        box.addView(msg);
-        box.addView(input);
-        new AlertDialog.Builder(a)
-                .setTitle(required ? "Contraseña requerida" : "Contraseña (opcional)")
-                .setView(box)
-                .setPositiveButton("Aceptar", new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface d, int w) {
-                        cb.onResult(input.getText().toString());
-                    }
-                })
-                .setNegativeButton("Cancelar", new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface d, int w) {
-                        cb.onResult(null);
-                    }
-                })
-                .setCancelable(false)
-                .show();
+    static void askPassword(final Activity a, boolean restore, boolean required, final PasswordCallback cb) {
+        PasswordModal modal = new PasswordModal(a, restore, new PasswordModal.Listener() {
+            @Override
+            public void onAccept(String password) {
+                if (cb != null) {
+                    cb.onResult(password);
+                }
+            }
+
+            @Override
+            public void onCancel() {
+                if (cb != null) {
+                    cb.onResult(null);
+                }
+            }
+        });
+        modal.show();
     }
 }

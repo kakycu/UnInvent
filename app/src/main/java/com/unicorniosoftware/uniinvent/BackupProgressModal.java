@@ -40,6 +40,7 @@ public class BackupProgressModal extends Dialog {
     private final boolean restore;
     private final Listener listener;
     private boolean compressed = true;
+    private boolean encrypted = false;
 
     private final int modalBg;
     private final int modalBorder;
@@ -76,6 +77,9 @@ public class BackupProgressModal extends Dialog {
     private LinearLayout compressRow;
     private TextView compressCheck;
     private TextView compressHint;
+    private LinearLayout encryptRow;
+    private TextView encryptCheck;
+    private TextView encryptHint;
 
     private ObjectAnimator cardSpin;
     private ObjectAnimator buttonSpin;
@@ -91,6 +95,8 @@ public class BackupProgressModal extends Dialog {
         this.listener = listener;
         this.compressed = activity.getSharedPreferences("config", Context.MODE_PRIVATE)
                 .getBoolean("backup_compressed", true);
+        this.encrypted = activity.getSharedPreferences("config", Context.MODE_PRIVATE)
+                .getBoolean("backup_encrypted", false);
         boolean dark = Ui.isDark(activity);
         this.modalBg = dark ? 0xFF16161F : 0xFFFFFFFF;
         this.modalBorder = dark ? 0x14FFFFFF : 0x14000000;
@@ -461,6 +467,78 @@ public class BackupProgressModal extends Dialog {
             compressParams.topMargin = dp(10.0f);
             body.addView(this.compressRow, compressParams);
             updateCompressUi();
+
+            // Fila de cifrado opcional
+            this.encryptRow = new LinearLayout(this.context);
+            this.encryptRow.setOrientation(LinearLayout.HORIZONTAL);
+            this.encryptRow.setGravity(Gravity.CENTER_VERTICAL);
+            this.encryptRow.setPadding(dp(11.0f), dp(9.0f), dp(11.0f), dp(9.0f));
+            this.encryptRow.setClickable(true);
+            this.encryptRow.setFocusable(true);
+            this.encryptRow.setContentDescription("respaldo_cifrado");
+            final GradientDrawable encryptNormal = Ui.stroke(this.context, this.rowBg, this.rowBorder, 10.0f, 1.0f);
+            final GradientDrawable encryptPressed = Ui.stroke(this.context, Ui.accentTint(0x22), this.accent, 10.0f, 1.0f);
+            this.encryptRow.setBackground(encryptNormal);
+            this.encryptRow.setOnTouchListener(new View.OnTouchListener() {
+                @Override
+                public boolean onTouch(View v, MotionEvent event) {
+                    if (!v.isEnabled()) {
+                        return false;
+                    }
+                    int action = event.getActionMasked();
+                    if (action == MotionEvent.ACTION_DOWN) {
+                        v.setBackground(encryptPressed);
+                    } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                        v.setBackground(encryptNormal);
+                    }
+                    return false;
+                }
+            });
+            this.encryptRow.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    if (BackupProgressModal.this.running || !v.isEnabled()) {
+                        return;
+                    }
+                    BackupProgressModal.this.encrypted = !BackupProgressModal.this.encrypted;
+                    BackupProgressModal.this.context.getSharedPreferences("config", Context.MODE_PRIVATE)
+                            .edit().putBoolean("backup_encrypted", BackupProgressModal.this.encrypted).apply();
+                    BackupProgressModal.this.updateEncryptUi();
+                    BackupProgressModal.this.encryptCheck.animate().scaleX(0.86f).scaleY(0.86f).setDuration(70)
+                            .withEndAction(new Runnable() {
+                                @Override
+                                public void run() {
+                                    BackupProgressModal.this.encryptCheck.animate()
+                                            .scaleX(1f).scaleY(1f).setDuration(110).start();
+                                }
+                            }).start();
+                }
+            });
+
+            this.encryptCheck = new TextView(this.context);
+            this.encryptCheck.setGravity(Gravity.CENTER);
+            this.encryptCheck.setTypeface(Ui.fa(this.context));
+            this.encryptCheck.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.0f);
+            this.encryptCheck.setIncludeFontPadding(false);
+            this.encryptRow.addView(this.encryptCheck, new LinearLayout.LayoutParams(dp(24.0f), dp(24.0f)));
+
+            LinearLayout encryptText = new LinearLayout(this.context);
+            encryptText.setOrientation(LinearLayout.VERTICAL);
+            LinearLayout.LayoutParams encryptTextParams = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.0f);
+            encryptTextParams.leftMargin = dp(10.0f);
+            this.encryptRow.addView(encryptText, encryptTextParams);
+
+            TextView encryptLabel = text("Cifrar respaldo con contraseña", 13.0f, this.textMain, true);
+            encryptText.addView(encryptLabel);
+            this.encryptHint = text("", 11.2f, this.textMuted, false);
+            LinearLayout.LayoutParams encryptHintParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            encryptHintParams.topMargin = dp(1.0f);
+            encryptText.addView(this.encryptHint, encryptHintParams);
+
+            LinearLayout.LayoutParams encryptParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            encryptParams.topMargin = dp(10.0f);
+            body.addView(this.encryptRow, encryptParams);
+            updateEncryptUi();
         }
 
         // Botón principal
@@ -622,6 +700,42 @@ public class BackupProgressModal extends Dialog {
         this.compressRow.setAlpha(enabled ? 1f : 0.55f);
     }
 
+    private void updateEncryptUi() {
+        if (this.encryptRow == null || this.encryptCheck == null) {
+            return;
+        }
+        if (this.encrypted) {
+            this.encryptCheck.setText("\uf023");
+            this.encryptCheck.setTextColor(Color.WHITE);
+            this.encryptCheck.setBackground(Ui.bg(this.context, this.accent, 6.0f));
+        } else {
+            this.encryptCheck.setText("");
+            this.encryptCheck.setTextColor(this.textMuted);
+            this.encryptCheck.setBackground(Ui.stroke(this.context, Color.TRANSPARENT, this.textMuted, 6.0f, 1.5f));
+        }
+        if (this.encryptHint != null) {
+            this.encryptHint.setText(this.encrypted
+                    ? "Se pedirá contraseña al restaurar"
+                    : "Sin cifrado (más rápido)");
+        }
+        this.encryptRow.setSelected(this.encrypted);
+    }
+
+    private void setEncryptEnabled(boolean enabled) {
+        if (this.encryptRow == null) {
+            return;
+        }
+        this.encryptRow.setEnabled(enabled);
+        this.encryptRow.setClickable(enabled);
+        this.encryptRow.setFocusable(enabled);
+        this.encryptRow.setAlpha(enabled ? 1f : 0.55f);
+    }
+
+    /** Indica si el respaldo se guardará cifrado con contraseña. */
+    public boolean isBackupEncrypted() {
+        return this.encrypted;
+    }
+
     private void setButton(String glyph, String label, boolean enabled, boolean spinning) {
         this.primaryIcon.setText(glyph);
         this.primaryLabel.setText(label);
@@ -688,6 +802,7 @@ public class BackupProgressModal extends Dialog {
         setButton(this.restore ? "\uf0ed" : "\uf0ee",
                 this.restore ? "Seleccionar ubicación" : "Seleccionar Ubicación", true, false);
         setCompressEnabled(true);
+        setEncryptEnabled(true);
         this.closeIcon.setEnabled(true);
         this.closeIcon.setAlpha(1f);
     }
@@ -708,6 +823,7 @@ public class BackupProgressModal extends Dialog {
         this.doneBanner.setVisibility(View.GONE);
         setButton("\uf0ed", buttonLabel, true, false);
         setCompressEnabled(false);
+        setEncryptEnabled(false);
         this.closeIcon.setEnabled(true);
         this.closeIcon.setAlpha(1f);
     }
@@ -732,6 +848,7 @@ public class BackupProgressModal extends Dialog {
         this.doneBanner.setVisibility(View.GONE);
         setButton("\uf110", this.restore ? "Restaurando..." : "Respaldando...", false, true);
         setCompressEnabled(false);
+        setEncryptEnabled(false);
         this.closeIcon.setAlpha(0.5f);
     }
 
@@ -769,6 +886,7 @@ public class BackupProgressModal extends Dialog {
         this.doneBanner.setVisibility(View.VISIBLE);
         setButton("\uf2f9", this.restore ? "Restaurar de nuevo" : "Respaldar de nuevo", true, false);
         setCompressEnabled(true);
+        setEncryptEnabled(true);
         this.closeIcon.setAlpha(1f);
     }
 
@@ -791,6 +909,7 @@ public class BackupProgressModal extends Dialog {
         this.doneBanner.setVisibility(View.GONE);
         setButton("\uf2f9", "Reintentar", true, false);
         setCompressEnabled(true);
+        setEncryptEnabled(true);
         this.closeIcon.setAlpha(1f);
     }
 
