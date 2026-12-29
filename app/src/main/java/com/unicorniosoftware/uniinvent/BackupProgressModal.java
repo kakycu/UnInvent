@@ -686,7 +686,7 @@ public class BackupProgressModal extends Dialog {
                 : "Pulsa el botón para iniciar el proceso");
         this.doneBanner.setVisibility(View.GONE);
         setButton(this.restore ? "\uf0ed" : "\uf0ee",
-                this.restore ? "Seleccionar ubicacion" : "Seleccionar Ubicacion", true, false);
+                this.restore ? "Seleccionar ubicación" : "Seleccionar Ubicación", true, false);
         setCompressEnabled(true);
         this.closeIcon.setEnabled(true);
         this.closeIcon.setAlpha(1f);
