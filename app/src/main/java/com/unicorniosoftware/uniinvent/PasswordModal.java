@@ -278,7 +278,8 @@ public class PasswordModal extends Dialog {
         this.passwordInput.setTransformationMethod(android.text.method.PasswordTransformationMethod.getInstance());
         this.passwordInput.setBackground(this.inputBg);
         this.passwordInput.setPadding(dp(32.0f), dp(8.0f), dp(34.0f), dp(8.0f));
-        this.passwordInput.setSingleLine(true);
+        this.passwordInput.setMaxLines(1);
+        this.passwordInput.setHorizontallyScrolling(true);
         this.passwordInput.setOnFocusChangeListener(new View.OnFocusChangeListener() {
             @Override
             public void onFocusChange(View v, boolean hasFocus) {
