@@ -19,6 +19,10 @@
 - Modal de cierre con 3 botones (Sesión, Cerrar APP, Cancelar) y texto explicativo.
 - Creación de datos de ejemplo borra todos los datos actuales y los reemplaza; aviso de que no incluyen imágenes.
 
+## build-101
+
+- feat(header): mover version y build a la linea de la fecha
+
 ## build-100
 
 - fix(ui): tilde en 'ubicacion' -> 'ubicación' en modal de respaldo
