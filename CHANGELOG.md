@@ -19,6 +19,10 @@
 - Modal de cierre con 3 botones (Sesión, Cerrar APP, Cancelar) y texto explicativo.
 - Creación de datos de ejemplo borra todos los datos actuales y los reemplaza; aviso de que no incluyen imágenes.
 
+## build-102
+
+- feat(backup): cifrado opcional con contraseña (AES-256 GCM)
+
 ## build-101
 
 - feat(header): mover version y build a la linea de la fecha
