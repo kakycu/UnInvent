@@ -23,6 +23,14 @@ import java.util.Date;
 import java.util.Iterator;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Arrays;
+import javax.crypto.Cipher;
+import javax.crypto.SecretKey;
+import javax.crypto.SecretKeyFactory;
+import javax.crypto.spec.GCMParameterSpec;
+import javax.crypto.spec.PBEKeySpec;
+import javax.crypto.spec.SecretKeySpec;
+import java.security.SecureRandom;
 
 /** Respaldo completo en JSON: datos, imágenes en base64, usuarios y ajustes. */
 public final class BackupJson {
@@ -32,6 +40,7 @@ public final class BackupJson {
     // Claves de uniinvent_prefs que no viajan en el respaldo: la sesion abierta
     // y la cache del build instalado (las dos son propias de cada dispositivo).
     private static final String[] APP_PREFS_SKIP = {"current_user_id", "installed_build"};
+    private static final byte[] MAGIC = "UNIBK1".getBytes(java.nio.charset.StandardCharsets.US_ASCII);
 
     private static final String[] TABLES = {
             "categories", "products", "customers", "sales", "debts", "debt_payments",
@@ -123,45 +132,60 @@ public final class BackupJson {
     // ==================== EXPORTAR ====================
 
     public static Result exportToUri(Context context, Uri uri) throws Exception {
-        return exportToUri(context, uri, true, null);
+        return exportToUri(context, uri, true, null, null);
     }
 
     public static Result exportToUri(Context context, Uri uri, ProgressListener listener) throws Exception {
-        return exportToUri(context, uri, true, listener);
+        return exportToUri(context, uri, true, null, listener);
+    }
+
+    public static Result exportToUri(Context context, Uri uri, boolean compress, ProgressListener listener) throws Exception {
+        return exportToUri(context, uri, compress, null, listener);
     }
 
     /**
      * Exporta el respaldo completo. Si {@code compress} es true se guarda en gzip
-     * (.json.gz); si es false se guarda como JSON plano (.json).
+     * (.json.gz); si es false se guarda como JSON plano (.json). Si {@code password}
+     * no es null ni vacío, el archivo se cifra con AES-256 (GCM) derivando la clave
+     * de la contraseña mediante PBKDF2.
      */
-    public static Result exportToUri(Context context, Uri uri, boolean compress, ProgressListener listener) throws Exception {
+    public static Result exportToUri(Context context, Uri uri, boolean compress, String password, ProgressListener listener) throws Exception {
         if (uri == null) {
             throw new Exception("No se seleccionó ningún archivo.");
         }
         Result result = new Result();
         report(listener, 0);
         String json = buildJson(context, result, listener);
-        byte[] bytes = json.getBytes(StandardCharsets.UTF_8);
+        byte[] jsonBytes = json.getBytes(StandardCharsets.UTF_8);
+        byte[] payload;
+        if (compress) {
+            ByteArrayOutputStream gz = new ByteArrayOutputStream();
+            GZIPOutputStream gout = new GZIPOutputStream(gz);
+            gout.write(jsonBytes);
+            gout.finish();
+            gout.close();
+            payload = gz.toByteArray();
+        } else {
+            payload = jsonBytes;
+        }
+        byte[] outBytes = (password != null && !password.trim().isEmpty())
+                ? encrypt(payload, password.trim()) : payload;
         OutputStream raw = context.getContentResolver().openOutputStream(uri);
         if (raw == null) {
             throw new Exception("No se pudo abrir el archivo de destino.");
         }
-        OutputStream out = compress ? new GZIPOutputStream(raw) : raw;
-        Phase writePhase = new Phase(listener, 90, 100, bytes.length);
+        Phase writePhase = new Phase(listener, 90, 100, outBytes.length);
         try {
             int offset = 0;
-            while (offset < bytes.length) {
-                int count = Math.min(8192, bytes.length - offset);
-                out.write(bytes, offset, count);
+            while (offset < outBytes.length) {
+                int count = Math.min(8192, outBytes.length - offset);
+                raw.write(outBytes, offset, count);
                 offset += count;
                 writePhase.step(count);
             }
-            if (out instanceof GZIPOutputStream) {
-                ((GZIPOutputStream) out).finish();
-            }
-            out.flush();
+            raw.flush();
         } finally {
-            out.close();
+            raw.close();
         }
         report(listener, 100);
         return result;
@@ -400,10 +424,14 @@ public final class BackupJson {
     // ==================== IMPORTAR ====================
 
     public static Result importFrom(Context context, Uri uri) throws Exception {
-        return importFrom(context, uri, null);
+        return importFrom(context, uri, null, null);
     }
 
     public static Result importFrom(Context context, Uri uri, ProgressListener listener) throws Exception {
+        return importFrom(context, uri, listener, null);
+    }
+
+    public static Result importFrom(Context context, Uri uri, ProgressListener listener, String password) throws Exception {
         if (uri == null) {
             throw new Exception("No se seleccionó ningún archivo.");
         }
@@ -428,6 +456,14 @@ public final class BackupJson {
             in.close();
         }
         readPhase.complete();
+
+        // Descifrar si el archivo está cifrado
+        if (isEncryptedBytes(data)) {
+            if (password == null || password.trim().isEmpty()) {
+                throw new Exception("El respaldo está cifrado. Introduce la contraseña.");
+            }
+            data = decrypt(data, password.trim());
+        }
 
         // Descomprimir si el archivo está en gzip
         if (data.length >= 2 && (data[0] & 0xFF) == 0x1F && (data[1] & 0xFF) == 0x8B) {
@@ -706,6 +742,82 @@ public final class BackupJson {
         editor.commit();
         return count;
     }
+
+    /** Indica si un archivo de respaldo está cifrado (por su firma). */
+    public static boolean isEncrypted(Context context, Uri uri) {
+        if (uri == null) return false;
+        InputStream in = null;
+        try {
+            in = context.getContentResolver().openInputStream(uri);
+            if (in == null) return false;
+            byte[] head = new byte[MAGIC.length];
+            int read = 0;
+            while (read < head.length) {
+                int r = in.read(head, read, head.length - read);
+                if (r <= 0) break;
+                read += r;
+            }
+            if (read < MAGIC.length) return false;
+            for (int i = 0; i < MAGIC.length; i++) {
+                if (head[i] != MAGIC[i]) return false;
+            }
+            return true;
+        } catch (Exception e) {
+            return false;
+        } finally {
+            if (in != null) try { in.close(); } catch (Exception ignored) {}
+        }
+    }
+
+    private static boolean isEncryptedBytes(byte[] data) {
+        if (data == null || data.length < MAGIC.length) return false;
+        for (int i = 0; i < MAGIC.length; i++) {
+            if (data[i] != MAGIC[i]) return false;
+        }
+        return true;
+    }
+
+    private static byte[] encrypt(byte[] plain, String password) throws Exception {
+        SecureRandom rnd = new SecureRandom();
+        byte[] salt = new byte[16];
+        rnd.nextBytes(salt);
+        byte[] iv = new byte[12];
+        rnd.nextBytes(iv);
+        SecretKeyFactory factory = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
+        PBEKeySpec spec = new PBEKeySpec(password.toCharArray(), salt, 100000, 256);
+        SecretKey tmp = factory.generateSecret(spec);
+        SecretKeySpec key = new SecretKeySpec(tmp.getEncoded(), "AES");
+        Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+        cipher.init(Cipher.ENCRYPT_MODE, key, new GCMParameterSpec(128, iv));
+        byte[] ct = cipher.doFinal(plain);
+        ByteArrayOutputStream bos = new ByteArrayOutputStream();
+        bos.write(MAGIC);
+        bos.write(salt);
+        bos.write(iv);
+        bos.write(ct);
+        return bos.toByteArray();
+    }
+
+    private static byte[] decrypt(byte[] data, String password) throws Exception {
+        if (data.length < MAGIC.length + 16 + 12 + 16) {
+            throw new Exception("El archivo cifrado no es válido.");
+        }
+        byte[] salt = Arrays.copyOfRange(data, MAGIC.length, MAGIC.length + 16);
+        byte[] iv = Arrays.copyOfRange(data, MAGIC.length + 16, MAGIC.length + 28);
+        byte[] ct = Arrays.copyOfRange(data, MAGIC.length + 28, data.length);
+        try {
+            SecretKeyFactory factory = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
+            PBEKeySpec spec = new PBEKeySpec(password.toCharArray(), salt, 100000, 256);
+            SecretKey tmp = factory.generateSecret(spec);
+            SecretKeySpec key = new SecretKeySpec(tmp.getEncoded(), "AES");
+            Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+            cipher.init(Cipher.DECRYPT_MODE, key, new GCMParameterSpec(128, iv));
+            return cipher.doFinal(ct);
+        } catch (Exception e) {
+            throw new Exception("Contraseña incorrecta o archivo dañado.");
+        }
+    }
+
 
     private static byte[] readFile(File file) throws Exception {
         FileInputStream in = new FileInputStream(file);

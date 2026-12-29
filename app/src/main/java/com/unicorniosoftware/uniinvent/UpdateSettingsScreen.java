@@ -1,6 +1,12 @@
 package com.unicorniosoftware.uniinvent;
 
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.DialogInterface;
+import android.text.InputType;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.content.Intent;
 import android.net.Uri;
 import android.view.View;
@@ -163,12 +169,21 @@ public class UpdateSettingsScreen extends SettingsScreen {
                 new Runnable() {
                     @Override
                     public void run() {
-                        doImportJson(a, uri, modal);
+                        if (BackupJson.isEncrypted(a, uri)) {
+                            askPassword(a, true, new PasswordCallback() {
+                                public void onResult(String password) {
+                                    if (password == null) return;
+                                    doImportJson(a, uri, modal, password);
+                                }
+                            });
+                        } else {
+                            doImportJson(a, uri, modal, null);
+                        }
                     }
                 });
     }
 
-    private void doImportJson(final MainActivity a, final Uri uri, final BackupProgressModal modal) {
+    private void doImportJson(final MainActivity a, final Uri uri, final BackupProgressModal modal, final String password) {
         modal.setWorking();
         new Thread(new Runnable() {
             @Override
@@ -184,7 +199,7 @@ public class UpdateSettingsScreen extends SettingsScreen {
                                 }
                             });
                         }
-                    });
+                    }, password);
                     a.runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
@@ -234,19 +249,24 @@ public class UpdateSettingsScreen extends SettingsScreen {
                 new Runnable() {
                     @Override
                     public void run() {
-                        doExportJson(a, pickedUri, modal);
+                        askPassword(a, false, new PasswordCallback() {
+                            public void onResult(String password) {
+                                if (password == null) return;
+                                doExportJson(a, pickedUri, modal, password);
+                            }
+                        });
                     }
                 });
     }
 
-    private void doExportJson(final MainActivity a, final Uri uri, final BackupProgressModal modal) {
+    private void doExportJson(final MainActivity a, final Uri uri, final BackupProgressModal modal, final String password) {
         modal.setWorking();
         final boolean compressed = pendingBackupCompressed;
         new Thread(new Runnable() {
             @Override
             public void run() {
                 try {
-                    BackupJson.exportToUri(a, uri, compressed, new BackupJson.ProgressListener() {
+                    BackupJson.exportToUri(a, uri, compressed, password, new BackupJson.ProgressListener() {
                         @Override
                         public void onProgress(final int percent) {
                             a.runOnUiThread(new Runnable() {
@@ -295,5 +315,43 @@ public class UpdateSettingsScreen extends SettingsScreen {
             }
         }
         return null;
+    }
+
+    interface PasswordCallback {
+        void onResult(String password);
+    }
+
+    static void askPassword(final Activity a, boolean required, final PasswordCallback cb) {
+        final EditText input = new EditText(a);
+        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        input.setHint(required ? "Contraseña del respaldo" : "Dejar vacío para sin cifrado");
+        LinearLayout box = new LinearLayout(a);
+        box.setOrientation(LinearLayout.VERTICAL);
+        int pad = (int) (16 * a.getResources().getDisplayMetrics().density);
+        box.setPadding(pad, pad / 2, pad, 0);
+        TextView msg = new TextView(a);
+        msg.setText(required
+                ? "Este respaldo está cifrado. Introduce la contraseña."
+                : "Opcional: protege el respaldo con contraseña.");
+        msg.setTextSize(13f);
+        box.addView(msg);
+        box.addView(input);
+        new AlertDialog.Builder(a)
+                .setTitle(required ? "Contraseña requerida" : "Contraseña (opcional)")
+                .setView(box)
+                .setPositiveButton("Aceptar", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int w) {
+                        cb.onResult(input.getText().toString());
+                    }
+                })
+                .setNegativeButton("Cancelar", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int w) {
+                        cb.onResult(null);
+                    }
+                })
+                .setCancelable(false)
+                .show();
     }
 }

@@ -1,6 +1,8 @@
 package com.unicorniosoftware.uniinvent;
 
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.net.Uri;
 import android.graphics.Typeface;
@@ -387,12 +389,21 @@ public class AuthActivity extends Activity {
                 new Runnable() {
                     @Override
                     public void run() {
-                        doImportJson(uri, modal);
+                        if (BackupJson.isEncrypted(AuthActivity.this, uri)) {
+                            UpdateSettingsScreen.askPassword(AuthActivity.this, true, new UpdateSettingsScreen.PasswordCallback() {
+                                public void onResult(String password) {
+                                    if (password == null) return;
+                                    doImportJson(uri, modal, password);
+                                }
+                            });
+                        } else {
+                            doImportJson(uri, modal, null);
+                        }
                     }
                 });
     }
 
-    private void doImportJson(final Uri uri, final BackupProgressModal modal) {
+    private void doImportJson(final Uri uri, final BackupProgressModal modal, final String password) {
         modal.setWorking();
         new Thread(new Runnable() {
             @Override
@@ -408,7 +419,7 @@ public class AuthActivity extends Activity {
                                 }
                             });
                         }
-                    });
+                    }, password);
                     runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
