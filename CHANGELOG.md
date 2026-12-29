@@ -19,6 +19,10 @@
 - Modal de cierre con 3 botones (Sesión, Cerrar APP, Cancelar) y texto explicativo.
 - Creación de datos de ejemplo borra todos los datos actuales y los reemplaza; aviso de que no incluyen imágenes.
 
+## build-99
+
+- feat(settings): boton Restaurar rojo sangre y etiquetas Seleccionar ubicacion/Restaurar Datos/Iniciar respaldo
+
 ## build-98
 
 - fix(backup): respaldar y restaurar opciones de avisos y actualizaciones
