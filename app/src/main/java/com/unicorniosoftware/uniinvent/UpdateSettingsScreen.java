@@ -107,10 +107,10 @@ public class UpdateSettingsScreen extends SettingsScreen {
             pendingBackupCompressed = compressed;
             String fileName = "uninvent_respaldo_"
                     + new SimpleDateFormat("yyyyMMdd_HHmm", Locale.US).format(new Date())
-                    + (compressed ? ".json.gz" : ".json");
+                    + ((backupModal != null && backupModal.isBackupEncrypted()) ? ".json.gz" : ".json");
             Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
             intent.addCategory(Intent.CATEGORY_OPENABLE);
-            intent.setType(compressed ? "application/gzip" : "application/json");
+            intent.setType((backupModal != null && backupModal.isBackupEncrypted()) ? "application/gzip" : "application/json");
             intent.putExtra(Intent.EXTRA_TITLE, fileName);
             a.startActivityForResult(intent, MainActivity.REQ_EXPORT_CSV);
         } catch (Exception e) {

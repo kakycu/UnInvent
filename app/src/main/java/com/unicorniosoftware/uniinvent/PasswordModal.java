@@ -121,6 +121,10 @@ public class PasswordModal extends Dialog {
                     .start();
         }
         if (this.passwordInput != null) {
+            this.passwordVisible = false;
+            this.passwordInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+            this.passwordInput.setTransformationMethod(android.text.method.PasswordTransformationMethod.getInstance());
+            this.eyeIcon.setText("\uf070");
             this.passwordInput.requestFocus();
         }
     }
@@ -296,7 +300,7 @@ public class PasswordModal extends Dialog {
         fieldWrap.addView(lockIcon, lockParams);
 
         // eye button (right)
-        this.eyeIcon = faText("\uf06e", 13.0f, TEXT_MUTED);
+        this.eyeIcon = faText("\uf070", 13.0f, TEXT_MUTED);
         TextView eyeBtn = this.eyeIcon;
         eyeBtn.setClickable(true);
         eyeBtn.setFocusable(true);
@@ -395,11 +399,11 @@ public class PasswordModal extends Dialog {
         if (this.passwordVisible) {
             this.passwordInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
             this.passwordInput.setTransformationMethod(null);
-            this.eyeIcon.setText("\uf070");
+            this.eyeIcon.setText("\uf06e");
         } else {
             this.passwordInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
             this.passwordInput.setTransformationMethod(android.text.method.PasswordTransformationMethod.getInstance());
-            this.eyeIcon.setText("\uf06e");
+            this.eyeIcon.setText("\uf070");
         }
         this.passwordInput.setSelection(this.passwordInput.getText().length());
         this.passwordInput.requestFocus();
