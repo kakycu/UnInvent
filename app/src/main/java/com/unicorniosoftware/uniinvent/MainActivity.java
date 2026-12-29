@@ -960,23 +960,36 @@ public class MainActivity extends Activity {
         updateTabs();
     }
 
+    private static void safeRefresh(Runnable action) {
+        try {
+            action.run();
+        } catch (Exception e) {
+            android.util.Log.e("MainActivity", "No se pudo refrescar una pantalla", e);
+        }
+    }
+
     public void refreshAll() {
         if (this.header != null) {
-            this.header.refreshHeader();
+            safeRefresh(new Runnable() {
+                @Override
+                public void run() {
+                    MainActivity.this.header.refreshHeader();
+                }
+            });
         }
-        this.dashboard.refresh();
-        this.cash.refresh();
-        this.reports.refresh();
-        this.inventory.refresh();
-        this.sales.refresh();
-        this.debts.refresh();
-        this.users.refresh();
-        this.settings.refresh();
+        safeRefresh(new Runnable() { @Override public void run() { MainActivity.this.dashboard.refresh(); } });
+        safeRefresh(new Runnable() { @Override public void run() { MainActivity.this.cash.refresh(); } });
+        safeRefresh(new Runnable() { @Override public void run() { MainActivity.this.reports.refresh(); } });
+        safeRefresh(new Runnable() { @Override public void run() { MainActivity.this.inventory.refresh(); } });
+        safeRefresh(new Runnable() { @Override public void run() { MainActivity.this.sales.refresh(); } });
+        safeRefresh(new Runnable() { @Override public void run() { MainActivity.this.debts.refresh(); } });
+        safeRefresh(new Runnable() { @Override public void run() { MainActivity.this.users.refresh(); } });
+        safeRefresh(new Runnable() { @Override public void run() { MainActivity.this.settings.refresh(); } });
         if (this.counter != null) {
-            this.counter.refresh();
+            safeRefresh(new Runnable() { @Override public void run() { MainActivity.this.counter.refresh(); } });
         }
         if (this.controlLegal != null) {
-            this.controlLegal.refresh();
+            safeRefresh(new Runnable() { @Override public void run() { MainActivity.this.controlLegal.refresh(); } });
         }
     }
 

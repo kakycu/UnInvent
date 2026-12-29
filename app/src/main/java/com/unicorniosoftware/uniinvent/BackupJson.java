@@ -29,6 +29,9 @@ public final class BackupJson {
     public static final String FORMAT = "uninvent-backup";
     private static final String PREFS_CONFIG = "config";
     private static final String PREFS_APP = "uniinvent_prefs";
+    // Claves de uniinvent_prefs que no viajan en el respaldo: la sesion abierta
+    // y la cache del build instalado (las dos son propias de cada dispositivo).
+    private static final String[] APP_PREFS_SKIP = {"current_user_id", "installed_build"};
 
     private static final String[] TABLES = {
             "categories", "products", "customers", "sales", "debts", "debt_payments",
@@ -210,13 +213,80 @@ public final class BackupJson {
         imagePhase.complete();
 
         int settingsCount = context.getSharedPreferences(PREFS_CONFIG, Context.MODE_PRIVATE).getAll().size();
-        if (context.getSharedPreferences(PREFS_APP, Context.MODE_PRIVATE).getString("theme_mode", null) != null) {
-            settingsCount++;
+        Map<String, ?> appPrefsAll = context.getSharedPreferences(PREFS_APP, Context.MODE_PRIVATE).getAll();
+        for (String key : appPrefsAll.keySet()) {
+            if (!isSkippedAppPref(key)) {
+                settingsCount++;
+            }
         }
         Phase settingsPhase = new Phase(listener, 80, 90, settingsCount);
         root.put("settings", dumpSettings(context, result, settingsPhase));
+        root.put("app_prefs", dumpAppPrefs(context, result, settingsPhase));
         settingsPhase.complete();
         return root.toString();
+    }
+
+    private static boolean isSkippedAppPref(String key) {
+        if (key == null) {
+            return true;
+        }
+        for (String skip : APP_PREFS_SKIP) {
+            if (skip.equals(key)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static JSONObject prefItem(Object value) throws Exception {
+        if (value == null) {
+            return null;
+        }
+        JSONObject item = new JSONObject();
+        if (value instanceof Boolean) {
+            item.put("t", "b");
+            item.put("v", value);
+        } else if (value instanceof Integer) {
+            item.put("t", "i");
+            item.put("v", value);
+        } else if (value instanceof Long) {
+            item.put("t", "l");
+            item.put("v", value);
+        } else if (value instanceof Float) {
+            item.put("t", "f");
+            item.put("v", ((Float) value).doubleValue());
+        } else if (value instanceof String) {
+            item.put("t", "s");
+            item.put("v", value);
+        } else {
+            return null;
+        }
+        return item;
+    }
+
+    /**
+     * Respaldado de uniinvent_prefs: opciones de actualizaciones y avisos
+     * (auto_check_updates, stock_alerts_enabled, debt_alerts_enabled), papel de
+     * recibo, impresora Bluetooth y demas preferencias de la app. theme_mode ya
+     * se guarda en settings por compatibilidad, asi que aqui no se repite.
+     */
+    private static JSONObject dumpAppPrefs(Context context, Result result, Phase phase) throws Exception {
+        JSONObject out = new JSONObject();
+        SharedPreferences app = context.getSharedPreferences(PREFS_APP, Context.MODE_PRIVATE);
+        for (Map.Entry<String, ?> entry : app.getAll().entrySet()) {
+            String key = entry.getKey();
+            if ("theme_mode".equals(key) || isSkippedAppPref(key)) {
+                continue;
+            }
+            JSONObject item = prefItem(entry.getValue());
+            if (item == null) {
+                continue;
+            }
+            out.put(key, item);
+            result.settings++;
+            phase.step(1L);
+        }
+        return out;
     }
 
     private static long countRows(SQLiteDatabase db, String table) {
@@ -459,6 +529,11 @@ public final class BackupJson {
         result.settings = restoreSettings(context, settings, settingsPhase);
         settingsPhase.complete();
 
+        JSONObject appPrefs = root.optJSONObject("app_prefs");
+        Phase appPrefsPhase = new Phase(listener, 96, 100, appPrefs == null ? 0 : appPrefs.length());
+        result.settings += restoreAppPrefs(context, appPrefs, appPrefsPhase);
+        appPrefsPhase.complete();
+
         report(listener, 100);
         return result;
     }
@@ -592,6 +667,43 @@ public final class BackupJson {
         }
         editor.commit();
         appEditor.commit();
+        return count;
+    }
+
+    /** Restaura las preferencias de la app (opciones de avisos, actualizaciones, etc.). */
+    private static int restoreAppPrefs(Context context, JSONObject appPrefs, Phase phase) {
+        if (appPrefs == null) {
+            return 0;
+        }
+        int count = 0;
+        SharedPreferences app = context.getSharedPreferences(PREFS_APP, Context.MODE_PRIVATE);
+        SharedPreferences.Editor editor = app.edit();
+        Iterator<String> keys = appPrefs.keys();
+        while (keys.hasNext()) {
+            String key = keys.next();
+            phase.step(1L);
+            if (isSkippedAppPref(key)) {
+                continue;
+            }
+            JSONObject item = appPrefs.optJSONObject(key);
+            if (item == null) {
+                continue;
+            }
+            String type = item.optString("t", "s");
+            if ("b".equals(type)) {
+                editor.putBoolean(key, item.optBoolean("v", false));
+            } else if ("i".equals(type)) {
+                editor.putInt(key, item.optInt("v", 0));
+            } else if ("l".equals(type)) {
+                editor.putLong(key, item.optLong("v", 0L));
+            } else if ("f".equals(type)) {
+                editor.putFloat(key, (float) item.optDouble("v", 0.0d));
+            } else {
+                editor.putString(key, item.optString("v", ""));
+            }
+            count++;
+        }
+        editor.commit();
         return count;
     }
 
