@@ -273,17 +273,12 @@ public final class AppHeader extends LinearLayout {
         if (business == null || business.trim().isEmpty()) {
             business = "Mi Negocio";
         }
-        String version = "  app v" + License.version(activity);
         SpannableStringBuilder title = new SpannableStringBuilder();
         title.append(business);
         title.setSpan(new StyleSpan(Typeface.BOLD), 0, title.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        int versionStart = title.length();
-        title.append(version);
-        title.setSpan(new AbsoluteSizeSpan(11, true), versionStart, title.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        title.setSpan(new ForegroundColorSpan(muted), versionStart, title.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         titleView.setText(title);
 
-        dateView.setText(longDate());
+        dateView.setText(longDate() + " • App v" + License.version(activity) + " Build: " + BuildConfig.APP_BUILD);
 
         UserStore.User user = UserStore.currentUser(activity);
         if (user == null) {
