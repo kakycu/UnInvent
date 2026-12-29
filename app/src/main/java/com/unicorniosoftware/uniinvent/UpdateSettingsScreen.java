@@ -9,6 +9,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.content.Intent;
 import android.net.Uri;
+import android.provider.DocumentsContract;
 import android.view.View;
 import android.view.ViewGroup;
 import android.graphics.Color;
@@ -241,7 +242,22 @@ public class UpdateSettingsScreen extends SettingsScreen {
                 fileName = fileName.substring(colon + 1);
             }
         }
-        final Uri pickedUri = uri;
+        String desiredExt = (modal != null && modal.isBackupEncrypted()) ? ".json.gz" : ".json";
+        Uri pickedUri = uri;
+        if (fileName.indexOf('.') < 0) {
+            String newName = fileName + desiredExt;
+            try {
+                if (DocumentsContract.isDocumentUri(a, uri)) {
+                    Uri renamed = DocumentsContract.renameDocument(a.getContentResolver(), uri, newName);
+                    if (renamed != null) {
+                        pickedUri = renamed;
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+            fileName = newName;
+        }
+        final Uri finalPickedUri = pickedUri;
         modal.showConfirm(
                 "Listo para respaldar",
                 fileName,
@@ -253,11 +269,11 @@ public class UpdateSettingsScreen extends SettingsScreen {
                             askPassword(a, false, true, new PasswordCallback() {
                                 public void onResult(String password) {
                                     if (password == null) return;
-                                    doExportJson(a, pickedUri, modal, password);
+                                    doExportJson(a, finalPickedUri, modal, password);
                                 }
                             });
                         } else {
-                            doExportJson(a, pickedUri, modal, null);
+                            doExportJson(a, finalPickedUri, modal, null);
                         }
                     }
                 });
