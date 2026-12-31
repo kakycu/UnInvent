@@ -19,6 +19,10 @@
 - Modal de cierre con 3 botones (Sesión, Cerrar APP, Cancelar) y texto explicativo.
 - Creación de datos de ejemplo borra todos los datos actuales y los reemplaza; aviso de que no incluyen imágenes.
 
+## build-108
+
+- Corrige import de TypedValue en toggle de PIN
+
 ## build-107
 
 - Actualiza UnInvent: respaldo/restauracion, negocios, permisos y UI
