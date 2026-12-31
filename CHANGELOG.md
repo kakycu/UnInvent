@@ -19,6 +19,10 @@
 - Modal de cierre con 3 botones (Sesión, Cerrar APP, Cancelar) y texto explicativo.
 - Creación de datos de ejemplo borra todos los datos actuales y los reemplaza; aviso de que no incluyen imágenes.
 
+## build-111
+
+- Rediseña modal Buscando Actualizaciones segun HTML y permite acceso a Ajustes para todos los roles
+
 ## build-110
 
 - Ajustes: permisos por rol, etiquetas y autoedicion de perfil
