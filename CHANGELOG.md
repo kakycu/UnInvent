@@ -19,6 +19,10 @@
 - Modal de cierre con 3 botones (Sesión, Cerrar APP, Cancelar) y texto explicativo.
 - Creación de datos de ejemplo borra todos los datos actuales y los reemplaza; aviso de que no incluyen imágenes.
 
+## build-110
+
+- Ajustes: permisos por rol, etiquetas y autoedicion de perfil
+
 ## build-109
 
 - Permite a usuarios sin permiso editar su propio perfil desde el icono de usuarios
