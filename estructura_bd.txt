@@ -2,12 +2,21 @@ ESTRUCTURA DE LA BASE DE DATOS - UnInvent
 =========================================
 
 Motor: SQLite
-Archivo en el dispositivo: uniinvent.db
 Versión del esquema: 12
 Paquete Android: com.unicorniosoftware.uniinvent
 
-La base de datos es local y pertenece a la app (carpeta databases/ de la aplicación).
-Los ajustes del negocio se guardan aparte en SharedPreferences ("config").
+Cada negocio tiene su propia base de datos SQLite aislada dentro de la carpeta
+databases/ de la aplicación:
+  - Negocio principal (id "principal"): uniinvent.db (conserva los datos existentes).
+  - Negocios nuevos (id "n..."): uniinvent_<id>.db.
+La lista de negocios, el negocio activo y su estado archivado se guardan en el
+registro JSON de SharedPreferences "business_registry".
+Los ajustes y las imágenes también quedan separados por negocio:
+  - Principal: SharedPreferences "config", carpetas product_images/ y product_image_backups/.
+  - Negocios nuevos: SharedPreferences "config_<id>", carpetas product_images_<id>/ y
+    product_image_backups_<id>/.
+La base es local y pertenece a la app. Al cambiar de negocio se cierra la sesión
+y cada negocio conserva sus propios usuarios (user_types y users_uninvent).
 
 
 TABLA: products (productos)
@@ -228,7 +237,7 @@ La versión 11 agrega is_fund (movimiento de fondo) a cash_moves.
 La versión 12 agrega payment_reference (referencia de pago opcional) a sales; las ventas antiguas quedan con cadena vacía.
 
 
-PREFERENCIAS (SharedPreferences "config")
+PREFERENCIAS (SharedPreferences "config" para el negocio principal; "config_<id>" para los demás negocios)
 -----------------------------------------
 business        Nombre del negocio (por defecto "Mi negocio")
 currency        Símbolo de moneda (por defecto "$")

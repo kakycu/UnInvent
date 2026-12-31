@@ -234,6 +234,7 @@ public class AuthActivity extends Activity {
         col.setPadding(dp(22), dp(28), dp(22), dp(110));
 
         addBrand(col, 92);
+        BusinessUi.addAuthChip(this, col);
         TextView sub = text("El control total de tu negocio", 13.5f, SUAVE, false);
         sub.setGravity(Gravity.CENTER);
         col.addView(sub, lp(-1, -2, 6, 0));
@@ -382,72 +383,21 @@ public class AuthActivity extends Activity {
                 fileName = fileName.substring(colon + 1);
             }
         }
-        modal.showConfirm(
-                "Listo para restaurar",
-                fileName,
-                "Restaurar Datos",
-                new Runnable() {
-                    @Override
-                    public void run() {
-                        if (BackupJson.isEncrypted(AuthActivity.this, uri)) {
-                            UpdateSettingsScreen.askPassword(AuthActivity.this, true, true, new UpdateSettingsScreen.PasswordCallback() {
-                                public void onResult(String password) {
-                                    if (password == null) return;
-                                    doImportJson(uri, modal, password);
-                                }
-                            });
-                        } else {
-                            doImportJson(uri, modal, null);
-                        }
-                    }
-                });
-    }
-
-    private void doImportJson(final Uri uri, final BackupProgressModal modal, final String password) {
-        modal.setWorking();
-        new Thread(new Runnable() {
+        BackupFlow.restoreSingle(AuthActivity.this, uri, modal, fileName, new BackupFlow.AfterRestore() {
             @Override
             public void run() {
-                try {
-                    BackupJson.importFrom(AuthActivity.this, uri, new BackupJson.ProgressListener() {
-                        @Override
-                        public void onProgress(final int percent) {
-                            runOnUiThread(new Runnable() {
-                                @Override
-                                public void run() {
-                                    modal.setProgress(percent);
-                                }
-                            });
+                new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() {
+                    @Override
+                    public void run() {
+                        try {
+                            modal.dismiss();
+                        } catch (Exception ignored) {
                         }
-                    }, password);
-                    runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            modal.setDone();
-                            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() {
-                                @Override
-                                public void run() {
-                                    try {
-                                        modal.dismiss();
-                                    } catch (Exception ignored) {
-                                    }
-                                    goToSplash();
-                                }
-                            }, 1500);
-                        }
-                    });
-                } catch (final Exception e) {
-                    runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            modal.setError(e.getMessage() == null
-                                    ? "El archivo no es un respaldo válido de UnInvent."
-                                    : e.getMessage());
-                        }
-                    });
-                }
+                        goToSplash();
+                    }
+                }, 1500);
             }
-        }).start();
+        });
     }
 
     @Override
@@ -480,6 +430,7 @@ public class AuthActivity extends Activity {
         col.setPadding(dp(20), dp(4), dp(20), dp(24));
 
         addBrand(col, 60);
+        BusinessUi.addAuthChip(this, col);
         if (selected == null) {
             addAdBanner(col);
         }

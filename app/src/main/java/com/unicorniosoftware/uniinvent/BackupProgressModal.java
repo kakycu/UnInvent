@@ -93,9 +93,9 @@ public class BackupProgressModal extends Dialog {
         this.context = activity;
         this.restore = restore;
         this.listener = listener;
-        this.compressed = activity.getSharedPreferences("config", Context.MODE_PRIVATE)
+        this.compressed = BusinessManager.configPrefs(activity)
                 .getBoolean("backup_compressed", true);
-        this.encrypted = activity.getSharedPreferences("config", Context.MODE_PRIVATE)
+        this.encrypted = BusinessManager.configPrefs(activity)
                 .getBoolean("backup_encrypted", false);
         boolean dark = Ui.isDark(activity);
         this.modalBg = dark ? 0xFF16161F : 0xFFFFFFFF;
@@ -429,7 +429,7 @@ public class BackupProgressModal extends Dialog {
                         return;
                     }
                     BackupProgressModal.this.compressed = !BackupProgressModal.this.compressed;
-                    BackupProgressModal.this.context.getSharedPreferences("config", Context.MODE_PRIVATE)
+                    BusinessManager.configPrefs(BackupProgressModal.this.context)
                             .edit().putBoolean("backup_compressed", BackupProgressModal.this.compressed).apply();
                     BackupProgressModal.this.updateCompressUi();
                     BackupProgressModal.this.compressCheck.animate().scaleX(0.86f).scaleY(0.86f).setDuration(70)
@@ -501,7 +501,7 @@ public class BackupProgressModal extends Dialog {
                         return;
                     }
                     BackupProgressModal.this.encrypted = !BackupProgressModal.this.encrypted;
-                    BackupProgressModal.this.context.getSharedPreferences("config", Context.MODE_PRIVATE)
+                    BusinessManager.configPrefs(BackupProgressModal.this.context)
                             .edit().putBoolean("backup_encrypted", BackupProgressModal.this.encrypted).apply();
                     BackupProgressModal.this.updateEncryptUi();
                     BackupProgressModal.this.encryptCheck.animate().scaleX(0.86f).scaleY(0.86f).setDuration(70)

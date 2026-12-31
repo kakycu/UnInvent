@@ -32,6 +32,9 @@ public class MainActivity extends Activity {
     public static final int REQ_CAMERA = 7104;
     public static final int REQ_AUDIO = 7106;
     public static final int REQ_LOCATION = 7105;
+    public static final int REQ_EXPORT_BUSINESS_BACKUP = 7107;
+    public static final int REQ_EXPORT_ALL_BACKUP = 7108;
+    public static final int REQ_IMPORT_ALL_BACKUP = 7109;
     private FrameLayout content;
     private AppHeader header;
     private LinearLayout rootLayout;
@@ -336,6 +339,16 @@ public class MainActivity extends Activity {
                 this.settings.onCsvExportPicked(intent.getData());
             } else if (i == REQ_PICK_PDF_FOLDER) {
                 this.sales.onPdfFolderPicked(intent.getData());
+            } else if (i == REQ_EXPORT_BUSINESS_BACKUP) {
+                BusinessUi.onExportPicked(this, intent.getData());
+            } else if (i == REQ_EXPORT_ALL_BACKUP) {
+                if (this.settings instanceof UpdateSettingsScreen) {
+                    ((UpdateSettingsScreen) this.settings).onGeneralExportPicked(intent.getData());
+                }
+            } else if (i == REQ_IMPORT_ALL_BACKUP) {
+                if (this.settings instanceof UpdateSettingsScreen) {
+                    ((UpdateSettingsScreen) this.settings).onGeneralImportPicked(intent.getData());
+                }
             }
         }
     }
@@ -422,9 +435,7 @@ public class MainActivity extends Activity {
         String role = u == null ? "tu rol" : u.role();
         String message = "Tu rol (" + role + ") no tiene permiso para " + action
                 + ". Pide al administrador que active el permiso \"" + perm + "\" para tu tipo de usuario.";
-        Ui.builder(this).setTitle("Acceso restringido")
-                .setMessage(message)
-                .setPositiveButton("Entendido", (android.content.DialogInterface.OnClickListener) null).show();
+        RestrictedAccessModal.show(this, message);
     }
 
     private boolean requirePermission(String perm, String action) {
@@ -724,7 +735,7 @@ public class MainActivity extends Activity {
 
     private void checkScheduledCashClose() {
         try {
-            SharedPreferences prefs = getSharedPreferences("config", 0);
+            SharedPreferences prefs = BusinessManager.configPrefs(this);
             String time = prefs.getString("cash_auto_close_time", "");
             if (time == null || time.trim().isEmpty()) {
                 return;

@@ -34,6 +34,7 @@ public final class ToolsModal extends Dialog {
     private static final int TOOL_BARCODES = 1;
     private static final int TOOL_COUNTER = 2;
     private static final int TOOL_LEGAL = 3;
+    private static final int TOOL_BACKUP = 4;
 
     private final Palette palette;
     private final Activity activity;
@@ -250,6 +251,7 @@ public final class ToolsModal extends Dialog {
         addToolItem(context, list, "Generar Códigos de Barra Imprimibles", "\uf02a", TOOL_BARCODES, 1);
         addToolItem(context, list, "Contador de Dinero", "\uf1ec", TOOL_COUNTER, 2);
         addToolItem(context, list, "Base Legal", "\uf24e", TOOL_LEGAL, 3);
+        addToolItem(context, list, "Respaldar datos", "\uf56e", TOOL_BACKUP, 4);
 
         int maxListHeight = Math.max(dp(110.0f), screenHeight - rootPadding * 2 - dp(190.0f));
         ScrollView scroll = Ui.maxHeightScroll(context, maxListHeight);
@@ -437,11 +439,23 @@ public final class ToolsModal extends Dialog {
                 ((MainActivity) activity).show(7);
                 ((MainActivity) activity).getReportsScreen().showPriceList();
             } else if (tool == TOOL_BARCODES) {
-                ((MainActivity) activity).getReportsScreen().printBarcodeLabels();
+                BarcodeToolsModal.show(activity);
             } else if (tool == TOOL_COUNTER) {
                 ((MainActivity) activity).showMoneyCounter();
             } else if (tool == TOOL_LEGAL) {
                 ((MainActivity) activity).openControlLegal();
+            } else if (tool == TOOL_BACKUP) {
+                try {
+                    com.unicorniosoftware.uniinvent.SettingsScreen screen =
+                            ((MainActivity) activity).getSettingsScreen();
+                    if (screen instanceof UpdateSettingsScreen) {
+                        ((UpdateSettingsScreen) screen).openBackupModal(false);
+                    } else {
+                        Ui.toast(activity, "No se pudo abrir el respaldo.");
+                    }
+                } catch (Exception e) {
+                    Ui.toast(activity, "No se pudo abrir el respaldo.");
+                }
             }
         } catch (Exception e) {
             Ui.toast(activity, "No se pudo abrir la herramienta.");

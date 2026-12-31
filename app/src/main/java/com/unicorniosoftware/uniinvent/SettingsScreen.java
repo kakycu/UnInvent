@@ -37,6 +37,7 @@ import java.util.Locale;
 /* JADX INFO: loaded from: classes.dex */
 public class SettingsScreen extends MainActivity.BaseScreen {
     private EditText fBusiness;
+    private String fType = BusinessManager.DEFAULT_TYPE;
     private EditText fCurrency;
     private EditText fAddress;
     private EditText fPhone;
@@ -71,6 +72,9 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         Ui.iconText(titleSettings, "\uf013", "Ajustes");
         linearLayoutColumn.addView(titleSettings);
         linearLayoutColumn.addView(Ui.tv(mainActivityActivity, "Configura tu negocio y tus datos", 12.0f, Ui.DIM, false), top(mainActivityActivity, 2));
+        TextView activeBusinessView = Ui.tv(mainActivityActivity, "", 13.0f, Ui.TEXT, false);
+        activeBusinessView.setText(Ui.boldSuffix("Negocio: ", BusinessManager.activeName(mainActivityActivity)));
+        linearLayoutColumn.addView(activeBusinessView, top(mainActivityActivity, 4));
         linearLayoutColumn.addView(Ui.section(mainActivityActivity, "Negocio"), top(mainActivityActivity, 22));
         LinearLayout linearLayoutCard = Ui.card(mainActivityActivity);
         this.fBusiness = Ui.input(mainActivityActivity, "Nombre del negocio", db.business());
@@ -91,6 +95,30 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         this.fEmail.setContentDescription("campo_correo");
         this.fWhatsapp.setContentDescription("campo_whatsapp");
         field(linearLayoutCard, "Nombre", this.fBusiness);
+        final String activeBusinessIdForType = BusinessManager.activeId(mainActivityActivity);
+        this.fType = BusinessManager.typeOf(mainActivityActivity, activeBusinessIdForType);
+        final TextView typeSelector = Ui.tv(mainActivityActivity, "", 14.0f, Ui.TEXT, true);
+        typeSelector.setBackground(Ui.stroke(mainActivityActivity, Ui.CARD2, Ui.HAIR, 12.0f, 1.0f));
+        typeSelector.setPadding(Ui.dp(mainActivityActivity, 14.0f), Ui.dp(mainActivityActivity, 12.0f),
+                Ui.dp(mainActivityActivity, 14.0f), Ui.dp(mainActivityActivity, 12.0f));
+        typeSelector.setClickable(true);
+        typeSelector.setFocusable(true);
+        typeSelector.setContentDescription("campo_tipo_negocio");
+        paintBusinessType(typeSelector, this.fType);
+        typeSelector.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                BusinessUi.showTypePicker(mainActivityActivity, SettingsScreen.this.fType,
+                        new BusinessUi.TypeListener() {
+                            @Override
+                            public void onPicked(String code) {
+                                SettingsScreen.this.fType = code;
+                                paintBusinessType(typeSelector, code);
+                            }
+                        });
+            }
+        });
+        field(linearLayoutCard, "Tipo de negocio", typeSelector);
         field(linearLayoutCard, "Moneda", this.fCurrency);
         field(linearLayoutCard, "Dirección física", this.fAddress);
         field(linearLayoutCard, "Teléfono", this.fPhone);
@@ -303,6 +331,13 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         });
         linearLayoutCard3.addView(textViewButton4, top(mainActivityActivity, 8));
         linearLayoutColumn.addView(linearLayoutCard3, top(mainActivityActivity, 8));
+        linearLayoutColumn.addView(Ui.section(mainActivityActivity, "Varios negocios"), top(mainActivityActivity, 26));
+        linearLayoutColumn.addView(BusinessUi.buildCard(mainActivityActivity, new Runnable() {
+            @Override
+            public void run() {
+                SettingsScreen.this.activity().refreshAll();
+            }
+        }), top(mainActivityActivity, 8));
         LinearLayout linearLayoutCard4 = Ui.card(mainActivityActivity);
         LinearLayout linearLayoutRow3 = Ui.row(mainActivityActivity);
         linearLayoutRow3.addView(Ui.faIcon(mainActivityActivity, "\uf466", Ui.ACCENT, 26.0f));
@@ -1099,7 +1134,16 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         if (strTrim.isEmpty()) {
             strTrim = "Mi negocio";
         }
+        String activeBusinessId = BusinessManager.activeId(activity);
+        for (BusinessManager.Business other : BusinessManager.activeList(activity)) {
+            if (!other.id.equals(activeBusinessId) && other.name.equalsIgnoreCase(strTrim)) {
+                Ui.toast(activity, "Ya hay un negocio con ese nombre");
+                return;
+            }
+        }
         db.setBusiness(strTrim);
+        BusinessManager.updateActiveName(activity, strTrim);
+        BusinessManager.setType(activity, activeBusinessId, this.fType);
         db.setCurrency(strTrim2);
         db.setAddress(this.fAddress.getText().toString().trim());
         db.setPhone(this.fPhone.getText().toString().trim());
@@ -1431,6 +1475,12 @@ public class SettingsScreen extends MainActivity.BaseScreen {
                         SettingsScreen.this.activity().refreshAll();
                     }
                 });
+    }
+
+    private void paintBusinessType(TextView view, String code) {
+        if (view == null) return;
+        BusinessManager.BusinessType type = BusinessManager.typeInfo(code);
+        Ui.iconText(view, type.icon, type.label + "   ▾");
     }
 
     private void field(LinearLayout linearLayout, String str, View view) {

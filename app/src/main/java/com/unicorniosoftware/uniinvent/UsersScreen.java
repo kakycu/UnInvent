@@ -582,11 +582,7 @@ public class UsersScreen extends MainActivity.BaseScreen {
 
             String role = current == null ? "tu rol" : current.role();
 
-            Ui.builder(a).setTitle("Acceso restringido")
-
-                    .setMessage("Tu rol (" + role + ") no tiene permiso para crear cargos. Pide al administrador que active el permiso \"usuarios\".")
-
-                    .setPositiveButton("Entendido", null).show();
+            RestrictedAccessModal.show(a, "Tu rol (" + role + ") no tiene permiso para crear cargos. Pide al administrador que active el permiso \"usuarios\".");
 
             return;
 
@@ -912,11 +908,7 @@ public class UsersScreen extends MainActivity.BaseScreen {
 
             String role = current == null ? "tu rol" : current.role();
 
-            Ui.builder(a).setTitle("Acceso restringido")
-
-                    .setMessage("Tu rol (" + role + ") no tiene permiso para crear usuarios. Pide al administrador que active el permiso \"usuarios\".")
-
-                    .setPositiveButton("Entendido", null).show();
+            RestrictedAccessModal.show(a, "Tu rol (" + role + ") no tiene permiso para crear usuarios. Pide al administrador que active el permiso \"usuarios\".");
 
             return;
 

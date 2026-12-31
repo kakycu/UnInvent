@@ -89,7 +89,18 @@ public final class AppUpdater {
 
     // ==================== MODAL 1: BUSCAR ACTUALIZACIONES ====================
 
+    /** True si la actividad aún puede mostrar diálogos. */
+    private static boolean alive(Activity activity) {
+        if (activity == null || activity.isFinishing()) {
+            return false;
+        }
+        return android.os.Build.VERSION.SDK_INT < 17 || !activity.isDestroyed();
+    }
+
     public static void check(final Activity activity) {
+        if (!alive(activity)) {
+            return;
+        }
         if (!isConnected(activity)) {
             showNoConnectionConfirm(activity);
             return;
@@ -290,6 +301,9 @@ public final class AppUpdater {
     }
 
     private static void showNoConnectionConfirm(final Activity activity) {
+        if (!alive(activity)) {
+            return;
+        }
         ConfirmDialog.show(activity, "Sin conexion",
                 "No se pudo conectar con GitHub",
                 null,
@@ -305,6 +319,9 @@ public final class AppUpdater {
     // ==================== MODAL 2: YA ACTUALIZADO ====================
 
         private static void showUpToDateDialog(Activity activity, String tag, int remoteBuild, int installed, String remoteVersion) {
+        if (!alive(activity)) {
+            return;
+        }
         // ----- Contenedor (estilo Windows 11 segun HTML) -----
         FrameLayout card = new FrameLayout(activity);
         android.graphics.drawable.GradientDrawable cardBg = new android.graphics.drawable.GradientDrawable();
@@ -626,6 +643,9 @@ public final class AppUpdater {
     private static void showNewVersionDialog(final Activity activity, final String tag, final int remoteBuild,
             final int installed, final String apkUrl, final long apkSize, final String notes,
             final String changelogUrl, final SharedPreferences prefs, final String remoteVersion) {
+        if (!alive(activity)) {
+            return;
+        }
         FrameLayout card = createCard(activity);
         LinearLayout content = new LinearLayout(activity);
         content.setOrientation(LinearLayout.VERTICAL);
@@ -855,6 +875,9 @@ public final class AppUpdater {
 
     private static void startDownload(final Activity activity, final String apkUrl, final String tag,
             final int remoteBuild, final SharedPreferences prefs, final String remoteVersion) {
+        if (!alive(activity)) {
+            return;
+        }
         DownloadManager dm = (DownloadManager) activity.getSystemService(Context.DOWNLOAD_SERVICE);
         if (dm == null) {
             Ui.toast(activity, "DownloadManager no disponible");
@@ -1020,6 +1043,9 @@ public final class AppUpdater {
 
     private static void promptInstall(final Activity activity, final Uri fileUri, final String tag,
             final int remoteBuild, final SharedPreferences prefs, final String remoteVersion) {
+        if (!alive(activity)) {
+            return;
+        }
         if (fileUri == null) {
             Ui.toast(activity, "No se pudo obtener el archivo descargado.");
             return;

@@ -138,7 +138,15 @@ public final class Ui {
         if (s.equals("mitad")) {
             return "\uf1ec";
         }
-        if (s.equals("administrador") || s.equals("dependiente") || s.equals("almacenero") || s.equals("comercial") || s.equals("comprador") || s.equals("economico") || s.equals("económico")) {
+        if (s.equals("administrador") || s.equals("dependiente") || s.equals("almacenero") || s.equals("comercial")
+                || s.equals("comprador") || s.equals("economico") || s.equals("económico") || s.equals("vendedor")
+                || s.equals("estibador") || s.equals("custodio") || s.equals("procesador")
+                || s.equals("auxlimpieza") || s.equals("auxiliar de limpieza") || s.equals("juridico")
+                || s.equals("jurídico") || s.equals("transportista") || s.equals("fregador")
+                || s.equals("chef") || s.equals("cocinero") || s.equals("auxcocina")
+                || s.equals("auxiliar de cocina") || s.equals("capitan") || s.equals("capitán de salon")
+                || s.equals("gastronomica") || s.equals("barman") || s.equals("espmantenimiento")
+                || s.equals("esp. mantenimiento")) {
             return "\uf2bd";
         }
         if (s.contains("efectivo")) {

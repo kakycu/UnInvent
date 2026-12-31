@@ -19,7 +19,6 @@ import java.io.InputStream;
 
 public final class ProductImages {
     public static final String FOLDER = "product_images";
-    private static final String BACKUP_FOLDER = "product_image_backups";
     public static final String COLUMN = "image_path";
     public static final int REQUEST_CAPTURE = 7201;
     public static final int REQUEST_PICK = 7202;
@@ -30,7 +29,12 @@ public final class ProductImages {
     }
 
     public static File folder(Context context) {
-        File dir = new File(context.getFilesDir(), FOLDER);
+        return folderFor(context, BusinessManager.activeId(context));
+    }
+
+    /** Carpeta de imagenes de un negocio concreto (para respaldos de cualquier negocio). */
+    public static File folderFor(Context context, String businessId) {
+        File dir = new File(context.getFilesDir(), BusinessManager.imagesFolderName(context, businessId));
         if (!dir.exists()) {
             dir.mkdirs();
         }
@@ -38,7 +42,11 @@ public final class ProductImages {
     }
 
     private static File backupFolder(Context context) {
-        File dir = new File(context.getFilesDir(), BACKUP_FOLDER);
+        return backupFolderFor(context, BusinessManager.activeId(context));
+    }
+
+    private static File backupFolderFor(Context context, String businessId) {
+        File dir = new File(context.getFilesDir(), BusinessManager.backupImagesFolderName(context, businessId));
         if (!dir.exists()) {
             dir.mkdirs();
         }

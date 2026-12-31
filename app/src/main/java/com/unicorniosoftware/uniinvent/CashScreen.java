@@ -166,7 +166,7 @@ public class CashScreen extends MainActivity.BaseScreen {
             estadoCard.addView(countBtn, top(a, 8));
 
             // Cierre programado de caja.
-            final android.content.SharedPreferences schedPrefs = a.getSharedPreferences("config", 0);
+            final android.content.SharedPreferences schedPrefs = BusinessManager.configPrefs(a);
             estadoCard.addView(Ui.tv(a, "Cierre programado (HH:MM, vacío para desactivar)", 11.0f, Ui.DIM, false), top(a, 12));
             final EditText schedInput = Ui.input(a, "Ej: 20:00", schedPrefs.getString("cash_auto_close_time", ""));
             estadoCard.addView(schedInput, top(a, 5));

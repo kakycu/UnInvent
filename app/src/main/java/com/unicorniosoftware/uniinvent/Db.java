@@ -33,10 +33,10 @@ public class Db extends SQLiteOpenHelper {
     private static final String CREATE_CASH_MOVES = "CREATE TABLE IF NOT EXISTS cash_moves (id INTEGER PRIMARY KEY AUTOINCREMENT,session_id INTEGER NOT NULL DEFAULT 0,date TEXT NOT NULL,kind TEXT NOT NULL DEFAULT 'in',concept TEXT NOT NULL DEFAULT '',amount REAL NOT NULL DEFAULT 0,is_fund INTEGER NOT NULL DEFAULT 0,user_name TEXT NOT NULL DEFAULT '',created_at TEXT NOT NULL DEFAULT '')";
     private static final String CREATE_REPORT_CLOSURES = "CREATE TABLE IF NOT EXISTS report_closures (id INTEGER PRIMARY KEY AUTOINCREMENT,tipo TEXT NOT NULL,clave TEXT NOT NULL,etiqueta TEXT NOT NULL DEFAULT '',desde TEXT NOT NULL DEFAULT '',hasta TEXT NOT NULL DEFAULT '',estado TEXT NOT NULL DEFAULT 'cerrado',fecha_cierre INTEGER NOT NULL DEFAULT 0,responsable TEXT NOT NULL DEFAULT '',observaciones TEXT NOT NULL DEFAULT '',totales TEXT NOT NULL DEFAULT '{}',historial TEXT NOT NULL DEFAULT '[]',created_at TEXT NOT NULL DEFAULT '',UNIQUE(tipo,clave))";
     private static final String DEBT_SELECT = "SELECT d.id, d.customer_id, d.customer_name, d.group_id, d.date, IFNULL(d.due_date,''), d.amount, IFNULL((SELECT SUM(p.amount) FROM debt_payments p WHERE p.debt_id=d.id),0) AS paid, IFNULL(d.note,'') FROM debts d ";
-    private static final String NAME = "uniinvent.db";
     public static final String DEFAULT_WA_MESSAGE = "¡Hola!\n\nSomos {negocio}.\nDirección: {direccion}\nTeléfono: {telefono}\nCorreo: {correo}\nWhatsApp: {whatsapp}\n\n¡Gracias por tu preferencia!";
     private static final int VERSION = 12;
     private static Db instance;
+    private static String instanceDbName;
     private final SharedPreferences prefs;
     private final Context appContext;
 
@@ -180,15 +180,36 @@ public class Db extends SQLiteOpenHelper {
     }
 
     public static synchronized Db get(Context context) {
-        if (instance == null) {
-            instance = new Db(context.getApplicationContext());
+        Context app = context.getApplicationContext();
+        String dbName = BusinessManager.dbName(app);
+        if (instance == null || !dbName.equals(instanceDbName)) {
+            if (instance != null) {
+                try {
+                    instance.close();
+                } catch (Exception ignored) {
+                }
+            }
+            instance = new Db(app, dbName);
+            instanceDbName = dbName;
         }
         return instance;
     }
 
-    private Db(Context context) {
-        super(context, NAME, (SQLiteDatabase.CursorFactory) null, VERSION);
-        this.prefs = context.getSharedPreferences("config", 0);
+    /** Cierra la instancia activa para que el proximo acceso abra la base del negocio actual. */
+    public static synchronized void reset() {
+        if (instance != null) {
+            try {
+                instance.close();
+            } catch (Exception ignored) {
+            }
+        }
+        instance = null;
+        instanceDbName = null;
+    }
+
+    private Db(Context context, String dbName) {
+        super(context, dbName, (SQLiteDatabase.CursorFactory) null, VERSION);
+        this.prefs = BusinessManager.configPrefs(context);
         this.appContext = context.getApplicationContext();
     }
 
@@ -204,6 +225,27 @@ public class Db extends SQLiteOpenHelper {
         sQLiteDatabase.execSQL("CREATE INDEX IF NOT EXISTS idx_debts_customer ON debts(customer_id)");
         sQLiteDatabase.execSQL("CREATE INDEX IF NOT EXISTS idx_payments_debt ON debt_payments(debt_id)");
         createCashTables(sQLiteDatabase);
+    }
+
+    /** Crea todas las tablas de datos si faltan (bases de negocios restaurados). */
+    public static void ensureSchema(SQLiteDatabase db) {
+        if (db == null) {
+            return;
+        }
+        db.execSQL(CREATE_PRODUCTS);
+        db.execSQL(CREATE_SALES);
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_sales_date ON sales(date)");
+        db.execSQL(CREATE_CATEGORIES);
+        db.execSQL(CREATE_CUSTOMERS);
+        db.execSQL(CREATE_DEBTS);
+        db.execSQL(CREATE_DEBT_PAYMENTS);
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_debts_customer ON debts(customer_id)");
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_payments_debt ON debt_payments(debt_id)");
+        createCashTables(db);
+        try {
+            db.setVersion(VERSION);
+        } catch (Exception ignored) {
+        }
     }
 
     private static void createCashTables(SQLiteDatabase db) {
@@ -448,7 +490,9 @@ public class Db extends SQLiteOpenHelper {
     }
 
     public void setBusiness(String str) {
-        this.prefs.edit().putString("business", str == null ? "" : str.trim()).apply();
+        String value = str == null ? "" : str.trim();
+        this.prefs.edit().putString("business", value).apply();
+        BusinessManager.updateActiveName(this.appContext, value);
     }
 
     public String currency() {
@@ -683,10 +727,8 @@ public class Db extends SQLiteOpenHelper {
         Product product = product(j);
         if (product != null && product.imagePath != null && !product.imagePath.isEmpty()) {
             try {
-                java.io.File file = new java.io.File(this.appContext.getFilesDir(), product.imagePath);
-                if (file.exists()) {
-                    file.delete();
-                }
+                // Usa la carpeta del negocio activo (no siempre product_images/).
+                ProductImages.delete(this.appContext, j);
             } catch (Exception ignored) {
             }
         }
@@ -2226,6 +2268,7 @@ public class Db extends SQLiteOpenHelper {
             writableDatabase.endTransaction();
         }
     }
+
 
     // ==================== CAJA ====================
 

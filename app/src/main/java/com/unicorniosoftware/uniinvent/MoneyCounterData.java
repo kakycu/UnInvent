@@ -43,7 +43,7 @@ public final class MoneyCounterData {
     }
 
     private static SharedPreferences prefs(Context context) {
-        return context.getApplicationContext().getSharedPreferences("config", Context.MODE_PRIVATE);
+        return BusinessManager.configPrefs(context);
     }
 
     /** Denominaciones base mas las agregadas por el usuario, de mayor a menor. */

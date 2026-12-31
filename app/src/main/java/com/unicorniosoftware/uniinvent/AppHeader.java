@@ -9,6 +9,7 @@ import android.text.style.AbsoluteSizeSpan;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.StyleSpan;
 import android.view.Gravity;
+import android.view.MotionEvent;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -53,6 +54,7 @@ public final class AppHeader extends LinearLayout {
 
     private final MainActivity activity;
     private final TextView titleView;
+    private final TextView businessChevron;
     private final TextView dateView;
     private final TextView userNameView;
     private final TextView userRoleView;
@@ -65,6 +67,22 @@ public final class AppHeader extends LinearLayout {
     private final LinearLayout userBox;
     private final View accentLine;
     private final ImageView logoView;
+
+    private int titleNormalColor() {
+        return Ui.isDark(activity) ? DARK_TITLE : LIGHT_TITLE;
+    }
+
+    private int titlePressedColor() {
+        return Ui.isDark(activity) ? DARK_GOLD : LIGHT_GOLD;
+    }
+
+    private int chevronNormalColor() {
+        return Ui.isDark(activity) ? DARK_GOLD : LIGHT_GOLD;
+    }
+
+    private int chevronPressedColor() {
+        return Ui.isDark(activity) ? DARK_TITLE : LIGHT_TITLE;
+    }
 
     /** Color de la barra de estado acorde con el tema y el header. */
     public static int statusBarColor(Context context) {
@@ -89,13 +107,49 @@ public final class AppHeader extends LinearLayout {
 
         LinearLayout titles = Ui.column(activity);
 
+        LinearLayout titleRow = Ui.row(activity);
+        titleRow.setGravity(Gravity.CENTER_VERTICAL);
+        titleRow.setContentDescription("selector_negocio_header");
+        titleRow.setClickable(true);
+        titleRow.setFocusable(true);
+        titleRow.setOnClickListener(new OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                BusinessUi.showPicker(activity);
+            }
+        });
+        titleRow.setOnTouchListener(new OnTouchListener() {
+            @Override
+            public boolean onTouch(View v, MotionEvent event) {
+                int action = event.getActionMasked();
+                if (action == MotionEvent.ACTION_DOWN) {
+                    titleView.setTextColor(titlePressedColor());
+                    businessChevron.setTextColor(chevronPressedColor());
+                } else if (action == MotionEvent.ACTION_UP
+                        || action == MotionEvent.ACTION_CANCEL) {
+                    titleView.setTextColor(titleNormalColor());
+                    businessChevron.setTextColor(chevronNormalColor());
+                }
+                return false;
+            }
+        });
+
         titleView = new TextView(activity);
         titleView.setTextSize(2, 17.5f);
         titleView.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
         titleView.setSingleLine(true);
         titleView.setEllipsize(TextUtils.TruncateAt.END);
         titleView.setContentDescription("header_titulo");
-        titles.addView(titleView);
+        titleRow.addView(titleView, new LinearLayout.LayoutParams(0, -2, 1.0f));
+
+        businessChevron = Ui.faIcon(activity, "\uf078", 0, 12.0f);
+        businessChevron.setGravity(Gravity.CENTER);
+        businessChevron.setContentDescription("header_selector_flecha");
+        LinearLayout.LayoutParams chevronLp = new LinearLayout.LayoutParams(
+                Ui.dp(activity, 24.0f), Ui.dp(activity, 24.0f));
+        chevronLp.leftMargin = Ui.dp(activity, 6.0f);
+        titleRow.addView(businessChevron, chevronLp);
+        titles.addView(titleRow, new LinearLayout.LayoutParams(-1, -2));
 
         dateView = new TextView(activity);
         dateView.setTextSize(2, 11.5f);
@@ -246,6 +300,10 @@ public final class AppHeader extends LinearLayout {
         userBox.setBackground(Ui.stroke(activity, pillBg, pillBorder, 20.0f, 1.0f));
         accentLine.setBackgroundColor(gold);
         titleView.setTextColor(titleColor);
+        businessChevron.setTextColor(dark ? DARK_GOLD : LIGHT_GOLD);
+        businessChevron.setBackground(Ui.stroke(activity,
+                dark ? 0x33F5B82E : 0x26A66B00,
+                dark ? 0x66F5B82E : 0x55A66B00, 12.0f, 1.0f));
         dateView.setTextColor(muted);
         userNameView.setTextColor(dark ? DARK_TITLE : LIGHT_PILL_TEXT);
         userRoleView.setTextColor(dark ? DARK_ROLE : LIGHT_PILL_ROLE);
@@ -278,7 +336,7 @@ public final class AppHeader extends LinearLayout {
         title.setSpan(new StyleSpan(Typeface.BOLD), 0, title.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         titleView.setText(title);
 
-        dateView.setText(longDate() + " • App v" + License.version(activity) + " Build: " + BuildConfig.APP_BUILD);
+        dateView.setText(longDate() + " * v." + License.version(activity) + " b" + BuildConfig.APP_BUILD);
 
         UserStore.User user = UserStore.currentUser(activity);
         if (user == null) {
@@ -305,11 +363,8 @@ public final class AppHeader extends LinearLayout {
             if (date == null) {
                 date = new Date();
             }
-            String formatted = new SimpleDateFormat("EEEE, d 'de' MMMM 'de' yyyy", new Locale("es", "ES"))
+            String formatted = new SimpleDateFormat("d/MMM/yyyy", new Locale("es", "ES"))
                     .format(date);
-            if (!formatted.isEmpty()) {
-                formatted = Character.toLowerCase(formatted.charAt(0)) + formatted.substring(1);
-            }
             return formatted;
         } catch (Exception e) {
             return Db.today();
