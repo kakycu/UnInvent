@@ -363,7 +363,7 @@ public final class BusinessUi {
         eye.setText("\uf070");
         eye.setTypeface(Ui.fa(activity));
         eye.setTextColor(Ui.DIM);
-        eye.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        eye.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14);
         eye.setGravity(Gravity.CENTER);
         FrameLayout.LayoutParams eyeLp = new FrameLayout.LayoutParams(
                 dp(activity, 36), ViewGroup.LayoutParams.MATCH_PARENT, Gravity.END | Gravity.CENTER_VERTICAL);
