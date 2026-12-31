@@ -110,6 +110,42 @@ public class UsersScreen extends MainActivity.BaseScreen {
 
             row.addView(texts, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
+            if (!canManage && current != null) {
+
+                TextView editSelf = Ui.faIcon(a, "\uf044", Ui.AMBER, 18f);
+
+                editSelf.setContentDescription("editar_mi_perfil");
+
+                editSelf.setGravity(Gravity.CENTER);
+
+                editSelf.setClickable(true);
+
+                editSelf.setFocusable(true);
+
+                editSelf.setPadding(Ui.dp(a, 9), Ui.dp(a, 9), Ui.dp(a, 9), Ui.dp(a, 9));
+
+                editSelf.setBackground(Ui.ripple(a, Ui.CARD2, 10f, 587202559));
+
+                editSelf.setOnClickListener(new View.OnClickListener() {
+
+                    @Override
+
+                    public void onClick(View v) {
+
+                        openEditUserDialog(a, store, current);
+
+                    }
+
+                });
+
+                LinearLayout.LayoutParams esLp = new LinearLayout.LayoutParams(Ui.dp(a, 40), Ui.dp(a, 40));
+
+                esLp.leftMargin = Ui.dp(a, 8);
+
+                row.addView(editSelf, esLp);
+
+            }
+
             TextView addUser = Ui.faIcon(a, "\uf067", Ui.ACCENT, 18f);
 
             addUser.setContentDescription("agregar_usuario");
@@ -188,6 +224,8 @@ public class UsersScreen extends MainActivity.BaseScreen {
 
 
 
+        if (canManage) {
+        if (canManage) {
         LinearLayout usersCard = Ui.card(a);
 
         usersCard.setPadding(Ui.dp(a, 18), Ui.dp(a, 18), Ui.dp(a, 18), Ui.dp(a, 18));
@@ -395,6 +433,16 @@ public class UsersScreen extends MainActivity.BaseScreen {
         }
 
         col.addView(usersCard, top(14));
+        } else {
+            LinearLayout noteCard = Ui.card(a);
+            noteCard.addView(Ui.tv(a, "Solo puedes editar tu propio perfil.", 13f, Ui.DIM, false), top(4));
+            col.addView(noteCard, top(14));
+        }
+        } else {
+            LinearLayout noteCard = Ui.card(a);
+            noteCard.addView(Ui.tv(a, "Solo puedes editar tu propio perfil.", 13f, Ui.DIM, false), top(4));
+            col.addView(noteCard, top(14));
+        }
 
 
 
@@ -957,7 +1005,9 @@ public class UsersScreen extends MainActivity.BaseScreen {
 
     private void openEditUserDialog(final Activity a, final UserStore store, final UserStore.User target) {
 
-        if (!UserStore.allowed(a, "usuarios")) {
+        final boolean selfNoPerm = !UserStore.allowed(a, "usuarios") && target.id == UserStore.currentUserId(a);
+
+        if (!UserStore.allowed(a, "usuarios") && !selfNoPerm) {
 
             Ui.toast(a, "Tu rol no permite modificar usuarios");
 
@@ -994,6 +1044,14 @@ public class UsersScreen extends MainActivity.BaseScreen {
         for (int i = 0; i < types.size(); i++) {
 
             roleNames[i] = types.get(i).name;
+
+        }
+
+        if (selfNoPerm) {
+
+            roleNames = new String[]{target.role()};
+
+            start = 0;
 
         }
 
@@ -1053,7 +1111,7 @@ public class UsersScreen extends MainActivity.BaseScreen {
 
                         final boolean newActive = active;
 
-                        if ("administrador".equals(target.typeCode) && !"administrador".equals(newType.code)) {
+                        if (!selfNoPerm && "administrador".equals(target.typeCode) && !"administrador".equals(newType.code)) {
 
                             String msg = "Vas a cambiar a \"" + target.name + "\" de Administrador a " + newType.name
 
@@ -1079,7 +1137,9 @@ public class UsersScreen extends MainActivity.BaseScreen {
 
                                         public void onClick(DialogInterface d, int w) {
 
-                                            applyEditedUser(a, store, target, modal, n, finalPin, newType.id, newActive);
+                                            long typeIdToSave = selfNoPerm ? target.typeId : newType.id;
+                        boolean activeToSave = selfNoPerm ? target.active : newActive;
+                        applyEditedUser(a, store, target, modal, n, finalPin, typeIdToSave, activeToSave);
 
                                         }
 
@@ -1091,7 +1151,9 @@ public class UsersScreen extends MainActivity.BaseScreen {
 
                         }
 
-                        applyEditedUser(a, store, target, modal, n, finalPin, newType.id, newActive);
+                        long typeIdToSave = selfNoPerm ? target.typeId : newType.id;
+                        boolean activeToSave = selfNoPerm ? target.active : newActive;
+                        applyEditedUser(a, store, target, modal, n, finalPin, typeIdToSave, activeToSave);
 
                     }
 

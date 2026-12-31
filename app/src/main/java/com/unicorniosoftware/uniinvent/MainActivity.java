@@ -425,6 +425,9 @@ public class MainActivity extends Activity {
         if (tab == 7) {
             return UserStore.allowed(this, "reportes");
         }
+        if (tab == 5) {
+            return true;
+        }
         if (tab < 0 || tab >= TAB_PERMISSIONS.length) return false;
         String perm = TAB_PERMISSIONS[tab];
         return perm == null || UserStore.allowed(this, perm);
@@ -453,9 +456,9 @@ public class MainActivity extends Activity {
         } else if (i != 7 && i >= TAB_PERMISSIONS.length) {
             i = 0;
         }
-        if (i == 7 && !UserStore.allowed(this, "reportes")) i = 0;
+        if (i != 5 && i == 7 && !UserStore.allowed(this, "reportes")) i = 0;
         String perm = (i == 7) ? "reportes" : ((i >= 0 && i < TAB_PERMISSIONS.length) ? TAB_PERMISSIONS[i] : null);
-        if (perm != null && !UserStore.allowed(this, perm)) {
+        if (i != 5 && perm != null && !UserStore.allowed(this, perm)) {
             denied("abrir " + (i == 7 ? "Reportes" : TAB_LABELS[i]), perm);
             return;
         }
