@@ -1042,6 +1042,7 @@ public final class BusinessUi {
                 });
                 TextView rename = Ui.button(a, "Renombrar", false, 38.0f);
                 rename.setTextSize(2, 12.0f);
+                Ui.iconText(rename, "\uf044", "Renombrar");
                 rename.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
@@ -1055,6 +1056,7 @@ public final class BusinessUi {
                 LinearLayout row = Ui.row(a);
                 TextView rename = Ui.button(a, "Renombrar", false, 38.0f);
                 rename.setTextSize(2, 12.0f);
+                Ui.iconText(rename, "\uf044", "Renombrar");
                 rename.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {

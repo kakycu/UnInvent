@@ -272,7 +272,7 @@ public class SettingsScreen extends MainActivity.BaseScreen {
                     11.0f, Ui.DIM, false), top(mainActivityActivity, 8));
         }
         linearLayoutColumn.addView(linearLayoutRates, top(mainActivityActivity, 8));
-        linearLayoutColumn.addView(Ui.section(mainActivityActivity, "Datos"), top(mainActivityActivity, 26));
+        linearLayoutColumn.addView(Ui.section(mainActivityActivity, "Datos (Negocio Activo)"), top(mainActivityActivity, 26));
         LinearLayout linearLayoutCard3 = Ui.card(mainActivityActivity);
         LinearLayout linearLayoutRow2 = Ui.row(mainActivityActivity);
         linearLayoutRow2.addView(miniStat("Productos", String.valueOf(db.productCount()), 1), weight(mainActivityActivity, 1.0f, 0, 5));
