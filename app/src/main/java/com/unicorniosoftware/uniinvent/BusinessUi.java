@@ -350,10 +350,44 @@ public final class BusinessUi {
                 | android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD);
         input.setKeyListener(android.text.method.DigitsKeyListener.getInstance("0123456789"));
         input.setFilters(new InputFilter[]{new InputFilter.LengthFilter(6)});
+        input.setPadding(dp(activity, 14), dp(activity, 10), dp(activity, 40), dp(activity, 10));
         LinearLayout.LayoutParams inputLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         inputLp.topMargin = dp(activity, 6);
-        body.addView(input, inputLp);
+        // wrapper con toggle de ojito
+        FrameLayout pinWrapper = new FrameLayout(activity);
+        pinWrapper.setLayoutParams(inputLp);
+        pinWrapper.addView(input, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        TextView eye = new TextView(activity);
+        eye.setText("\uf070");
+        eye.setTypeface(Ui.fa(activity));
+        eye.setTextColor(Ui.DIM);
+        eye.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        eye.setGravity(Gravity.CENTER);
+        FrameLayout.LayoutParams eyeLp = new FrameLayout.LayoutParams(
+                dp(activity, 36), ViewGroup.LayoutParams.MATCH_PARENT, Gravity.END | Gravity.CENTER_VERTICAL);
+        eyeLp.rightMargin = dp(activity, 6);
+        eye.setLayoutParams(eyeLp);
+        eye.setClickable(true);
+        eye.setFocusable(true);
+        eye.setOnClickListener(v -> {
+            boolean hidden = input.getTransformationMethod() instanceof android.text.method.PasswordTransformationMethod;
+            if (hidden) {
+                input.setTransformationMethod(null);
+                input.setInputType(android.text.InputType.TYPE_CLASS_NUMBER
+                        | android.text.InputType.TYPE_NUMBER_VARIATION_NORMAL);
+                eye.setText("\uf06e");
+            } else {
+                input.setTransformationMethod(android.text.method.PasswordTransformationMethod.getInstance());
+                input.setInputType(android.text.InputType.TYPE_CLASS_NUMBER
+                        | android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+                eye.setText("\uf070");
+            }
+            input.setSelection(input.getText().length());
+        });
+        pinWrapper.addView(eye);
+        body.addView(pinWrapper, inputLp);
 
         final TextView error = Win11Modal.text(activity, "", 11.0f, Win11Modal.DANGER, false);
         error.setVisibility(View.GONE);

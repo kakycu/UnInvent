@@ -345,14 +345,44 @@ public final class NewUserModal extends Dialog {
         return e;
     }
 
-    private EditText inputPin(Context context, String hint) {
+    private View inputPin(Context context, String hint) {
         EditText e = input(context, hint, true);
         if (hint.startsWith("PIN")) {
             pinInput = e;
         } else {
             pin2Input = e;
         }
-        return e;
+        // toggle de ojito para mostrar/ocultar PIN
+        FrameLayout wrapper = new FrameLayout(context);
+        wrapper.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        e.setPadding(dp(14), 0, dp(40), 0);
+        wrapper.addView(e, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        TextView eye = new TextView(context);
+        eye.setText("\uf070");
+        eye.setTypeface(Ui.fa(context));
+        eye.setTextColor(TEXT_MUTED);
+        eye.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        eye.setGravity(Gravity.CENTER);
+        FrameLayout.LayoutParams eyeLp = new FrameLayout.LayoutParams(dp(36), ViewGroup.LayoutParams.MATCH_PARENT, Gravity.END | Gravity.CENTER_VERTICAL);
+        eyeLp.rightMargin = dp(6);
+        eye.setLayoutParams(eyeLp);
+        eye.setClickable(true);
+        eye.setFocusable(true);
+        eye.setOnClickListener(v -> {
+            boolean hidden = e.getTransformationMethod() instanceof android.text.method.PasswordTransformationMethod;
+            if (hidden) {
+                e.setTransformationMethod(null);
+                e.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_NORMAL);
+                eye.setText("\uf06e");
+            } else {
+                e.setTransformationMethod(android.text.method.PasswordTransformationMethod.getInstance());
+                e.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+                eye.setText("\uf070");
+            }
+            e.setSelection(e.getText().length());
+        });
+        wrapper.addView(eye);
+        return wrapper;
     }
 
     private View roleField(Context context) {
