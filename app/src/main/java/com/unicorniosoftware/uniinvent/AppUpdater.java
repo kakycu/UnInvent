@@ -105,83 +105,141 @@ public final class AppUpdater {
             showNoConnectionConfirm(activity);
             return;
         }
-        // Crear el modal nativo con diseño HTML
-        final FrameLayout card = createCard(activity);
-        LinearLayout content = new LinearLayout(activity);
-        content.setOrientation(LinearLayout.VERTICAL);
-        content.setGravity(Gravity.CENTER_HORIZONTAL);
-        int pad = Ui.dp(activity, 34);
-        content.setPadding(pad, Ui.dp(activity, 34), pad, Ui.dp(activity, 30));
-        card.addView(content, new FrameLayout.LayoutParams(
+        // Crear el modal nativo con diseño HTML exacto
+        final LinearLayout modal = new LinearLayout(activity);
+        modal.setOrientation(LinearLayout.VERTICAL);
+        android.graphics.drawable.GradientDrawable modalBg = new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                new int[]{0xFF262634, 0xFF161620});
+        modalBg.setCornerRadius(Ui.dp(activity, 24));
+        modalBg.setStroke(Ui.dp(activity, 1), 0x14FFFFFF);
+        modal.setBackground(modalBg);
+
+        // Titlebar azul oscuro
+        LinearLayout titlebar = new LinearLayout(activity);
+        titlebar.setOrientation(LinearLayout.HORIZONTAL);
+        titlebar.setGravity(Gravity.CENTER_VERTICAL);
+        titlebar.setPadding(Ui.dp(activity, 18), Ui.dp(activity, 14), Ui.dp(activity, 14), Ui.dp(activity, 14));
+        android.graphics.drawable.GradientDrawable titlebarBg = new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[]{0xFF0F2742, 0xFF0A1A2E});
+        titlebar.setBackground(titlebarBg);
+
+        TextView titleIcon = new TextView(activity);
+        titleIcon.setText("\uf021");
+        titleIcon.setTypeface(Ui.fa(activity));
+        titleIcon.setTextColor(0xFF7FB3FF);
+        titleIcon.setTextSize(13);
+        titlebar.addView(titleIcon, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        TextView title = new TextView(activity);
+        title.setText("Buscando Actualizaciones...");
+        title.setTextColor(Color.WHITE);
+        title.setTextSize(13);
+        title.setTypeface(android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD));
+        LinearLayout.LayoutParams titleLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        titleLp.leftMargin = Ui.dp(activity, 8);
+        titlebar.addView(title, titleLp);
+
+        final TextView closeX = new TextView(activity);
+        closeX.setText("\uf00d");
+        closeX.setTypeface(Ui.fa(activity));
+        closeX.setTextColor(0xFFE5E5E5);
+        closeX.setTextSize(12);
+        closeX.setGravity(Gravity.CENTER);
+        android.graphics.drawable.GradientDrawable closeBg = new android.graphics.drawable.GradientDrawable();
+        closeBg.setColor(0x1FFFFFFF);
+        closeBg.setCornerRadius(Ui.dp(activity, 8));
+        closeX.setBackground(closeBg);
+        closeX.setPadding(Ui.dp(activity, 6), Ui.dp(activity, 6), Ui.dp(activity, 6), Ui.dp(activity, 6));
+        closeX.setClickable(true);
+        closeX.setFocusable(true);
+        titlebar.addView(closeX, new LinearLayout.LayoutParams(Ui.dp(activity, 28), Ui.dp(activity, 28)));
+
+        modal.addView(titlebar, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        // Título con icono
-        TextView title = new TextView(activity);
-        title.setText("🔄  Actualizaciones");
-        title.setTextSize(24);
-        title.setTypeface(null, android.graphics.Typeface.BOLD);
-        title.setTextColor(TEXT_PRIMARY);
-        title.setGravity(Gravity.CENTER);
-        title.setLetterSpacing(-0.02f);
-        LinearLayout.LayoutParams lpTitle = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lpTitle.bottomMargin = Ui.dp(activity, 10);
-        content.addView(title, lpTitle);
+        // Body
+        LinearLayout body = new LinearLayout(activity);
+        body.setOrientation(LinearLayout.VERTICAL);
+        body.setGravity(Gravity.CENTER_HORIZONTAL);
+        body.setPadding(Ui.dp(activity, 24), Ui.dp(activity, 24), Ui.dp(activity, 24), 0);
 
-        // Mensaje
         TextView msg = new TextView(activity);
-        msg.setText("Buscando actualizaciones...");
-        msg.setTextSize(15);
-        msg.setTextColor(TEXT_SECONDARY);
+        msg.setText("Verificando si existen Actualizaciones...");
+        msg.setTextColor(0xFFA1A1B5);
+        msg.setTextSize(12.5f);
         msg.setGravity(Gravity.CENTER);
         msg.setLineSpacing(0, 1.5f);
-        LinearLayout.LayoutParams lpMsg = new LinearLayout.LayoutParams(
+        LinearLayout.LayoutParams msgLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lpMsg.bottomMargin = Ui.dp(activity, 6);
-        lpMsg.leftMargin = Ui.dp(activity, 4);
-        lpMsg.rightMargin = Ui.dp(activity, 4);
-        content.addView(msg, lpMsg);
+        msgLp.bottomMargin = Ui.dp(activity, 20);
+        body.addView(msg, msgLp);
 
-        // Version y compilacion instaladas siempre visibles mientras se comprueba.
-        TextView installedInfo = new TextView(activity);
-        installedInfo.setText("Instalada: v" + License.version(activity)
-                + " · Compilación " + installedBuild(activity));
-        installedInfo.setTextSize(12);
-        installedInfo.setTextColor(TEXT_DIM);
-        installedInfo.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams lpInfo = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lpInfo.bottomMargin = Ui.dp(activity, 24);
-        content.addView(installedInfo, lpInfo);
+        View loader = createBeatLoader(activity);
+        LinearLayout.LayoutParams loaderLp = new LinearLayout.LayoutParams(
+                Ui.dp(activity, 100), Ui.dp(activity, 100));
+        loaderLp.bottomMargin = Ui.dp(activity, 24);
+        body.addView(loader, loaderLp);
 
-        // Loader (doble anillo + core + badge)
-        DoubleRingLoader loader = new DoubleRingLoader(activity);
-        LinearLayout.LayoutParams lpLoader = new LinearLayout.LayoutParams(
-                Ui.dp(activity, 80), Ui.dp(activity, 80));
-        lpLoader.bottomMargin = Ui.dp(activity, 30);
-        content.addView(loader, lpLoader);
+        modal.addView(body, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        // Botón Cerrar
-        TextView btnClose = createButton(activity, "Cerrar", BTN_SECONDARY_BG,
-                BTN_SECONDARY_BORDER, TEXT_PRIMARY, false);
-        LinearLayout.LayoutParams lpBtn = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        content.addView(btnClose, lpBtn);
+        // Footer
+        LinearLayout footer = new LinearLayout(activity);
+        footer.setOrientation(LinearLayout.VERTICAL);
+        footer.setPadding(Ui.dp(activity, 24), Ui.dp(activity, 16), Ui.dp(activity, 24), Ui.dp(activity, 24));
+        View divider = new View(activity);
+        divider.setBackgroundColor(0x14FFFFFF);
+        footer.addView(divider, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(activity, 1)));
+        LinearLayout footerInner = new LinearLayout(activity);
+        footerInner.setOrientation(LinearLayout.VERTICAL);
+        footerInner.setPadding(0, Ui.dp(activity, 16), 0, 0);
+        TextView btnClose = new TextView(activity);
+        btnClose.setText("Cerrar");
+        btnClose.setTextColor(Color.WHITE);
+        btnClose.setTextSize(12.5f);
+        btnClose.setTypeface(android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD));
+        btnClose.setGravity(Gravity.CENTER);
+        btnClose.setPadding(Ui.dp(activity, 12), Ui.dp(activity, 11), Ui.dp(activity, 12), Ui.dp(activity, 11));
+        android.graphics.drawable.GradientDrawable btnBg = new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[]{0xFF3B82F6, 0xFF2563EB});
+        btnBg.setCornerRadius(Ui.dp(activity, 12));
+        btnClose.setBackground(btnBg);
+        Ui.iconText(btnClose, "\uf00c", "Cerrar");
+        footerInner.addView(btnClose, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        footer.addView(footerInner, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        modal.addView(footer, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         final AlertDialog dialog = new AlertDialog.Builder(activity)
-                .setView(card)
+                .setView(modal)
                 .setCancelable(false)
                 .create();
         if (dialog.getWindow() != null) {
             dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
-            dialog.getWindow().setDimAmount(0.72f);
+            dialog.getWindow().setDimAmount(0.7f);
         }
         dialog.show();
         if (dialog.getWindow() != null) {
-            int ancho = Math.min(Ui.dp(activity, 420),
+            int ancho = Math.min(Ui.dp(activity, 380),
                     activity.getResources().getDisplayMetrics().widthPixels - Ui.dp(activity, 32));
             dialog.getWindow().setLayout(ancho, ViewGroup.LayoutParams.WRAP_CONTENT);
         }
+
+        View.OnClickListener dismiss = new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                try { dialog.dismiss(); } catch (Exception ignored) {}
+            }
+        };
+        closeX.setOnClickListener(dismiss);
+        btnClose.setOnClickListener(dismiss);
 
         btnClose.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -1633,6 +1691,178 @@ public final class AppUpdater {
                 conexion.disconnect();
             }
         }
+    }
+
+    private static View createBeatLoader(Activity activity) {
+        int size = Ui.dp(activity, 100);
+        FrameLayout container = new FrameLayout(activity);
+        container.setLayoutParams(new FrameLayout.LayoutParams(size, size));
+
+        // Ondas (3 anillos)
+        for (int i = 0; i < 3; i++) {
+            View ring = new View(activity);
+            android.graphics.drawable.GradientDrawable gd = new android.graphics.drawable.GradientDrawable();
+            gd.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+            gd.setStroke(Ui.dp(activity, 2), 0x803B82F6);
+            gd.setColor(android.graphics.Color.TRANSPARENT);
+            ring.setBackground(gd);
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(size, size);
+            container.addView(ring, lp);
+
+            android.animation.ObjectAnimator sx = android.animation.ObjectAnimator.ofFloat(ring, "scaleX", 0.55f, 1.45f);
+            android.animation.ObjectAnimator sy = android.animation.ObjectAnimator.ofFloat(ring, "scaleY", 0.55f, 1.45f);
+            android.animation.ObjectAnimator al = android.animation.ObjectAnimator.ofFloat(ring, "alpha", 0.9f, 0f);
+            android.animation.AnimatorSet set = new android.animation.AnimatorSet();
+            set.playTogether(sx, sy, al);
+            set.setDuration(1200);
+            set.setStartDelay(i * 400L);
+            set.setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator());
+            sx.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+            sy.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+            al.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+            sx.setRepeatMode(android.animation.ValueAnimator.RESTART);
+        sy.setRepeatMode(android.animation.ValueAnimator.RESTART);
+        al.setRepeatMode(android.animation.ValueAnimator.RESTART);
+            set.start();
+        }
+
+        // Anillo base
+        int baseSize = Ui.dp(activity, 84);
+        View baseRing = new View(activity);
+        android.graphics.drawable.GradientDrawable baseGd = new android.graphics.drawable.GradientDrawable();
+        baseGd.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        baseGd.setStroke(Ui.dp(activity, 2), 0x333B82F6);
+        baseGd.setColor(android.graphics.Color.TRANSPARENT);
+        baseRing.setBackground(baseGd);
+        FrameLayout.LayoutParams baseLp = new FrameLayout.LayoutParams(baseSize, baseSize);
+        baseLp.gravity = Gravity.CENTER;
+        container.addView(baseRing, baseLp);
+        android.animation.ObjectAnimator baseSx = android.animation.ObjectAnimator.ofFloat(baseRing, "scaleX", 1f, 1.08f);
+        android.animation.ObjectAnimator baseSy = android.animation.ObjectAnimator.ofFloat(baseRing, "scaleY", 1f, 1.08f);
+        android.animation.ObjectAnimator baseAl = android.animation.ObjectAnimator.ofFloat(baseRing, "alpha", 0.35f, 0.6f);
+        android.animation.AnimatorSet baseSet = new android.animation.AnimatorSet();
+        baseSet.playTogether(baseSx, baseSy, baseAl);
+        baseSet.setDuration(600);
+        baseSet.setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator());
+        baseSx.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+        baseSy.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+        baseAl.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+        baseSx.setRepeatMode(android.animation.ValueAnimator.REVERSE);
+        baseSy.setRepeatMode(android.animation.ValueAnimator.REVERSE);
+        baseAl.setRepeatMode(android.animation.ValueAnimator.REVERSE);
+        baseSet.start();
+
+        // Orbita
+        int orbitSize = Ui.dp(activity, 76);
+        FrameLayout orbit = new FrameLayout(activity);
+        android.graphics.drawable.GradientDrawable orbitGd = new android.graphics.drawable.GradientDrawable();
+        orbitGd.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        orbitGd.setStroke(Ui.dp(activity, 2), 0x4D3B82F6, Ui.dp(activity, 8), Ui.dp(activity, 6));
+        orbitGd.setColor(android.graphics.Color.TRANSPARENT);
+        orbit.setBackground(orbitGd);
+        FrameLayout.LayoutParams orbitLp = new FrameLayout.LayoutParams(orbitSize, orbitSize);
+        orbitLp.gravity = Gravity.CENTER;
+        container.addView(orbit, orbitLp);
+
+        int dotSize = Ui.dp(activity, 9);
+        View dot1 = new View(activity);
+        android.graphics.drawable.GradientDrawable d1 = new android.graphics.drawable.GradientDrawable();
+        d1.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        d1.setColor(0xFF93C5FD);
+        dot1.setBackground(d1);
+        FrameLayout.LayoutParams lp1 = new FrameLayout.LayoutParams(dotSize, dotSize);
+        lp1.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+        lp1.topMargin = Ui.dp(activity, -4);
+        orbit.addView(dot1, lp1);
+
+        View dot2 = new View(activity);
+        android.graphics.drawable.GradientDrawable d2 = new android.graphics.drawable.GradientDrawable();
+        d2.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        d2.setColor(0xFF3B82F6);
+        dot2.setBackground(d2);
+        FrameLayout.LayoutParams lp2 = new FrameLayout.LayoutParams(dotSize, dotSize);
+        lp2.gravity = Gravity.BOTTOM | Gravity.START;
+        lp2.leftMargin = Ui.dp(activity, 4);
+        lp2.bottomMargin = Ui.dp(activity, 4);
+        orbit.addView(dot2, lp2);
+
+        View dot3 = new View(activity);
+        android.graphics.drawable.GradientDrawable d3 = new android.graphics.drawable.GradientDrawable();
+        d3.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        d3.setColor(0xFF2563EB);
+        dot3.setBackground(d3);
+        FrameLayout.LayoutParams lp3 = new FrameLayout.LayoutParams(dotSize, dotSize);
+        lp3.gravity = Gravity.BOTTOM | Gravity.END;
+        lp3.rightMargin = Ui.dp(activity, 4);
+        lp3.bottomMargin = Ui.dp(activity, 4);
+        orbit.addView(dot3, lp3);
+
+        android.animation.ObjectAnimator orbitRot = android.animation.ObjectAnimator.ofFloat(orbit, "rotation", 0f, 360f);
+        orbitRot.setDuration(2400);
+        orbitRot.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+        orbitRot.setInterpolator(new android.view.animation.LinearInterpolator());
+        orbitRot.start();
+
+        // Nucleo
+        int coreSize = Ui.dp(activity, 48);
+        FrameLayout core = new FrameLayout(activity);
+        android.graphics.drawable.GradientDrawable coreBg = new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                new int[]{0xFF60A5FA, 0xFF2563EB});
+        coreBg.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        core.setBackground(coreBg);
+        FrameLayout.LayoutParams coreLp = new FrameLayout.LayoutParams(coreSize, coreSize);
+        coreLp.gravity = Gravity.CENTER;
+        container.addView(core, coreLp);
+
+        TextView coreIcon = new TextView(activity);
+        coreIcon.setText("\uf002");
+        coreIcon.setTypeface(Ui.fa(activity));
+        coreIcon.setTextColor(android.graphics.Color.WHITE);
+        coreIcon.setTextSize(18);
+        coreIcon.setGravity(Gravity.CENTER);
+        core.addView(coreIcon, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        android.animation.ObjectAnimator coreSx = android.animation.ObjectAnimator.ofFloat(core, "scaleX", 1f, 1.22f, 0.95f, 1.1f, 1f);
+        android.animation.ObjectAnimator coreSy = android.animation.ObjectAnimator.ofFloat(core, "scaleY", 1f, 1.22f, 0.95f, 1.1f, 1f);
+        android.animation.AnimatorSet coreSet = new android.animation.AnimatorSet();
+        coreSet.playTogether(coreSx, coreSy);
+        coreSet.setDuration(600);
+        coreSx.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+        coreSy.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+        coreSet.setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator());
+        coreSet.start();
+
+        // Badge
+        int badgeSize = Ui.dp(activity, 40);
+        FrameLayout badge = new FrameLayout(activity);
+        android.graphics.drawable.GradientDrawable badgeBg = new android.graphics.drawable.GradientDrawable();
+        badgeBg.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        badgeBg.setColor(0xFF1C1C2A);
+        badgeBg.setStroke(Ui.dp(activity, 2), 0x733B82F6);
+        badge.setBackground(badgeBg);
+        FrameLayout.LayoutParams badgeLp = new FrameLayout.LayoutParams(badgeSize, badgeSize);
+        badgeLp.gravity = Gravity.TOP | Gravity.END;
+        container.addView(badge, badgeLp);
+
+        TextView badgeIcon = new TextView(activity);
+        badgeIcon.setText("\uf0ed");
+        badgeIcon.setTypeface(Ui.fa(activity));
+        badgeIcon.setTextColor(0xFF60A5FA);
+        badgeIcon.setTextSize(16);
+        badgeIcon.setGravity(Gravity.CENTER);
+        badge.addView(badgeIcon, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        android.animation.ObjectAnimator badgeAnim = android.animation.ObjectAnimator.ofFloat(
+                badge, "translationY", 0f, -Ui.dp(activity, 5), 0f);
+        badgeAnim.setDuration(2200);
+        badgeAnim.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+        badgeAnim.setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator());
+        badgeAnim.start();
+
+        return container;
     }
 
     private static FrameLayout createCard(Activity activity) {

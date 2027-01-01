@@ -64,7 +64,7 @@ public class MainActivity extends Activity {
     private boolean lowStockNotified = false;
     private int counterReturnTab = 0;
     private static final String[] TAB_LABELS = {"Inicio", "Caja", "Inventario", "Ventas", "Deudas", "Usuarios", "Ajustes"};
-    private static final String[] TAB_PERMISSIONS = {null, "caja", "inventario", "ventas", "deudas", "usuarios", "ajustes"};
+    private static final String[] TAB_PERMISSIONS = {null, "caja", "inventario", "ventas", "deudas", "usuarios", null};
     private static boolean alertsChecked = false;
     private static final String[] TAB_ICONS = {"\uf015", "\uf788", "\uf466", "\uf07a", "\uf4c0", "\uf0c0", "\uf013"};
     private final TextView[] tabs = new TextView[7];
