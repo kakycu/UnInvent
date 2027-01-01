@@ -50,6 +50,7 @@ public final class EditUserModal extends Dialog {
     private final String[] roleNames;
     private int roleIndex;
     private boolean active;
+    private final boolean allowRoleEdit;
 
     private FrameLayout rootView;
     private View windowBox;
@@ -90,7 +91,7 @@ public final class EditUserModal extends Dialog {
     }
 
     private EditUserModal(Activity host, String initialName, String[] roleNames,
-                          int initialRoleIndex, boolean initialActive, OnSaveListener listener) {
+                          int initialRoleIndex, boolean initialActive, boolean allowRoleEdit, OnSaveListener listener) {
         super(host);
         this.host = host;
         this.listener = listener;
@@ -98,6 +99,7 @@ public final class EditUserModal extends Dialog {
         this.roleNames = roleNames.clone();
         this.roleIndex = Math.max(0, Math.min(initialRoleIndex, this.roleNames.length - 1));
         this.active = initialActive;
+        this.allowRoleEdit = allowRoleEdit;
         this.palette = buildPalette(host);
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         setCancelable(true);
@@ -110,14 +112,14 @@ public final class EditUserModal extends Dialog {
     }
 
     public static void show(Activity activity, String initialName, String[] roleNames,
-                            int initialRoleIndex, boolean initialActive, OnSaveListener listener) {
+                            int initialRoleIndex, boolean initialActive, boolean allowRoleEdit, OnSaveListener listener) {
         if (activity == null || activity.isFinishing()) {
             return;
         }
         if (roleNames == null || roleNames.length == 0) {
             return;
         }
-        new EditUserModal(activity, initialName, roleNames, initialRoleIndex, initialActive, listener).show();
+        new EditUserModal(activity, initialName, roleNames, initialRoleIndex, initialActive, allowRoleEdit, listener).show();
     }
 
     private static Palette buildPalette(Context context) {
@@ -449,6 +451,7 @@ public final class EditUserModal extends Dialog {
         pin2Input.setContentDescription("campo_pin_repetir");
         body.addView(buildField(context, "Repite el nuevo PIN", pin2Input), fieldLp(11));
 
+        if (allowRoleEdit) {
         LinearLayout typeField = new LinearLayout(context);
         typeField.setOrientation(LinearLayout.VERTICAL);
         typeField.addView(buildLabel(context, "Tipo de usuario"), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -486,6 +489,7 @@ public final class EditUserModal extends Dialog {
         typeField.addView(stateRow, stateLp);
 
         body.addView(typeField, fieldLp(11));
+        }
 
         final LinearLayout save = buildSaveButton(context);
         save.setOnClickListener(new View.OnClickListener() {

@@ -1055,7 +1055,7 @@ public class UsersScreen extends MainActivity.BaseScreen {
 
         }
 
-        EditUserModal.show(a, target.name, roleNames, start, target.active,
+        EditUserModal.show(a, target.name, roleNames, start, target.active, !selfNoPerm,
 
                 new EditUserModal.OnSaveListener() {
 

@@ -993,6 +993,7 @@ public final class BusinessUi {
     // ==================== Tarjeta de Ajustes ====================
 
     public static LinearLayout buildCard(final Activity a, final Runnable onChange) {
+        final boolean readOnly = !UserStore.isCurrentUserAdmin(a);
         final LinearLayout card = Ui.card(a);
         card.addView(Ui.tv(a,
                 "Cada negocio guarda por separado sus productos, ventas, caja, deudas, usuarios y ajustes. Al cambiar de negocio se cierra la sesión actual.",
@@ -1043,6 +1044,7 @@ public final class BusinessUi {
                 TextView rename = Ui.button(a, "Renombrar", false, 38.0f);
                 rename.setTextSize(2, 12.0f);
                 Ui.iconText(rename, "\uf044", "Renombrar");
+                if (readOnly) { rename.setEnabled(false); rename.setAlpha(0.4f); }
                 rename.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
@@ -1057,6 +1059,7 @@ public final class BusinessUi {
                 TextView rename = Ui.button(a, "Renombrar", false, 38.0f);
                 rename.setTextSize(2, 12.0f);
                 Ui.iconText(rename, "\uf044", "Renombrar");
+                if (readOnly) { rename.setEnabled(false); rename.setAlpha(0.4f); }
                 rename.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
@@ -1092,6 +1095,7 @@ public final class BusinessUi {
                     TextView archive = Ui.button(a, "Archivar", false, 38.0f);
                     archive.setTextSize(2, 12.0f);
                     archive.setTextColor(Ui.RED);
+                    if (readOnly) { archive.setEnabled(false); archive.setAlpha(0.4f); }
                     archive.setOnClickListener(new View.OnClickListener() {
                         @Override
                         public void onClick(View v) {
@@ -1104,6 +1108,7 @@ public final class BusinessUi {
                     TextView unarchive = Ui.button(a, "Desarchivar", false, 38.0f);
                     unarchive.setTextSize(2, 12.0f);
                     unarchive.setTextColor(Ui.GREEN);
+                    if (readOnly) { unarchive.setEnabled(false); unarchive.setAlpha(0.4f); }
                     unarchive.setOnClickListener(new View.OnClickListener() {
                         @Override
                         public void onClick(View v) {
@@ -1118,6 +1123,7 @@ public final class BusinessUi {
                 TextView wipe = Ui.button(a, "Borrar negocio", false, 38.0f);
                 wipe.setTextSize(2, 12.0f);
                 wipe.setTextColor(Ui.RED);
+                if (readOnly) { wipe.setEnabled(false); wipe.setAlpha(0.4f); }
                 wipe.setContentDescription("borrar_negocio_" + b.id);
                 wipe.setOnClickListener(new View.OnClickListener() {
                     @Override
@@ -1131,6 +1137,7 @@ public final class BusinessUi {
         }
 
         TextView create = Ui.button(a, "Crear negocio nuevo", true, 44.0f);
+        if (readOnly) { create.setEnabled(false); create.setAlpha(0.4f); }
         create.setTextSize(2, 13.5f);
         Ui.iconText(create, "\uf055", "Crear negocio nuevo");
         create.setContentDescription("crear_negocio");

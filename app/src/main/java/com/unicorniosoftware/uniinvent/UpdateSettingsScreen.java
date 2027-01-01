@@ -66,6 +66,10 @@ public class UpdateSettingsScreen extends SettingsScreen {
             importBtn.setTextColor(Color.WHITE);
             importBtn.setBackground(Ui.ripple(activity(), 0xFFDC2626, 14.0f, 0x33FFFFFF));
             importBtn.setContentDescription("importar_json");
+            if (!UserStore.isCurrentUserAdmin(activity())) {
+                importBtn.setEnabled(false);
+                importBtn.setAlpha(0.4f);
+            }
             importBtn.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
@@ -112,9 +116,21 @@ public class UpdateSettingsScreen extends SettingsScreen {
         restoreAll.setBackground(Ui.ripple(a, 0xFFDC2626, 14.0f, 0x33FFFFFF));
         Ui.iconText(restoreAll, "\uf0e2", "Restaurar todo");
         restoreAll.setContentDescription("importar_json_todo");
+        if (!UserStore.isCurrentUserAdmin(a)) {
+            restoreAll.setEnabled(false);
+            restoreAll.setAlpha(0.4f);
+        }
         restoreAll.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                if (!UserStore.isCurrentUserAdmin(a)) {
+                    UserStore.User u = UserStore.currentUser(a);
+                    String role = u == null ? "tu rol" : u.role();
+                    RestrictedAccessModal.show(a,
+                            "Tu rol (" + role + ") no tiene permiso para restaurar respaldos. "
+                                    + "Pide al administrador que realice la restauración.");
+                    return;
+                }
                 openGeneralBackupModal(true);
             }
         });

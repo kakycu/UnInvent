@@ -63,6 +63,7 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         removeAllViews();
         final MainActivity mainActivityActivity = activity();
         Db db = Db.get(mainActivityActivity);
+        final boolean isAdmin = UserStore.isCurrentUserAdmin(mainActivityActivity);
         ScrollView scrollView = new ScrollView(mainActivityActivity);
         scrollView.setFillViewport(true);
         scrollView.setClipToPadding(false);
@@ -94,7 +95,7 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         this.fPhone.setContentDescription("campo_telefono");
         this.fEmail.setContentDescription("campo_correo");
         this.fWhatsapp.setContentDescription("campo_whatsapp");
-        field(linearLayoutCard, "Nombre", this.fBusiness);
+        field(linearLayoutCard, "Nombre y Datos del Negocio", this.fBusiness);
         final String activeBusinessIdForType = BusinessManager.activeId(mainActivityActivity);
         this.fType = BusinessManager.typeOf(mainActivityActivity, activeBusinessIdForType);
         final TextView typeSelector = Ui.tv(mainActivityActivity, "", 14.0f, Ui.TEXT, true);
@@ -124,6 +125,23 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         field(linearLayoutCard, "Teléfono", this.fPhone);
         field(linearLayoutCard, "Correo electrónico", this.fEmail);
         field(linearLayoutCard, "Número de WhatsApp", this.fWhatsapp);
+        if (!isAdmin) {
+            this.fBusiness.setEnabled(false);
+            this.fBusiness.setAlpha(0.55f);
+            typeSelector.setEnabled(false);
+            typeSelector.setClickable(false);
+            typeSelector.setAlpha(0.55f);
+            this.fCurrency.setEnabled(false);
+            this.fCurrency.setAlpha(0.55f);
+            this.fAddress.setEnabled(false);
+            this.fAddress.setAlpha(0.55f);
+            this.fPhone.setEnabled(false);
+            this.fPhone.setAlpha(0.55f);
+            this.fEmail.setEnabled(false);
+            this.fEmail.setAlpha(0.55f);
+            this.fWhatsapp.setEnabled(false);
+            this.fWhatsapp.setAlpha(0.55f);
+        }
         linearLayoutColumn.addView(linearLayoutCard, top(mainActivityActivity, 8));
         linearLayoutColumn.addView(Ui.section(mainActivityActivity, "WhatsApp"), top(mainActivityActivity, 22));
         LinearLayout linearLayoutWa = Ui.card(mainActivityActivity);
@@ -154,6 +172,14 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         linearLayoutWaRow.addView(textViewWaSend, weight(mainActivityActivity, 1.0f, 4, 0));
         linearLayoutWa.addView(linearLayoutWaRow, top(mainActivityActivity, 10));
         linearLayoutWa.addView(Ui.tv(mainActivityActivity, "El botón abre WhatsApp con el mensaje listo para enviar.", 10.0f, Ui.DIM, false), top(mainActivityActivity, 8));
+        if (!isAdmin) {
+            this.fWaMessage.setEnabled(false);
+            this.fWaMessage.setAlpha(0.55f);
+            textViewWaCopy.setEnabled(false);
+            textViewWaCopy.setAlpha(0.4f);
+            textViewWaSend.setEnabled(false);
+            textViewWaSend.setAlpha(0.4f);
+        }
         linearLayoutColumn.addView(linearLayoutWa, top(mainActivityActivity, 8));
         linearLayoutColumn.addView(Ui.section(mainActivityActivity, "Inventario"), top(mainActivityActivity, 22));
         LinearLayout linearLayoutCard2 = Ui.card(mainActivityActivity);
@@ -197,6 +223,19 @@ public class SettingsScreen extends MainActivity.BaseScreen {
                 SettingsScreen.this.activity().manageCustomers();
             }
         });
+        if (!isAdmin) {
+            this.fMin.setEnabled(false);
+            this.fMin.setAlpha(0.55f);
+            this.fNegative.setEnabled(false);
+            this.fNegative.setAlpha(0.55f);
+        }
+        boolean canManageCatCust = isAdmin || (UserStore.allowed(mainActivityActivity, "ventas") && UserStore.allowed(mainActivityActivity, "deudas") && UserStore.allowed(mainActivityActivity, "inventario"));
+        if (!canManageCatCust) {
+            textViewButton.setEnabled(false);
+            textViewButton.setAlpha(0.4f);
+            textViewCustomers.setEnabled(false);
+            textViewCustomers.setAlpha(0.4f);
+        }
         linearLayoutColumn.addView(linearLayoutCard2, top(mainActivityActivity, 8));
         linearLayoutColumn.addView(Ui.section(mainActivityActivity, "Tema"), top(mainActivityActivity, 22));
         LinearLayout linearLayoutTheme = Ui.card(mainActivityActivity);
@@ -272,7 +311,7 @@ public class SettingsScreen extends MainActivity.BaseScreen {
                     11.0f, Ui.DIM, false), top(mainActivityActivity, 8));
         }
         linearLayoutColumn.addView(linearLayoutRates, top(mainActivityActivity, 8));
-        linearLayoutColumn.addView(Ui.section(mainActivityActivity, "Datos (Negocio Activo)"), top(mainActivityActivity, 26));
+        linearLayoutColumn.addView(Ui.section(mainActivityActivity, "DATOS NEGOCIO ACTIVO"), top(mainActivityActivity, 26));
         LinearLayout linearLayoutCard3 = Ui.card(mainActivityActivity);
         LinearLayout linearLayoutRow2 = Ui.row(mainActivityActivity);
         linearLayoutRow2.addView(miniStat("Productos", String.valueOf(db.productCount()), 1), weight(mainActivityActivity, 1.0f, 0, 5));
@@ -330,6 +369,14 @@ public class SettingsScreen extends MainActivity.BaseScreen {
             }
         });
         linearLayoutCard3.addView(textViewButton4, top(mainActivityActivity, 8));
+        if (!isAdmin) {
+            textViewButton3.setEnabled(false);
+            textViewButton3.setAlpha(0.4f);
+            textViewDemo.setEnabled(false);
+            textViewDemo.setAlpha(0.4f);
+            textViewButton4.setEnabled(false);
+            textViewButton4.setAlpha(0.4f);
+        }
         linearLayoutColumn.addView(linearLayoutCard3, top(mainActivityActivity, 8));
         linearLayoutColumn.addView(Ui.section(mainActivityActivity, "Varios negocios"), top(mainActivityActivity, 26));
         linearLayoutColumn.addView(BusinessUi.buildCard(mainActivityActivity, new Runnable() {
