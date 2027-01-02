@@ -19,6 +19,10 @@
 - Modal de cierre con 3 botones (Sesión, Cerrar APP, Cancelar) y texto explicativo.
 - Creación de datos de ejemplo borra todos los datos actuales y los reemplaza; aviso de que no incluyen imágenes.
 
+## build-112
+
+- Muestra/oculta PIN con icono de ojo, icono de tipo de negocio en el encabezado y etiqueta semanal con dia de la semana
+
 ## build-111
 
 - Rediseña modal Buscando Actualizaciones segun HTML y permite acceso a Ajustes para todos los roles
