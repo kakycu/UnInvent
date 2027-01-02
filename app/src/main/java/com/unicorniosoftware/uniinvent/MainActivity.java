@@ -56,6 +56,12 @@ public class MainActivity extends Activity {
     private SalesScreen sales;
     private UsersScreen users;
     private SettingsScreen settings;
+
+    public void openGeneralBackupThenWipe() {
+        if (settings instanceof UpdateSettingsScreen) {
+            ((UpdateSettingsScreen) settings).openGeneralBackupModalForWipe();
+        }
+    }
     private CashScreen cash;
     private ReportsScreen reports;
     private MoneyCounterScreen counter;

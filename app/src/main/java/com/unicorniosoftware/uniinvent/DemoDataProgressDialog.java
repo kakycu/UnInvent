@@ -52,6 +52,8 @@ public class DemoDataProgressDialog {
     private LinearLayout doneBanner;
     private TextView mainBtn;
     private LinearLayout card;
+    private View closeBtnView;
+    private View cancelBtnView;
 
     private int progress = 0;
     private boolean finished = false;
@@ -142,16 +144,17 @@ public class DemoDataProgressDialog {
         headerInfo.addView(headerTitle);
 
         TextView closeBtn = new TextView(activity);
+        closeBtnView = closeBtn;
         closeBtn.setText("\uf00d");
         closeBtn.setTypeface(Ui.fa(activity));
         closeBtn.setTextColor(TEXT_MUTED);
         closeBtn.setGravity(Gravity.CENTER);
         closeBtn.setTextSize(15);
-        closeBtn.setClickable(true);
-        closeBtn.setFocusable(true);
+        closeBtn.setClickable(false);
+        closeBtn.setFocusable(false);
+        closeBtn.setAlpha(0.4f);
         LinearLayout.LayoutParams closeLp = new LinearLayout.LayoutParams(dp(36), dp(36));
         closeBtn.setBackground(rounded(0, 8));
-        closeBtn.setOnClickListener(v -> dialog.dismiss());
         header.addView(closeBtn, closeLp);
 
         // Body
@@ -335,12 +338,14 @@ public class DemoDataProgressDialog {
         modal.addView(footer);
 
         LinearLayout cancelBtn = new LinearLayout(activity);
+        cancelBtnView = cancelBtn;
         cancelBtn.setOrientation(LinearLayout.HORIZONTAL);
         cancelBtn.setGravity(Gravity.CENTER);
         cancelBtn.setPadding(dp(14), dp(8), dp(14), dp(8));
         cancelBtn.setBackground(rounded(0x12FFFFFF, 9));
-        cancelBtn.setClickable(true);
-        cancelBtn.setFocusable(true);
+        cancelBtn.setClickable(false);
+        cancelBtn.setFocusable(false);
+        cancelBtn.setAlpha(0.4f);
         TextView cancelIcon = new TextView(activity);
         cancelIcon.setText("\uf00d");
         cancelIcon.setTypeface(Ui.fa(activity));
@@ -353,7 +358,6 @@ public class DemoDataProgressDialog {
         cancelLabel.setTextColor(TEXT_MAIN);
         cancelLabel.setTextSize(12);
         cancelBtn.addView(cancelLabel);
-        cancelBtn.setOnClickListener(v -> dialog.dismiss());
         footer.addView(cancelBtn);
 
         root.addView(modal);
@@ -425,6 +429,8 @@ public class DemoDataProgressDialog {
             dialog.dismiss();
             if (onComplete != null) onComplete.run();
         });
+        if (closeBtnView != null) { closeBtnView.setClickable(true); closeBtnView.setFocusable(true); closeBtnView.setAlpha(1f); closeBtnView.setOnClickListener(v -> dialog.dismiss()); }
+        if (cancelBtnView != null) { cancelBtnView.setClickable(true); cancelBtnView.setFocusable(true); cancelBtnView.setAlpha(1f); cancelBtnView.setOnClickListener(v -> dialog.dismiss()); }
     }
 
     private void setError(String msg) {
@@ -438,6 +444,8 @@ public class DemoDataProgressDialog {
         mainBtn.setClickable(true);
         mainBtn.setFocusable(true);
         mainBtn.setOnClickListener(v -> dialog.dismiss());
+        if (closeBtnView != null) { closeBtnView.setClickable(true); closeBtnView.setFocusable(true); closeBtnView.setAlpha(1f); closeBtnView.setOnClickListener(v -> dialog.dismiss()); }
+        if (cancelBtnView != null) { cancelBtnView.setClickable(true); cancelBtnView.setFocusable(true); cancelBtnView.setAlpha(1f); cancelBtnView.setOnClickListener(v -> dialog.dismiss()); }
     }
 
     private void updateProgress() {

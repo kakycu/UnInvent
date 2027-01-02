@@ -125,6 +125,16 @@ public final class BusinessUi {
         info.addView(name, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
+        TextView typeLine = Win11Modal.text(activity,
+                "Tipo: " + BusinessManager.typeInfo(business.type).label,
+                11.0f, Win11Modal.TEXT_MUTED, false);
+        typeLine.setSingleLine(true);
+        typeLine.setEllipsize(TextUtils.TruncateAt.END);
+        LinearLayout.LayoutParams typeLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        typeLp.topMargin = dp(activity, 2);
+        info.addView(typeLine, typeLp);
+
         String address = "";
         try {
             address = BusinessManager.configPrefs(activity, business.id).getString("address", "");
@@ -312,7 +322,7 @@ public final class BusinessUi {
     }
 
     /** Pide el PIN de un administrador antes de continuar. */
-    private static void promptAdminPin(final Activity activity, final String action,
+    public static void promptAdminPin(final Activity activity, final String action,
                                       final Runnable onVerified) {
         final Win11Modal modal = new Win11Modal(activity, "Contraseña de administrador", "\uf023");
         LinearLayout body = modal.body();

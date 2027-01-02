@@ -24,6 +24,7 @@ public class UpdateSettingsScreen extends SettingsScreen {
     private boolean pendingBackupCompressed = true;
     private BackupProgressModal generalModal;
     private boolean pendingGeneralCompressed = true;
+    private boolean wipeAfterGeneralExport = false;
 
     public UpdateSettingsScreen(Activity activity) {
         super(activity);
@@ -273,6 +274,11 @@ public class UpdateSettingsScreen extends SettingsScreen {
 
     // ==================== Respaldo / restauracion general ====================
 
+    public void openGeneralBackupModalForWipe() {
+        wipeAfterGeneralExport = true;
+        openGeneralBackupModal(false);
+    }
+
     private void openGeneralBackupModal(final boolean restore) {
         if (restore && !requireAdminForRestore()) {
             return;
@@ -298,6 +304,7 @@ public class UpdateSettingsScreen extends SettingsScreen {
             @Override
             public void onDismiss() {
                 generalModal = null;
+                wipeAfterGeneralExport = false;
             }
         });
         generalModal = modal;
@@ -424,6 +431,10 @@ public class UpdateSettingsScreen extends SettingsScreen {
                         @Override
                         public void run() {
                             modal.setDone();
+                            if (wipeAfterGeneralExport) {
+                                wipeAfterGeneralExport = false;
+                                UpdateSettingsScreen.this.wipeAllDataAndRestart();
+                            }
                         }
                     });
                 } catch (final Exception e) {

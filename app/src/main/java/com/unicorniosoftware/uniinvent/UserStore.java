@@ -255,7 +255,7 @@ public final class UserStore {
 
     private AdminRow findGlobalAdminByName(SQLiteDatabase g, String name) {
         if (name == null || name.trim().isEmpty()) return null;
-        Cursor c = g.rawQuery("SELECT guid,name,pin,pin_salt,active,biometric_enabled,permissions,created_at,updated_at,last_login FROM global_admins WHERE LOWER(TRIM(name)) = LOWER(TRIM(?)) LIMIT 1", new String[]{name});
+        Cursor c = g.rawQuery("SELECT guid,name,pin,pin_salt,active,biometric_enabled,permissions,created_at,updated_at,last_login FROM global_admins WHERE UPPER(TRIM(name)) = UPPER(TRIM(?)) LIMIT 1", new String[]{name});
         try {
             return c.moveToFirst() ? readGlobalAdmin(c) : null;
         } finally {
@@ -1225,7 +1225,7 @@ public final class UserStore {
         SQLiteDatabase g = openGlobal();
         try {
             AdminRow a = findGlobalAdminByName(g, wanted);
-            if (a == null || a.active == 0 || !a.name.trim().equals(wanted)) {
+            if (a == null || a.active == 0 || !a.name.trim().toUpperCase(java.util.Locale.ROOT).equals(wanted.toUpperCase(java.util.Locale.ROOT))) {
                 return false;
             }
             boolean ok = false;

@@ -1,6 +1,7 @@
 package com.unicorniosoftware.uniinvent;
 
 import android.app.Activity;
+import android.app.Dialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.DialogInterface;
@@ -15,6 +16,7 @@ import android.text.Spanned;
 import android.text.TextWatcher;
 import android.text.style.StyleSpan;
 import android.view.View;
+import android.view.Window;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
@@ -49,6 +51,7 @@ public class SettingsScreen extends MainActivity.BaseScreen {
     private EditText fEurRate;
     private Switch fNegative;
     private Runnable categoryListRefresh;
+    private final java.util.Set<String> expandedCards = new java.util.HashSet<>();
 
     public SettingsScreen(Activity activity) {
         super(activity);
@@ -76,7 +79,6 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         TextView activeBusinessView = Ui.tv(mainActivityActivity, "", 13.0f, Ui.TEXT, false);
         activeBusinessView.setText(Ui.boldSuffix("Negocio: ", BusinessManager.activeName(mainActivityActivity)));
         linearLayoutColumn.addView(activeBusinessView, top(mainActivityActivity, 4));
-        linearLayoutColumn.addView(Ui.section(mainActivityActivity, "Negocio"), top(mainActivityActivity, 22));
         LinearLayout linearLayoutCard = Ui.card(mainActivityActivity);
         this.fBusiness = Ui.input(mainActivityActivity, "Nombre del negocio", db.business());
         EditText editTextInput = Ui.input(mainActivityActivity, "Símbolo (ej: $, S/, EUR)", db.currency());
@@ -142,8 +144,9 @@ public class SettingsScreen extends MainActivity.BaseScreen {
             this.fWhatsapp.setEnabled(false);
             this.fWhatsapp.setAlpha(0.55f);
         }
+        linearLayoutCard.addView(Ui.section(mainActivityActivity, "Negocio"), 0);
+        makeCollapsible("negocio", linearLayoutCard);
         linearLayoutColumn.addView(linearLayoutCard, top(mainActivityActivity, 8));
-        linearLayoutColumn.addView(Ui.section(mainActivityActivity, "WhatsApp"), top(mainActivityActivity, 22));
         LinearLayout linearLayoutWa = Ui.card(mainActivityActivity);
         linearLayoutWa.addView(Ui.tv(mainActivityActivity, "Personaliza el mensaje. Usa {negocio}, {direccion}, {telefono}, {correo} y {whatsapp} para insertar los datos automáticamente.", 11.0f, Ui.DIM, false));
         this.fWaMessage = Ui.textArea(mainActivityActivity, "Mensaje para WhatsApp", db.waMessage());
@@ -180,8 +183,9 @@ public class SettingsScreen extends MainActivity.BaseScreen {
             textViewWaSend.setEnabled(false);
             textViewWaSend.setAlpha(0.4f);
         }
+        linearLayoutWa.addView(Ui.section(mainActivityActivity, "WhatsApp"), 0);
+        makeCollapsible("whatsapp", linearLayoutWa);
         linearLayoutColumn.addView(linearLayoutWa, top(mainActivityActivity, 8));
-        linearLayoutColumn.addView(Ui.section(mainActivityActivity, "Inventario"), top(mainActivityActivity, 22));
         LinearLayout linearLayoutCard2 = Ui.card(mainActivityActivity);
         EditText editTextNumber = Ui.number(mainActivityActivity, "5", Ui.qty(db.defaultMinStock()));
         this.fMin = editTextNumber;
@@ -236,8 +240,9 @@ public class SettingsScreen extends MainActivity.BaseScreen {
             textViewCustomers.setEnabled(false);
             textViewCustomers.setAlpha(0.4f);
         }
+        linearLayoutCard2.addView(Ui.section(mainActivityActivity, "Inventario"), 0);
+        makeCollapsible("inventario", linearLayoutCard2);
         linearLayoutColumn.addView(linearLayoutCard2, top(mainActivityActivity, 8));
-        linearLayoutColumn.addView(Ui.section(mainActivityActivity, "Tema"), top(mainActivityActivity, 22));
         LinearLayout linearLayoutTheme = Ui.card(mainActivityActivity);
         String currentTheme = Ui.themeMode(mainActivityActivity);
         LinearLayout linearLayoutThemeRow = Ui.row(mainActivityActivity);
@@ -276,8 +281,9 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         linearLayoutThemeRow.addView(btnDark, weight(mainActivityActivity, 1.0f, 4, 0));
         linearLayoutTheme.addView(linearLayoutThemeRow);
         linearLayoutTheme.addView(Ui.tv(mainActivityActivity, "Elige si la app sigue el sistema, o fuerza tema claro u oscuro.", 11.0f, Ui.DIM, false), top(mainActivityActivity, 8));
+        linearLayoutTheme.addView(Ui.section(mainActivityActivity, "Tema"), 0);
+        makeCollapsible("tema", linearLayoutTheme);
         linearLayoutColumn.addView(linearLayoutTheme, top(mainActivityActivity, 8));
-        linearLayoutColumn.addView(Ui.section(mainActivityActivity, "Divisas"), top(mainActivityActivity, 22));
         LinearLayout linearLayoutRates = Ui.card(mainActivityActivity);
         linearLayoutRates.addView(Ui.tv(mainActivityActivity,
                 "Precio del día en pesos cubanos (MN CUP) por unidad de divisa. El administrador puede variarlo; se usa al cobrar en divisa y en el Contador de Dinero.",
@@ -310,8 +316,9 @@ public class SettingsScreen extends MainActivity.BaseScreen {
                     "Solo el administrador puede modificar las tasas de cambio.",
                     11.0f, Ui.DIM, false), top(mainActivityActivity, 8));
         }
+        linearLayoutRates.addView(Ui.section(mainActivityActivity, "Divisas"), 0);
+        makeCollapsible("divisas", linearLayoutRates);
         linearLayoutColumn.addView(linearLayoutRates, top(mainActivityActivity, 8));
-        linearLayoutColumn.addView(Ui.section(mainActivityActivity, "DATOS NEGOCIO ACTIVO"), top(mainActivityActivity, 26));
         LinearLayout linearLayoutCard3 = Ui.card(mainActivityActivity);
         LinearLayout linearLayoutRow2 = Ui.row(mainActivityActivity);
         linearLayoutRow2.addView(miniStat("Productos", String.valueOf(db.productCount()), 1), weight(mainActivityActivity, 1.0f, 0, 5));
@@ -377,14 +384,35 @@ public class SettingsScreen extends MainActivity.BaseScreen {
             textViewButton4.setEnabled(false);
             textViewButton4.setAlpha(0.4f);
         }
+        linearLayoutCard3.addView(Ui.section(mainActivityActivity, "DATOS NEGOCIO ACTIVO"), 0);
+        makeCollapsible("datos_negocio", linearLayoutCard3);
         linearLayoutColumn.addView(linearLayoutCard3, top(mainActivityActivity, 8));
-        linearLayoutColumn.addView(Ui.section(mainActivityActivity, "Varios negocios"), top(mainActivityActivity, 26));
-        linearLayoutColumn.addView(BusinessUi.buildCard(mainActivityActivity, new Runnable() {
+        LinearLayout businessCard = BusinessUi.buildCard(mainActivityActivity, new Runnable() {
             @Override
             public void run() {
                 SettingsScreen.this.activity().refreshAll();
             }
-        }), top(mainActivityActivity, 8));
+        });
+        TextView wipeAllButton = Ui.button(mainActivityActivity, "BORRAR TODO LOS DATOS DEL SISTEMA (Nuevo)", false, 46.0f);
+        Ui.iconText(wipeAllButton, "\uf1f8", "BORRAR TODO LOS DATOS DEL SISTEMA (Nuevo)");
+        wipeAllButton.setTextSize(2, 13.0f);
+        wipeAllButton.setTextColor(-1);
+        wipeAllButton.setBackground(Ui.ripple(mainActivityActivity, Ui.ORANGE_DARK, 14.0f, 0x33FFFFFF));
+        wipeAllButton.setContentDescription("borrar_todo");
+        wipeAllButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                SettingsScreen.this.confirmWipeAll(mainActivityActivity);
+            }
+        });
+        if (!isAdmin) {
+            wipeAllButton.setEnabled(false);
+            wipeAllButton.setAlpha(0.4f);
+        }
+        businessCard.addView(Ui.section(mainActivityActivity, "Varios negocios"), 0);
+        businessCard.addView(wipeAllButton, top(mainActivityActivity, 8));
+        makeCollapsible("varios_negocios", businessCard);
+        linearLayoutColumn.addView(businessCard, top(mainActivityActivity, 8));
         LinearLayout linearLayoutCard4 = Ui.card(mainActivityActivity);
         LinearLayout linearLayoutRow3 = Ui.row(mainActivityActivity);
         linearLayoutRow3.addView(Ui.faIcon(mainActivityActivity, "\uf466", Ui.ACCENT, 26.0f));
@@ -442,7 +470,8 @@ public class SettingsScreen extends MainActivity.BaseScreen {
         TextView legalView = Ui.tv(mainActivityActivity, "", 10.0f, Ui.DIM, false);
         legalView.setText(brandedLegalText("Producto registrado a nombre de UnicornioSoftware. El uso de esta aplicación implica la aceptación del acuerdo de licencia."));
         linearLayoutCard4.addView(legalView, top(mainActivityActivity, 10));
-        linearLayoutColumn.addView(Ui.section(mainActivityActivity, "Acerca de"), top(mainActivityActivity, 26));
+        linearLayoutCard4.addView(Ui.section(mainActivityActivity, "Acerca de"), 0);
+        makeCollapsible("acerca_de", linearLayoutCard4);
         linearLayoutColumn.addView(linearLayoutCard4, top(mainActivityActivity, 8));
         scrollView.addView(linearLayoutColumn);
         addView(scrollView, new LinearLayout.LayoutParams(-1, 0, 1.0f));
@@ -1429,6 +1458,7 @@ public class SettingsScreen extends MainActivity.BaseScreen {
     }
 
     public static void createDemoData(Activity activity, boolean showDialog, DemoDataProgressDialog.Progress progress) {
+        Db.reset();
         Db db = Db.get(activity);
         if (progress != null) progress.step(0);
         db.clearAll();
@@ -1500,6 +1530,324 @@ public class SettingsScreen extends MainActivity.BaseScreen {
             }
         }
         return count;
+    }
+
+    private void makeCollapsible(final String cardKey, final LinearLayout card) {
+        if (card == null || card.getChildCount() == 0) return;
+        final MainActivity a = (MainActivity) card.getContext();
+        final View titleView = card.getChildAt(0);
+        card.removeView(titleView);
+        final LinearLayout body = new LinearLayout(a);
+        body.setOrientation(LinearLayout.VERTICAL);
+        while (card.getChildCount() > 0) {
+            View v = card.getChildAt(0);
+            card.removeView(v);
+            body.addView(v);
+        }
+        LinearLayout header = Ui.row(a);
+        header.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        header.setClickable(true);
+        header.setFocusable(true);
+        header.addView(titleView, new LinearLayout.LayoutParams(0, -2, 1.0f));
+        final TextView chevron = Ui.faIcon(a, "\uf078", Ui.DIM, 14.0f);
+        chevron.setPadding(Ui.dp(a, 8.0f), 0, 0, 0);
+        header.addView(chevron);
+        final boolean[] expanded = {expandedCards.contains(cardKey)};
+        body.setVisibility(expanded[0] ? View.VISIBLE : View.GONE);
+        chevron.setRotation(expanded[0] ? 180f : 0f);
+        header.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                expanded[0] = !expanded[0];
+                if (expanded[0]) {
+                    expandedCards.add(cardKey);
+                } else {
+                    expandedCards.remove(cardKey);
+                }
+                body.setVisibility(expanded[0] ? View.VISIBLE : View.GONE);
+                chevron.animate().rotation(expanded[0] ? 180f : 0f).setDuration(180).start();
+            }
+        });
+        card.addView(header);
+        card.addView(body);
+    }
+
+    /* JADX INFO: Access modifiers changed from: private */
+    protected void wipeAllDataAndRestart() {
+        final Activity a = activity();
+        final android.content.Context app = a.getApplicationContext();
+        try {
+            UserStore.logout(app);
+            for (BusinessManager.Business b : BusinessManager.list(app)) {
+                app.deleteDatabase(BusinessManager.dbNameFor(b.id));
+                try {
+                    app.getSharedPreferences(BusinessManager.configPrefsName(b.id), android.content.Context.MODE_PRIVATE)
+                            .edit().clear().commit();
+                } catch (Exception ignored) {
+                }
+                deleteDirRecursive(new java.io.File(app.getFilesDir(), BusinessManager.imagesFolderName(b.id)));
+                deleteDirRecursive(new java.io.File(app.getFilesDir(), BusinessManager.backupImagesFolderName(b.id)));
+            }
+            try {
+                app.getSharedPreferences("business_registry", android.content.Context.MODE_PRIVATE)
+                        .edit().clear().commit();
+            } catch (Exception ignored) {
+            }
+            app.deleteDatabase("uniinvent_admins.db");
+            Db.reset();
+        } catch (Exception ignored) {
+        }
+        Intent intent = new Intent(a, SplashActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        a.startActivity(intent);
+        a.finish();
+    }
+
+    private static void deleteDirRecursive(java.io.File dir) {
+        if (dir == null || !dir.exists()) return;
+        java.io.File[] files = dir.listFiles();
+        if (files != null) {
+            for (java.io.File f : files) {
+                if (f.isDirectory()) deleteDirRecursive(f);
+                else f.delete();
+            }
+        }
+        dir.delete();
+    }
+
+    /* JADX INFO: Access modifiers changed from: private */
+    private void confirmWipeAll(final Activity activity) {
+        if (!UserStore.isCurrentUserAdmin(activity)) {
+            Ui.toast(activity, "Solo un administrador puede borrar todo.");
+            return;
+        }
+        BusinessUi.promptAdminPin(activity, "Borrar todo", new Runnable() {
+            @Override
+            public void run() {
+                SettingsScreen.this.askBackupBeforeWipe(activity);
+            }
+        });
+    }
+
+    private void askBackupBeforeWipe(final Activity activity) {
+        final Dialog dialog = new Dialog(activity);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setCancelable(true);
+        dialog.setCanceledOnTouchOutside(true);
+        android.view.Window w = dialog.getWindow();
+        if (w != null) {
+            w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+        }
+
+        final float d = Ui.dp(activity, 1.0f);
+        // Overlay
+        android.widget.FrameLayout overlay = new android.widget.FrameLayout(activity);
+        overlay.setBackgroundColor(0xB305050A);
+        overlay.setPadding(Ui.dp(activity, 16), Ui.dp(activity, 16), Ui.dp(activity, 16), Ui.dp(activity, 16));
+        overlay.setClickable(true);
+
+        // Modal container
+        android.widget.LinearLayout modal = new android.widget.LinearLayout(activity);
+        modal.setOrientation(android.widget.LinearLayout.VERTICAL);
+        modal.setClipToOutline(true);
+        android.graphics.drawable.GradientDrawable modalBg = new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{0xFA262634, 0xFA161620});
+        modalBg.setCornerRadius(Ui.dp(activity, 24));
+        modalBg.setStroke(Ui.dp(activity, 1), 0x14FFFFFF);
+        modal.setBackground(modalBg);
+        modal.setElevation(Ui.dp(activity, 24));
+        android.widget.FrameLayout.LayoutParams modalLp = new android.widget.FrameLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+        modalLp.gravity = android.view.Gravity.CENTER;
+        int maxWidth = Ui.dp(activity, 420);
+        modalLp.width = Math.min(maxWidth, activity.getResources().getDisplayMetrics().widthPixels - Ui.dp(activity, 32));
+        modal.setLayoutParams(modalLp);
+
+        // Titlebar
+        android.widget.LinearLayout titlebar = new android.widget.LinearLayout(activity);
+        titlebar.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+        titlebar.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        android.graphics.drawable.GradientDrawable titleBg = new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                new int[]{0xFF5C0A0A, 0xFF3A0606});
+        titlebar.setBackground(titleBg);
+        titlebar.setPadding(Ui.dp(activity, 18), Ui.dp(activity, 14), Ui.dp(activity, 14), Ui.dp(activity, 14));
+        // bottom border via extra view
+
+        TextView titleText = new TextView(activity);
+        android.text.SpannableStringBuilder tsb = new android.text.SpannableStringBuilder();
+        Ui.appendFaIcon(tsb, activity, "\uf071", 0xFFFFB3B3);
+        tsb.append("  BORRAR TODO?");
+        titleText.setText(tsb);
+        titleText.setTextSize(2, 13.0f);
+        titleText.setTextColor(0xFFFFFFFF);
+        titleText.setTypeface(android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD));
+        titleText.setLetterSpacing(0.046f);
+        titleText.setAllCaps(true);
+        android.widget.LinearLayout.LayoutParams titleLp = new android.widget.LinearLayout.LayoutParams(0, -2, 1.0f);
+        titlebar.addView(titleText, titleLp);
+
+        TextView closeBtn = new TextView(activity);
+        closeBtn.setText("\uf00d");
+        closeBtn.setTypeface(Ui.fa(activity));
+        closeBtn.setTextSize(2, 12.0f);
+        closeBtn.setTextColor(0xFFE5E5E5);
+        closeBtn.setGravity(android.view.Gravity.CENTER);
+        android.graphics.drawable.GradientDrawable closeBg = new android.graphics.drawable.GradientDrawable();
+        closeBg.setColor(0x1FFFFFFF);
+        closeBg.setCornerRadius(Ui.dp(activity, 8));
+        closeBtn.setBackground(closeBg);
+        android.widget.LinearLayout.LayoutParams closeLp = new android.widget.LinearLayout.LayoutParams(Ui.dp(activity, 28), Ui.dp(activity, 28));
+        closeBtn.setLayoutParams(closeLp);
+        closeBtn.setClickable(true);
+        closeBtn.setFocusable(true);
+        closeBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { dialog.dismiss(); }
+        });
+        titlebar.addView(closeBtn);
+
+        modal.addView(titlebar, new android.widget.LinearLayout.LayoutParams(-1, -2));
+
+        // Body
+        android.widget.LinearLayout body = new android.widget.LinearLayout(activity);
+        body.setOrientation(android.widget.LinearLayout.VERTICAL);
+        body.setPadding(Ui.dp(activity, 22), Ui.dp(activity, 22), Ui.dp(activity, 22), 0);
+
+        android.widget.LinearLayout warnRow = new android.widget.LinearLayout(activity);
+        warnRow.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+        warnRow.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        android.widget.LinearLayout.LayoutParams warnRowLp = new android.widget.LinearLayout.LayoutParams(-1, -2);
+        warnRowLp.bottomMargin = Ui.dp(activity, 14);
+
+        android.widget.TextView warnIcon = new TextView(activity);
+        warnIcon.setText("\uf2ed");
+        warnIcon.setTypeface(Ui.fa(activity));
+        warnIcon.setTextSize(2, 19.0f);
+        warnIcon.setTextColor(0xFFF87171);
+        warnIcon.setGravity(android.view.Gravity.CENTER);
+        android.graphics.drawable.GradientDrawable warnIconBg = new android.graphics.drawable.GradientDrawable();
+        warnIconBg.setColor(0x1EDC3545);
+        warnIconBg.setCornerRadius(Ui.dp(activity, 14));
+        warnIconBg.setStroke(Ui.dp(activity, 1), 0x40DC3545);
+        warnIcon.setBackground(warnIconBg);
+        android.widget.LinearLayout.LayoutParams warnIconLp = new android.widget.LinearLayout.LayoutParams(Ui.dp(activity, 44), Ui.dp(activity, 44));
+        warnIconLp.rightMargin = Ui.dp(activity, 12);
+        warnRow.addView(warnIcon, warnIconLp);
+
+        TextView warnTitle = Ui.tv(activity, "¿Deseas hacer una Salva Total del sistema antes de proceder?", 14.0f, 0xFFFFFFFF, true);
+        warnTitle.setGravity(android.view.Gravity.LEFT);
+        warnTitle.setLineSpacing(Ui.dp(activity, 2), 1.0f); // approx 1.35
+        android.widget.LinearLayout.LayoutParams warnTitleLp = new android.widget.LinearLayout.LayoutParams(0, -2, 1.0f);
+        warnRow.addView(warnTitle, warnTitleLp);
+        body.addView(warnRow, warnRowLp);
+
+        // warn text with strong spans
+        TextView warnText = new TextView(activity);
+        String full = "Esta acción eliminará todos los datos del sistema de forma irreversible. Puedes crear una salva total antes de continuar.";
+        android.text.SpannableString span = new android.text.SpannableString(full);
+        int i1 = full.indexOf("todos los datos");
+        if (i1 >= 0) span.setSpan(new android.text.style.ForegroundColorSpan(0xFFFBBF24), i1, i1 + "todos los datos".length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        int i2 = full.indexOf("salva total");
+        if (i2 >= 0) span.setSpan(new android.text.style.ForegroundColorSpan(0xFFFBBF24), i2, i2 + "salva total".length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        warnText.setText(span);
+        warnText.setTextSize(2, 12.5f);
+        warnText.setTextColor(0xFFA1A1B5);
+        warnText.setGravity(android.view.Gravity.CENTER);
+        warnText.setLineSpacing(Ui.dp(activity, 3), 1.0f);
+        android.widget.LinearLayout.LayoutParams warnTextLp = new android.widget.LinearLayout.LayoutParams(-1, -2);
+        warnTextLp.bottomMargin = Ui.dp(activity, 20);
+        body.addView(warnText, warnTextLp);
+
+        modal.addView(body, new android.widget.LinearLayout.LayoutParams(-1, -2));
+
+        // Footer border
+        View border = new View(activity);
+        border.setBackgroundColor(0x14FFFFFF);
+        modal.addView(border, new android.widget.LinearLayout.LayoutParams(-1, Ui.dp(activity, 1)));
+
+        // Footer
+        android.widget.LinearLayout footer = new android.widget.LinearLayout(activity);
+        footer.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+        footer.setPadding(Ui.dp(activity, 22), Ui.dp(activity, 16), Ui.dp(activity, 22), Ui.dp(activity, 22));
+
+        // helper to make button
+        // Save button (green)
+        TextView btnSave = new TextView(activity);
+        Ui.iconText(btnSave, "\uf3ed", "Sí, Hacer Salva");
+        btnSave.setTextSize(2, 11.5f);
+        btnSave.setTextColor(0xFFFFFFFF);
+        btnSave.setGravity(android.view.Gravity.CENTER);
+        btnSave.setPadding(Ui.dp(activity, 8), Ui.dp(activity, 10), Ui.dp(activity, 8), Ui.dp(activity, 10));
+        android.graphics.drawable.GradientDrawable saveBg = new android.graphics.drawable.GradientDrawable();
+        saveBg.setColor(0xFF198754);
+        saveBg.setCornerRadius(Ui.dp(activity, 12));
+        btnSave.setBackground(saveBg);
+        btnSave.setClickable(true);
+        btnSave.setFocusable(true);
+        btnSave.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { dialog.dismiss(); SettingsScreen.this.activity().openGeneralBackupThenWipe(); }
+        });
+
+        TextView btnContinue = new TextView(activity);
+        Ui.iconText(btnContinue, "\uf2ed", "No, continuar");
+        btnContinue.setTextSize(2, 11.5f);
+        btnContinue.setTextColor(0xFFFFFFFF);
+        btnContinue.setGravity(android.view.Gravity.CENTER);
+        btnContinue.setPadding(Ui.dp(activity, 8), Ui.dp(activity, 10), Ui.dp(activity, 8), Ui.dp(activity, 10));
+        android.graphics.drawable.GradientDrawable contBg = new android.graphics.drawable.GradientDrawable();
+        contBg.setColor(0xFFDC3545);
+        contBg.setCornerRadius(Ui.dp(activity, 12));
+        btnContinue.setBackground(contBg);
+        btnContinue.setClickable(true);
+        btnContinue.setFocusable(true);
+        btnContinue.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { dialog.dismiss(); SettingsScreen.this.wipeAllDataAndRestart(); }
+        });
+
+        TextView btnCancel = new TextView(activity);
+        Ui.iconText(btnCancel, "\uf00d", "Cancelar");
+        btnCancel.setTextSize(2, 11.5f);
+        btnCancel.setTextColor(0xFFE5E5E5);
+        btnCancel.setGravity(android.view.Gravity.CENTER);
+        btnCancel.setPadding(Ui.dp(activity, 8), Ui.dp(activity, 10), Ui.dp(activity, 8), Ui.dp(activity, 10));
+        android.graphics.drawable.GradientDrawable cancelBg = new android.graphics.drawable.GradientDrawable();
+        cancelBg.setColor(0x0FFFFFFF);
+        cancelBg.setCornerRadius(Ui.dp(activity, 12));
+        cancelBg.setStroke(Ui.dp(activity, 1), 0x1AFFFFFF);
+        btnCancel.setBackground(cancelBg);
+        btnCancel.setClickable(true);
+        btnCancel.setFocusable(true);
+        btnCancel.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { dialog.dismiss(); }
+        });
+
+        android.widget.LinearLayout.LayoutParams btnLp = new android.widget.LinearLayout.LayoutParams(0, -2, 1.0f);
+        btnLp.rightMargin = Ui.dp(activity, 4);
+        footer.addView(btnSave, btnLp);
+        android.widget.LinearLayout.LayoutParams btnLp2 = new android.widget.LinearLayout.LayoutParams(0, -2, 1.0f);
+        btnLp2.leftMargin = Ui.dp(activity, 4);
+        btnLp2.rightMargin = Ui.dp(activity, 4);
+        footer.addView(btnContinue, btnLp2);
+        android.widget.LinearLayout.LayoutParams btnLp3 = new android.widget.LinearLayout.LayoutParams(0, -2, 1.0f);
+        btnLp3.leftMargin = Ui.dp(activity, 4);
+        footer.addView(btnCancel, btnLp3);
+
+        modal.addView(footer, new android.widget.LinearLayout.LayoutParams(-1, -2));
+
+        overlay.addView(modal);
+        dialog.setContentView(overlay);
+
+        // Animation modalPop + fadeIn
+        overlay.setAlpha(0f);
+        modal.setScaleX(0.92f);
+        modal.setScaleY(0.92f);
+        modal.setTranslationY(Ui.dp(activity, 8));
+        modal.setAlpha(0f);
+        overlay.animate().alpha(1f).setDuration(250).start();
+        modal.animate().alpha(1f).scaleX(1f).scaleY(1f).translationY(0f).setDuration(300).setInterpolator(new android.view.animation.OvershootInterpolator(1.2f)).start();
+
+        dialog.show();
     }
 
     /* JADX INFO: Access modifiers changed from: private */
