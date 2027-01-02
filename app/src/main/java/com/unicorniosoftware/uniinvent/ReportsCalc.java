@@ -160,6 +160,24 @@ public final class ReportsCalc {
         }
     }
 
+    public static String weekRangeLabel(String monday, String sunday) {
+        try {
+            SimpleDateFormat in = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+            in.setLenient(false);
+            Date mon = in.parse(monday);
+            Date sun = in.parse(sunday);
+            Locale es = new Locale("es", "ES");
+            String name = new SimpleDateFormat("EEEE", es).format(mon);
+            if (!name.isEmpty()) {
+                name = name.substring(0, 1).toUpperCase(es) + name.substring(1);
+            }
+            SimpleDateFormat out = new SimpleDateFormat("dd/MM/yyyy", es);
+            return "Semana del: " + name + ", " + out.format(mon) + " al " + out.format(sun);
+        } catch (Exception e) {
+            return "Semana del " + monday + " al " + sunday;
+        }
+    }
+
     public static int lastDayOfMonth(int year, int month) {
         Calendar c = Calendar.getInstance();
         c.set(year, month - 1, 1);
@@ -206,7 +224,7 @@ public final class ReportsCalc {
             r.desde = mon;
             r.hasta = sun;
             r.clave = mon;
-            r.etiqueta = "Semana del " + mon + " al " + sun;
+            r.etiqueta = weekRangeLabel(mon, sun);
         } else if ("mensual".equals(t)) {
             int y = Integer.parseInt(f.substring(0, 4));
             int m = Integer.parseInt(f.substring(5, 7));

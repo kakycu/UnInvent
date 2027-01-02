@@ -43,7 +43,8 @@ public class AuthActivity extends Activity {
     private UserStore.User selected;
     private boolean firstRunHandled = false;
     private final StringBuilder pinBuffer = new StringBuilder();
-    private final List<View> pinDots = new ArrayList<>();
+    private final List<TextView> pinDots = new ArrayList<>();
+    private boolean pinVisible;
     private TextView pinError;
     private ScrollView userScrollRef;
     private BackupProgressModal backupModal;
@@ -148,6 +149,42 @@ public class AuthActivity extends Activity {
         return et;
     }
 
+    private View pinFieldWithEye(final EditText input) {
+        FrameLayout wrapper = new FrameLayout(this);
+        input.setPadding(dp(14), dp(13), dp(44), dp(13));
+        wrapper.addView(input, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        final TextView eye = Ui.faIcon(this, "\uf070", SUAVE, 15f);
+        eye.setGravity(Gravity.CENTER);
+        eye.setIncludeFontPadding(false);
+        eye.setContentDescription("mostrar_ocultar_pin");
+        eye.setClickable(true);
+        eye.setFocusable(true);
+        FrameLayout.LayoutParams eyeLp = new FrameLayout.LayoutParams(
+                dp(40), ViewGroup.LayoutParams.MATCH_PARENT, Gravity.END | Gravity.CENTER_VERTICAL);
+        eyeLp.rightMargin = dp(2);
+        eye.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                boolean hidden = input.getTransformationMethod()
+                        instanceof android.text.method.PasswordTransformationMethod;
+                if (hidden) {
+                    input.setTransformationMethod(null);
+                    input.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_NORMAL);
+                    eye.setText("\uf06e");
+                } else {
+                    input.setTransformationMethod(android.text.method.PasswordTransformationMethod.getInstance());
+                    input.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+                    eye.setText("\uf070");
+                }
+                input.setSelection(input.getText().length());
+            }
+        });
+        wrapper.addView(eye, eyeLp);
+        return wrapper;
+    }
+
     private TextView primaryButton(String value) {
         TextView tv = text(value, 16f, 0xFFFFFFFF, true);
         tv.setGravity(Gravity.CENTER);
@@ -249,11 +286,11 @@ public class AuthActivity extends Activity {
 
         card.addView(label("PIN (6 dígitos)"), lp(-1, -2, 14, 6));
         final EditText pin = field("••••••", true);
-        card.addView(pin, lp(-1, -2, 0, 0));
+        card.addView(pinFieldWithEye(pin), lp(-1, -2, 0, 0));
 
         card.addView(label("Repite el PIN"), lp(-1, -2, 14, 6));
         final EditText pin2 = field("••••••", true);
-        card.addView(pin2, lp(-1, -2, 0, 0));
+        card.addView(pinFieldWithEye(pin2), lp(-1, -2, 0, 0));
 
         TextView create = primaryButton("Crear administrador");
         Ui.iconText(create, "\uf234", "Crear administrador");
@@ -559,6 +596,7 @@ public class AuthActivity extends Activity {
         if (u == null) return;
         pinBuffer.setLength(0);
         pinDots.clear();
+        pinVisible = false;
 
         LinearLayout userCard = Ui.column(this);
         userCard.setBackground(round(0xFF14243D, 14f, 0xFF2A4466, 1f));
@@ -576,17 +614,44 @@ public class AuthActivity extends Activity {
         TextView prompt = text(u.name.toUpperCase(Locale.US) + " · escribe tu PIN", 14f, TEXTO, true);
         card.addView(prompt, lp(-1, -2, 10, 0));
 
+        LinearLayout pinRow = Ui.row(this);
+        pinRow.setGravity(Gravity.CENTER);
+
         LinearLayout dots = Ui.row(this);
         dots.setGravity(Gravity.CENTER);
         for (int i = 0; i < 6; i++) {
-            View dot = new View(this);
-            LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(dp(16), dp(16));
-            dlp.leftMargin = dp(7);
-            dlp.rightMargin = dp(7);
+            TextView dot = text("", 15f, TEXTO, true);
+            dot.setGravity(Gravity.CENTER);
+            dot.setIncludeFontPadding(false);
+            LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(dp(26), dp(26));
+            dlp.leftMargin = dp(5);
+            dlp.rightMargin = dp(5);
             dots.addView(dot, dlp);
             pinDots.add(dot);
         }
-        card.addView(dots, lp(-1, -2, 10, 0));
+        pinRow.addView(dots, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        final TextView eye = Ui.faIcon(this, "\uf070", SUAVE, 15f);
+        eye.setGravity(Gravity.CENTER);
+        eye.setIncludeFontPadding(false);
+        eye.setContentDescription("mostrar_ocultar_pin");
+        eye.setPadding(dp(8), dp(8), dp(8), dp(8));
+        eye.setClickable(true);
+        eye.setFocusable(true);
+        LinearLayout.LayoutParams eyeLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        eyeLp.leftMargin = dp(10);
+        eye.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                pinVisible = !pinVisible;
+                eye.setText(pinVisible ? "\uf06e" : "\uf070");
+                updatePinDots();
+            }
+        });
+        pinRow.addView(eye, eyeLp);
+        card.addView(pinRow, lp(-1, -2, 10, 0));
 
         pinError = text("PIN incorrecto. Intenta de nuevo.", 12f, ROJO, true);
         pinError.setGravity(Gravity.CENTER);
@@ -696,12 +761,14 @@ public class AuthActivity extends Activity {
 
     private void updatePinDots() {
         for (int i = 0; i < pinDots.size(); i++) {
+            TextView dot = pinDots.get(i);
             GradientDrawable g = new GradientDrawable();
             g.setShape(GradientDrawable.OVAL);
             boolean filled = i < pinBuffer.length();
             g.setColor(filled ? 0xFF198754 : 0x00000000);
             g.setStroke(dp(2), filled ? 0xFF198754 : 0xFF5B708C);
-            pinDots.get(i).setBackground(g);
+            dot.setBackground(g);
+            dot.setText(pinVisible && filled ? String.valueOf(pinBuffer.charAt(i)) : "");
         }
     }
 

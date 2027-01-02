@@ -445,11 +445,13 @@ public final class EditUserModal extends Dialog {
 
         final EditText pinInput = buildInput(context, "PIN", "", true);
         pinInput.setContentDescription("campo_pin");
-        body.addView(buildField(context, "Nuevo PIN (déjalo vacío para no cambiar)", pinInput), fieldLp(11));
+        body.addView(buildField(context, "Nuevo PIN (déjalo vacío para no cambiar)",
+                pinWithEye(context, pinInput)), fieldLp(11));
 
         final EditText pin2Input = buildInput(context, "Repite el PIN", "", true);
         pin2Input.setContentDescription("campo_pin_repetir");
-        body.addView(buildField(context, "Repite el nuevo PIN", pin2Input), fieldLp(11));
+        body.addView(buildField(context, "Repite el nuevo PIN",
+                pinWithEye(context, pin2Input)), fieldLp(11));
 
         if (allowRoleEdit) {
         LinearLayout typeField = new LinearLayout(context);
@@ -566,6 +568,41 @@ public final class EditUserModal extends Dialog {
                 palette.inputBg, palette.accentSoft,
                 palette.inputBorder, palette.accent, dp(1.0f)));
         return input;
+    }
+
+    private View pinWithEye(Context context, final EditText input) {
+        FrameLayout wrapper = new FrameLayout(context);
+        input.setPadding(dp(12.0f), 0, dp(42.0f), 0);
+        wrapper.addView(input, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        final TextView eye = faIcon(context, "\uf070", palette.textMuted, 14.0f);
+        eye.setContentDescription("mostrar_ocultar_pin");
+        eye.setClickable(true);
+        eye.setFocusable(true);
+        eye.setPadding(dp(6.0f), dp(6.0f), dp(6.0f), dp(6.0f));
+        FrameLayout.LayoutParams eyeLp = new FrameLayout.LayoutParams(
+                dp(40.0f), ViewGroup.LayoutParams.MATCH_PARENT, Gravity.END | Gravity.CENTER_VERTICAL);
+        eyeLp.rightMargin = dp(2.0f);
+        eye.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                boolean hidden = input.getTransformationMethod()
+                        instanceof android.text.method.PasswordTransformationMethod;
+                if (hidden) {
+                    input.setTransformationMethod(null);
+                    input.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_NORMAL);
+                    eye.setText("\uf06e");
+                } else {
+                    input.setTransformationMethod(android.text.method.PasswordTransformationMethod.getInstance());
+                    input.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+                    eye.setText("\uf070");
+                }
+                input.setSelection(input.getText().length());
+            }
+        });
+        wrapper.addView(eye, eyeLp);
+        return wrapper;
     }
 
     private LinearLayout buildTouchRow(Context context, String glyph, String text, View.OnClickListener click) {

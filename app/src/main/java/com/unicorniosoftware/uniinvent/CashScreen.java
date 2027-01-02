@@ -355,14 +355,21 @@ public class CashScreen extends MainActivity.BaseScreen {
             int diff = (dow == java.util.Calendar.SUNDAY) ? -6 : (2 - dow);
             cal.add(java.util.Calendar.DAY_OF_MONTH, diff);
             String lunes = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(cal.getTime());
+            java.util.Locale es = new java.util.Locale("es", "ES");
+            String lunesNombre = new java.text.SimpleDateFormat("EEEE", es).format(cal.getTime());
+            if (!lunesNombre.isEmpty()) {
+                lunesNombre = lunesNombre.substring(0, 1).toUpperCase(es) + lunesNombre.substring(1);
+            }
+            String lunesTxt = lunesNombre + ", " + new java.text.SimpleDateFormat("dd/MM/yyyy", es).format(cal.getTime());
             cal.add(java.util.Calendar.DAY_OF_MONTH, 6);
             String domingo = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(cal.getTime());
+            String domingoTxt = new java.text.SimpleDateFormat("dd/MM/yyyy", es).format(cal.getTime());
             double ingresos = db.cashSalesBetween(lunes, domingo);
             double depositado = db.depositsBetween(lunes, domingo);
             double pendiente = Db.round2(ingresos - depositado);
             LinearLayout depCard = Ui.card(a);
             depCard.addView(Ui.tv(a, "🏦 Depósitos semanales (100 % de ingresos)", 14.0f, Ui.TEXT, true));
-            depCard.addView(Ui.tv(a, "Semana del " + lunes + " al " + domingo, 11.0f, Ui.DIM, false), top(a, 6));
+            depCard.addView(Ui.tv(a, "Semana del: " + lunesTxt + " al " + domingoTxt, 11.0f, Ui.DIM, false), top(a, 6));
             depCard.addView(Ui.tv(a, "Ingresos de la semana: " + ReportsCalc.money(db, ingresos), 12.0f, Ui.TEXT, false), top(a, 6));
             depCard.addView(Ui.tv(a, "Depositado: " + ReportsCalc.money(db, depositado), 12.0f, Ui.TEXT, false), top(a, 4));
             TextView pend = Ui.tv(a, "Pendiente por depositar: " + ReportsCalc.money(db, pendiente), 12.5f, pendiente > 0.005d ? Ui.RED : Ui.GREEN, true);

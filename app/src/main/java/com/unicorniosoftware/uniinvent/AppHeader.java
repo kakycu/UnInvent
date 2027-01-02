@@ -335,6 +335,9 @@ public final class AppHeader extends LinearLayout {
         title.append(business);
         title.setSpan(new StyleSpan(Typeface.BOLD), 0, title.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         titleView.setText(title);
+        BusinessManager.BusinessType businessType =
+                BusinessManager.typeInfoOf(activity, BusinessManager.activeId(activity));
+        businessChevron.setText(businessType.icon);
 
         dateView.setText(longDate() + " * v." + License.version(activity) + " b" + BuildConfig.APP_BUILD);
 
